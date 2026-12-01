@@ -28,7 +28,7 @@ E = 0.2                         # an eighth, in seconds; times below are in eigh
 BAR = 7                         # 7/8: 2 + 2 + 3
 out = ["# SfxLab project v2: clip name type track start dur seed key=value...",
        "# 'Tritave Signal' - Bohlen-Pierce (13 steps per 3:1), 7/8, by Claude. tracks (GUI): 1 kick, 2 ticks+drips, 3 bass, 4 voice, 5 pad+choir, 6 ghost",
-       "loop 0", "root 110.0000"]
+       "loop 0", "root 110.0000", "tempo 300 7/8"]   # an eighth of 0.2 s is the beat
 for i, v in enumerate([0.7, 1.0, 0.8, 0.7, 0.75, 0.65]): out.append(f"track {i} {v:.3f} 0")
 def clip(name, typ, tr, t0, t1, **kw):
     bad = set(kw) - VALID

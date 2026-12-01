@@ -46,6 +46,9 @@ track 0 1.000 0              # track index (0-5), volume, mute (1 = muted). Six 
 clip kick 1 0 0.0000 0.2500 812345 level=0.8 pitch=-1 pitch_swp=-19 interval=0 timbre=0 keyed=0
 ```
 
+`tempo 140 4/4` (2026-11-30) gives the lab the piece's bars: `Song` writes it for every piece (`meter=` in its
+constructor, 4/4 by default). It changes nothing in the sound; clips stay in seconds.
+
 `clip <name> <type> <track> <start s> <dur s> <seed> key=value ...`
 
 - **name**: a label, **no spaces** (the line splits on whitespace; a space shifts every field and the load fails)
@@ -69,6 +72,25 @@ Some contain other characters: `lfo>pitch`, `lfo>cut`, `lfo>amp`, `odd/even` (in
 for a whole session. The scripts check every key against the `PSpec` names in
 `runtime/sfxlab/runtime/Sfx.java`; copy that check into new scripts. Two keys are not sliders:
 `file=` (a recording, relative to `samples/`) and `keyed=` (below).
+
+## Instruments in the file (2026-11-30)
+
+```
+inst pluck 1 timbre=1 cutoff=0.28 resonance=0.45 env>cut=0.55 mod_decay=0.12 release=0.2
+clip pluck 1 3 0.0000 0.5000 5466147605252358141 pitch=12
+clip pluck 1 3 0.5000 0.5000 1202937964474309450 pitch=15 level=0.5
+```
+
+A clip whose name and type match an `inst` line is one of its notes: every key its own line leaves out comes from
+the instrument (file and keyed too), not from the defaults. In the lab the instrument is edited as one thing (ctrl+I,
+see the README). From Python: `s.inst(name, type, **patch)` once, then `s.note(name, track, beat, beats, **overrides)`;
+a plain `s.clip()` with the instrument's name and type is a note too. `release="full"` stays per note. Only SfxLab
+fills notes in (`SfxLab.parseProject`, which `--render` and every load use); the runtime's own parser does not, so
+hand an instrument file to the lab, not straight to `SfxFormat`.
+
+To turn an existing piece into instruments open it and use ctrl+I → "instruments from every clip name": each name
+becomes an instrument whose values are the ones most of its clips share; the rest stay per note, and the piece renders
+bit-identical. `./sfxlab --bank piece.sfx` copies a piece's instruments into `instrument-bank.sfx` for other projects.
 
 ## Pitch and time
 

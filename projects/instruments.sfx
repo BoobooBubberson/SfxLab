@@ -2,6 +2,7 @@
 # 'Instruments' - an audition of instruments made from the lab's clip types, by Claude
 loop 0
 root 110.0000
+tempo 90 4/4
 track 0 1.000 0
 track 1 1.000 0
 track 2 1.000 0

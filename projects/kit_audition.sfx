@@ -2,6 +2,7 @@
 # 'Kit audition' - the noise kit, by Claude
 loop 0
 root 110.0000
+tempo 140 4/4
 track 0 0.800 0
 track 1 0.800 0
 track 2 1.000 0

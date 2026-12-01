@@ -37,7 +37,7 @@ random.seed(170)
 BPM = 170; B = 60 / BPM; S = 0.25          # S = a sixteenth, in beats
 out = ["# SfxLab project v2: clip name type track start dur seed key=value...",
        "# 'Hymn for a Dead Coil' - D phrygian, 170 BPM, by Claude. tracks (GUI numbering): 1 kick, 2 perc, 3 riff, 4 coil lead, 5 choir, 6 fx",
-       "loop 0", "root 110.0000"]
+       "loop 0", "root 110.0000", f"tempo {BPM} 4/4"]
 for i, v in enumerate([1.0, 0.7, 0.72, 0.45, 0.85, 0.7]): out.append(f"track {i} {v:.3f} 0")
 def clip(name, typ, tr, t0, t1, _burn=False, _vr=False, **kw):
     if _burn: random.getrandbits(63); return   # a pluck clip a variant replaces: spend its seed anyway

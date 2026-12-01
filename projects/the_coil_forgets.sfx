@@ -2,6 +2,7 @@
 # 'The Coil Forgets' - D minor, 56 BPM, by Claude. tracks: 1 piano bass 2 piano 3 cello 4 coil voice 5 strings/choir 6 rain
 loop 0
 root 110.0000
+tempo 56 4/4
 track 0 0.900 0
 track 1 0.900 0
 track 2 0.700 0

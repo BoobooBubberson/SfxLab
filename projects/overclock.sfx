@@ -2,6 +2,7 @@
 # 'Overclock' - F minor, 174 BPM, by Claude. tracks: 1 kick 2 drums 3 bass 4 lead 5 pads/choir 6 fx
 loop 0
 root 110.0000
+tempo 174 4/4
 track 0 0.550 0
 track 1 1.000 0
 track 2 0.370 0

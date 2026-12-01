@@ -2,6 +2,7 @@
 # 'Meow audition' - the cat recordings as instruments, by Claude
 loop 0
 root 110.0000
+tempo 112 4/4
 track 0 0.600 0
 track 1 1.000 0
 track 2 1.000 0

@@ -6,6 +6,15 @@
     s.clip("pluck", "tones", 3, beat=1, beats=1, timbre=2, cutoff=0.28, env_cut=0.55, mod_decay=0.12)
     s.write()                  # .sfx to stdout, a summary to stderr
 
+Instruments (2026-11-30): declare a patch once and write notes that carry only what differs. The file gets an
+`inst` line and short clip lines, and opens in the lab with the instrument editable as one thing (ctrl+I):
+
+    s.inst("pluck", "tones", timbre=1, cutoff=0.28, resonance=0.45, env_cut=0.55, mod_decay=0.12, release=0.2)
+    s.note("pluck", 3, beat=1, beats=1, pitch=12)               # the instrument's sound at A3
+    s.note("pluck", 3, beat=2, beats=1, pitch=15, level=0.5)    # one note softer
+
+Every song writes `tempo <bpm> <meter>` (meter= in the constructor, "4/4" by default), so the lab shows its bars.
+
 Pitch is semitones from A2 = 110 Hz (see README). Times are beats; the release
 fades inside the clip, so give ringing notes their ring in `beats`.
 
@@ -103,8 +112,12 @@ def _fmt(v):
 
 
 class Song:
-    def __init__(self, title, bpm, seed, comment="", loop=0, tracks=None, root=110.0):
+    def __init__(self, title, bpm, seed, comment="", loop=0, tracks=None, root=110.0, meter="4/4"):
         self.title, self.bpm, self.comment, self.loop, self.root = title, bpm, comment, loop, root
+        if not re.fullmatch(r"\d+/\d+", meter):
+            raise ValueError(f"meter {meter!r}: write it like 4/4 or 7/8")
+        self.meter = meter
+        self.insts = {}                         # name -> (type, kw): `inst` lines; their notes carry overrides only
         self.spb = 60.0 / bpm
         self.R = random.Random(seed)            # seeds + musical randomness
         self.tracks = tracks or [(1.0, 0)] * 6  # (volume, mute)
@@ -114,14 +127,11 @@ class Song:
         self.max_beat = None                    # set for loops: clips are cut to end by here
         self.allowed, self.allowed_src = _allowed_keys()
 
-    def clip(self, name, typ, track, beat, beats, seed=None, **kw):
-        kw = {ALIASES.get(k, k): v for k, v in kw.items()}   # env_cut= for env>cut, and so on
+    def _check(self, name, typ, kw):
         if " " in name or not name:
             raise ValueError(f"clip name {name!r}: no spaces")
         if typ not in TYPES:
             raise ValueError(f"unknown clip type {typ!r}")
-        if not 0 <= track <= 5:
-            raise ValueError(f"track {track} out of 0-5")
         if self.allowed is None:
             bad = [k for k in kw if k not in KNOWN]
         else:
@@ -134,6 +144,28 @@ class Song:
                         self.warnings.add(f"{name}.{k}={v} outside its slider {lo:g}..{hi:g}")
         if bad:
             raise ValueError(f"{name} ({typ}): no such key(s) {bad} (checked against {self.allowed_src})")
+
+    def inst(self, name, typ, **kw):
+        """Declares an instrument: a patch its notes (note(), or clip() with the same name and type) inherit."""
+        kw = {ALIASES.get(k, k): v for k, v in kw.items()}
+        if kw.get("release") == "full":
+            raise ValueError(f"inst {name}: release='full' depends on a note's length; give it per note")
+        self._check(name, typ, kw)
+        self.insts[name] = (typ, kw)
+
+    def note(self, name, track, beat, beats, seed=None, **kw):
+        """A note of an instrument: kw are the note's overrides (its pitch, a level ...)."""
+        if name not in self.insts:
+            raise ValueError(f"note {name}: declare it first with inst()")
+        self.clip(name, self.insts[name][0], track, beat, beats, seed=seed, **kw)
+
+    def clip(self, name, typ, track, beat, beats, seed=None, **kw):
+        kw = {ALIASES.get(k, k): v for k, v in kw.items()}   # env_cut= for env>cut, and so on
+        if not 0 <= track <= 5:
+            raise ValueError(f"track {track} out of 0-5")
+        self._check(name, typ, kw)
+        base = self.insts[name][1] if name in self.insts and self.insts[name][0] == typ else {}
+        eff = {**base, **kw}                   # what the note plays, for the checks below
         if self.max_beat is not None:          # looping projects: keep tails inside the loop
             beats = min(beats, self.max_beat - beat)
         if beats <= 0:
@@ -142,10 +174,11 @@ class Song:
         # clip means it starts already partway down its fade (peak dur/release before the curve)
         dur_s = beats * self.spb
         if kw.get("release") == "full":           # percussive: decay across the whole clip
-            kw["release"] = round(max(0.0, dur_s - kw.get("attack", 0.02)), 4)
-        rel, att = kw.get("release", 0.25), kw.get("attack", 0.02)
+            kw["release"] = round(max(0.0, dur_s - eff.get("attack", 0.02)), 4)
+            eff["release"] = kw["release"]
+        rel, att = eff.get("release", 0.25), eff.get("attack", 0.02)
         if att + rel > dur_s * 1.001:
-            peak = min(1.0, dur_s / (att + rel)) ** (8 ** kw.get("env_curve", 0.0))
+            peak = min(1.0, dur_s / (att + rel)) ** (8 ** eff.get("env_curve", 0.0))
             self.short_env[name] = max(self.short_env.get(name, 0), -20 * math.log10(max(peak, 1e-6)))
         seed = self.R.getrandbits(63) if seed is None else seed
         self.clips.append((beat * self.spb, beats * self.spb, name, TYPES[typ], track, seed, kw))
@@ -155,8 +188,12 @@ class Song:
         out.write("# SfxLab project v2: clip name type track start dur seed key=value...\n")
         out.write(f"# '{self.title}' - {self.comment}\n")
         out.write(f"loop {self.loop}\nroot {self.root:.4f}\n")
+        out.write(f"tempo {_fmt(float(self.bpm))} {self.meter}\n")
         for i, (vol, mute) in enumerate(self.tracks):
             out.write(f"track {i} {vol:.3f} {mute}\n")
+        for name, (typ, kw) in self.insts.items():
+            params = "".join(f" {k}={_fmt(v)}" for k, v in kw.items())
+            out.write(f"inst {name} {TYPES[typ]}{params}\n")
         for start, dur, name, t, track, seed, kw in sorted(self.clips, key=lambda c: (c[0], c[4])):
             params = " ".join(f"{k}={_fmt(v)}" for k, v in kw.items())
             out.write(f"clip {name} {t} {track} {start:.4f} {dur:.4f} {seed} {params}\n")
@@ -173,6 +210,8 @@ class Song:
         for _, e in ev:
             cur += e
             peak = max(peak, cur)
+        if self.insts:
+            sys.stderr.write(f"{self.title}: instruments {', '.join(self.insts)}\n")
         sys.stderr.write(f"{self.title}: {len(self.clips)} clips, {end:.1f} s, per track {per}, "
                          f"peak {peak} at once; keys checked against {self.allowed_src}\n")
         for w in sorted(self.warnings):

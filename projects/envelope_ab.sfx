@@ -2,6 +2,7 @@
 # 'Envelope A/B' - each instrument twice: before, then with the envelope controls, by Claude
 loop 0
 root 110.0000
+tempo 90 4/4
 track 0 1.000 0
 track 1 1.000 0
 track 2 1.000 0

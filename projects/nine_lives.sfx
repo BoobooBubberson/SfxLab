@@ -2,6 +2,7 @@
 # 'Nine Lives' - D minor, 112 BPM, part III of The Coil Forgets: nine variations, by Claude. tracks: 1 kick 2 drums 3 bass 4 coil 5 meows 6 keys/guitar/brass/fx
 loop 0
 root 110.0000
+tempo 112 4/4
 track 0 0.450 0
 track 1 0.700 0
 track 2 0.400 0

@@ -2,6 +2,7 @@
 # 'Hymn for a Dead Coil' - D phrygian, 170 BPM, by Claude. tracks (GUI numbering): 1 kick, 2 perc, 3 riff, 4 coil lead, 5 choir, 6 fx
 loop 0
 root 110.0000
+tempo 170 4/4
 track 0 1.000 0
 track 1 0.700 0
 track 2 0.720 0

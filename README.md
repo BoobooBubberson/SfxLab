@@ -69,6 +69,7 @@ residual). `tools/bench/BenchRender --baked forge/baked` renders a family from a
 | `docs/` | the Harmonic Regulator design handover and its web prototype (the spec for the machine) |
 | `samples/` | recordings; the sets the regulator families play are tracked (`pyretic/`, `gravitic/`, `luminal/`, `aqueous/`, `cryic/`, `resonant/`), see `samples/README.md` |
 | `library.sfx` | the clip library (B banks a clip, Q browses) |
+| `instrument-bank.sfx` | instruments shared between projects (ctrl+I adds and banks them; `./sfxlab --bank piece.sfx` banks a piece's). Seeded with the instrument sheet, the noise kit and the meows |
 | `combos.txt` | SynthLab-era parameter combos (, and . browse them, I inserts) |
 | `tools/` | `padloop.py` (a struck or bowed recording into a level, seamless loop), `bench/` (headless bench renders with measurements; `approach.py` writes an approach script from any recipe), the `partials.py` prototype and the `sfx_batch.sh` batch cleaner for raw recordings |
 | `legacy/` | `SynthLab.java`, the original spellcasting playground, and its presets |
@@ -91,6 +92,24 @@ key. The short version:
 - **E** exports the mix (wav or ogg, mono, normalize, trim); **F** opens the forge
 - **ctrl+Z / ctrl+Y** undo and redo; **G** toggles snap
 - **H** switches to the bench, **J** docks the regulator panel (below)
+
+### Writing music
+
+The timeline began as a one-shot editor; these make it work for a piece (details in the manual at the top of `SfxLab.java`):
+
+- **ctrl+T** sets a tempo and meter. The ruler counts bars, bar and beat lines run down the tracks, **G** cycles the
+  grid (bar, beat, 1/8, 1/8T, 1/16 ...), the arrows nudge a grid cell (shift: a bar), and changing the tempo can
+  carry the clips with it. Projects written by `tools/music/sfxsong.py` carry their tempo
+- **shift-drag the ruler** for a loop region (double-click it: loop that bar; **ctrl+L** clears); **ctrl+M** a metronome
+- **instruments** (**ctrl+I**): a named patch whose notes are the clips that share its name. Edit a note's sliders and
+  the whole instrument follows, except notes that override that param (orange dot); **shift+I** sends edits to the
+  one note instead, and right-click an override to reset it or push it into the instrument. "instruments from every
+  clip name" turns a scripted piece into instruments without changing a sample of it. The file keeps a
+  `inst <name> <type> ...` line per instrument and short note lines; they are filled in on load, so the engine and
+  the mod never see an instrument
+- **double-click an empty track** places a note of the current instrument in that grid cell; **ctrl+↑/↓** transposes
+  it (shift: an octave); notes show their note name
+- the panel warns when a clip's attack + release outlast it, the reason a short hit can peak 20 dB under its level
 
 ## The bench
 
@@ -192,6 +211,9 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
   ends of the arc, and every default recipe built by the casts alone.
 - `GuiCheck`: the regulator panel (binds, mutes, filter, undo) and the machine window conducted to a lock and
   voicing the crystal, by hand and by its auto-player for every spell of the family, headless.
+- `MusicCheck`: the timeline's music features headless: tempo, grid and loop region; plain projects loading exactly as the
+  runtime parses them; three pieces in `tests/fixtures/music/` turned into instruments and expanded back clip for clip
+  (one rendered both ways, bit-identical); instrument edits reaching followers and sparing overrides; undo; the bank.
 - `golden.sh`: 14 reference renders (every timeline project at key 0 and +7, a mono export, and a scripted machine
   approach per family) that must stay bit-identical. After a change meant to alter the sound, listen to the new
   renders in `.build/test/renders/` and accept them with `tests/run.sh --bless`.

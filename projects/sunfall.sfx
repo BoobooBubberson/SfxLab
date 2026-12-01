@@ -2,6 +2,7 @@
 # 'Sunfall' - D minor -> D major, 84 BPM, by Claude. tracks: 1 taiko/timpani 2 ostinato 3 braam/low strings 4 horns 5 strings/choir 6 deep note/fx
 loop 0
 root 110.0000
+tempo 84 4/4
 track 0 0.800 0
 track 1 1.000 0
 track 2 0.220 0

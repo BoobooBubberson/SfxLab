@@ -2,6 +2,7 @@
 # 'Lantern Market' - G major, just intonation, 96 BPM swung, loops, by Claude. tracks: 1 kick 2 drips 3 bass 4 kalimba 5 arps/pad 6 sparkle
 loop 1
 root 110.0000
+tempo 96 4/4
 track 0 0.900 0
 track 1 1.000 0
 track 2 1.000 0

@@ -2,6 +2,7 @@
 # 'Hoarfrost' - D major pentatonic, 72 BPM, loops, by Claude. tracks: 1 - 2 crackle/glints 3 sub 4 bowls 5 clouds 6 wind
 loop 1
 root 110.0000
+tempo 72 4/4
 track 0 1.000 0
 track 1 1.000 0
 track 2 0.800 0
