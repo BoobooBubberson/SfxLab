@@ -112,7 +112,8 @@ import static sfxlab.runtime.BenchMixer.*;
  *   a -54 st sweep, woosh = noise through a swept bandpass with a pan sweep —
  *   so every one of them is editable after you drop it.
  *
- * TIMELINE: 6 tracks, drag clips to move (vertically to change track), drag
+ * TIMELINE: 12 tracks (six lanes show in the default window, more in a taller one; the wheel over the track
+ * numbers or PgUp / PgDn scrolls them), drag clips to move (vertically to change track), drag
  * the right edge to resize. Click a track number to mute it; drag the little
  * bar under the number for that track's volume (saved with the project,
  * honored by export). The playhead is the seeker: click/drag in the ruler or
@@ -2084,7 +2085,7 @@ public class SfxLab extends JPanel {
     void selectBox() {
         int xa = Math.min(boxX0, boxX1), xb = Math.max(boxX0, boxX1), ya = Math.min(boxY0, boxY1), yb = Math.max(boxY0, boxY1);
         double t0 = tOfRaw(xa), t1 = tOfRaw(xb);
-        int tr0 = Math.max(0, (ya - tracksY()) / trackH()), tr1 = Math.min(TRACKS - 1, (yb - tracksY()) / trackH());
+        int tr0 = Math.max(trackScroll, trackAt(ya)), tr1 = Math.min(trackScroll + visTracks() - 1, trackAt(yb));
         if (boxAdd) adoptSel(); else multi.clear();
         Clip first = null;
         synchronized (lock) {
@@ -2220,7 +2221,7 @@ public class SfxLab extends JPanel {
         if (clip == null) {
             m.add(item("paste here  (ctrl+V pastes at the playhead)", () -> paste(at)));
             m.add(item("select all  (ctrl+A)", this::selectAll));
-            int trk = Math.max(0, Math.min(TRACKS - 1, (y - tracksY()) / trackH()));
+            int trk = Math.max(0, Math.min(TRACKS - 1, trackAt(y)));
             if (curInst != null) m.add(item("place a " + curInst + " note here  (double-click)", () -> placeNote(trk, at)));
             m.add(item("open track " + (trk + 1) + " as a piano roll  (ctrl+P)", () -> { sel = null; selTrack = trk; toggleRoll(); }));
             m.show(this, x, y);
@@ -2300,7 +2301,7 @@ public class SfxLab extends JPanel {
     double rollPitch(Clip c) { return c.p[P_PITCH] + pitchOffset(c); }
     int rowY(double pitch) { return tracksY() + (int) Math.round((rollTop - pitch) * ROW_H); }
     double pitchAt(int y) { return rollTop - Math.floor((y - tracksY()) / (double) ROW_H); }
-    int rollH() { return TRACKS * trackH(); }
+    int rollH() { return tracksH(); }
     static String midiName(double pitch) {   // semitones from A2 (MIDI 45)
         int m = (int) Math.round(pitch) + 45;
         return NOTE_NAMES[Math.floorMod(m, 12)] + (Math.floorDiv(m, 12) - 1);
@@ -2549,7 +2550,7 @@ public class SfxLab extends JPanel {
     /** Bar, beat and grid lines across the tracks (drawn over the track backgrounds, under the clips). */
     void paintGridLines(Graphics2D g, int w) {
         if (!hasTempo()) return;
-        int y0 = tracksY(), y1 = tracksY() + TRACKS * trackH();
+        int y0 = tracksY(), y1 = tracksY() + tracksH();
         double gs = snapOn ? gridS(gridIdx) : 0;
         if (gs > 0 && gs < beatS() - 1e-9 && gs * pps >= 7) {
             g.setColor(new Color(255, 255, 255, 10));
@@ -2582,8 +2583,8 @@ public class SfxLab extends JPanel {
         g.setColor(new Color(120, 200, 255, al == 1 ? 200 : 90));
         g.drawLine(xa, rulerY(), xb, rulerY());
         g.setColor(new Color(120, 200, 255, al == 1 ? 70 : 30));
-        if (xOf(loopA) >= tlX()) g.drawLine(xOf(loopA), rulerY(), xOf(loopA), tracksY() + TRACKS * trackH());
-        if (xOf(loopB) <= w - 12) g.drawLine(xOf(loopB), rulerY(), xOf(loopB), tracksY() + TRACKS * trackH());
+        if (xOf(loopA) >= tlX()) g.drawLine(xOf(loopA), rulerY(), xOf(loopA), tracksY() + tracksH());
+        if (xOf(loopB) <= w - 12) g.drawLine(xOf(loopB), rulerY(), xOf(loopB), tracksY() + tracksH());
     }
     /** The parameter panel's first line for a timeline clip; for a note, which instrument and where edits go. */
     /** How far under its level a clip peaks when attack + release outrun it (the envelope is
@@ -5177,6 +5178,7 @@ public class SfxLab extends JPanel {
                         Clip c = addSampleClip(fn, TRACKS - 1, v.start);
                         if (c != null) {
                             c.vlink = true;
+                            showTrack(c.track);
                             toast("video's audio on track " + TRACKS + ", linked to the picture — mute it (click the "
                                     + TRACKS + ") or delete it");
                         }
@@ -5922,7 +5924,23 @@ public class SfxLab extends JPanel {
     int videoH() { return video != null ? VIDEO_H : 0; }
     int tracksY() { return videoY() + videoH(); }
     int trackH() { return 44; }
-    int panelY() { return tracksY() + TRACKS * trackH() + 10; }
+    int panelY() { return tracksY() + tracksH() + 10; }
+    // ---- the lanes: TRACKS tracks, visTracks() of them shown from trackScroll (wheel over the numbers, PgUp / PgDn)
+    int trackScroll = 0;
+    /** Six lanes in the default window; a taller window shows more, up to all of them. */
+    int visTracks() { return Math.max(1, Math.min(TRACKS, 6 + Math.max(0, (getHeight() - 918) / trackH()))); }
+    int tracksH() { return visTracks() * trackH(); }
+    int laneY(int tr) { return tracksY() + (tr - trackScroll) * trackH(); }
+    int trackAt(int y) { return trackScroll + Math.floorDiv(y - tracksY(), trackH()); }
+    boolean laneShown(int tr) { return tr >= trackScroll && tr < trackScroll + visTracks(); }
+    void clampTrackScroll() { trackScroll = Math.max(0, Math.min(TRACKS - visTracks(), trackScroll)); }
+    void scrollTracks(int d) { trackScroll += d; clampTrackScroll(); }
+    /** Scrolls the lanes just enough to show a track. */
+    void showTrack(int tr) {
+        if (tr < trackScroll) trackScroll = tr;
+        else if (tr >= trackScroll + visTracks()) trackScroll = tr - visTracks() + 1;
+        clampTrackScroll();
+    }
     int xOf(double t) { return tlX() + (int) Math.round((t - scroll) * pps); }
     double tOf(int x) { return Math.max(0, tOfRaw(x)); }
     double tOfRaw(int x) { return scroll + (x - tlX()) / pps; }   // may be negative: clips can hang off the left
@@ -5937,7 +5955,7 @@ public class SfxLab extends JPanel {
     }
     Rectangle clipRect(Clip c) {
         int x = xOf(c.start), x2 = xOf(c.end());
-        return new Rectangle(x, tracksY() + c.track * trackH() + 3, Math.max(6, x2 - x), trackH() - 6);
+        return new Rectangle(x, laneY(c.track) + 3, Math.max(6, x2 - x), trackH() - 6);
     }
     static final Color[] TYPE_COLORS = {
         new Color(90, 255, 190), new Color(255, 215, 120), new Color(150, 170, 255),
@@ -6046,6 +6064,8 @@ public class SfxLab extends JPanel {
             case KeyEvent.VK_DELETE, KeyEvent.VK_BACK_SPACE -> deleteGroup();
             case KeyEvent.VK_D -> repeatSel();
             case KeyEvent.VK_X -> { if (e.isControlDown()) copySel(true); else splitSel(); }
+            case KeyEvent.VK_PAGE_UP -> scrollTracks(-visTracks() / 2 - 1);
+            case KeyEvent.VK_PAGE_DOWN -> scrollTracks(visTracks() / 2 + 1);
             case KeyEvent.VK_ESCAPE -> {
                 if (sel == null && inRoll()) toggleRoll();
                 else { clearSelection(); toast("selection cleared" + (inRoll() ? " — ESC again leaves the roll" : "")); }
@@ -6152,12 +6172,12 @@ public class SfxLab extends JPanel {
                     return;
                 }
                 if (inRoll() && my >= tracksY() && my < tracksY() + rollH()) { rollPress(e, mx, my); return; }
-                if (my >= tracksY() && my < tracksY() + TRACKS * trackH()) {
-                    int tr = (my - tracksY()) / trackH();
+                if (my >= tracksY() && my < tracksY() + tracksH()) {
+                    int tr = trackAt(my);
                     if (mx < tlX()) {
                         if (SwingUtilities.isRightMouseButton(e)) { trackMenu(tr, mx, my); return; }
                         // track header: volume bar at the bottom, number = mute toggle
-                        if (my - (tracksY() + tr * trackH()) > trackH() - 16) {
+                        if (my - laneY(tr) > trackH() - 16) {
                             pendingSnap = snapshot();
                             dragMode = DR_TVOL; dragTrack = tr; setTrackVol(mx);
                         } else {
@@ -6210,7 +6230,8 @@ public class SfxLab extends JPanel {
                         if (sel == null) return;
                         commitPending();
                         double ns = snap(tOfRaw(mx) - grabOff, e);
-                        int nt = Math.max(0, Math.min(TRACKS - 1, (my - tracksY()) / trackH()));
+                        int nt = Math.max(0, Math.min(TRACKS - 1, trackAt(my)));
+                        if (!laneShown(nt)) showTrack(nt);   // dragged past the top or bottom lane: the lanes scroll
                         if (groupFrom != null) { moveGroup(ns, nt); markEdit(); return; }
                         if (sel.vlink) moveVideoBy(ns - sel.start);   // linked: the picture comes along
                         else sel.start = ns;
@@ -6263,6 +6284,7 @@ public class SfxLab extends JPanel {
                     }
                     return;
                 }
+                if (!inRoll() && e.getX() < tlX() && e.getY() >= tracksY() && e.getY() < tracksY() + tracksH()) { scrollTracks(e.getWheelRotation() > 0 ? 1 : -1); return; }
                 if (e.isControlDown()) zoom(e.getWheelRotation() < 0 ? 1.15 : 0.87, e.getX());
                 else if (inRoll() && !e.isShiftDown() && e.getY() >= tracksY()) rollTop = Math.max(-30, Math.min(84, rollTop - e.getWheelRotation() * 2));
                 else scroll = Math.max(0, scroll + e.getWheelRotation() * 30 / pps);
@@ -6282,7 +6304,7 @@ public class SfxLab extends JPanel {
         return m != null ? m.t : Math.round(t / g) * g;
     }
 
-    Rectangle tvolRect(int tr) { return new Rectangle(8, tracksY() + tr * trackH() + trackH() - 13, 42, 7); }
+    Rectangle tvolRect(int tr) { return new Rectangle(8, laneY(tr) + trackH() - 13, 42, 7); }
 
     void setTrackVol(int mx) {
         if (dragTrack < 0) return;
@@ -6571,6 +6593,7 @@ public class SfxLab extends JPanel {
         pushUndo("mvtrack");
         for (Clip c : g) c.track += d;
         selTrack = sel.track;
+        showTrack(sel.track);
         markEdit();
     }
 
@@ -6764,7 +6787,7 @@ public class SfxLab extends JPanel {
             int x = xOf(t);
             if (x > w - 12) break;
             g.setColor(new Color(60, 60, 60));
-            g.drawLine(x, rulerY() + 8, x, tracksY() + TRACKS * trackH());
+            g.drawLine(x, rulerY() + 8, x, tracksY() + tracksH());
             g.setColor(Color.GRAY);
             g.drawString(step >= 1 ? String.format(Locale.ROOT, "%.0fs", t)
                                    : String.format(Locale.ROOT, "%.2f", t), x + 3, rulerY() + 12);
@@ -6807,9 +6830,15 @@ public class SfxLab extends JPanel {
 
         if (inRoll()) paintRoll(g, w);
         else {
-        // ---- tracks
-        for (int tr = 0; tr < TRACKS; tr++) {
-            int y = tracksY() + tr * trackH();
+        // ---- tracks (the lanes shown; a bar at the numbers' edge says where they sit among all TRACKS)
+        clampTrackScroll();
+        if (visTracks() < TRACKS) {
+            int sh = tracksH(), bh = Math.max(12, sh * visTracks() / TRACKS), by = tracksY() + sh * trackScroll / TRACKS;
+            g.setColor(new Color(45, 45, 45)); g.fillRect(tlX() - 4, tracksY(), 3, sh);
+            g.setColor(new Color(120, 120, 120)); g.fillRect(tlX() - 4, by, 3, bh);
+        }
+        for (int tr = trackScroll; tr < trackScroll + visTracks(); tr++) {
+            int y = laneY(tr);
             g.setColor(tr % 2 == 0 ? new Color(16, 16, 16) : new Color(23, 23, 23));
             g.fillRect(tlX(), y, w - 12 - tlX(), trackH());
             g.setColor(mute[tr] ? new Color(180, 60, 60) : Color.GRAY);
@@ -6831,13 +6860,14 @@ public class SfxLab extends JPanel {
 
         // ---- clips (clipped to the track area: they may hang off the left of 0)
         Shape clipArea = g.getClip();
-        g.clipRect(tlX(), tracksY(), w - 12 - tlX(), TRACKS * trackH());
+        g.clipRect(tlX(), tracksY(), w - 12 - tlX(), tracksH());
         // drawn from a copy of the list, outside the lock: the audio thread takes the lock every block (5.8 ms), and a
         // frame of waveforms painted while holding it starved the audio into dropouts
         List<Clip> shown;
         synchronized (lock) { shown = new ArrayList<>(clips); }
         Set<Clip> selSet = new HashSet<>(selection());
         for (Clip c : shown) {
+            if (!laneShown(c.track)) continue;
             Rectangle r = clipRect(c);
             if (r.x + r.width < tlX() || r.x > w - 12) continue;
             Color tc = TYPE_COLORS[c.type];

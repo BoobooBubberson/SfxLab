@@ -2,7 +2,7 @@
 
 A timeline sound-effect workbench in plain Java. It began as SynthLab, a
 spellcasting-audio toy, and grew into a small DAW built for game sound: synth
-generators and recordings on six tracks, per-clip effects, a global musical key,
+generators and recordings on twelve tracks, per-clip effects, a global musical key,
 spectral (sines + residual) re-pitching of recordings, and a "forge" that
 promotes a finished sound into a key-set of files for a Minecraft mod.
 

@@ -42,6 +42,8 @@ NOT_SLIDERS = {"file", "keyed"}
 ALIASES = {"lfo_pitch": "lfo>pitch", "lfo_cut": "lfo>cut", "lfo_amp": "lfo>amp", "odd_even": "odd/even",
            "env_cut": "env>cut", "env_fm": "env>fm"}
 
+TRACKS = 12   # timeline tracks, 0-11 in the file (the lab numbers them 1-12; six until 2026-12-01)
+
 CHORD = dict(octaves=0, power=1, major=2, unison=3, sus4=4, minor=5, harm7=6, overtones=7,
              maj7=8, penta=9, augment=10, harm11=11, tritone=12)
 
@@ -61,7 +63,7 @@ def _specs(path):
     """Per clip type: {key: (min, max)}, read from the PSpec tables in Sfx.java."""
     src = open(path, encoding="utf-8").read()
     consts = {"NCHORD": len(re.findall(r'"[^"]+"', re.search(r"CHORD_NAMES = \{(.*?)\};", src, re.S).group(1))),
-              "TRACKS": 6, "PH_MAX": 12}
+              "TRACKS": TRACKS, "PH_MAX": 12}
     def ev(e):
         for k, v in consts.items():
             e = e.replace(k, str(v))
@@ -161,8 +163,10 @@ class Song:
 
     def clip(self, name, typ, track, beat, beats, seed=None, **kw):
         kw = {ALIASES.get(k, k): v for k, v in kw.items()}   # env_cut= for env>cut, and so on
-        if not 0 <= track <= 5:
-            raise ValueError(f"track {track} out of 0-5")
+        if not 0 <= track < TRACKS:
+            raise ValueError(f"track {track} out of 0-{TRACKS - 1}")
+        while len(self.tracks) <= track:        # a track past the listed ones gets a line of its own
+            self.tracks = list(self.tracks) + [(1.0, 0)]
         self._check(name, typ, kw)
         base = self.insts[name][1] if name in self.insts and self.insts[name][0] == typ else {}
         eff = {**base, **kw}                   # what the note plays, for the checks below
@@ -202,7 +206,7 @@ class Song:
 
     def summary(self):
         end = max(s + d for s, d, *_ in self.clips)
-        per = [0] * 6
+        per = [0] * len(self.tracks)
         for c in self.clips:
             per[c[4]] += 1
         # peak simultaneous clips (a rough cost for live playback)

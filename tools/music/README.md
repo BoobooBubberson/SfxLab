@@ -42,7 +42,7 @@ Plain text, one item per line, `#` comments. A project is:
 # SfxLab project v2: clip name type track start dur seed key=value...
 loop 0                       # 1 = the timeline loops
 root 110.0000                # the project's root in Hz (used by R / forge, not by synth pitch)
-track 0 1.000 0              # track index (0-5), volume, mute (1 = muted). Six tracks
+track 0 1.000 0              # track index (0-11), volume, mute (1 = muted), optional name=. Twelve tracks (six until 2026-12-01)
 clip kick 1 0 0.0000 0.2500 812345 level=0.8 pitch=-1 pitch_swp=-19 interval=0 timbre=0 keyed=0
 ```
 
@@ -53,7 +53,7 @@ constructor, 4/4 by default). It changes nothing in the sound; clips stay in sec
 
 - **name**: a label, **no spaces** (the line splits on whitespace; a space shifts every field and the load fails)
 - **type**: the number of the clip type: 0 cloud, 1 tones, 2 noise, 3 sparkle, 4 pluck, 5 sample, 6 choir, 7 partials, 8 arc
-- **track**: 0-5 in the file; the GUI numbers them 1-6
+- **track**: 0-11 in the file; the GUI numbers them 1-12
 - **start, dur**: seconds. **The release fades inside `dur`**: a clip is silent at start + dur, so a
   note that should ring needs the ring added to its length
 - **release is the last `release` seconds of `dur`, and the envelope is `min(t/attack, (dur-t)/release)`
@@ -219,7 +219,7 @@ tracks (track volume is the fader) before adding level. The duck keys on the key
 fader, reaching full depth at -12 dBFS.
 
 ```sh
-# solo track N (0-5): mute every other track line, render, measure per section
+# solo track N (0-11): mute every other track line, render, measure per section
 awk -v t=2 '/^track /{ $4 = ($2==t)?0:1 } {print}' projects/x.sfx > /tmp/solo.sfx
 JAVA_TOOL_OPTIONS=-Dsfxlab.noautosave=true ./sfxlab --render /tmp/solo.sfx /tmp/solo.wav
 python3 tools/music/probe.py sections /tmp/solo.wav 1.4 intro:0:4 drop:4:12

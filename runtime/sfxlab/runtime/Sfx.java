@@ -15,7 +15,7 @@ public final class Sfx {
 
     public static final int SR = 44100, BLOCK = 256;
     public static final int PH_MAX = 12;   // phaser all-pass stage limit (each pair of stages adds a notch)
-    public static final int TRACKS = 6, NV = 14;
+    public static final int TRACKS = 12, NV = 14;   // timeline tracks (6 until 2026-12-01; nothing below 6 sounds any different)
 
     // =====================================================================
     // Wavetables (unchanged from SynthLab): 0 gritty gnarl, 1 saw, 2 sine

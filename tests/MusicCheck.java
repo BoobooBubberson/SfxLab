@@ -150,6 +150,26 @@ public class MusicCheck {
         lab.sel = cs.get(0); lab.multi.clear();
         lab.transposeSel(1);
         check("a loop region keeps the render; an edit drops it", v1 && !lab.cacheValid());
+
+        // ---- twelve tracks, six lanes shown in the default window, scrolled
+        check("12 tracks; the default window shows 6 lanes", Sfx.TRACKS == 12 && lab.visTracks() == 6);
+        lab.trackScroll = 0;
+        lab.showTrack(10);
+        check("showing track 11 scrolls the lanes so it is the bottom one", lab.trackScroll == 5 && lab.laneShown(10) && !lab.laneShown(4));
+        Clip deep = hit(10, 0.5, 0);
+        synchronized (lab.lock) { lab.clips.add(deep); }
+        Rectangle dr = lab.clipRect(deep);
+        check("its clips draw in the bottom lane and a click there finds track 11", dr.y > lab.tracksY() + 5 * lab.trackH() && lab.trackAt(dr.y + 4) == 10);
+        String t12 = lab.projectText();
+        List<Clip> rt = SfxFormat.parseProject(Arrays.asList(t12.split("\n")), new boolean[1], null, null);
+        check("the project writes 12 track lines and the runtime keeps a clip on track 11 there",
+              t12.split("\ntrack ").length - 1 == 12 && rt.stream().anyMatch(c -> c.track == 10));
+        double[] tv6 = new double[Sfx.TRACKS]; Arrays.fill(tv6, 1.0);
+        boolean[] mu6 = new boolean[Sfx.TRACKS];
+        SfxLab.parseProject(music.resolve("kit_audition.sfx"), new boolean[1], tv6, mu6);
+        check("a six-track file still loads: its tracks as written, the rest at full volume", tv6[11] == 1.0 && !mu6[11]);
+        lab.scrollTracks(-100);
+        check("scrolling stops at the first lane", lab.trackScroll == 0);
     }
 
     public static void main(String[] a) throws Exception {
