@@ -1485,7 +1485,7 @@ public class SfxLab extends JPanel {
             synchronized (lock) { for (Clip c : clips) if (!c.vlink) { c.start *= k; c.dur *= k; } }
             for (Marker m : markers) m.t *= k;
             loopA *= k; loopB *= k;
-            if (lastNoteLen > 0) lastNoteLen *= k;
+            lastNoteLen.replaceAll((nm, v) -> v * k);
         }
         bpm = nb; meterNum = num; meterDen = den;
         markEdit();
@@ -1546,7 +1546,7 @@ public class SfxLab extends JPanel {
     final LinkedHashMap<String, Clip> insts = new LinkedHashMap<>();
     boolean editInst = true;         // a note's slider edits go to its instrument (shift+I: to the note alone)
     String curInst = null;           // what double-clicking an empty track places
-    double lastNoteLen = 0;          // seconds; 0 = a beat (half a second without a tempo)
+    final HashMap<String, Double> lastNoteLen = new HashMap<>();   // per instrument: the length its notes were last stretched to (s)
     final HashMap<String, Double> lastPitch = new HashMap<>();   // per instrument: where its last note sat
     static final Path INST_BANK = DIR.resolve("instrument-bank.sfx");
 
@@ -1806,7 +1806,8 @@ public class SfxLab extends JPanel {
         if (in == null) { toast(insts.isEmpty() ? "no instruments yet — select a clip and ctrl+I to make one" : "ctrl+I: pick the instrument to place"); return; }
         double g = gridS(gridIdx) > 0 && snapOn && hasTempo() ? gridS(gridIdx) : !hasTempo() && snapOn ? 0.05 : 0;
         if (g > 0) t = Math.floor(t / g + 1e-6) * g;   // the cell the click is in
-        double len = lastNoteLen > 0 ? lastNoteLen : in.dur > 0 ? in.dur : hasTempo() ? beatS() : 0.5;
+        Double ll = lastNoteLen.get(in.name);
+        double len = ll != null ? ll : in.dur > 0 ? in.dur : hasTempo() ? beatS() : 0.5;
         pushUndo("");
         Clip c = new Clip(in.name, in.type, track, t, len, uiRng.nextLong());
         System.arraycopy(in.p, 0, c.p, 0, in.p.length);
@@ -5005,7 +5006,7 @@ public class SfxLab extends JPanel {
         loopOn = false; sel = null; seekTo = 0;
         rootHz = ROOT_DEFAULT;
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0;
-        insts.clear(); curInst = null; lastPitch.clear(); lastNoteLen = 0;
+        insts.clear(); curInst = null; lastPitch.clear(); lastNoteLen.clear();
         lastStampName = null;
         markEdit();
         toast("workspace cleared (ctrl+Z undoes)");
@@ -5580,7 +5581,7 @@ public class SfxLab extends JPanel {
                         if (sel == null) return;
                         commitPending();
                         sel.dur = Math.max(0.05, snap(tOfRaw(mx), e) - sel.start);
-                        if (instOf(sel) != null) lastNoteLen = sel.dur;
+                        if (instOf(sel) != null) lastNoteLen.put(sel.name, sel.dur);
                         markEdit();
                     }
                     case DR_TRIM -> {
