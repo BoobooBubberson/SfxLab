@@ -110,6 +110,16 @@ The timeline began as a one-shot editor; these make it work for a piece (details
 - **double-click an empty track** places a note of the current instrument in that grid cell; **ctrl+↑/↓** transposes
   it (shift: an octave); notes show their note name
 - the panel warns when a clip's attack + release outlast it, the reason a short hit can peak 20 dB under its level
+- **selections**: drag on empty track space for a box (shift adds), shift-click for one more, **ctrl+A** / **ESC**.
+  Drag moves the group; **D** repeats it a bar on; **ctrl+C / X / V** copy, cut and paste at the playhead; **ctrl+Q**
+  quantizes; sliders and **ctrl+↑/↓** act on every selected clip. Right-click a clip for humanize, scale level,
+  transpose and the rest
+- **ctrl+P** opens the track as a **piano roll**: click a row to place a note (drag right for its length), drag notes in
+  time and pitch, right-click deletes, up/down transposes; the bar above it shades a key and switches audition (notes
+  sound as you place and move them)
+- **shift+SPACE** renders the mix in the background and plays the render: for heavy pieces that stutter live. SPACE
+  keeps using it until you edit
+- right-click a **track number** to name the track
 
 ## The bench
 
@@ -213,7 +223,9 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
   voicing the crystal, by hand and by its auto-player for every spell of the family, headless.
 - `MusicCheck`: the timeline's music features headless: tempo, grid and loop region; plain projects loading exactly as the
   runtime parses them; three pieces in `tests/fixtures/music/` turned into instruments and expanded back clip for clip
-  (one rendered both ways, bit-identical); instrument edits reaching followers and sparing overrides; undo; the bank.
+  (one rendered both ways, bit-identical); instrument edits reaching followers and sparing overrides; undo; the bank;
+  selections, repeat, clipboard, quantize and humanize; the piano roll driven by mouse events; audition; the rendered
+  playback matching the export; track names and the scale.
 - `golden.sh`: 14 reference renders (every timeline project at key 0 and +7, a mono export, and a scripted machine
   approach per family) that must stay bit-identical. After a change meant to alter the sound, listen to the new
   renders in `.build/test/renders/` and accept them with `tests/run.sh --bless`.

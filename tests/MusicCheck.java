@@ -2,6 +2,7 @@ import java.nio.file.*;
 import java.security.MessageDigest;
 import java.util.*;
 import java.util.List;
+import java.awt.Rectangle;
 import sfxlab.runtime.*;
 
 /** Headless checks of the timeline's music features: tempo and grid, the loop region, and instruments (the format,
@@ -19,6 +20,136 @@ public class MusicCheck {
     }
     static String md5(Path f) throws Exception {
         return HexFormat.of().formatHex(MessageDigest.getInstance("MD5").digest(Files.readAllBytes(f)));
+    }
+
+    static java.awt.event.MouseEvent press(SfxLab lab, int x, int y, boolean right, boolean shift) {
+        int mods = (right ? java.awt.event.InputEvent.BUTTON3_DOWN_MASK : java.awt.event.InputEvent.BUTTON1_DOWN_MASK) | (shift ? java.awt.event.InputEvent.SHIFT_DOWN_MASK : 0);
+        return new java.awt.event.MouseEvent(lab, java.awt.event.MouseEvent.MOUSE_PRESSED, 0, mods, x, y, 1, false,
+                right ? java.awt.event.MouseEvent.BUTTON3 : java.awt.event.MouseEvent.BUTTON1);
+    }
+    static Clip hit(int track, double start, double pitch) {
+        Clip c = new Clip("hit", Sfx.TONE, track, start, 0.2, 1000 + (long) (start * 1000) + track);
+        c.p[Sfx.P_PITCH] = pitch;
+        return c;
+    }
+
+    /** Selections, repeat, clipboard, quantize, humanize, group edits; the piano roll; audition; rendered playback; names. */
+    static void arrangement(SfxLab lab, Path music) throws Exception {
+        lab.clearWorkspace();
+        lab.setSize(1400, 931);
+        lab.pps = 100; lab.scroll = 0;
+        lab.setTempo(120, 4, 4, false);
+        lab.gridIdx = 5; lab.snapOn = true;
+        synchronized (lab.lock) { for (int k = 0; k < 4; k++) lab.clips.add(hit(0, k * 0.5, 0)); lab.clips.add(hit(1, 0, 7)); }
+
+        // a selection box over track 1, beats 1-4
+        lab.boxX0 = lab.xOf(-0.01); lab.boxY0 = lab.tracksY() + 2; lab.boxX1 = lab.xOf(1.9); lab.boxY1 = lab.tracksY() + 10; lab.boxAdd = false;
+        lab.selectBox();
+        check("a box over track 1 selects its four clips, not track 2's", lab.selection().size() == 4 && lab.selection().stream().allMatch(c -> c.track == 0));
+        check("a bar of hits repeats one bar on (2 s at 120 BPM)", Math.abs(lab.repeatOffset(lab.selection()) - 2.0) < 1e-9);
+        List<Clip> orig = lab.selection();
+        lab.repeatSel();
+        List<Clip> rep = lab.selection();
+        boolean same = rep.size() == 4;
+        for (int k = 0; same && k < 4; k++) same = Math.abs(rep.get(k).start - orig.get(k).start - 2) < 1e-9 && rep.get(k).seed == orig.get(k).seed;
+        check("D repeats the group a bar later with the same seeds, and selects the copy", same && lab.clips.size() == 9);
+        lab.copySel(false);
+        lab.paste(4.1);
+        double first = lab.selection().stream().mapToDouble(c -> c.start).min().orElse(-1);
+        check("ctrl+V pastes at the playhead on the grid (4.1 s → 4.125)", Math.abs(first - 4.125) < 1e-9 && lab.clips.size() == 13);
+        Clip lead = lab.selection().get(0);
+        double l0 = lead.start;
+        lab.grabGroup(lead);
+        lab.moveGroup(l0 + 0.5, lead.track + 1);
+        check("dragging one clip of a group moves them all, in time and track", lab.selection().stream().allMatch(c -> c.track == 1) && Math.abs(lead.start - l0 - 0.5) < 1e-9);
+        lab.groupFrom = null;
+        lab.humanize(lab.selection(), 0.03, 0.1);
+        boolean off = lab.selection().stream().anyMatch(c -> Math.abs(c.start / 0.125 - Math.rint(c.start / 0.125)) > 1e-6);
+        lab.quantizeSel();
+        boolean on = lab.selection().stream().allMatch(c -> Math.abs(c.start / 0.125 - Math.rint(c.start / 0.125)) < 1e-9);
+        check("humanize pushes the starts off the grid and ctrl+Q puts them back", off && on);
+        lab.transposeSel(3);
+        check("transposing a group moves every pitch", lab.selection().stream().allMatch(c -> c.p[Sfx.P_PITCH] == 3));
+        lab.sel = lab.selection().get(1);
+        lab.writeParam(lab.sel, Sfx.P_LEVEL, 0.3);
+        lab.selection().get(0).p[Sfx.P_PITCH] = 5;
+        lab.writeParam(lab.sel, Sfx.P_PITCH, 10);   // the lead goes 3 → 10: +7 for everyone
+        check("a slider sets every selected clip; pitch moves them by the same interval", lab.selection().stream().allMatch(c -> c.p[Sfx.P_LEVEL] == 0.3)
+              && lab.selection().get(0).p[Sfx.P_PITCH] == 12 && lab.sel.p[Sfx.P_PITCH] == 10);
+        lab.deleteGroup();
+        check("DEL removes the whole group", lab.clips.size() == 9 && lab.sel == null);
+
+        // ---- the piano roll
+        Clip src = hit(2, 0, 12); src.name = "keys";
+        synchronized (lab.lock) { lab.clips.add(src); }
+        lab.sel = src; lab.makeInstrument("keys", Sfx.TONE, src);
+        Clip other = hit(3, 0, 0); other.name = "drone";
+        synchronized (lab.lock) { lab.clips.add(other); }
+        lab.makeInstrument("drone", Sfx.TONE, other);   // the current instrument now lives on another track
+        lab.sel = null; lab.selTrack = 2;
+        lab.toggleRoll();
+        check("the roll opens track 3 and places what lives there (keys), not the current instrument (drone)", lab.inRoll() && lab.rollTrack == 2 && lab.rollTemplate().name.equals("keys"));
+        lab.rollTop = 20;
+        int y = lab.rowY(15) + 3, x = lab.xOf(1.06);
+        lab.rollPress(press(lab, x, y, false, false), x, y);
+        Clip placed = lab.sel;
+        check("a click on an empty row places a keys note at that pitch, in the grid cell", placed != null && placed != src && placed.name.equals("keys")
+              && placed.p[Sfx.P_PITCH] == 15 && Math.abs(placed.start - 1.0) < 1e-9 && placed.track == 2);
+        lab.rollDrag(press(lab, lab.xOf(1.4), y, false, false), lab.xOf(1.4), y);   // the same press drags its length
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        check("dragging right after placing sets the length on the grid", Math.abs(placed.end() - 1.375) < 1e-9);
+        Rectangle r = lab.rollRect(placed);
+        lab.rollPress(press(lab, r.x + 3, r.y + 3, false, false), r.x + 3, r.y + 3);
+        int ny = r.y + 3 - 2 * SfxLab.ROW_H, nx = r.x + 3 + (int) Math.round(0.5 * lab.pps);
+        lab.rollDrag(press(lab, nx, ny, false, false), nx, ny);
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        check("dragging a note two rows up and half a second on: pitch +2, start +0.5", placed.p[Sfx.P_PITCH] == 17 && Math.abs(placed.start - 1.5) < 1e-9);
+        check("...and it sounded (audition)", lab.audClip != null && lab.audClip.p[Sfx.P_PITCH] == 17);
+        Engine ae = new Engine();
+        double[] al = new double[Sfx.BLOCK], ar = new double[Sfx.BLOCK];
+        double apk = 0;
+        for (int k = 0; k < 40; k++) { ae.renderBlock(List.of(lab.audClip), null, null, null, al, ar, Sfx.BLOCK); for (double v : al) apk = Math.max(apk, Math.abs(v)); }
+        check("the audition clip renders on its own engine from 0 s", apk > 0.01);
+        r = lab.rollRect(placed);
+        lab.rollPress(press(lab, r.x + 3, r.y + 3, true, false), r.x + 3, r.y + 3);
+        check("right-click deletes a note in the roll", !lab.clips.contains(placed));
+        lab.toggleRoll();
+        check("ctrl+P again: back to the tracks", !lab.inRoll());
+
+        // ---- names and the scale survive the file; the runtime still reads the track line
+        lab.trackName[0] = "drums";
+        lab.scaleIdx = 2; lab.scaleTonic = 9;
+        String txt = lab.projectText();
+        check("track names and the scale are written", txt.contains("\ntrack 0 1.000 0 name=drums\n") && txt.contains("\nscale 9 minor\n"));
+        double[] tv = new double[Sfx.TRACKS];
+        SfxFormat.parseProject(Arrays.asList(txt.split("\n")), new boolean[1], tv, new boolean[Sfx.TRACKS]);
+        lab.trackName[0] = null; lab.scaleIdx = 0;
+        lab.loadMusic(Arrays.asList(txt.split("\n")));
+        check("...read back, and the runtime's parser still takes the volume from a named track line", "drums".equals(lab.trackName[0]) && lab.scaleIdx == 2 && tv[0] == 1.0);
+        check("A minor: A is in the scale, A# is not", lab.inScale(0) && !lab.inScale(1) && lab.inScale(3));
+
+        // ---- rendered playback: the cache is the export, valid until something audible changes
+        lab.loadProjectFile(music.resolve("inst_song.sfx"));
+        List<Clip> cs; synchronized (lab.lock) { cs = new ArrayList<>(lab.clips); }
+        double[] tvol = lab.trackVol.clone();
+        float[] mix = lab.renderMix(cs, tvol, lab.mute.clone(), 0);
+        Path wav = Files.createTempFile("mc", ".wav");
+        SfxLab.renderFile(cs, tvol, lab.mute.clone(), wav, false, false, false, false, 0);
+        byte[] wb = Files.readAllBytes(wav);
+        int worst = 0, nS = (wb.length - 44) / 2;
+        for (int k = 0; k < nS && k < mix.length; k++) {
+            int w16 = (short) ((wb[44 + 2 * k] & 0xff) | (wb[45 + 2 * k] << 8));
+            int m16 = (int) Math.max(-32768, Math.min(32767, mix[k] * 32767.0));
+            worst = Math.max(worst, Math.abs(w16 - m16));
+        }
+        Files.deleteIfExists(wav);
+        check("the rendered playback is the export, to within one 16-bit step (" + worst + ")", nS == mix.length && worst <= 1);
+        lab.cache = mix; lab.cacheSeq = lab.editSeq; lab.cacheKey = lab.keyOff;
+        lab.setLoopRegion(0, 1);
+        boolean v1 = lab.cacheValid();
+        lab.sel = cs.get(0); lab.multi.clear();
+        lab.transposeSel(1);
+        check("a loop region keeps the render; an edit drops it", v1 && !lab.cacheValid());
     }
 
     public static void main(String[] a) throws Exception {
@@ -230,6 +361,7 @@ public class MusicCheck {
         check("an instrument from the bank joins the project as the current one", lab.insts.containsKey("snare") && "snare".equals(lab.curInst));
         Files.deleteIfExists(SfxLab.INST_BANK);
 
+        arrangement(lab, music);
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

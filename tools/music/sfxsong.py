@@ -189,8 +189,9 @@ class Song:
         out.write(f"# '{self.title}' - {self.comment}\n")
         out.write(f"loop {self.loop}\nroot {self.root:.4f}\n")
         out.write(f"tempo {_fmt(float(self.bpm))} {self.meter}\n")
-        for i, (vol, mute) in enumerate(self.tracks):
-            out.write(f"track {i} {vol:.3f} {mute}\n")
+        for i, tr in enumerate(self.tracks):   # (volume, mute) or (volume, mute, name): the lab shows the name
+            vol, mute, name = (tuple(tr) + (None,))[:3]
+            out.write(f"track {i} {vol:.3f} {mute}" + (f" name={name.replace(' ', '_')}" if name else "") + "\n")
         for name, (typ, kw) in self.insts.items():
             params = "".join(f" {k}={_fmt(v)}" for k, v in kw.items())
             out.write(f"inst {name} {TYPES[typ]}{params}\n")

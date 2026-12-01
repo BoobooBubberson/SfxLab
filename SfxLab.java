@@ -233,6 +233,22 @@ import static sfxlab.runtime.BenchMixer.*;
  *          instrument in that grid cell, its typical length; ctrl+up / ctrl+down transpose a semitone (shift: an
  *          octave). Notes show their note name and a pitch tick.
  *   The panel warns when a clip's attack + release outlast it (it never reaches its level).
+ *   SELECTING  a drag on empty track space draws a box (shift adds to the selection), shift-click adds or removes
+ *          one clip, ctrl+A takes everything, ESC lets go. Dragging any selected clip moves the group (time and
+ *          track); arrows, DEL, ctrl+↑↓ and sliders act on all of it (a slider sets every selected clip of the panel's
+ *          type; pitch moves them all by the same interval). D on a group repeats it after itself, whole bars on with a
+ *          tempo; ctrl+C / ctrl+X / ctrl+V copy, cut and paste at the playhead (exact copies, seeds included);
+ *          ctrl+Q quantizes the starts to the grid. Right-click a clip: copy / paste / repeat / quantize / humanize /
+ *          transpose / scale level / rename / instruments / piano roll; right-click empty space: paste here.
+ *   PIANO ROLL  ctrl+P (or a menu) shows one track as pitch rows; see the roll's section in the code. Click a row:
+ *          a note of the track's instrument; drag it to move (time and pitch) or by its edge to resize; right-click
+ *          deletes; up / down transpose; wheel scrolls the pitches. The bar above it picks a key to shade
+ *          (`scale` line) and switches the audition. ctrl+P or ESC goes back.
+ *   AUDITION  a note sounds on its own when placed, transposed or grabbed in the roll; clicking the roll's keyboard
+ *          plays its instrument at that pitch.
+ *   RENDERED PLAYBACK  shift+SPACE renders the whole mix in the background (the exporter's loop) and plays it, so
+ *          a heavy piece doesn't stutter; SPACE keeps playing the render until something audible is edited.
+ *   TRACKS  right-click a track number: name it (`name=` on the track line), open it as a roll, select its clips.
  *
  * MARKERS: K drops a named marker at the playhead (shift+K removes the
  * nearest; right-click one in the ruler to delete). Clip drags snap to
@@ -286,6 +302,8 @@ import static sfxlab.runtime.BenchMixer.*;
  *   G           toggle snap-to-grid; with a tempo, cycle the grid (shift+G back). shift-drag inverts snap while held
  *   ctrl+T      tempo and meter            ctrl+M metronome         ctrl+L clear the loop region
  *   ctrl+I      instruments menu           shift+I note / instrument edits     ctrl+up/down transpose (shift: octave)
+ *   ctrl+A / ESC  select all / none        ctrl+C ctrl+X ctrl+V  copy, cut, paste      ctrl+Q quantize
+ *   ctrl+P      piano roll                 shift+SPACE  render, then play the render
  *   , / .       browse combos.txt entries   I  insert combo as clips
  *   ctrl+wheel  zoom            wheel scroll
  *
@@ -1234,7 +1252,7 @@ public class SfxLab extends JPanel {
     volatile String msg = ""; volatile long msgAt = 0;
     final ArrayList<double[]> combos = new ArrayList<>();
     int comboIdx = -1;
-    static final int DR_NONE = 0, DR_MOVE = 1, DR_SIZE = 2, DR_SEEK = 3, DR_SLIDER = 4, DR_TVOL = 5, DR_VIDEO = 6, DR_TRIM = 7, DR_LEVEL = 8, DR_LOOP = 9;
+    static final int DR_NONE = 0, DR_MOVE = 1, DR_SIZE = 2, DR_SEEK = 3, DR_SLIDER = 4, DR_TVOL = 5, DR_VIDEO = 6, DR_TRIM = 7, DR_LEVEL = 8, DR_LOOP = 9, DR_BOX = 10;
     int dragMode = DR_NONE, dragParam = -1, dragTrack = -1;
     double grabOff = 0;
     boolean dirty = false;
@@ -1249,7 +1267,7 @@ public class SfxLab extends JPanel {
     // ---- undo/redo: whole-project snapshots. Continuous gestures (drags,
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
-                        LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; }
+                        LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1265,6 +1283,7 @@ public class SfxLab extends JPanel {
         s.insts = new LinkedHashMap<>();
         for (var e : insts.entrySet()) s.insts.put(e.getKey(), copyClip(e.getValue()));
         s.bpm = bpm; s.mnum = meterNum; s.mden = meterDen; s.loopA = loopA; s.loopB = loopB;
+        s.tnames = trackName.clone();
         return s;
     }
     void pushUndo(String tag) {
@@ -1304,7 +1323,8 @@ public class SfxLab extends JPanel {
         insts.clear();
         for (var e : s.insts.entrySet()) insts.put(e.getKey(), copyClip(e.getValue()));
         bpm = s.bpm; meterNum = s.mnum; meterDen = s.mden; loopA = s.loopA; loopB = s.loopB;
-        sel = null; solo = null;
+        System.arraycopy(s.tnames, 0, trackName, 0, TRACKS);
+        sel = null; solo = null; multi.clear();
         markEdit();
     }
     void doUndo() {
@@ -1328,6 +1348,11 @@ public class SfxLab extends JPanel {
     int scopePos = 0;
 
     void toast(String s) { msg = s; msgAt = System.currentTimeMillis(); }
+    /** An edit that changes nothing anyone hears (the loop region, the roll's scale): saved, but a rendered mix stays valid. */
+    void markQuietEdit() {
+        if (benchOn) benchDirty = true; else dirty = true;
+        lastEditAt = System.currentTimeMillis();
+    }
     void markEdit() {
         if (benchOn) benchDirty = true;
         else dirty = true;
@@ -1341,7 +1366,8 @@ public class SfxLab extends JPanel {
         sb.append(String.format(Locale.ROOT, "root %.4f%n", rootHz));
         sb.append(musicLines());
         for (int i = 0; i < TRACKS; i++)
-            sb.append(String.format(Locale.ROOT, "track %d %.3f %d%n", i, trackVol[i], mute[i] ? 1 : 0));
+            sb.append(String.format(Locale.ROOT, "track %d %.3f %d%s%n", i, trackVol[i], mute[i] ? 1 : 0,
+                    trackName[i] != null ? " name=" + trackName[i] : ""));   // the runtime reads the first three fields only
         for (Marker m : markers) sb.append(String.format(Locale.ROOT, "marker %.4f %s%n", m.t, m.name));
         VideoRef v = video;
         if (v != null) sb.append(String.format(Locale.ROOT, "video %.4f %s%n", v.start, v.path));
@@ -1434,9 +1460,13 @@ public class SfxLab extends JPanel {
 
     /** The project's tempo and loop region lines (absent from projects that have neither, which save as before). */
     void loadMusic(List<String> lines) {
-        bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0;
+        bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0; scaleIdx = 0; scaleTonic = 9;
+        Arrays.fill(trackName, null);
         for (String line : lines) {
             String[] t = line.trim().split("\\s+");
+            if (t.length >= 5 && t[0].equals("track"))
+                for (int j = 4; j < t.length; j++)
+                    if (t[j].startsWith("name=")) try { int ti = Integer.parseInt(t[1]); if (ti >= 0 && ti < TRACKS) trackName[ti] = t[j].substring(5); } catch (NumberFormatException ignored) {}
             if (t.length >= 2 && t[0].equals("tempo")) {
                 try {
                     bpm = Math.max(0, Double.parseDouble(t[1]));
@@ -1445,6 +1475,8 @@ public class SfxLab extends JPanel {
                         meterNum = Math.max(1, Integer.parseInt(m[0])); meterDen = Math.max(1, Integer.parseInt(m[1]));
                     }
                 } catch (NumberFormatException ignored) {}
+            } else if (t.length >= 3 && t[0].equals("scale")) {
+                try { scaleTonic = Math.floorMod(Integer.parseInt(t[1]), 12); scaleIdx = Math.max(0, Arrays.asList(SCALE_NAMES).indexOf(t[2])); } catch (NumberFormatException ignored) {}
             } else if (t.length >= 3 && t[0].equals("loopr")) {
                 try { loopA = Double.parseDouble(t[1]); loopB = Double.parseDouble(t[2]); } catch (NumberFormatException ignored) {}
             }
@@ -1454,6 +1486,7 @@ public class SfxLab extends JPanel {
         StringBuilder sb = new StringBuilder();
         if (hasTempo()) sb.append(String.format(Locale.ROOT, "tempo %s %d/%d%n", fmtNum(Math.round(bpm * 1000) / 1000.0), meterNum, meterDen));
         if (loopRegion()) sb.append(String.format(Locale.ROOT, "loopr %.4f %.4f%n", loopA, loopB));
+        if (scaleIdx != 0) sb.append("scale ").append(scaleTonic).append(' ').append(SCALE_NAMES[scaleIdx]).append('\n');
         return sb.toString();
     }
 
@@ -1509,7 +1542,7 @@ public class SfxLab extends JPanel {
             toast(hasTempo() ? "loop " + barBeat(loopA) + " – " + barBeat(loopB) + " (" + beatsLen(loopB - loopA) + ") · L toggles · ctrl+L clears"
                              : String.format(Locale.ROOT, "loop %.2fs – %.2fs · L toggles · ctrl+L clears", loopA, loopB));
         }
-        markEdit();
+        markQuietEdit();
     }
     /** The step a loop edge snaps to: the grid when it is on, else the beat (50 ms without a tempo). */
     double loopSnap(double t) {
@@ -1667,12 +1700,22 @@ public class SfxLab extends JPanel {
      *  takes the value, and so does every note that was following it on that param (the followers are found once per
      *  run of edits to one param, so a drag sweeping a discrete param across another note's override can't capture
      *  it); the selected note takes it too. Pitch always stays the note's. */
-    long editSeq = 0, followSeq = -1;
+    volatile long editSeq = 0;
+    long followSeq = -1;
     String followKey = null;
     final ArrayList<Clip> followers = new ArrayList<>();
     void writeParam(Clip c, int i, double val) {
         Clip in = instOf(c);
-        if (in == null || !editInst || i == P_PITCH) { c.p[i] = val; markEdit(); return; }
+        if (in == null || !editInst || i == P_PITCH) {
+            // every selected clip of this type takes it; pitch moves them all by the same interval, keeping a chord a chord
+            double d = val - c.p[i];
+            for (Clip x : selection())
+                if (x != c && x.type == c.type) {
+                    PSpec ps = spec(x.type, i);
+                    x.p[i] = i == P_PITCH ? Math.max(ps.min(), Math.min(ps.max(), x.p[i] + d)) : val;
+                }
+            c.p[i] = val; markEdit(); return;
+        }
         String fk = in.name + "/" + in.type + "/" + i;
         if (!fk.equals(followKey) || followSeq != editSeq) {
             followers.clear();
@@ -1743,6 +1786,7 @@ public class SfxLab extends JPanel {
         LinkedHashMap<String, HashMap<Integer, Integer>> groups = new LinkedHashMap<>();
         synchronized (lock) { for (Clip c : clips) groups.computeIfAbsent(c.name, k -> new HashMap<>()).merge(c.type, 1, Integer::sum); }
         pushUndo("");
+        String keepCur = curInst;
         int made = 0, notes = 0, inh = 0, own = 0;
         for (var e : groups.entrySet()) {
             if (insts.containsKey(e.getKey())) continue;
@@ -1752,6 +1796,7 @@ public class SfxLab extends JPanel {
             made++; notes += top.getValue();
             int[] st = inheritStats(t); inh += st[0]; own += st[1];
         }
+        curInst = keepCur != null ? keepCur : instOf(sel) != null ? sel.name : curInst;
         markEdit();
         toast(made == 0 ? "no clip name has two clips that aren't an instrument already"
                 : String.format(Locale.ROOT, "%d instruments over %d notes: %d values now shared, %d stay per note", made, notes, inh, own));
@@ -1815,22 +1860,25 @@ public class SfxLab extends JPanel {
         Double lp = lastPitch.get(in.name);
         if (lp != null) c.p[P_PITCH] = lp;
         synchronized (lock) { clips.add(c); }
-        sel = c; selTrack = track;
+        sel = c; selTrack = track; multi.clear();
         markEdit();
+        audition(c);
         toast(String.format(Locale.ROOT, "%s %s at %s · ctrl+↑↓ transposes (shift: octave)", in.name, noteLabel(c),
                 hasTempo() ? barBeat(t) : String.format(Locale.ROOT, "%.2fs", t)));
     }
     /** ctrl+up / ctrl+down: the selected clip a semitone (shift: an octave) up or down. */
     void transposeSel(double st) {
         if (sel == null) { toast("select a clip first"); return; }
-        PSpec s = spec(sel.type, P_PITCH);
-        double v = Math.max(s.min(), Math.min(s.max(), sel.p[P_PITCH] + st));
-        if (v == sel.p[P_PITCH]) return;
+        List<Clip> g = selection();
         pushUndo("transpose");
-        sel.p[P_PITCH] = v;
-        if (instOf(sel) != null) lastPitch.put(sel.name, v);
+        for (Clip c : g) {
+            PSpec s = spec(c.type, P_PITCH);
+            c.p[P_PITCH] = Math.max(s.min(), Math.min(s.max(), c.p[P_PITCH] + st));
+        }
+        if (instOf(sel) != null) lastPitch.put(sel.name, sel.p[P_PITCH]);
         markEdit();
-        toast(sel.name + " " + noteLabel(sel));
+        if (g.size() == 1) audition(sel);
+        toast(g.size() > 1 ? String.format(Locale.ROOT, "%d clips %+.0f st", g.size(), st) : sel.name + " " + noteLabel(sel));
     }
     /** The note a clip plays: a name for synths, the shift for recordings (whose pitch is relative). */
     String noteLabel(Clip c) {
@@ -1931,8 +1979,548 @@ public class SfxLab extends JPanel {
         JCheckBoxMenuItem tg = new JCheckBoxMenuItem("slider edits on a note go to its instrument (shift+I)", editInst);
         tg.addActionListener(ev -> toggleEditTarget());
         m.add(tg);
+        JCheckBoxMenuItem au = new JCheckBoxMenuItem("hear notes as they are placed and transposed", auditionOn);
+        au.addActionListener(ev -> auditionOn = !auditionOn);
+        m.add(au);
         m.show(at, x, y);
     }
+    // ---- rendered playback: a heavy piece (hundreds of clips, choirs) can stutter live. shift+SPACE renders the whole
+    // mix in the background with the exporter's own loop, then plays it; SPACE keeps playing the render until anything
+    // is edited (editSeq moves on every edit, a mute or a fader included) or the key changes, then it is live again.
+    volatile float[] cache = null;
+    volatile long cacheSeq = -1;
+    volatile double cacheKey = 0, cacheProg = -1;
+    volatile boolean cacheCancel = false;
+    boolean cacheValid() { float[] c = cache; return c != null && cacheSeq == editSeq && cacheKey == keyOff; }
+    /** The mix as the exporter renders it, interleaved stereo floats from 0 s; null when cancelled. */
+    float[] renderMix(List<Clip> cs, double[] tvol, boolean[] mu, double key) {
+        double end = timelineEnd(cs) + 1.5;
+        int total = (int) (end * SR);
+        float[] mix = new float[total * 2];
+        Engine e = new Engine();
+        e.key = key;
+        for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
+        double[] bl = new double[BLOCK], br = new double[BLOCK];
+        for (int i = 0; i < total; i += BLOCK) {
+            if (cacheCancel) return null;
+            if ((i & 1023) == 0) e.voices.keySet().removeIf(c -> e.t < c.start || e.t >= c.end());
+            int n = Math.min(BLOCK, total - i);
+            e.renderBlock(cs, null, mu, tvol, bl, br, n);
+            for (int k = 0; k < n; k++) { mix[(i + k) * 2] = (float) bl[k]; mix[(i + k) * 2 + 1] = (float) br[k]; }
+            cacheProg = i / (double) total;
+        }
+        return mix;
+    }
+    void renderThenPlay() {
+        if (benchOn) return;
+        if (cacheProg >= 0) { cacheCancel = true; return; }
+        if (cacheValid()) { togglePlay(); return; }
+        List<Clip> cs = new ArrayList<>();
+        synchronized (lock) { for (Clip c : clips) cs.add(copyClip(c)); }
+        double[] tv = trackVol.clone(); boolean[] mu = mute.clone();
+        double key = keyOff; long seq = editSeq;
+        playing = false; cacheCancel = false; cacheProg = 0;
+        Thread th = new Thread(() -> {
+            float[] buf = null;
+            try { buf = renderMix(cs, tv, mu, key); }
+            catch (Exception ex) { System.err.println("render failed: " + ex); }
+            finally { cacheProg = -1; }
+            final float[] fb = buf;
+            SwingUtilities.invokeLater(() -> {
+                if (fb == null) { toast(cacheCancel ? "render cancelled" : "render failed"); return; }
+                if (editSeq != seq) { toast("edited while it rendered — shift+SPACE renders again"); return; }
+                cache = fb; cacheSeq = seq; cacheKey = key;
+                toast("rendered: SPACE plays the render until you edit (then it plays live again)");
+                if (!playing) togglePlay();
+            });
+        }, "render-playback");
+        th.setDaemon(true); th.setPriority(Thread.NORM_PRIORITY - 1);
+        th.start();
+        toast("rendering the mix for smooth playback… shift+SPACE cancels");
+    }
+
+    // ---- audition: hear a note as it is placed, transposed or clicked in the piano roll, without the transport
+    volatile Clip audClip = null;
+    volatile long audGen = 0;
+    boolean auditionOn = true;
+    void audition(Clip c) {
+        if (!auditionOn || c == null || benchOn) return;
+        Clip a = twin(c);
+        a.start = 0; a.dur = Math.min(c.dur, 2.5); a.track = 0;
+        audClip = a; audGen++;
+    }
+
+    // ---- arrangement: selections of many clips
+    /** The selection: `sel` is the clip the panel shows; `multi` holds the rest of a group and counts only while it
+     *  contains `sel`, so code that simply sets `sel` (everything written before groups existed) can never leave a
+     *  stale group behind. shift-click adds or removes a clip, a drag on empty track space draws a box (shift adds to
+     *  the selection), ctrl+A takes everything, ESC lets go. */
+    final LinkedHashSet<Clip> multi = new LinkedHashSet<>();
+    int boxX0 = -1, boxY0, boxX1, boxY1;
+    boolean boxAdd;
+    HashMap<Clip, double[]> groupFrom = null;   // a group drag: each clip's start and track when it began
+    Clip groupLead;
+    final ArrayList<Clip> clipboard = new ArrayList<>();
+
+    List<Clip> selection() {
+        if (sel == null) return List.of();
+        if (benchOn || multi.size() < 2 || !multi.contains(sel)) return List.of(sel);
+        synchronized (lock) { return clips.stream().filter(multi::contains).toList(); }   // in the timeline's own order
+    }
+    void adoptSel() { if (multi.isEmpty() || !multi.contains(sel)) { multi.clear(); if (sel != null) multi.add(sel); } }
+    void toggleInSelection(Clip c) {
+        adoptSel();
+        if (multi.remove(c)) sel = multi.isEmpty() ? null : multi.iterator().next();
+        else { multi.add(c); sel = c; }
+        if (sel != null) selTrack = sel.track;
+        toast(selection().size() + " selected");
+    }
+    void selectAll() {
+        synchronized (lock) { multi.clear(); multi.addAll(clips); sel = clips.isEmpty() ? null : clips.get(0); }
+        toast(selection().size() + " clips selected");
+    }
+    void clearSelection() { sel = null; multi.clear(); }
+    /** Releasing a selection box: every clip it touches on the tracks it covers. */
+    void selectBox() {
+        int xa = Math.min(boxX0, boxX1), xb = Math.max(boxX0, boxX1), ya = Math.min(boxY0, boxY1), yb = Math.max(boxY0, boxY1);
+        double t0 = tOfRaw(xa), t1 = tOfRaw(xb);
+        int tr0 = Math.max(0, (ya - tracksY()) / trackH()), tr1 = Math.min(TRACKS - 1, (yb - tracksY()) / trackH());
+        if (boxAdd) adoptSel(); else multi.clear();
+        Clip first = null;
+        synchronized (lock) {
+            for (Clip c : clips)
+                if (c.track >= tr0 && c.track <= tr1 && c.start < t1 && c.end() > t0) { multi.add(c); if (first == null) first = c; }
+        }
+        if (sel == null || !multi.contains(sel)) sel = first;
+        if (sel != null) selTrack = sel.track;
+        toast(sel == null ? "nothing in the box" : selection().size() + " selected · drag moves them all · D repeats · ctrl+C copies · right-click for more");
+    }
+    void grabGroup(Clip lead) {
+        List<Clip> g = selection();
+        if (g.size() < 2) { groupFrom = null; return; }
+        groupFrom = new HashMap<>();
+        for (Clip c : g) groupFrom.put(c, new double[]{c.start, c.track});
+        groupLead = lead;
+    }
+    void moveGroup(double leadStart, int leadTrack) {
+        double[] l = groupFrom.get(groupLead);
+        if (l == null) return;
+        double dt = leadStart - l[0];
+        int dtr = leadTrack - (int) l[1], lo = TRACKS, hi = -1;
+        for (double[] f : groupFrom.values()) { lo = Math.min(lo, (int) f[1]); hi = Math.max(hi, (int) f[1]); }
+        dtr = Math.max(-lo, Math.min(TRACKS - 1 - hi, dtr));   // the group keeps its shape at the edges
+        for (var e : groupFrom.entrySet()) { e.getKey().start = e.getValue()[0] + dt; e.getKey().track = (int) e.getValue()[1] + dtr; }
+    }
+    /** How far a repeat (D on a group) moves: whole bars covering the starts plus a grid cell, so one bar of a
+     *  pattern lands on the next bar whatever its notes ring into. Without a tempo: right after the group's end. */
+    double repeatOffset(List<Clip> g) {
+        double a = Double.MAX_VALUE, b = -Double.MAX_VALUE, e = -Double.MAX_VALUE;
+        for (Clip c : g) { a = Math.min(a, c.start); b = Math.max(b, c.start); e = Math.max(e, c.end()); }
+        if (!hasTempo()) return e - a;
+        double cell = gridIdx != 0 ? gridS(gridIdx) : beatS() / 4;
+        return Math.max(1, Math.ceil((b - a + cell - 1e-9) / barS())) * barS();
+    }
+    static Clip twin(Clip c) {   // an exact copy: same seed, so a repeated bar sounds the same
+        Clip n = new Clip(c.name, c.type, c.track, c.start, c.dur, c.seed);
+        System.arraycopy(c.p, 0, n.p, 0, c.p.length);
+        n.file = c.file; n.keyed = c.keyed;
+        return n;
+    }
+    List<Clip> addCopies(List<Clip> src, double dt) {
+        ArrayList<Clip> out = new ArrayList<>();
+        for (Clip c : src) { Clip n = twin(c); n.start += dt; out.add(n); }
+        synchronized (lock) { clips.addAll(out); }
+        multi.clear(); multi.addAll(out);
+        sel = out.isEmpty() ? null : out.get(0);
+        return out;
+    }
+    void repeatSel() {
+        List<Clip> g = selection();
+        if (g.size() < 2) { dupSel(); return; }
+        pushUndo("");
+        double off = repeatOffset(g);
+        addCopies(g, off);
+        markEdit();
+        toast(g.size() + " clips repeated " + (hasTempo() ? beatsLen(off) : String.format(Locale.ROOT, "%.2fs", off)) + " later — D again for the next");
+    }
+    void deleteGroup() {
+        List<Clip> g = selection();
+        if (g.size() < 2) { deleteSel(); return; }
+        pushUndo("");
+        synchronized (lock) { clips.removeAll(new HashSet<>(g)); }
+        clearSelection();
+        markEdit();
+        toast(g.size() + " clips deleted");
+    }
+    void copySel(boolean cut) {
+        List<Clip> g = selection();
+        if (g.isEmpty()) { toast("nothing selected"); return; }
+        clipboard.clear();
+        for (Clip c : g) clipboard.add(twin(c));
+        if (cut) { pushUndo(""); synchronized (lock) { clips.removeAll(new HashSet<>(g)); } clearSelection(); markEdit(); }
+        toast((cut ? "cut " : "copied ") + g.size() + " clip" + (g.size() == 1 ? "" : "s") + " — ctrl+V pastes at the playhead");
+    }
+    /** Pastes the clipboard so its first clip lands on t (on the grid), each clip on its own track. */
+    void paste(double t) {
+        if (clipboard.isEmpty()) { toast("the clipboard is empty — ctrl+C copies the selection"); return; }
+        double a = clipboard.stream().mapToDouble(c -> c.start).min().orElse(0);
+        double g = hasTempo() ? (snapOn && gridIdx != 0 ? gridS(gridIdx) : beatS() / 4) : snapOn ? 0.05 : 0;
+        if (g > 0) t = Math.round(t / g) * g;
+        pushUndo("");
+        List<Clip> out = addCopies(clipboard, t - a);
+        markEdit();
+        toast("pasted " + out.size() + " at " + (hasTempo() ? barBeat(t) : String.format(Locale.ROOT, "%.2fs", t)));
+    }
+    /** ctrl+Q: every selected clip's start onto the nearest grid line. */
+    void quantizeSel() {
+        List<Clip> g = selection();
+        if (g.isEmpty()) { toast("select clips to quantize"); return; }
+        double step = hasTempo() ? (gridIdx != 0 ? gridS(gridIdx) : beatS() / 4) : 0.05;
+        pushUndo("");
+        int moved = 0;
+        for (Clip c : g) { double q = Math.round(c.start / step) * step; if (Math.abs(q - c.start) > 1e-9) { c.start = q; moved++; } }
+        markEdit();
+        toast(moved + " of " + g.size() + " moved onto the " + (hasTempo() ? gridName(gridIdx == 0 ? 5 : gridIdx) : "50 ms") + " grid");
+    }
+    void humanizeSel() {
+        List<Clip> g = selection();
+        if (g.isEmpty()) { toast("select clips to humanize"); return; }
+        JTextField tf = new JTextField("8", 6), lf = new JTextField("6", 6);
+        JPanel p = new JPanel(new GridLayout(0, 1, 2, 2));
+        p.add(new JLabel("timing: up to ± this many ms")); p.add(tf);
+        p.add(new JLabel("level: up to ± this many %")); p.add(lf);
+        if (JOptionPane.showConfirmDialog(this, p, "Humanize " + g.size() + " clips", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+        try { humanize(g, Double.parseDouble(tf.getText().trim()) / 1000, Double.parseDouble(lf.getText().trim()) / 100); }
+        catch (NumberFormatException ex) { toast("couldn't read those numbers"); }
+    }
+    void humanize(List<Clip> g, double dtMax, double dlMax) {
+        pushUndo("");
+        for (Clip c : g) {
+            c.start += (uiRng.nextDouble() * 2 - 1) * dtMax;
+            c.p[P_LEVEL] = Math.max(0, Math.min(1, c.p[P_LEVEL] * (1 + (uiRng.nextDouble() * 2 - 1) * dlMax)));
+        }
+        markEdit();
+        toast("humanized " + g.size() + " clips");
+    }
+    void numberDialog(String title, String prompt, String def, java.util.function.DoubleConsumer then) {
+        String in = (String) JOptionPane.showInputDialog(this, prompt, title, JOptionPane.PLAIN_MESSAGE, null, null, def);
+        if (in == null) return;
+        try { then.accept(Double.parseDouble(in.trim())); } catch (NumberFormatException ex) { toast("couldn't read \"" + in + "\""); }
+    }
+    void scaleLevels(List<Clip> g, double pct) {
+        pushUndo("");
+        for (Clip c : g) c.p[P_LEVEL] = Math.max(0, Math.min(1, c.p[P_LEVEL] * pct / 100));
+        markEdit();
+        toast(g.size() + " clips at " + fmtNum(pct) + " % level");
+    }
+    /** Right-click on a clip (or on empty track space: clip == null). */
+    void clipMenu(Clip clip, int x, int y) {
+        JPopupMenu m = new JPopupMenu();
+        double at = tOf(x);
+        if (clip == null) {
+            m.add(item("paste here  (ctrl+V pastes at the playhead)", () -> paste(at)));
+            m.add(item("select all  (ctrl+A)", this::selectAll));
+            int trk = Math.max(0, Math.min(TRACKS - 1, (y - tracksY()) / trackH()));
+            if (curInst != null) m.add(item("place a " + curInst + " note here  (double-click)", () -> placeNote(trk, at)));
+            m.add(item("open track " + (trk + 1) + " as a piano roll  (ctrl+P)", () -> { sel = null; selTrack = trk; toggleRoll(); }));
+            m.show(this, x, y);
+            return;
+        }
+        List<Clip> g = selection();
+        String n = g.size() > 1 ? g.size() + " clips" : clip.name;
+        m.add(item("play  (P)", this::previewSel));
+        m.add(item("copy " + n + "  (ctrl+C)", () -> copySel(false)));
+        m.add(item("cut  (ctrl+X)", () -> copySel(true)));
+        m.add(item("paste at the playhead  (ctrl+V)", () -> paste(playPos)));
+        m.add(item(g.size() > 1 ? "repeat after itself  (D)" : "duplicate  (D)", this::repeatSel));
+        m.add(item("delete  (DEL)", this::deleteGroup));
+        m.addSeparator();
+        m.add(item("quantize to the grid  (ctrl+Q)", this::quantizeSel));
+        m.add(item("humanize…", this::humanizeSel));
+        m.add(item("transpose…", () -> numberDialog("Transpose", "Semitones (negative is down):", "12", v -> transposeSel(v))));
+        m.add(item("scale level…", () -> numberDialog("Scale level", "Percent of each clip's level (50 halves it):", "80", v -> scaleLevels(selection(), v))));
+        m.addSeparator();
+        m.add(item("rename…", this::renameSel));
+        m.add(item("new instrument from this clip…", this::newInstrumentFromSel));
+        m.add(item("instruments menu  (ctrl+I)", () -> showInstrumentMenu(this, x, y)));
+        m.add(item("open track " + (clip.track + 1) + " as a piano roll  (ctrl+P)", () -> { sel = clip; toggleRoll(); }));
+        m.show(this, x, y);
+    }
+
+    // ---- tracks: names (`name=` on the track line, which the runtime's parser never reads) and the header menu
+    final String[] trackName = new String[TRACKS];
+    void trackMenu(int tr, int x, int y) {
+        JPopupMenu m = new JPopupMenu();
+        m.add(item("name track " + (tr + 1) + "…", () -> {
+            String nm = (String) JOptionPane.showInputDialog(this, "Track " + (tr + 1) + " name (empty clears):", "Track name",
+                    JOptionPane.PLAIN_MESSAGE, null, null, trackName[tr] != null ? trackName[tr] : "");
+            if (nm == null) return;
+            nm = nm.trim().replaceAll("\\s+", "_");
+            pushUndo("");
+            trackName[tr] = nm.isEmpty() ? null : nm;
+            markQuietEdit();
+        }));
+        m.add(item("open as a piano roll  (ctrl+P)", () -> { sel = null; selTrack = tr; toggleRoll(); }));
+        m.add(item("select every clip on it", () -> {
+            multi.clear(); sel = null;
+            synchronized (lock) { for (Clip c : clips) if (c.track == tr) { multi.add(c); if (sel == null) sel = c; } }
+            toast(selection().size() + " selected");
+        }));
+        m.add(item(mute[tr] ? "unmute" : "mute", () -> { pushUndo(""); mute[tr] = !mute[tr]; markEdit(); }));
+        m.show(this, x, y);
+    }
+
+    // ---- the piano roll
+    /** ctrl+P opens one track as a piano roll in place of the tracks: pitch runs up (rows a semitone apart, keys and
+     *  note names in the gutter, the chosen key's scale shaded), time runs across on the timeline's own ruler, grid,
+     *  zoom and loop. Click on an empty row: a note of the roll's instrument there (drag right to set its length);
+     *  drag a note to move it in time and pitch, its right edge to resize; right-click a note deletes it; shift-click
+     *  and shift-drag select; up / down transpose (shift: an octave); wheel scrolls the pitches, shift+wheel the time.
+     *  Notes sound as they are placed or grabbed (audition). Recording-based notes sit where their analysis hears them.
+     *  The scale is the project's `scale <tonic 0-11> <name>` line, chosen from the bar above the roll. */
+    int rollTrack = -1;
+    double rollTop = 30;                  // the pitch of the top row (semitones from A2)
+    static final int ROW_H = 9;
+    static final String[] SCALE_NAMES = {"off", "major", "minor", "dorian", "phrygian", "harmonic_minor", "penta_major", "penta_minor", "blues"};
+    static final int[][] SCALES = {{}, {0, 2, 4, 5, 7, 9, 11}, {0, 2, 3, 5, 7, 8, 10}, {0, 2, 3, 5, 7, 9, 10}, {0, 1, 3, 5, 7, 8, 10},
+            {0, 2, 3, 5, 7, 8, 11}, {0, 2, 4, 7, 9}, {0, 3, 5, 7, 10}, {0, 3, 5, 6, 7, 10}};
+    int scaleIdx = 0, scaleTonic = 9;     // 9 = A (pitch classes from C)
+    HashMap<Clip, double[]> rollFrom = null;   // a roll drag: each grabbed note's start and pitch at the press
+    int rollGrabY;
+    Clip rollLead;
+    static final int DR_RMOVE = 21, DR_RSIZE = 22, DR_RBOX = 23;
+
+    boolean inRoll() { return rollTrack >= 0 && !benchOn; }
+    /** Where a clip's pitch param 0 sounds, in semitones from A2: 0 for synths; for a recording, from its analysis. */
+    double pitchOffset(Clip c) {
+        if (!(c.type == SAMPLE || c.type == CHOIR || c.type == PARTIALS) || c.file == null) return 0;
+        double hz = clipHz(c);   // starts the (cached) analysis the first time
+        return hz > 0 ? 12 * Math.log(hz / 110) / Math.log(2) - c.p[P_PITCH] : 0;
+    }
+    double rollPitch(Clip c) { return c.p[P_PITCH] + pitchOffset(c); }
+    int rowY(double pitch) { return tracksY() + (int) Math.round((rollTop - pitch) * ROW_H); }
+    double pitchAt(int y) { return rollTop - Math.floor((y - tracksY()) / (double) ROW_H); }
+    int rollH() { return TRACKS * trackH(); }
+    static String midiName(double pitch) {   // semitones from A2 (MIDI 45)
+        int m = (int) Math.round(pitch) + 45;
+        return NOTE_NAMES[Math.floorMod(m, 12)] + (Math.floorDiv(m, 12) - 1);
+    }
+    boolean inScale(double pitch) {
+        if (scaleIdx == 0) return true;
+        int pc = Math.floorMod((int) Math.round(pitch) + 9 - scaleTonic, 12);   // A2 is pitch class 9
+        for (int k : SCALES[scaleIdx]) if (k == pc) return true;
+        return false;
+    }
+    List<Clip> rollNotes() {
+        ArrayList<Clip> out = new ArrayList<>();
+        synchronized (lock) { for (Clip c : clips) if (c.track == rollTrack) out.add(c); }
+        return out;
+    }
+    /** What a click on an empty row places: the current instrument, else the instrument (or the selected clip) on this track. */
+    Clip rollTemplate() {
+        Clip si = sel != null && sel.track == rollTrack ? instOf(sel) : null;
+        if (si != null) return si;                                   // the note in hand
+        HashMap<Clip, Integer> on = new HashMap<>();
+        for (Clip c : rollNotes()) { Clip in = instOf(c); if (in != null) on.merge(in, 1, Integer::sum); }
+        Clip cur = curInst != null ? insts.get(curInst) : null;
+        if (cur != null && (on.isEmpty() || on.containsKey(cur))) return cur;   // the current instrument, if it lives here
+        if (!on.isEmpty()) return Collections.max(on.entrySet(), Map.Entry.comparingByValue()).getKey();   // the track's own
+        if (cur != null) return cur;
+        return sel != null && sel.track == rollTrack ? sel : null;
+    }
+    void toggleRoll() {
+        if (benchOn) { toast("the piano roll is a timeline view — H switches back"); return; }
+        if (inRoll()) { rollTrack = -1; toast("timeline"); return; }
+        rollTrack = sel != null ? sel.track : selTrack;
+        List<Clip> ns = rollNotes();
+        if (!ns.isEmpty()) {   // centre the notes
+            double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+            for (Clip c : ns) { double p = rollPitch(c); lo = Math.min(lo, p); hi = Math.max(hi, p); }
+            rollTop = Math.ceil((lo + hi) / 2 + rollH() / (2.0 * ROW_H));
+        } else { Clip t = rollTemplate(); rollTop = Math.ceil((t != null ? t.p[P_PITCH] + pitchOffset(t) : 12) + rollH() / (2.0 * ROW_H)); }
+        Clip t = rollTemplate();
+        toast("piano roll: track " + (rollTrack + 1) + (t != null ? " · click a row to place " + t.name : " · ctrl+I: pick an instrument to place") + " · ctrl+P / ESC leaves");
+    }
+
+    void rollPress(MouseEvent e, int mx, int my) {
+        if (mx < tlX()) {   // the keyboard: hear the roll's instrument at that pitch
+            Clip t = rollTemplate();
+            if (t != null) { Clip a = twin(t); a.p[P_PITCH] = pitchAt(my) - pitchOffset(t); a.dur = t.dur > 0 ? Math.min(t.dur, 1.5) : 0.6; audition(a); }
+            return;
+        }
+        Clip hit = null;
+        for (Clip c : rollNotes()) if (rollRect(c).contains(mx, my)) hit = c;   // the last drawn is on top
+        if (hit != null) {
+            if (SwingUtilities.isRightMouseButton(e)) {
+                pushUndo("");
+                synchronized (lock) { clips.remove(hit); }
+                multi.remove(hit);
+                if (sel == hit) sel = null;
+                markEdit();
+                return;
+            }
+            if (e.isShiftDown()) { toggleInSelection(hit); return; }
+            if (!(selection().size() > 1 && selection().contains(hit))) multi.clear();
+            sel = hit;
+            if (instOf(hit) != null) { curInst = hit.name; lastPitch.put(hit.name, hit.p[P_PITCH]); }
+            audition(hit);
+            pendingSnap = snapshot();
+            Rectangle r = rollRect(hit);
+            if (mx > r.x + r.width - 6) { dragMode = DR_RSIZE; return; }
+            dragMode = DR_RMOVE; grabOff = tOfRaw(mx) - hit.start; rollGrabY = my; rollLead = hit;
+            rollFrom = new HashMap<>();
+            for (Clip c : selection()) rollFrom.put(c, new double[]{c.start, c.p[P_PITCH]});
+            return;
+        }
+        if (SwingUtilities.isRightMouseButton(e)) return;
+        if (e.isShiftDown()) { dragMode = DR_RBOX; boxX0 = boxX1 = mx; boxY0 = boxY1 = my; boxAdd = true; return; }
+        Clip t = rollTemplate();
+        if (t == null) { toast("nothing to place: ctrl+I picks an instrument (or select a clip on this track)"); return; }
+        double at = tOf(mx), g = snapOn && hasTempo() && gridIdx != 0 ? gridS(gridIdx) : snapOn && !hasTempo() ? 0.05 : 0;
+        if (g > 0) at = Math.floor(at / g + 1e-6) * g;
+        pushUndo("");
+        Clip c = twin(t);
+        c.seed = uiRng.nextLong(); c.track = rollTrack; c.start = at;
+        Double ll = lastNoteLen.get(t.name);
+        c.dur = ll != null ? ll : t.dur > 0 ? t.dur : hasTempo() ? beatS() : 0.5;
+        PSpec ps = spec(c.type, P_PITCH);
+        c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), pitchAt(my) - pitchOffset(t)));
+        synchronized (lock) { clips.add(c); }
+        multi.clear(); sel = c;
+        if (instOf(c) != null) lastPitch.put(c.name, c.p[P_PITCH]);
+        markEdit();
+        audition(c);
+        dragMode = DR_RSIZE; pendingSnap = null;   // a drag right sets its length
+    }
+    void rollDrag(MouseEvent e, int mx, int my) {
+        switch (dragMode) {
+            case DR_RMOVE -> {
+                if (rollFrom == null || sel == null) return;
+                commitPending();
+                double[] l = rollFrom.get(rollLead);
+                if (l == null) return;
+                double dt = snap(tOfRaw(mx) - grabOff, e) - l[0];
+                int dp = (int) Math.round((rollGrabY - my) / (double) ROW_H);
+                boolean moved = false;
+                for (var en : rollFrom.entrySet()) {
+                    Clip c = en.getKey();
+                    PSpec ps = spec(c.type, P_PITCH);
+                    double np = Math.max(ps.min(), Math.min(ps.max(), en.getValue()[1] + dp));
+                    if (np != c.p[P_PITCH] && c == rollLead) moved = true;
+                    c.start = en.getValue()[0] + dt; c.p[P_PITCH] = np;
+                }
+                if (moved) audition(rollLead);
+                if (instOf(rollLead) != null) lastPitch.put(rollLead.name, rollLead.p[P_PITCH]);
+                markEdit();
+            }
+            case DR_RSIZE -> {
+                if (sel == null) return;
+                commitPending();
+                double cell = hasTempo() ? (gridIdx != 0 ? gridS(gridIdx) : beatS() / 4) : 0.05;
+                sel.dur = Math.max(Math.min(cell, 0.05), snap(tOfRaw(mx), e) - sel.start);
+                if (instOf(sel) != null) lastNoteLen.put(sel.name, sel.dur);
+                markEdit();
+            }
+            case DR_RBOX -> { boxX1 = mx; boxY1 = my; }
+        }
+    }
+    void rollRelease() {
+        if (dragMode == DR_RBOX) {
+            int xa = Math.min(boxX0, boxX1), xb = Math.max(boxX0, boxX1), ya = Math.min(boxY0, boxY1), yb = Math.max(boxY0, boxY1);
+            adoptSel();
+            Rectangle box = new Rectangle(xa, ya, Math.max(1, xb - xa), Math.max(1, yb - ya));
+            for (Clip c : rollNotes()) if (rollRect(c).intersects(box)) { multi.add(c); if (sel == null) sel = c; }
+            toast(selection().size() + " selected");
+        }
+        rollFrom = null;
+    }
+    Rectangle rollRect(Clip c) {
+        int x = xOf(c.start), x2 = xOf(c.end());
+        return new Rectangle(x, rowY(rollPitch(c)), Math.max(4, x2 - x), ROW_H - 1);
+    }
+    void paintRoll(Graphics2D g, int w) {
+        int y0 = tracksY(), h = rollH();
+        Shape c0 = g.getClip();
+        g.clipRect(0, y0, w - 12, h);
+        for (int k = 0; k * ROW_H < h + ROW_H; k++) {   // the rows and the keyboard
+            double p = rollTop - k;
+            int y = y0 + k * ROW_H, pc = Math.floorMod((int) Math.round(p) + 9, 12);
+            boolean black = pc == 1 || pc == 3 || pc == 6 || pc == 8 || pc == 10, tonic = scaleIdx != 0 && pc == scaleTonic;
+            g.setColor(tonic ? new Color(40, 34, 22) : scaleIdx != 0 && inScale(p) ? new Color(26, 26, 30) : black ? new Color(12, 12, 12) : new Color(19, 19, 19));
+            g.fillRect(tlX(), y, w - 12 - tlX(), ROW_H);
+            g.setColor(black ? new Color(30, 30, 30) : new Color(200, 200, 200));
+            g.fillRect(4, y, tlX() - 8, ROW_H - 1);
+            if (pc == 0 || tonic) {
+                g.setColor(new Color(255, 255, 255, 30)); g.drawLine(tlX(), y + ROW_H - 1, w - 12, y + ROW_H - 1);
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
+                g.setColor(tonic ? new Color(150, 100, 20) : Color.DARK_GRAY);
+                g.drawString(midiName(p), 6, y + ROW_H - 1);
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            }
+        }
+        paintGridLines(g, w);
+        g.clipRect(tlX(), y0, w - 12 - tlX(), h);
+        Set<Clip> selSet = new HashSet<>(selection());
+        for (Clip c : rollNotes()) {
+            Rectangle r = rollRect(c);
+            if (r.x + r.width < tlX() || r.x > w - 12) continue;
+            Color tc = TYPE_COLORS[c.type];
+            boolean s = selSet.contains(c);
+            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), s ? 230 : mute[c.track] ? 60 : 170));
+            g.fillRect(r.x, r.y, r.width, r.height);
+            g.setColor(s ? Color.WHITE : tc.darker());
+            g.drawRect(r.x, r.y, r.width, r.height);
+            if (r.width > 40) {
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
+                g.setColor(Color.BLACK);
+                g.drawString(midiName(rollPitch(c)), r.x + 3, r.y + ROW_H - 1);
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            }
+        }
+        if (dragMode == DR_RBOX) {
+            g.setColor(new Color(255, 255, 255, 140));
+            g.drawRect(Math.min(boxX0, boxX1), Math.min(boxY0, boxY1), Math.abs(boxX1 - boxX0), Math.abs(boxY1 - boxY0));
+        }
+        g.setClip(c0);
+    }
+    /** The bar above the roll (in place of the palette): back to the timeline, the track, the key, the audition. */
+    Rectangle[] rollBar() {
+        return new Rectangle[]{new Rectangle(12, paletteY(), 170, 24), new Rectangle(188, paletteY(), 230, 24),
+                               new Rectangle(424, paletteY(), 200, 24), new Rectangle(630, paletteY(), 110, 24)};
+    }
+    void paintRollBar(Graphics2D g) {
+        Clip t = rollTemplate();
+        String[] lb = {"◀ timeline (ctrl+P)", "track " + (rollTrack + 1) + (trackName[rollTrack] != null ? " " + trackName[rollTrack] : "") + (t != null ? " · places " + t.name : " · nothing to place"),
+                       "key: " + (scaleIdx == 0 ? "off" : NOTE_NAMES[scaleTonic] + " " + SCALE_NAMES[scaleIdx].replace('_', ' ')) + " ▾",
+                       "hear: " + (auditionOn ? "on" : "off")};
+        Rectangle[] rs = rollBar();
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        for (int i = 0; i < rs.length; i++) {
+            Rectangle r = rs[i];
+            g.setColor(new Color(40, 40, 40)); g.fillRect(r.x, r.y, r.width, r.height);
+            g.setColor(new Color(90, 255, 190, 150)); g.drawRect(r.x, r.y, r.width, r.height);
+            g.setColor(Color.LIGHT_GRAY);
+            g.drawString(lb[i], r.x + 8, r.y + 16);
+        }
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+    }
+    boolean rollBarClick(int mx, int my) {
+        Rectangle[] rs = rollBar();
+        if (rs[0].contains(mx, my)) { toggleRoll(); return true; }
+        if (rs[1].contains(mx, my)) { showInstrumentMenu(this, rs[1].x, rs[1].y + 26); return true; }
+        if (rs[2].contains(mx, my)) {
+            JPopupMenu m = new JPopupMenu();
+            JMenu tn = new JMenu("tonic: " + NOTE_NAMES[scaleTonic]);
+            for (int k = 0; k < 12; k++) { int fk = k; tn.add(item(NOTE_NAMES[k], () -> { scaleTonic = fk; if (scaleIdx == 0) scaleIdx = 2; markQuietEdit(); })); }
+            m.add(tn);
+            for (int k = 0; k < SCALE_NAMES.length; k++) { int fk = k; m.add(item(SCALE_NAMES[k].replace('_', ' '), () -> { scaleIdx = fk; markQuietEdit(); })); }
+            m.show(this, rs[2].x, rs[2].y + 26);
+            return true;
+        }
+        if (rs[3].contains(mx, my)) { auditionOn = !auditionOn; return true; }
+        return false;
+    }
+
     // ---- painting
     /** The ruler with a tempo: bar numbers on the bar lines (every 2nd, 4th ... when zoomed out), beat ticks, and
      *  bar.beat labels once the beats are wide enough to read. */
@@ -2021,14 +2609,17 @@ public class SfxLab extends JPanel {
                                   : String.format(Locale.ROOT, "start %.2fs   dur %.2fs", sel.start, sel.dur);
         Clip in = instOf(sel);
         editTgtRect = null;
+        int ns = selection().size();
+        String grp = ns > 1 ? "[" + ns + " selected] " : "";
         if (in == null) {
-            g.drawString(String.format(Locale.ROOT, "%s  (%s)   track %d   %s%s%s   key: %s   —  P previews solo",
-                    sel.name, TYPE_NAMES[sel.type], sel.track + 1, where, sel.vlink ? "   linked to video" : "", pinfo, KEY_NAMES[sel.keyed]), 14, panelY() + 16);
+            g.drawString(String.format(Locale.ROOT, "%s%s  (%s)   track %d   %s%s%s   key: %s   —  %s", grp,
+                    sel.name, TYPE_NAMES[sel.type], sel.track + 1, where, sel.vlink ? "   linked to video" : "", pinfo, KEY_NAMES[sel.keyed],
+                    ns > 1 ? "sliders set every selected " + TYPE_NAMES[sel.type] + " clip" : "P previews solo"), 14, panelY() + 16);
             return;
         }
         int own = 0;
         for (int i = 0; i < sel.p.length; i++) if (i != P_PITCH && overrides(sel, in, i)) own++;
-        String head = String.format(Locale.ROOT, "%s %s  (%s note · %d in all · %d own value%s)   track %d   %s%s   ",
+        String head = grp + String.format(Locale.ROOT, "%s %s  (%s note · %d in all · %d own value%s)   track %d   %s%s   ",
                 sel.name, noteLabel(sel), TYPE_NAMES[sel.type], notesOf(in).size(), own, own == 1 ? "" : "s", sel.track + 1, where,
                 sampled(sel) ? pinfo : "");
         String tgt = editInst ? "[ edits → instrument " + in.name + " ]" : "[ edits → this note only ]";
@@ -2830,6 +3421,7 @@ public class SfxLab extends JPanel {
     Rectangle levelRect(int i) { Rectangle r = benchRowRect(i); return new Rectangle(r.x + r.width - 400, r.y + 8, 110, 9); }
 
     void toggleBench() {
+        rollTrack = -1;
         benchOn = !benchOn;
         playing = false; benchPlaying = false; solo = null; mix.solo = null; sel = null;
         dragMode = DR_NONE;
@@ -5007,6 +5599,7 @@ public class SfxLab extends JPanel {
         rootHz = ROOT_DEFAULT;
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0;
         insts.clear(); curInst = null; lastPitch.clear(); lastNoteLen.clear();
+        Arrays.fill(trackName, null); rollTrack = -1; scaleIdx = 0;
         lastStampName = null;
         markEdit();
         toast("workspace cleared (ctrl+Z undoes)");
@@ -5125,6 +5718,9 @@ public class SfxLab extends JPanel {
         byte[] buf = new byte[BLOCK * 4];
         Engine eng = new Engine();
         double[] bufL = new double[BLOCK], bufR = new double[BLOCK];
+        double[] audL = new double[BLOCK], audR = new double[BLOCK];
+        Engine audEng = null; long audSeen = 0; List<Clip> audList = List.of();   // audition: one note on its own engine
+        boolean wasCache = false;
         List<Clip> snap = new ArrayList<>();
         // Master fade: the output ramps over FADE_S around every start, pause and seek instead of cutting mid-cycle.
         // A pause keeps rendering until the ramp is down; a seek waits for the ramp to be down before it clears the
@@ -5154,11 +5750,31 @@ public class SfxLab extends JPanel {
             double gTarget = pl && !seekWait ? 1 : 0;
             boolean render = pl || gain > 0;   // a stopped transport keeps rendering only while the fade-out is audible
             double t0 = eng.t;
-            if (render) eng.renderBlock(snap, so, bm ? null : mute, bm ? null : trackVol, bufL, bufR, BLOCK);
+            float[] cb = !bm && so == null && cacheValid() ? cache : null;
+            if (render && cb != null) {   // the rendered mix: read it at the playhead instead of synthesising
+                int i0 = (int) Math.round(eng.t * SR);
+                for (int k = 0; k < BLOCK; k++) {
+                    int ix = (i0 + k) * 2;
+                    bufL[k] = ix >= 0 && ix + 1 < cb.length ? cb[ix] : 0; bufR[k] = ix >= 0 && ix + 1 < cb.length ? cb[ix + 1] : 0;
+                }
+                eng.t += BLOCK / (double) SR;
+                wasCache = true;
+            } else if (render) {
+                if (wasCache) { eng.voices.clear(); wasCache = false; }   // back to live: voices start afresh at the playhead
+                eng.renderBlock(snap, so, bm ? null : mute, bm ? null : trackVol, bufL, bufR, BLOCK);
+            }
             if (render && pl && !bm && so == null && metronome && bpm > 0) addClick(t0, bufL, bufR, BLOCK);
+            Clip ac = audClip;
+            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audList = List.of(ac); }
+            if (audEng != null) {
+                audEng.key = keyOff;
+                audEng.renderBlock(audList, null, null, null, audL, audR, BLOCK);
+                if (audEng.t > ac.dur + 0.8) { audEng = null; if (audClip == ac) audClip = null; }   // its echo and room have rung out
+            }
             for (int i = 0; i < BLOCK; i++) {
                 gain = gTarget > gain ? Math.min(1, gain + gStep) : Math.max(0, gain - gStep);
                 double l = render ? bufL[i] * gain : 0, r = render ? bufR[i] * gain : 0;
+                if (audEng != null) { l += audL[i]; r += audR[i]; }   // the audition sounds whether or not the transport runs
                 if (monoOut) { double m = (l + r) * 0.5; l = m; r = m; }   // the game's positional sources are mono
                 scopeL[scopePos] = (float) l; scopeR[scopePos] = (float) r;
                 scopePos = (scopePos + 1) % scopeL.length;
@@ -5416,30 +6032,34 @@ public class SfxLab extends JPanel {
             return;
         }
         switch (kc) {
-            case KeyEvent.VK_SPACE -> togglePlay();
+            case KeyEvent.VK_SPACE -> { if (e.isShiftDown()) renderThenPlay(); else togglePlay(); }
             case KeyEvent.VK_ENTER -> { playing = false; solo = null; seekTo = 0; }
             case KeyEvent.VK_L -> {
-                if (e.isControlDown()) { loopA = loopB = 0; markEdit(); toast("loop region cleared — L loops the whole timeline"); }
+                if (e.isControlDown()) { loopA = loopB = 0; markQuietEdit(); toast("loop region cleared — L loops the whole timeline"); }
                 else { loopOn = !loopOn; toast(loopOn ? (loopRegion() ? "looping the region" : "looping the whole timeline (shift-drag the ruler for a region)") : "loop off"); }
             }
-            case KeyEvent.VK_P -> previewSel();
+            case KeyEvent.VK_P -> { if (e.isControlDown()) toggleRoll(); else previewSel(); }
             case KeyEvent.VK_E -> exportWav();
             case KeyEvent.VK_S -> stampProject();
             case KeyEvent.VK_O -> openProject();
             case KeyEvent.VK_N -> clearWorkspace();
-            case KeyEvent.VK_DELETE, KeyEvent.VK_BACK_SPACE -> deleteSel();
-            case KeyEvent.VK_D -> dupSel();
-            case KeyEvent.VK_X -> splitSel();
+            case KeyEvent.VK_DELETE, KeyEvent.VK_BACK_SPACE -> deleteGroup();
+            case KeyEvent.VK_D -> repeatSel();
+            case KeyEvent.VK_X -> { if (e.isControlDown()) copySel(true); else splitSel(); }
+            case KeyEvent.VK_ESCAPE -> {
+                if (sel == null && inRoll()) toggleRoll();
+                else { clearSelection(); toast("selection cleared" + (inRoll() ? " — ESC again leaves the roll" : "")); }
+            }
             case KeyEvent.VK_LEFT -> nudge(-nudgeStep(e.isShiftDown()));
             case KeyEvent.VK_RIGHT -> nudge(nudgeStep(e.isShiftDown()));
-            case KeyEvent.VK_UP -> { if (e.isControlDown()) transposeSel(e.isShiftDown() ? 12 : 1); else moveTrack(-1); }
-            case KeyEvent.VK_DOWN -> { if (e.isControlDown()) transposeSel(e.isShiftDown() ? -12 : -1); else moveTrack(1); }
+            case KeyEvent.VK_UP -> { if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? 12 : 1); else moveTrack(-1); }
+            case KeyEvent.VK_DOWN -> { if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? -12 : -1); else moveTrack(1); }
             case KeyEvent.VK_COMMA -> { if (e.isShiftDown()) setKey(keyOff - 1); else cycleCombo(-1); }
             case KeyEvent.VK_PERIOD -> { if (e.isShiftDown()) setKey(keyOff + 1); else cycleCombo(1); }
             case KeyEvent.VK_SLASH -> { if (e.isShiftDown()) setKey(0); }
             case KeyEvent.VK_T -> { if (e.isControlDown()) tempoDialog(); else cycleKeyed(); }
             case KeyEvent.VK_F -> showForge();
-            case KeyEvent.VK_A -> toggleBrowser();
+            case KeyEvent.VK_A -> { if (e.isControlDown()) selectAll(); else toggleBrowser(); }
             case KeyEvent.VK_R -> { if (e.isControlDown()) rootDialog(); else if (e.isShiftDown()) tuneDialog(); else tuneSel(0); }
             case KeyEvent.VK_I -> {
                 if (e.isControlDown()) showInstrumentMenu(this, 14, panelY() + 20);
@@ -5448,14 +6068,14 @@ public class SfxLab extends JPanel {
             }
             case KeyEvent.VK_G -> cycleGrid(e.isShiftDown());
             case KeyEvent.VK_B -> saveToLibrary();
-            case KeyEvent.VK_Q -> showLibraryMenu();
+            case KeyEvent.VK_Q -> { if (e.isControlDown()) quantizeSel(); else showLibraryMenu(); }
             case KeyEvent.VK_W -> importSample();
-            case KeyEvent.VK_C -> { if (!e.isControlDown()) toggleChoir(); }
+            case KeyEvent.VK_C -> { if (e.isControlDown()) copySel(false); else toggleChoir(); }
             case KeyEvent.VK_Z -> { if (e.isControlDown()) { if (e.isShiftDown()) doRedo(); else doUndo(); } }
             case KeyEvent.VK_Y -> { if (e.isControlDown()) doRedo(); }
             case KeyEvent.VK_EQUALS -> zoom(1.25, getWidth() / 2);
             case KeyEvent.VK_MINUS -> zoom(0.8, getWidth() / 2);
-            case KeyEvent.VK_V -> attachVideoDialog();
+            case KeyEvent.VK_V -> { if (e.isControlDown()) paste(playPos); else attachVideoDialog(); }
             case KeyEvent.VK_M -> {
                 if (e.isControlDown()) {
                     if (!hasTempo()) toast("the metronome needs a tempo — ctrl+T");
@@ -5473,8 +6093,10 @@ public class SfxLab extends JPanel {
             @Override public void mousePressed(MouseEvent e) {
                 requestFocusInWindow();
                 int mx = e.getX(), my = e.getY();
-                for (int i = 0; i < PALETTE.length; i++)
-                    if (palRect(i).contains(mx, my)) { addFromPalette(i); return; }
+                if (inRoll() && rollBarClick(mx, my)) return;
+                if (!inRoll())
+                    for (int i = 0; i < PALETTE.length; i++)
+                        if (palRect(i).contains(mx, my)) { addFromPalette(i); return; }
                 for (int i = 0; i < actions().length; i++)
                     if (actRect(i).contains(mx, my)) {
                         if (benchOn) switch (i) {
@@ -5529,9 +6151,11 @@ public class SfxLab extends JPanel {
                     else { dragMode = DR_SEEK; seekTo = tOf(mx); }
                     return;
                 }
+                if (inRoll() && my >= tracksY() && my < tracksY() + rollH()) { rollPress(e, mx, my); return; }
                 if (my >= tracksY() && my < tracksY() + TRACKS * trackH()) {
                     int tr = (my - tracksY()) / trackH();
                     if (mx < tlX()) {
+                        if (SwingUtilities.isRightMouseButton(e)) { trackMenu(tr, mx, my); return; }
                         // track header: volume bar at the bottom, number = mute toggle
                         if (my - (tracksY() + tr * trackH()) > trackH() - 16) {
                             pendingSnap = snapshot();
@@ -5548,33 +6172,49 @@ public class SfxLab extends JPanel {
                         for (Clip c : clips) if (c.track == tr && clipRect(c).contains(mx, my)) hit = c;
                     }
                     if (hit != null) {
+                        if (e.isShiftDown() && SwingUtilities.isLeftMouseButton(e)) { toggleInSelection(hit); return; }
+                        boolean inGroup = selection().size() > 1 && selection().contains(hit);
+                        if (!inGroup) multi.clear();
                         sel = hit; selTrack = tr;
                         if (instOf(hit) != null) { curInst = hit.name; lastPitch.put(hit.name, hit.p[P_PITCH]); }
+                        if (SwingUtilities.isRightMouseButton(e)) { clipMenu(hit, mx, my); return; }
                         pendingSnap = snapshot();
                         Rectangle r = clipRect(hit);
                         if (mx > r.x + r.width - 8) dragMode = DR_SIZE;
                         else if (r.width > 20 && r.x >= tlX() && mx < r.x + 8) dragMode = DR_TRIM;
-                        else { dragMode = DR_MOVE; grabOff = tOfRaw(mx) - hit.start; }
+                        else { dragMode = DR_MOVE; grabOff = tOfRaw(mx) - hit.start; grabGroup(hit); }
                     } else if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
                         placeNote(tr, tOf(mx));
+                    } else if (SwingUtilities.isRightMouseButton(e)) {
+                        clipMenu(null, mx, my);
                     } else {
-                        sel = null; selTrack = tr;
+                        if (!e.isShiftDown()) { sel = null; multi.clear(); }
+                        selTrack = tr;
                         dragMode = DR_SEEK; seekTo = tOf(mx);
+                        boxX0 = mx; boxY0 = my; boxX1 = mx; boxY1 = my; boxAdd = e.isShiftDown();
                     }
                 }
             }
             @Override public void mouseDragged(MouseEvent e) {
                 int mx = e.getX(), my = e.getY();
+                if (dragMode >= DR_RMOVE) { rollDrag(e, mx, my); return; }
                 switch (dragMode) {
-                    case DR_SEEK -> seekTo = tOf(mx);
+                    case DR_SEEK -> {
+                        if (boxX0 >= 0 && my >= tracksY() && (Math.abs(mx - boxX0) > 5 || Math.abs(my - boxY0) > 5)) {   // a drag on empty track space: a selection box
+                            seekTo = tOf(boxX0); dragMode = DR_BOX; boxX1 = mx; boxY1 = my;
+                        } else seekTo = tOf(mx);
+                    }
+                    case DR_BOX -> { boxX1 = mx; boxY1 = my; }
                     case DR_LOOP -> { double b = loopSnap(tOf(mx)); loopA = Math.min(loopAnchor, b); loopB = Math.max(loopAnchor, b); }
                     case DR_MOVE -> {
                         if (sel == null) return;
                         commitPending();
                         double ns = snap(tOfRaw(mx) - grabOff, e);
+                        int nt = Math.max(0, Math.min(TRACKS - 1, (my - tracksY()) / trackH()));
+                        if (groupFrom != null) { moveGroup(ns, nt); markEdit(); return; }
                         if (sel.vlink) moveVideoBy(ns - sel.start);   // linked: the picture comes along
                         else sel.start = ns;
-                        sel.track = Math.max(0, Math.min(TRACKS - 1, (my - tracksY()) / trackH()));
+                        sel.track = nt;
                         markEdit();
                     }
                     case DR_SIZE -> {
@@ -5604,6 +6244,9 @@ public class SfxLab extends JPanel {
             }
             @Override public void mouseReleased(MouseEvent e) {
                 if (dragMode == DR_LOOP) setLoopRegion(loopA, loopB);
+                if (dragMode == DR_BOX) selectBox();
+                if (dragMode >= DR_RMOVE) rollRelease();
+                boxX0 = -1; groupFrom = null;
                 dragMode = DR_NONE; dragParam = -1; dragTrack = -1; pendingSnap = null; pendingBench = null;
             }
             @Override public void mouseWheelMoved(MouseWheelEvent e) {
@@ -5621,6 +6264,7 @@ public class SfxLab extends JPanel {
                     return;
                 }
                 if (e.isControlDown()) zoom(e.getWheelRotation() < 0 ? 1.15 : 0.87, e.getX());
+                else if (inRoll() && !e.isShiftDown() && e.getY() >= tracksY()) rollTop = Math.max(-30, Math.min(84, rollTop - e.getWheelRotation() * 2));
                 else scroll = Math.max(0, scroll + e.getWheelRotation() * 30 / pps);
             }
         };
@@ -5914,14 +6558,18 @@ public class SfxLab extends JPanel {
     void nudge(double d) {
         if (sel == null) return;
         pushUndo("nudge");
-        if (sel.vlink) moveVideoBy(d); else sel.start += d;
+        List<Clip> g = selection();
+        if (g.size() > 1) for (Clip c : g) c.start += d;
+        else if (sel.vlink) moveVideoBy(d); else sel.start += d;
         markEdit();
     }
 
     void moveTrack(int d) {
         if (sel == null) return;
+        List<Clip> g = selection();
+        for (Clip c : g) if (c.track + d < 0 || c.track + d >= TRACKS) return;   // a group keeps its shape at the edges
         pushUndo("mvtrack");
-        sel.track = Math.max(0, Math.min(TRACKS - 1, sel.track + d));
+        for (Clip c : g) c.track += d;
         selTrack = sel.track;
         markEdit();
     }
@@ -6063,6 +6711,8 @@ public class SfxLab extends JPanel {
                 "root " + noteName(rootHz) + "   " + (keyOff != 0 ? String.format(Locale.ROOT, "KEY %+.0f (%s)  ", keyOff, noteName(rootHz * Math.pow(2, keyOff / 12))) : ""),
                 combos.isEmpty() ? "" : "combo " + (comboIdx < 0 ? "-" : String.valueOf(comboIdx + 1)) + "/" + combos.size());
         if (monoOut) tp = "MONO   " + tp;
+        if (!benchOn && cacheProg >= 0) tp = String.format(Locale.ROOT, "rendering %.0f%%   ", 100 * cacheProg) + tp;
+        else if (!benchOn && cacheValid()) tp = "RENDERED   " + tp;
         boolean clipping = System.currentTimeMillis() - clipAt < 1000, xrun = System.currentTimeMillis() - xrunAt < 1000;
         if (xrun) { tp = "XRUN — audio dropped out (buffer ran dry)   " + tp; g.setColor(new Color(255, 160, 60)); }
         if (clipping) { tp = "SAT — mix over 0 dB, the limiter is squashing it   " + tp; g.setColor(new Color(255, 80, 80)); }
@@ -6078,7 +6728,8 @@ public class SfxLab extends JPanel {
 
         // ---- palette + action buttons
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        for (int i = 0; i < PALETTE.length; i++) {
+        if (inRoll()) paintRollBar(g);
+        else for (int i = 0; i < PALETTE.length; i++) {
             Rectangle r = palRect(i);
             Color tc = TYPE_COLORS[PALETTE[i].type()];
             g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 34));
@@ -6154,6 +6805,8 @@ public class SfxLab extends JPanel {
             g.setClip(clip0);
         }
 
+        if (inRoll()) paintRoll(g, w);
+        else {
         // ---- tracks
         for (int tr = 0; tr < TRACKS; tr++) {
             int y = tracksY() + tr * trackH();
@@ -6161,6 +6814,12 @@ public class SfxLab extends JPanel {
             g.fillRect(tlX(), y, w - 12 - tlX(), trackH());
             g.setColor(mute[tr] ? new Color(180, 60, 60) : Color.GRAY);
             g.drawString((tr + 1) + (mute[tr] ? "×" : ""), 20, y + 18);
+            if (trackName[tr] != null) {
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
+                String tn = trackName[tr].length() > 9 ? trackName[tr].substring(0, 8) + "…" : trackName[tr];
+                g.drawString(tn, 4, y + 28);
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            }
             Rectangle vr = tvolRect(tr);
             g.setColor(new Color(70, 70, 70));
             g.drawRect(vr.x, vr.y, vr.width, vr.height);
@@ -6177,11 +6836,12 @@ public class SfxLab extends JPanel {
         // frame of waveforms painted while holding it starved the audio into dropouts
         List<Clip> shown;
         synchronized (lock) { shown = new ArrayList<>(clips); }
+        Set<Clip> selSet = new HashSet<>(selection());
         for (Clip c : shown) {
             Rectangle r = clipRect(c);
             if (r.x + r.width < tlX() || r.x > w - 12) continue;
             Color tc = TYPE_COLORS[c.type];
-            boolean isSel = c == sel;
+            boolean isSel = selSet.contains(c);
             g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), mute[c.track] ? 40 : isSel ? 120 : 70));
             g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
             if (sampled(c) && r.width > 12) drawWave(g, c, r, tc, w);
@@ -6207,6 +6867,15 @@ public class SfxLab extends JPanel {
             }
         }
         g.setClip(clipArea);
+        }   // end of the tracks (the piano roll draws its own)
+
+        if (dragMode == DR_BOX) {   // the selection box
+            int xa = Math.min(boxX0, boxX1), ya = Math.min(boxY0, boxY1);
+            g.setColor(new Color(255, 255, 255, 25));
+            g.fillRect(xa, ya, Math.abs(boxX1 - boxX0), Math.abs(boxY1 - boxY0));
+            g.setColor(new Color(255, 255, 255, 140));
+            g.drawRect(xa, ya, Math.abs(boxX1 - boxX0), Math.abs(boxY1 - boxY0));
+        }
 
         // ---- markers: flags on the ruler's second row, guide lines down the tracks
         for (Marker m : markers) {
@@ -6351,10 +7020,11 @@ public class SfxLab extends JPanel {
             g.drawString("       edits autosave to a working copy · S save family · shift+S save as · shift+O revert · O open · N scratch bench · H timeline (shift+H sends a clip) · ctrl+Z undo", 14, h - 9);
             return;
         }
-        g.drawString("music  ctrl+T tempo · G grid · shift-drag ruler: loop region (dbl-click: a bar, ctrl+L clears) · ctrl+M click · ctrl+I instruments · dbl-click track: note · ctrl+↑↓ transpose", 14, h - 87);
+        g.drawString("music  ctrl+T tempo · G grid · shift-drag ruler: loop (ctrl+L clears) · ctrl+M click · ctrl+I instruments · dbl-click track: a note · shift+SPACE: render & play", 14, h - 100);
+        g.drawString("select drag empty: box (shift adds) · shift-click · ctrl+A · ESC · D repeat · ctrl+C/X/V · ctrl+Q quantize · ctrl+↑↓ transpose · r-click: menus · ctrl+P piano roll", 14, h - 87);
         g.drawString("mouse  drag clip: move (up/down = track) · left edge: trim · right edge: resize · shift-drag: invert snap · track #: mute · bar under #: volume · ruler: scrub", 14, h - 74);
-        g.drawString("       r-click marker: delete · ctrl-drag video: slide · wheel: scroll · ctrl+wheel: zoom · slider: drag · r-click: type value (a note's override: reset / push) · wheel: fine", 14, h - 61);
-        g.drawString("keys   1-9 0 palette at playhead · X split · D dup · DEL · arrows: nudge (grid or 10ms; shift: bar or 100ms) / track · C sample/choir/partials · T key-track · + - zoom", 14, h - 48);
+        g.drawString("       r-click marker: delete · ctrl-drag video: slide · wheel: scroll · ctrl+wheel: zoom · slider: drag, wheel: fine, r-click: type (an override: reset / push)", 14, h - 61);
+        g.drawString("keys   1-9 0 palette at playhead · X split · D dup · DEL · arrows: nudge a grid cell or 10 ms (shift: bar, 100 ms) / track · C sample/choir/partials · T key-track", 14, h - 48);
         g.drawString("       SPACE play · ENTER rewind · L loop · P solo · K mark (shift+K unmark) · [ ] frame · V video · M monitor · shift+M mono · < > key ±1 st (? resets)", 14, h - 35);
         g.drawString("       R tune to root · shift+R tune to a degree · ctrl+R set root · , . pick combo · I insert combo · B bank clip · Q library · W import sample", 14, h - 22);
         g.drawString("       A sample browser · F forge (promote sounds for the mod) · E export · S save as · O open · N clear · ctrl+Z undo · ctrl+Y redo", 14, h - 9);
