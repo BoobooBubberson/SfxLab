@@ -30,6 +30,10 @@ wants to find the source.
 | `cat/meow-5.ogg` | SOUND_GARAGE on Pixabay | Pixabay Content License | `sound_garage-cat-meow-1-fx-306178.mp3` |
 | `cat/meow-6.ogg` | freesound_community on Pixabay | Pixabay Content License | `freesound_community-angry-cat-meow-82091.mp3` |
 | `cat/meow-7.ogg` | freesound_community on Pixabay | Pixabay Content License | `freesound_community-kitty-meow-85182.mp3` |
+| `weapons/spike_driver*.ogg` | Ferris (own recordings) | MIT, with the repo | the spike driver; projects/spike_driver.sfx plays them |
+| `songs/GPLoop1.WAV` | Ferris (own recording) | MIT, with the repo | projects/gp_loop_1.sfx plays it |
+| `songs/u_zcaycjnaox-amen-break-rollin-break-150-bpm-516608.ogg` | freesound_community on Pixabay | Pixabay Content License | `amen-break-rollin-break-150-bpm-516608`; projects/drumploop.sfx plays it |
+| `random/old-camera-flash.wav` | freesound_community on Pixabay | Pixabay Content License | `old-camera-flash`; projects/spike_driver.sfx plays it |
 
 
 ## Adding a recording

@@ -36,3 +36,12 @@ samples/*
 !samples/resonant/
 !samples/voltaic/
 !samples/cat/
+!samples/weapons/
+# songs/ and random/ are mostly unchecked: only the cleared files the projects play are tracked
+!samples/songs/
+samples/songs/*
+!samples/songs/GPLoop1.WAV
+!samples/songs/u_zcaycjnaox-amen-break-rollin-break-150-bpm-516608.ogg
+!samples/random/
+samples/random/*
+!samples/random/old-camera-flash.wav
