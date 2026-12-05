@@ -187,6 +187,26 @@ class Song:
         seed = self.R.getrandbits(63) if seed is None else seed
         self.clips.append((beat * self.spb, beats * self.spb, name, TYPES[typ], track, seed, kw))
 
+    def auto_insts(self):
+        """Makes an instrument of every clip name that has none: what all its clips say alike (every key they all
+        carry with one value) goes to the `inst` line and off the notes, so the file opens in the lab with each sound
+        editable as one thing (ctrl+I) and renders exactly as before. Call it last, before write()."""
+        groups = {}
+        for c in self.clips:
+            groups.setdefault((c[2], c[3]), []).append(c)
+        names = {v: k for k, v in TYPES.items()}
+        for (name, t), cs in groups.items():
+            if name in self.insts or any(n == name and tt != t for (n, tt) in groups):
+                continue                        # declared already, or one name on two clip types: left as whole clips
+            first = cs[0][6]
+            common = {k: v for k, v in first.items() if all(k in c[6] and c[6][k] == v for c in cs)}
+            if not common:
+                continue
+            self.insts[name] = (names[t], common)
+            for c in cs:
+                for k in common:
+                    del c[6][k]
+
     def write(self, out=None):
         out = out or sys.stdout
         out.write("# SfxLab project v2: clip name type track start dur seed key=value...\n")

@@ -5,8 +5,8 @@
 
 An experiment in a score the game mixes: every track is a STEM, written to stand alone and to stack, and the game
 plays the project live and rides each track's volume on the raid's signals (the mod's scores/hen_raid.json says
-which). So nothing here fades in or out by itself: the arrangement is the fight's. Six tracks, since the mod's
-copy of the runtime still has six; synth clips only, so there is nothing to bake.
+which). So nothing here fades in or out by itself: the arrangement is the fight's. Synth clips only; every sound
+is an instrument in the file (auto_insts), so it is edited in the lab a sound at a time.
 
   1 heart   a lub-dub kick and a low E: all that is left in the lull between waves
   2 drums   the gallop on the hats, the snare on two and four, toms into the turnarounds: a pack about
@@ -101,4 +101,5 @@ for bar, beat, beats, p in HORN:
                pitch=p + det, interval=-12, timbre=1.0, detune=0.12, cutoff=0.3, resonance=0.15, drive=0.2,
                env_cut=0.4, decay=0.35, sus_level=0.7, lfo_rate=5.0, **{"lfo>pitch": 0.04}, reverb=0.4, pan=pan)
 
+s.auto_insts()      # every sound an instrument in the lab (ctrl+I); the notes keep only what differs
 s.write()
