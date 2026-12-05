@@ -1,0 +1,20 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'shardback whine' - leap missed: falling whimper
+loop 0
+root 110.0000
+tempo 60 4/4
+track 0 1.000 0 name=voice
+track 1 1.000 0 name=voice2
+track 2 1.000 0 name=glass
+track 3 1.000 0 name=crack
+track 4 1.000 0 name=glints
+track 5 1.000 0 name=air
+track 6 1.000 0 name=sub
+track 7 1.000 0
+track 8 1.000 0
+track 9 1.000 0
+track 10 1.000 0
+track 11 1.000 0
+clip whine 5 0 0.0000 1.1000 125847922704970210 file=monsters/freesound_community-dogs-howling-yelping-distance-far-05-37394.mp3 start=0.7639 level=0.9 pitch=-3 pitch_swp=-3 attack=0.01 release=0.45 pitch_mode=1 keyed=0
+clip sigh 7 2 0.1000 1.2000 1682164228260305785 file=monsters/freesound_community-dogs-howling-yelping-distance-far-05-37394.mp3 start=0.7488 sines=1.2 residual=0 stretch=0.12 purity=2 shimmer=0.6 floor=24 min_len=70 keyed=0 level=0.4 pitch=-3 pitch_swp=-5 attack=0.2 release=0.7 reverb=0.25
+clip pant 2 5 0.5500 0.6000 1373774881392780051 level=0.05 color=0.4 filter=1 cutoff=0.6 resonance=0.4 attack=0.05 release=0.4 lfo_rate=6 lfo>amp=0.8 keyed=0

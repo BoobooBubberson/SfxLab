@@ -1,0 +1,25 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'shardback death' - decohere: yelp, failing howl, glass takes the voice and shatters
+loop 0
+root 110.0000
+tempo 60 4/4
+track 0 1.000 0 name=voice
+track 1 1.000 0 name=voice2
+track 2 1.000 0 name=glass
+track 3 1.000 0 name=crack
+track 4 1.000 0 name=glints
+track 5 1.000 0 name=air
+track 6 1.000 0 name=sub
+track 7 1.000 0
+track 8 1.000 0
+track 9 1.000 0
+track 10 1.000 0
+track 11 1.000 0
+clip yelp 5 0 0.0000 0.1960 2670260017596819082 file=monsters/freesound_community-dogs-howling-yelping-distance-far-05-37394.mp3 start=0.7723 level=0.9 pitch=2 attack=0.002 release=0.1 keyed=0
+clip fail 5 1 0.2200 1.2000 7319500174353940344 file=monsters/freesound_community-coyote-barks-and-howls-79603.mp3 start=0.2902 level=0.9 pitch=-2 pitch_swp=-6 attack=0.04 release=0.7 pitch_mode=1 cutoff=0.85 cutoff_swp=-0.3 keyed=0
+clip takeover 7 2 0.3000 1.6000 2863796581408541480 file=monsters/freesound_community-coyote-barks-and-howls-79603.mp3 start=0.3027 sines=1.2 residual=0 stretch=0.06 purity=1 shimmer=0.6 floor=24 min_len=70 keyed=0 level=0.8 pitch=-2 speed=0.05 gather=0 chord=12 attack=0.5 release=0.25 env_curve=-0.3 reverb=0.4
+clip swell 2 5 0.4000 1.4500 1406735596931295412 level=0.06 color=0 filter=2 cutoff=0.7 cutoff_swp=0.25 attack=1.2 release=0.1 env_curve=-0.5 keyed=0
+clip shatter 5 3 1.8500 1.4000 4130970824191290060 file=monsters/impact_crunch_crystal_00001.ogg start=0 level=0.85 pitch=-3 attack=0.001 reverb=0.35 release=1.399 env_curve=0.25 keyed=0
+clip thud 1 6 1.8500 0.5000 407017226012419175 level=0.5 pitch=-14 pitch_swp=-8 timbre=2 attack=0.002 release=0.498 env_curve=0.4 keyed=0
+clip fall 3 4 1.8600 1.5000 7561137102226389506 level=0.3 release=1.498 density=36 ping_decay=0.12 spread=1 range=2 fm_ratio=3.5 fm_depth=1.2 pitch=36 cutoff=1 attack=0.002 reverb=0.5
+clip shatter_hi 5 3 1.8800 1.0000 8770323479921690433 file=monsters/impact_crunch_crystal_00001.ogg start=0 level=0.45 pitch=5 attack=0.001 pan=0.4 release=0.999 env_curve=0.25 keyed=0

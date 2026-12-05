@@ -1,0 +1,21 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'shardback growl' - crouch telegraph, 0.7 s, rising into the leap
+loop 0
+root 110.0000
+tempo 60 4/4
+track 0 1.000 0 name=voice
+track 1 1.000 0 name=voice2
+track 2 1.000 0 name=glass
+track 3 1.000 0 name=crack
+track 4 1.000 0 name=glints
+track 5 1.000 0 name=air
+track 6 1.000 0 name=sub
+track 7 1.000 0
+track 8 1.000 0
+track 9 1.000 0
+track 10 1.000 0
+track 11 1.000 0
+clip growl 5 0 0.0000 0.7800 1312020939222559148 file=monsters/alice_soundz-scary-wolf-growling-224086.mp3 start=0.1374 level=0.75 pitch=-2 pitch_swp=2.5 attack=0.05 release=0.08 drive=0.1 cutoff=0.82 keyed=0
+clip rattle 7 2 0.0000 0.7800 5107457218992252468 file=monsters/alice_soundz-scary-wolf-growling-224086.mp3 start=0.1374 sines=1.2 residual=0 stretch=0.16 purity=2 shimmer=0.6 floor=24 min_len=70 keyed=0 level=0.9 pitch=-2 pitch_swp=2.5 attack=0.45 release=0.06 env_curve=-0.3 filter=2 cutoff=0.6
+clip under 5 6 0.0000 0.7800 3542643194675663400 file=monsters/low_growl_00001.ogg start=0.0994 level=0.55 pitch=-5 attack=0.15 release=0.08 cutoff=0.5 keyed=0
+clip chatter 8 4 0.1000 0.6800 3812673213165754815 level=0.5 pitch=40 pitch_swp=14 jitter=1 burst=0.6 color=0.15 misfire=0.5 snap=0.8 ring=0.6 formant=18 attack=0.5 release=0.05 env_curve=-0.4 keyed=0 filter=2 cutoff=0.7

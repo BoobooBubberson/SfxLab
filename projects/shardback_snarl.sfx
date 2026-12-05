@@ -1,0 +1,23 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'shardback snarl' - snap windup 0.4 s, then the bite
+loop 0
+root 110.0000
+tempo 60 4/4
+track 0 1.000 0 name=voice
+track 1 1.000 0 name=voice2
+track 2 1.000 0 name=glass
+track 3 1.000 0 name=crack
+track 4 1.000 0 name=glints
+track 5 1.000 0 name=air
+track 6 1.000 0 name=sub
+track 7 1.000 0
+track 8 1.000 0
+track 9 1.000 0
+track 10 1.000 0
+track 11 1.000 0
+clip snarl 5 0 0.0000 0.4800 1818956439442039560 file=monsters/alice_soundz-scary-wolf-growling-224086.mp3 start=0.3765 level=0.85 pitch=1 attack=0.02 release=0.06 pitch_swp=1.5 keyed=0
+clip hiss 5 1 0.0000 0.4500 2966389407866829674 file=monsters/monster_snarl_00002.ogg start=0.0414 level=0.4 pitch=3 attack=0.03 release=0.05 filter=2 cutoff=0.55 keyed=0
+clip edge 7 2 0.0500 0.4200 1301019254011785500 file=monsters/alice_soundz-scary-wolf-growling-224086.mp3 start=0.3765 sines=1.2 residual=0 stretch=0.2 purity=2 shimmer=0.6 floor=24 min_len=70 keyed=0 level=0.35 pitch=1 attack=0.3 release=0.04 filter=2 cutoff=0.65
+clip bite 5 3 0.4200 0.5500 2325291648424952417 file=monsters/impact_crunch_crystal_00001.ogg start=0 level=0.75 pitch=3 attack=0.001 cutoff=0.9 release=0.549 env_curve=0.25 keyed=0
+clip teeth 1 3 0.4200 0.0600 6081511078351667852 level=0.5 pitch=40 timbre=2 fm_ratio=4.7 fm_depth=6 attack=0.001 release=0.059 env_curve=0.6 keyed=0
+clip shards 3 4 0.4300 0.5000 3611770247943177690 level=0.18 release=0.498 density=24 ping_decay=0.06 spread=1 range=1.6 fm_ratio=3.5 fm_depth=1.2 pitch=36 cutoff=1 attack=0.002 reverb=0.25

@@ -1,0 +1,22 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'shardback hurt' - hurt / stagger: yelp + crystal crack
+loop 0
+root 110.0000
+tempo 60 4/4
+track 0 1.000 0 name=voice
+track 1 1.000 0 name=voice2
+track 2 1.000 0 name=glass
+track 3 1.000 0 name=crack
+track 4 1.000 0 name=glints
+track 5 1.000 0 name=air
+track 6 1.000 0 name=sub
+track 7 1.000 0
+track 8 1.000 0
+track 9 1.000 0
+track 10 1.000 0
+track 11 1.000 0
+clip yelp 5 0 0.0000 0.1648 4328868163576279186 file=monsters/freesound_community-coyote-barks-and-howls-79603.mp3 start=0.2891 level=1 pitch=5 pitch_swp=-3 attack=0.002 release=0.08 keyed=0
+clip crack 5 3 0.0000 0.7000 8308662653601223219 file=monsters/impact_crunch_crystal_00001.ogg start=0 level=0.7 pitch=-1 attack=0.001 release=0.699 env_curve=0.25 keyed=0
+clip chips 3 4 0.0200 0.4500 6859314739079632517 level=0.2 release=0.448 density=30 ping_decay=0.06 spread=1 range=1.6 fm_ratio=3.5 fm_depth=1.2 pitch=36 cutoff=1 attack=0.002 reverb=0.25
+clip ring 7 2 0.0300 0.8000 3192241975270160249 file=monsters/freesound_community-coyote-barks-and-howls-79603.mp3 start=0.2893 sines=1.2 residual=0 stretch=0.18 purity=2 shimmer=0.6 floor=24 min_len=70 keyed=0 level=0.5 pitch=5 speed=0.4 attack=0.005 release=0.7 reverb=0.3
+clip yelp2 5 1 0.1200 0.4200 8364786537839440806 file=monsters/freesound_community-dogs-howling-yelping-distance-far-05-37394.mp3 start=0.7824 level=0.55 pitch=1 pitch_swp=-4 attack=0.005 release=0.3 keyed=0

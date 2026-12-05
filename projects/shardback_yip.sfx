@@ -1,0 +1,22 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'shardback yip' - leap: yip, air swish, glass trail
+loop 0
+root 110.0000
+tempo 60 4/4
+track 0 1.000 0 name=voice
+track 1 1.000 0 name=voice2
+track 2 1.000 0 name=glass
+track 3 1.000 0 name=crack
+track 4 1.000 0 name=glints
+track 5 1.000 0 name=air
+track 6 1.000 0 name=sub
+track 7 1.000 0
+track 8 1.000 0
+track 9 1.000 0
+track 10 1.000 0
+track 11 1.000 0
+clip yip 5 0 0.0000 0.2018 3149446217282777952 file=monsters/freesound_community-coyote-barks-and-howls-79603.mp3 start=0.2887 level=1 pitch=3 attack=0.004 release=0.09 keyed=0
+clip bark 5 1 0.0000 0.1782 265784756489589376 file=monsters/freesound_community-dogs-howling-yelping-distance-far-05-37394.mp3 start=0.7757 level=0.6 pitch=2 attack=0.003 release=0.08 keyed=0
+clip swish 2 5 0.0000 0.5000 8144491552537084609 level=0.12 color=0.2 filter=1 cutoff=0.55 cutoff_swp=0.3 resonance=0.35 attack=0.08 release=0.35 pan=-0.3 pan_swp=0.6 keyed=0
+clip yip_glass 7 2 0.0200 0.5000 7508887066376257328 file=monsters/freesound_community-coyote-barks-and-howls-79603.mp3 start=0.2907 sines=1.2 residual=0 stretch=0.13 purity=2 shimmer=0.6 floor=24 min_len=70 keyed=0 level=0.6 pitch=3 speed=0.3 attack=0.01 release=0.35 reverb=0.3
+clip trail 3 4 0.0800 0.6000 7541607332274470886 level=0.15 release=0.598 density=12 ping_decay=0.06 spread=1 range=1.6 fm_ratio=3.5 fm_depth=1.2 pitch=36 cutoff=1 attack=0.002 reverb=0.25 pan=0.2
