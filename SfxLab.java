@@ -1597,49 +1597,7 @@ public class SfxLab extends JPanel {
         return out;
     }
 
-    /** A project's instruments (`inst` lines) as template clips. */
-    static LinkedHashMap<String, Clip> parseInsts(List<String> lines) {
-        LinkedHashMap<String, Clip> out = new LinkedHashMap<>();
-        for (String line : lines) {
-            String[] t = line.trim().split("\\s+");
-            if (t.length < 3 || !t[0].equals("inst")) continue;
-            try {
-                int type = Math.max(0, Math.min(TYPE_NAMES.length - 1, Integer.parseInt(t[2])));
-                Clip c = new Clip(t[1], type, 0, 0, 0, 0);
-                parseTokens(c, t, 3);
-                for (int j = 3; j < t.length; j++) if (t[j].startsWith("len=")) c.dur = Double.parseDouble(t[j].substring(4));
-                out.put(t[1], c);
-            } catch (NumberFormatException ignored) {}
-        }
-        return out;
-    }
-    /** Fills every note in from its instrument: each param, the file and the key-tracking its own line leaves out.
-     *  cs is what SfxFormat.parseProject made of the same lines, one clip per `clip` line in order. */
-    static void fillNotes(List<String> lines, List<Clip> cs, Map<String, Clip> insts) {
-        if (insts.isEmpty()) return;
-        int k = 0;
-        for (String line : lines) {
-            String[] t = line.trim().split("\\s+");
-            if (t.length < 7 || !t[0].equals("clip")) continue;   // the same lines SfxFormat.parseProject turns into clips
-            Clip c = cs.get(k++);
-            Clip in = insts.get(c.name);
-            if (in == null || in.type != c.type) continue;
-            boolean[] given = new boolean[c.p.length];
-            boolean file = false, keyed = false, legacy = false;
-            for (int j = 7; j < t.length; j++) {
-                int eq = t[j].indexOf('=');
-                if (eq < 0) { legacy = true; break; }               // positional params: an old whole clip
-                String key = t[j].substring(0, eq);
-                if (key.equals("file")) file = true;
-                else if (key.equals("keyed")) keyed = true;
-                else { int pi = idxOf(c.type, key); if (pi >= 0) given[pi] = true; }
-            }
-            if (legacy) continue;
-            for (int i = 0; i < c.p.length; i++) if (!given[i]) c.p[i] = in.p[i];
-            if (!file) c.file = in.file;
-            if (!keyed) c.keyed = in.keyed;
-        }
-    }
+    // parseInsts and fillNotes are the runtime's (SfxFormat): the mod's score player fills notes in the same way
     static String instLine(Clip in) {
         StringBuilder sb = new StringBuilder("inst ").append(in.name).append(' ').append(in.type);
         for (int i = 0; i < in.p.length; i++) sb.append(String.format(Locale.ROOT, " %s=%.5f", key(in.type, i), in.p[i]));
@@ -5612,11 +5570,7 @@ public class SfxLab extends JPanel {
         return parseProject(Files.readAllLines(f), loopOut, tvolOut, muteOut, null);
     }
     static List<Clip> parseProject(List<String> lines, boolean[] loopOut, double[] tvolOut, boolean[] muteOut, Map<String, Clip> instsOut) {
-        List<Clip> cs = SfxFormat.parseProject(lines, loopOut, tvolOut, muteOut);
-        LinkedHashMap<String, Clip> in = parseInsts(lines);
-        fillNotes(lines, cs, in);
-        if (instsOut != null) { instsOut.clear(); instsOut.putAll(in); }
-        return cs;
+        return SfxFormat.parseProjectNotes(lines, loopOut, tvolOut, muteOut, instsOut);
     }
 
     /** A small starter arrangement so an empty install makes a sound: a spell impact. */

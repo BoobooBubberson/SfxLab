@@ -33,6 +33,20 @@ wants to find the source.
 | `weapons/spike_driver*.ogg` | Ferris (own recordings) | MIT, with the repo | the spike driver; projects/spike_driver.sfx plays them |
 | `songs/GPLoop1.WAV` | Ferris (own recording) | MIT, with the repo | projects/gp_loop_1.sfx plays it |
 | `songs/u_zcaycjnaox-amen-break-rollin-break-150-bpm-516608.ogg` | u_zcaycjnaox on Pixabay | Pixabay Content License | `amen-break-rollin-break-150-bpm-516608`; projects/drumploop.sfx plays it |
+| `monsters/*_0000*.ogg`, `monsters/impact_crunch_crystal_00001.flac` | Ferris (own recordings and synthesis) | MIT, with the repo | growls, snarls, roars, hisses, portals, ground slams, the glory kill and the crystal crunch; tools/monsters/shardback_coyote.py and projects/coyote_finisher_*.sfx play them |
+| `monsters/freesound_community-coyote-barks-and-howls-79603.mp3` | freesound_community on Pixabay | Pixabay Content License | `coyote-barks-and-howls-79603`; the shardback coyote's voice (projects/shardback_*.sfx) |
+| `monsters/freesound_community-dogs-howling-yelping-distance-far-05-37394.mp3` | freesound_community on Pixabay | Pixabay Content License | `dogs-howling-yelping-distance-far-05-37394`; the coyote's howl |
+| `monsters/alice_soundz-scary-wolf-growling-224086.mp3` | alice_soundz on Pixabay | Pixabay Content License | `scary-wolf-growling-224086`; the coyote's growls |
+| `monsters/freesound_community-angry-elephant-40916.mp3`, `monsters/freesound_community-elephant-trumpets-growls-6047.mp3` | freesound_community on Pixabay | Pixabay Content License | `angry-elephant-40916` (projects/coyote_finisher_*.sfx play it), `elephant-trumpets-growls-6047` |
+| `monsters/universfield-wolf-howl-140235.mp3` | Universfield on Pixabay | Pixabay Content License | `wolf-howl-140235` |
+| `monsters/dffdv-lion-roars-with-growls-and-inhales-195839.mp3` | dffdv on Pixabay | Pixabay Content License | `lion-roars-with-growls-and-inhales-195839` |
+| `monsters/dragon-studio-lion-roar-sound-effect-324751.mp3` | DRAGON-STUDIO on Pixabay | Pixabay Content License | `lion-roar-sound-effect-324751` |
+| `monsters/ribhavagrawal-lion-roaring-sfx-293295.mp3` | ribhavagrawal on Pixabay | Pixabay Content License | `lion-roaring-sfx-293295` |
+| `monsters/soundzee-lion-snarl-growl-354324.mp3` | soundzee on Pixabay | Pixabay Content License | `lion-snarl-growl-354324` |
+| `monsters/magiaz-alligator-411864.mp3`, `monsters/magiaz-alligator-411890.mp3` | magiaz on Pixabay | Pixabay Content License | `alligator-411864`, `alligator-411890` |
+| `monsters/u_xg7ssi08yr-gecko-371354.mp3` | u_xg7ssi08yr on Pixabay | Pixabay Content License | `gecko-371354` |
+| `monsters/jayalvarez66-crickets-and-frogs-continuous-loop-13163.mp3` | jayalvarez66 on Pixabay | Pixabay Content License | `crickets-and-frogs-continuous-loop-13163` |
+| `blade/sword_swoosh_00001.ogg` | Ferris (own recording) | MIT, with the repo | projects/coyote_finisher_2.sfx plays it |
 | `random/old-camera-flash.wav` | freesound_community on Pixabay | Pixabay Content License | `old-camera-flash`; projects/spike_driver.sfx plays it |
 
 

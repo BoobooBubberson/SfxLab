@@ -7,7 +7,8 @@ under `samples/` with the same name.
 
 Tracked in git: the sets the regulator families play (`pyretic/`, `gravitic/`,
 `luminal/`, `aqueous/`, `cryic/`, `resonant/`, `voltaic/`), and `cat/` (meows, the music's instruments: the `.ogg`s are
-the `.mp3`s beside them through `tools/sfx_batch.sh`), `weapons/` (the spike driver), and three single files the
+the `.mp3`s beside them through `tools/sfx_batch.sh`), `weapons/` (the spike driver), `monsters/` (the monsters' voices: own recordings and Pixabay downloads, kept under
+their download names), `blade/sword_swoosh_00001.ogg`, and three single files the
 music projects play (`songs/GPLoop1.WAV`, the amen break in `songs/`, `random/old-camera-flash.wav`), all cleared for use (see `CREDITS.md`).
 Everything else in the local library is git-ignored until its license has been checked.
 A family layer must play an `.ogg`: the game reads nothing else, and the bake refuses

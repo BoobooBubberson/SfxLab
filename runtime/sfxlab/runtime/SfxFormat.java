@@ -51,6 +51,59 @@ public final class SfxFormat {
     }
 
 
+    /** A project's instruments (`inst` lines) as template clips. */
+    public static LinkedHashMap<String, Clip> parseInsts(List<String> lines) {
+        LinkedHashMap<String, Clip> out = new LinkedHashMap<>();
+        for (String line : lines) {
+            String[] t = line.trim().split("\\s+");
+            if (t.length < 3 || !t[0].equals("inst")) continue;
+            try {
+                int type = Math.max(0, Math.min(TYPE_NAMES.length - 1, Integer.parseInt(t[2])));
+                Clip c = new Clip(t[1], type, 0, 0, 0, 0);
+                parseTokens(c, t, 3);
+                for (int j = 3; j < t.length; j++) if (t[j].startsWith("len=")) c.dur = Double.parseDouble(t[j].substring(4));
+                out.put(t[1], c);
+            } catch (NumberFormatException ignored) {}
+        }
+        return out;
+    }
+    /** Fills every note in from its instrument: each param, the file and the key-tracking its own line leaves out.
+     *  cs is what parseProject made of the same lines, one clip per `clip` line in order. */
+    public static void fillNotes(List<String> lines, List<Clip> cs, Map<String, Clip> insts) {
+        if (insts.isEmpty()) return;
+        int k = 0;
+        for (String line : lines) {
+            String[] t = line.trim().split("\\s+");
+            if (t.length < 7 || !t[0].equals("clip")) continue;   // the same lines SfxFormat.parseProject turns into clips
+            Clip c = cs.get(k++);
+            Clip in = insts.get(c.name);
+            if (in == null || in.type != c.type) continue;
+            boolean[] given = new boolean[c.p.length];
+            boolean file = false, keyed = false, legacy = false;
+            for (int j = 7; j < t.length; j++) {
+                int eq = t[j].indexOf('=');
+                if (eq < 0) { legacy = true; break; }               // positional params: an old whole clip
+                String key = t[j].substring(0, eq);
+                if (key.equals("file")) file = true;
+                else if (key.equals("keyed")) keyed = true;
+                else { int pi = idxOf(c.type, key); if (pi >= 0) given[pi] = true; }
+            }
+            if (legacy) continue;
+            for (int i = 0; i < c.p.length; i++) if (!given[i]) c.p[i] = in.p[i];
+            if (!file) c.file = in.file;
+            if (!keyed) c.keyed = in.keyed;
+        }
+    }
+    /** A project as it plays: parseProject, then every note filled in from its instrument (`inst` lines). The lab loads
+     *  every project through here, and so does anything else that plays one (the mod's score player). */
+    public static List<Clip> parseProjectNotes(List<String> lines, boolean[] loopOut, double[] tvolOut, boolean[] muteOut, Map<String, Clip> instsOut) {
+        List<Clip> cs = parseProject(lines, loopOut, tvolOut, muteOut);
+        LinkedHashMap<String, Clip> in = parseInsts(lines);
+        fillNotes(lines, cs, in);
+        if (instsOut != null) { instsOut.clear(); instsOut.putAll(in); }
+        return cs;
+    }
+
     /** The key=value tail of a clip or layer line (bare numbers are legacy
      *  positional params). Unknown keys are skipped, so newer files load in
      *  older builds. */

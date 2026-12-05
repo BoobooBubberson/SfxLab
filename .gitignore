@@ -37,6 +37,11 @@ samples/*
 !samples/voltaic/
 !samples/cat/
 !samples/weapons/
+!samples/monsters/
+# blade/ is unchecked but for the one file a tracked project plays
+!samples/blade/
+samples/blade/*
+!samples/blade/sword_swoosh_00001.ogg
 # songs/ and random/ are mostly unchecked: only the cleared files the projects play are tracked
 !samples/songs/
 samples/songs/*

@@ -21,6 +21,7 @@ choir grown from any recording, partials resynthesis, a bendable tuning) make un
 | `meows.py` | the cat recordings as instruments: `meow` (tape-pitched sampler), `mew` (the kitten's four, chopped), `meow_hold` (frozen to a tone), `meow_partials` (resynthesised, gathered onto chords), `meow_choir`; pitches calibrated by rendering |
 | `meow_audition.py` | eight ways to play the meows, each on the coil's phrase, for comparing |
 | `choir_of_claws.py` | symphonic metal, D Phrygian, 140 BPM: the gallop riff up front, cloud strings throughout (stabs, an ostinato, pads, tremolo), the noise kit, a trio of meows in close harmony on the chorus melody over the meow choir, a meow shred solo, the last chorus a half step up. 2536 clips; ~1.2x real time on two cores, the choirs the main cost |
+| `hen_raid.py` | 'Dusk at the Hen House', the mod's raid score: E minor (the coyote howl's own E up to B), 132 BPM, a 16-bar loop of six stems (heart, drums, bass, pluck, alarm, horn) that the game mixes live by the raid's signals. Every track stands alone and stacks; nothing fades by itself. What the mod's player takes is in its docs/score.md |
 | `noise_kit.py` | a drum kit of noise clips only: the kick (cutoff 0.7 swept by -1; the piece uses it with resonance 0.6, brown noise, drive 0.4), snare (band-passed crack + a short closing thump), hats, ride, toms (resonant band-pass gliding onto each note), crash, swell |
 | `kit_audition.py` | the kit in one groove with seven kick variants, then toms and cymbals |
 | `sfxsong.py` | the helper the three above use: `Song.clip()` in beats, keys checked per clip type against `Sfx.java`, slider ranges and short envelopes reported |
@@ -84,9 +85,8 @@ clip pluck 1 3 0.5000 0.5000 1202937964474309450 pitch=15 level=0.5
 A clip whose name and type match an `inst` line is one of its notes: every key its own line leaves out comes from
 the instrument (file and keyed too), not from the defaults. In the lab the instrument is edited as one thing (ctrl+I,
 see the README). From Python: `s.inst(name, type, **patch)` once, then `s.note(name, track, beat, beats, **overrides)`;
-a plain `s.clip()` with the instrument's name and type is a note too. `release="full"` stays per note. Only SfxLab
-fills notes in (`SfxLab.parseProject`, which `--render` and every load use); the runtime's own parser does not, so
-hand an instrument file to the lab, not straight to `SfxFormat`.
+a plain `s.clip()` with the instrument's name and type is a note too. `release="full"` stays per note. The runtime fills notes in (`SfxFormat.parseProjectNotes`, which the lab's every load, `--render` and the mod's score player
+use); the bare `SfxFormat.parseProject` does not.
 
 To turn an existing piece into instruments open it and use ctrl+I → "instruments from every clip name": each name
 becomes an instrument whose values are the ones most of its clips share; the rest stay per note, and the piece renders
