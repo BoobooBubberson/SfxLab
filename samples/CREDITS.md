@@ -46,6 +46,7 @@ wants to find the source.
 | `monsters/magiaz-alligator-411864.mp3`, `monsters/magiaz-alligator-411890.mp3` | magiaz on Pixabay | Pixabay Content License | `alligator-411864`, `alligator-411890` |
 | `monsters/u_xg7ssi08yr-gecko-371354.mp3` | u_xg7ssi08yr on Pixabay | Pixabay Content License | `gecko-371354` |
 | `monsters/jayalvarez66-crickets-and-frogs-continuous-loop-13163.mp3` | jayalvarez66 on Pixabay | Pixabay Content License | `crickets-and-frogs-continuous-loop-13163` |
+| `blade/sword-blade-slicing-flesh.wav` | Universfield on Pixabay | Pixabay Content License | `sword-blade-slicing-flesh`; projects/coyote_finisher_2.sfx plays it |
 | `blade/sword_swoosh_00001.ogg` | Ferris (own recording) | MIT, with the repo | projects/coyote_finisher_2.sfx plays it |
 | `random/old-camera-flash.wav` | freesound_community on Pixabay | Pixabay Content License | `old-camera-flash`; projects/spike_driver.sfx plays it |
 

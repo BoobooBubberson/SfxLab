@@ -38,10 +38,11 @@ samples/*
 !samples/cat/
 !samples/weapons/
 !samples/monsters/
-# blade/ is unchecked but for the one file a tracked project plays
+# blade/ is unchecked but for the two files a tracked project plays
 !samples/blade/
 samples/blade/*
 !samples/blade/sword_swoosh_00001.ogg
+!samples/blade/sword-blade-slicing-flesh.wav
 # songs/ and random/ are mostly unchecked: only the cleared files the projects play are tracked
 !samples/songs/
 samples/songs/*
