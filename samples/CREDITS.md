@@ -46,6 +46,10 @@ wants to find the source.
 | `monsters/magiaz-alligator-411864.mp3`, `monsters/magiaz-alligator-411890.mp3` | magiaz on Pixabay | Pixabay Content License | `alligator-411864`, `alligator-411890` |
 | `monsters/u_xg7ssi08yr-gecko-371354.mp3` | u_xg7ssi08yr on Pixabay | Pixabay Content License | `gecko-371354` |
 | `monsters/jayalvarez66-crickets-and-frogs-continuous-loop-13163.mp3` | jayalvarez66 on Pixabay | Pixabay Content License | `crickets-and-frogs-continuous-loop-13163` |
+| `monsters/freesound_community-chicken-101726.mp3`, `monsters/freesound_community-chicken-alarm-call-full-with-occasional-bird-sound-6379.mp3` | freesound_community on Pixabay | Pixabay Content License | `chicken-101726`, `chicken-alarm-call-full-with-occasional-bird-sound-6379`; hens, for later |
+| `monsters/digitalstore07-chicken-430403.mp3` | digitalstore07 on Pixabay | Pixabay Content License | `chicken-430403` |
+| `monsters/wings_of_freedom-chicken-sound-402826.mp3` | wings_of_freedom on Pixabay | Pixabay Content License | `chicken-sound-402826` |
+| `monsters/the-vampires-monster-chicken-screams-nervous-343103.mp3` | the-vampires-monster on Pixabay (the name as the download carries it) | Pixabay Content License | `chicken-screams-nervous-343103` |
 | `blade/sword-blade-slicing-flesh.wav` | Universfield on Pixabay | Pixabay Content License | `sword-blade-slicing-flesh`; projects/coyote_finisher_2.sfx plays it |
 | `blade/sword_swoosh_00001.ogg` | Ferris (own recording) | MIT, with the repo | projects/coyote_finisher_2.sfx plays it |
 | `random/freesound_community-bonk-sound-effect-36055.mp3` | freesound_community on Pixabay | Pixabay Content License | `bonk-sound-effect-36055`; the coyote's parry (the mod's sounds/monsters/coyote_parry.ogg is made from it) |
