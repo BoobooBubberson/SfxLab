@@ -51,3 +51,4 @@ samples/songs/*
 !samples/random/
 samples/random/*
 !samples/random/old-camera-flash.wav
+!samples/random/freesound_community-bonk-sound-effect-36055.mp3
