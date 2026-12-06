@@ -1,0 +1,13 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Dusk at the Hen House: a hen lost' - E minor, 132 BPM, a part of the raid on the hens' score (hen_raid.py), by Claude. MOMENT, two bars: a hen gone
+loop 0
+root 110.0000
+tempo 132 4/4
+track 0 1.000 0 name=fall
+inst horn 1 level=0.2 attack=0.08 interval=-12 timbre=1 detune=0.12 cutoff=0.3 resonance=0.15 drive=0.2 env>cut=0.4 decay=0.35 sus_level=0.7 lfo_rate=5 lfo>pitch=0.04 reverb=0.45
+clip horn 1 0 0.0000 0.9091 3651492725738956450 release=0.2727 pitch=25.93 pitch_swp=0 pan=-0.25
+clip horn 1 0 0.0000 0.9091 3257644675994134831 release=0.2727 pitch=26.07 pitch_swp=0 pan=0.25
+clip horn 1 0 0.9091 0.9091 7088427971973648011 release=0.2727 pitch=21.93 pitch_swp=0 pan=-0.25
+clip horn 1 0 0.9091 0.9091 3559980688865143773 release=0.2727 pitch=22.07 pitch_swp=0 pan=0.25
+clip horn 1 0 1.8182 1.8182 5961958703701866273 release=0.4 pitch=18.93 pitch_swp=-1 pan=-0.25
+clip horn 1 0 1.8182 1.8182 3536798345809046295 release=0.4 pitch=19.07 pitch_swp=-1 pan=0.25

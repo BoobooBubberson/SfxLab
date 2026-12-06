@@ -1,0 +1,17 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Dusk at the Hen House: a hen taken' - E minor, 132 BPM, a part of the raid on the hens' score (hen_raid.py), by Claude. MOMENT, a bar: a hen in a coyote's jaws
+loop 0
+root 110.0000
+tempo 132 4/4
+track 0 1.000 0 name=stab
+inst glass 1 attack=0.001 interval=0 timbre=2 fm_ratio=3.5 fm_depth=0.7 mod_decay=0.04 env_curve=0.6
+inst snare 2 level=0.765 attack=0.001 release=0.2263 filter=1 cutoff=0.74 resonance=0.2 color=0.3 env_curve=0.6 reverb=0.5 keyed=0
+inst snare_body 2 level=0.63 attack=0.001 release=0.1126 filter=0 cutoff=0.55 cutoff_swp=-0.45 resonance=0.35 color=0.6 env_curve=0.4 keyed=0
+clip glass 1 0 0.0000 1.5909 8762234165132474181 level=0.42 release=1.5899 pitch=31 reverb=0.5 pan=-0.4
+clip glass 1 0 0.0000 1.5909 3909872536172859021 level=0.42 release=1.5899 pitch=32 reverb=0.5 pan=0
+clip glass 1 0 0.0000 1.5909 681264060633374679 level=0.42 release=1.5899 pitch=38 reverb=0.5 pan=0.4
+clip snare 2 0 0.0000 0.2273 8461125433117676287 
+clip snare_body 2 0 0.0000 0.1136 2544784228483052535 
+clip glass 1 0 0.2273 1.3636 8395866358146107979 level=0.2 release=1.3626 pitch=43 reverb=0.6 pan=0.4
+clip glass 1 0 0.2273 1.3636 9057759851799177022 level=0.2 release=1.3626 pitch=44 reverb=0.6 pan=0
+clip glass 1 0 0.2273 1.3636 3947671376942630492 level=0.2 release=1.3626 pitch=50 reverb=0.6 pan=-0.4

@@ -2,6 +2,11 @@
 """'Dusk at the Hen House': the raid on the hens' score, a 16-bar loop in E minor at 132 BPM, by Claude (2026-12-05).
 
     python3 tools/music/hen_raid.py > projects/hen_raid.sfx
+    python3 tools/music/hen_raid.py last > projects/hen_raid_last.sfx     # the last wave's section: the same sixteen
+                                    # bars driven harder (four on the floor, sixteenth hats, the bass in octaves, the horn doubled above)
+
+The raid's other sections and its moments are hen_raid_parts.py. Once a file has been edited in the lab the lab's
+file is the source: do not write over it from here.
 
 An experiment in a score the game mixes: every track is a STEM, written to stand alone and to stack, and the game
 plays the project live and rides each track's volume on the raid's signals (the mod's scores/hen_raid.json says
@@ -24,7 +29,8 @@ from sfxsong import Song, cutoff_for_hz
 from noise_kit import Kit
 
 BPM, BARS, BAR = 132, 16, 4
-s = Song("Dusk at the Hen House", BPM, seed=1205, loop=1,
+LAST = len(sys.argv) > 1 and sys.argv[1] == "last"
+s = Song("Dusk at the Hen House" + (", the last wave" if LAST else ""), BPM, seed=1205, loop=1,
          comment="E minor, 132 BPM, a 16-bar loop of six stems the raid on the hens mixes live, by Claude. "
                  "tracks: 1 heart 2 drums 3 bass 4 pluck 5 alarm 6 horn",
          tracks=[(1.0, 0, "heart"), (0.9, 0, "drums"), (1.0, 0, "bass"), (0.9, 0, "pluck"), (0.8, 0, "alarm"), (0.9, 0, "horn")])
@@ -45,6 +51,8 @@ for bar in range(BARS):
     for half in (0, 2):
         kit.kick(b0 + half, 0.95)
         kit.kick(b0 + half + 0.75, 0.55, beats=0.5)
+        if LAST:
+            kit.kick(b0 + half + 1, 0.9)
     if bar % 2 == 0:
         s.clip("deep", "tones", 0, b0, 2 * BAR, level=0.16, attack=0.6, release=0.8, pitch=-5, interval=12,
                timbre=0.0, detune=0.1, cutoff=0.32)
@@ -55,19 +63,23 @@ for bar in range(BARS):
             if turn and beat >= 2:
                 break
             kit.hat(b0 + beat + off, (1.0, 0.6, 0.75)[i])
+        if LAST and not (turn and beat >= 2):
+            kit.hat(b0 + beat + 0.25, 0.5, pan=0.25)
     kit.snare(b0 + 1)
     if not turn:
         kit.snare(b0 + 3)
     else:
         for i, off in enumerate((2, 2.5, 2.75, 3, 3.25, 3.5, 3.75)):
             kit.tom(b0 + off, n=min(5, i), vel=0.7 + 0.04 * i)
-    if bar in (0, 8):
+    if bar in (0, 8) or (LAST and bar % 4 == 0):
         kit.crash(b0, level=0.16)
 
     # ---- 3 bass: the gallop on the root, the fifth on the last beat
     for beat in range(BAR):
         for i, off in enumerate(GALLOP):
             p = root + (7 if beat == 3 and i > 0 and not turn else 0)
+            if LAST and i == 1:
+                p = root + 12
             s.clip("bass", "tones", 2, b0 + beat + off, 0.45 if i == 0 else 0.24, level=0.2 * (1.0, 0.7, 0.8)[i],
                    attack=0.003, release=0.05, pitch=p, interval=0, timbre=1.0, resonance=0.55, drive=0.3,
                    cutoff=0.2, env_cut=0.42, mod_decay=0.14)
@@ -100,6 +112,10 @@ for bar, beat, beats, p in HORN:
         s.clip("horn", "tones", 5, bar * BAR + beat, beats, level=0.18, attack=0.06, release=min(0.2, beats * 0.3 * s.spb),
                pitch=p + det, interval=-12, timbre=1.0, detune=0.12, cutoff=0.3, resonance=0.15, drive=0.2,
                env_cut=0.4, decay=0.35, sus_level=0.7, lfo_rate=5.0, **{"lfo>pitch": 0.04}, reverb=0.4, pan=pan)
+    if LAST:
+        s.clip("horn_high", "tones", 5, bar * BAR + beat, beats, level=0.1, attack=0.08, release=min(0.2, beats * 0.3 * s.spb),
+               pitch=p + 12, interval=0, timbre=1.0, detune=0.1, cutoff=0.36, resonance=0.1, env_cut=0.35, decay=0.35,
+               sus_level=0.7, lfo_rate=5.5, **{"lfo>pitch": 0.05}, reverb=0.45)
 
 s.auto_insts()      # every sound an instrument in the lab (ctrl+I); the notes keep only what differs
 s.write()

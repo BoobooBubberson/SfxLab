@@ -1,0 +1,42 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Dusk at the Hen House: the lull' - E minor, 132 BPM, a part of the raid on the hens' score (hen_raid.py), by Claude. SECTION, eight bars: between the waves
+loop 1
+root 110.0000
+tempo 132 4/4
+track 0 1.000 0 name=heart
+track 1 0.900 0 name=embers
+track 2 0.800 0 name=wind
+inst kick 2 attack=0.001 filter=0 cutoff=0.7 cutoff_swp=-1 resonance=0.3 color=0.6 drive=0.2 env_curve=0.2 keyed=0
+inst deep 1 level=0.16 attack=0.6 release=0.8 pitch=-5 interval=12 timbre=0 detune=0.1 cutoff=0.32
+inst wind 2 level=0.1 attack=1.6 release=1.8 filter=1 cutoff=0.5184 resonance=0.4 color=0.4 reverb=0.4 keyed=0
+inst glass 1 level=0.2 attack=0.001 release=1.3626 interval=0 timbre=2 fm_ratio=3.5 fm_depth=0.7 mod_decay=0.04 env_curve=0.6 reverb=0.6
+clip kick 2 0 0.0000 0.3000 3264181231430904989 level=0.8 release=0.299
+clip deep 1 0 0.0000 3.6364 4591190754750852602 
+clip wind 2 2 0.0000 3.6364 2354364637403985891 cutoff_swp=0.12
+clip kick 2 0 0.3409 0.2273 6688588493778515447 level=0.45 release=0.2263
+clip glass 1 1 1.1364 1.3636 233444255513867335 pitch=31 pan=-0.4
+clip kick 2 0 1.8182 0.3000 5220050980186233214 level=0.8 release=0.299
+clip kick 2 0 2.1591 0.2273 1811281888638417653 level=0.45 release=0.2263
+clip glass 1 1 3.1818 1.3636 3992808261565252970 pitch=38 pan=0.4
+clip kick 2 0 3.6364 0.3000 5517557203859763916 level=0.8 release=0.299
+clip deep 1 0 3.6364 3.6364 1905067498310352540 
+clip wind 2 2 3.6364 3.6364 7816660801537408026 cutoff_swp=-0.12
+clip kick 2 0 3.9773 0.2273 8447217449252233267 level=0.45 release=0.2263
+clip kick 2 0 5.4545 0.3000 3730948187983495508 level=0.8 release=0.299
+clip kick 2 0 5.7955 0.2273 862569334705353380 level=0.45 release=0.2263
+clip glass 1 1 6.1364 1.3636 6841981331592663340 pitch=34 pan=0.2
+clip kick 2 0 7.2727 0.3000 489860045178566743 level=0.8 release=0.299
+clip deep 1 0 7.2727 3.6364 566509318579484246 
+clip wind 2 2 7.2727 3.6364 1623992550015140530 cutoff_swp=0.12
+clip kick 2 0 7.6136 0.2273 6811888191593916970 level=0.45 release=0.2263
+clip glass 1 1 8.4091 1.3636 321636429237945977 pitch=38 pan=-0.3
+clip kick 2 0 9.0909 0.3000 9023882687404614723 level=0.8 release=0.299
+clip kick 2 0 9.4318 0.2273 4816106457971528285 level=0.45 release=0.2263
+clip glass 1 1 10.6818 1.3636 2876089511484027184 pitch=33 pan=0.4
+clip kick 2 0 10.9091 0.3000 1324878663001142479 level=0.8 release=0.299
+clip deep 1 0 10.9091 3.6364 4957833354528949379 
+clip wind 2 2 10.9091 3.6364 1325002519790757419 cutoff_swp=-0.12
+clip kick 2 0 11.2500 0.2273 350432999645249322 level=0.45 release=0.2263
+clip kick 2 0 12.7273 0.3000 2187879761291450061 level=0.8 release=0.299
+clip kick 2 0 13.0682 0.2273 7595118781725910941 level=0.45 release=0.2263
+clip glass 1 1 13.1818 1.3636 1143171572581765252 pitch=31 pan=0
