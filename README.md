@@ -120,6 +120,19 @@ The timeline began as a one-shot editor; these make it work for a piece (details
 - **shift+SPACE** renders the mix in the background and plays the render: for heavy pieces that stutter live. SPACE
   keeps using it until you edit
 - right-click a **track number** to name the track
+- **ctrl+J** is **jam mode**: the keyboard becomes an instrument. The bottom row `Z X C V B N M , . /` is ten
+  **pads** (a drum machine's: each plays an instrument, or several layered, like `snare+snare_body`), and the home row
+  from `A` is a **piano keyboard** with the black keys on the row above (`A W S E D F T G Y H U J K O L P ; '`); held
+  keys sustain. **shift** plays a ghost note, **- / =** move the keys an octave, **↑/↓** change their instrument.
+  Click a pad to hear it, right-click it to pick what it plays or fill the pads with the bank's drum kit.
+  **R records**: the loop region plays round with the click (two bars at the playhead if there is no region) and your
+  hits land on the timeline, quantized to the grid (**Q** toggles), each instrument on its own track. A pass joins the
+  timeline as the loop comes round, so you hear it back while you layer the next (overdub); **ctrl+Z** takes back a
+  pass. While jamming the output queue is kept short for a quick response: `jam_latency_ms` in `lab.cfg` (default
+  30; raise it if you see XRUN), and `jam_offset_ms` moves recorded hits earlier if they consistently land late
+- **ctrl+G** is the **step grid**: the pads as rows of 1/16 cells (or the grid size, when it is a beat or finer).
+  Click a cell for a hit, again to clear it; drag to paint a row, right-drag to erase; shift-click cycles a hit through
+  ghost, accent and normal. Good for typing in patterns from a drum-pattern book
 
 ## The bench
 
@@ -225,7 +238,9 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
   runtime parses them; three pieces in `tests/fixtures/music/` turned into instruments and expanded back clip for clip
   (one rendered both ways, bit-identical); instrument edits reaching followers and sparing overrides; undo; the bank;
   selections, repeat, clipboard, quantize and humanize; the piano roll driven by mouse events; audition; the rendered
-  playback matching the export; track names and the scale.
+  playback matching the export; track names and the scale; jam mode's pads and keys, the jam engine's sustain and
+  release, loop recording (quantize, tracks, passes joining at the wrap, the heard-versus-engine timing, undo by
+  pass) and the step grid driven by mouse events.
 - `golden.sh`: 14 reference renders (every timeline project at key 0 and +7, a mono export, and a scripted machine
   approach per family) that must stay bit-identical. After a change meant to alter the sound, listen to the new
   renders in `.build/test/renders/` and accept them with `tests/run.sh --bless`.

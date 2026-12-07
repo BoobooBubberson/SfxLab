@@ -26,3 +26,7 @@ mono_out=0
 # the mod checkout that the regulator panel's "sync to mod" button syncs into (the folder
 # holding tools/sync_sfxlab.sh); asked for on first use and remembered here
 mod_dir=
+# jam mode (ctrl+J): how much audio is queued ahead while jamming, in ms (lower = keys answer sooner; raise it
+# if the header shows XRUN), and how far to move recorded hits earlier if they consistently land late
+jam_latency_ms=30
+jam_offset_ms=0

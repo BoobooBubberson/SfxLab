@@ -250,6 +250,10 @@ import static sfxlab.runtime.BenchMixer.*;
  *   RENDERED PLAYBACK  shift+SPACE renders the whole mix in the background (the exporter's loop) and plays it, so
  *          a heavy piece doesn't stutter; SPACE keeps playing the render until something audible is edited.
  *   TRACKS  right-click a track number: name it (`name=` on the track line), open it as a roll, select its clips.
+ *   JAM (2026-12-07)  ctrl+J: the keyboard plays the instruments. Z X C V B N M , . / are ten pads (each an instrument
+ *          or a layered set, `pads` line), A W S E D F T G Y H U J K O L P ; ' a piano keyboard for the keys instrument
+ *          (`jamkeys` line; held keys sustain). R loop-records into the timeline, overdubbing pass by pass; see the
+ *          jam section in the code. ctrl+G: the step grid, the pads as rows of grid cells.
  *
  * MARKERS: K drops a named marker at the playhead (shift+K removes the
  * nearest; right-click one in the ruler to delete). Clip drags snap to
@@ -305,6 +309,7 @@ import static sfxlab.runtime.BenchMixer.*;
  *   ctrl+I      instruments menu           shift+I note / instrument edits     ctrl+up/down transpose (shift: octave)
  *   ctrl+A / ESC  select all / none        ctrl+C ctrl+X ctrl+V  copy, cut, paste      ctrl+Q quantize
  *   ctrl+P      piano roll                 shift+SPACE  render, then play the render
+ *   ctrl+J      jam mode (the letters play) ctrl+G step grid
  *   , / .       browse combos.txt entries   I  insert combo as clips
  *   ctrl+wheel  zoom            wheel scroll
  *
@@ -1463,6 +1468,7 @@ public class SfxLab extends JPanel {
     void loadMusic(List<String> lines) {
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0; scaleIdx = 0; scaleTonic = 9;
         Arrays.fill(trackName, null);
+        Arrays.fill(pads, null); jamKeys = null; jamC = 3;
         for (String line : lines) {
             String[] t = line.trim().split("\\s+");
             if (t.length >= 5 && t[0].equals("track"))
@@ -1478,6 +1484,11 @@ public class SfxLab extends JPanel {
                 } catch (NumberFormatException ignored) {}
             } else if (t.length >= 3 && t[0].equals("scale")) {
                 try { scaleTonic = Math.floorMod(Integer.parseInt(t[1]), 12); scaleIdx = Math.max(0, Arrays.asList(SCALE_NAMES).indexOf(t[2])); } catch (NumberFormatException ignored) {}
+            } else if (t.length >= 2 && t[0].equals("pads")) {
+                for (int j = 1; j < t.length && j <= NPADS; j++) pads[j - 1] = t[j].equals("-") ? null : t[j];
+            } else if (t.length >= 2 && t[0].equals("jamkeys")) {
+                jamKeys = t[1];
+                if (t.length >= 3) try { jamC = Integer.parseInt(t[2]); } catch (NumberFormatException ignored) {}
             } else if (t.length >= 3 && t[0].equals("loopr")) {
                 try { loopA = Double.parseDouble(t[1]); loopB = Double.parseDouble(t[2]); } catch (NumberFormatException ignored) {}
             }
@@ -1488,6 +1499,12 @@ public class SfxLab extends JPanel {
         if (hasTempo()) sb.append(String.format(Locale.ROOT, "tempo %s %d/%d%n", fmtNum(Math.round(bpm * 1000) / 1000.0), meterNum, meterDen));
         if (loopRegion()) sb.append(String.format(Locale.ROOT, "loopr %.4f %.4f%n", loopA, loopB));
         if (scaleIdx != 0) sb.append("scale ").append(scaleTonic).append(' ').append(SCALE_NAMES[scaleIdx]).append('\n');
+        if (Arrays.stream(pads).anyMatch(Objects::nonNull)) {
+            sb.append("pads");
+            for (String pd : pads) sb.append(' ').append(pd == null ? "-" : pd);
+            sb.append('\n');
+        }
+        if (jamKeys != null) sb.append("jamkeys ").append(jamKeys).append(' ').append(jamC).append('\n');
         return sb.toString();
     }
 
@@ -2290,6 +2307,7 @@ public class SfxLab extends JPanel {
     void toggleRoll() {
         if (benchOn) { toast("the piano roll is a timeline view — H switches back"); return; }
         if (inRoll()) { rollTrack = -1; toast("timeline"); return; }
+        stepsOn = false;
         rollTrack = sel != null ? sel.track : selTrack;
         List<Clip> ns = rollNotes();
         if (!ns.isEmpty()) {   // centre the notes
@@ -2478,6 +2496,656 @@ public class SfxLab extends JPanel {
         }
         if (rs[3].contains(mx, my)) { auditionOn = !auditionOn; return true; }
         return false;
+    }
+
+
+    // ---- jam mode (ctrl+J): the computer keyboard as an instrument, and loop recording
+    /** ctrl+J turns the keyboard into an instrument. The bottom row Z X C V B N M , . / is ten PADS: each plays one
+     *  instrument (or several layered, `snare+snare_body`) at its own pitch and length, like a drum machine's pads.
+     *  The home row from A is a piano keyboard (A = C, W = C#, S = D ... K = the next C, on up to '), with the black
+     *  keys on the row above, playing the KEYS instrument; a key sounds as long as it is held. shift plays a ghost
+     *  note (quiet), - and = move the keys an octave, up / down change their instrument. Click a pad to hear it,
+     *  right-click it (or click the keys box) to pick what it plays, layer more on it, or fill the pads with the bank's
+     *  drum kit. Pads start out holding the project's drum-like instruments (an instrument named another's name plus
+     *  `_something`, snare_body, layers onto that one's pad); the `pads` and `jamkeys` lines keep the choice.
+     *  R RECORDS: the loop region plays round (a 2-bar region is made at the playhead if there is none, and the
+     *  metronome comes on) and every hit lands on the timeline, on its instrument's track (the one already holding most
+     *  of its notes, else the first empty one), its start on the grid when Q has quantize on. A pass's notes join the
+     *  timeline as the loop comes round, so they play back from the next pass while you add more (overdub); ctrl+Z
+     *  takes back one pass at a time. R again, SPACE or ESC stops. A hit lands where you HEARD the loop when you
+     *  pressed it: the audio thread measures the output queue each block and the key event's own time is carried from
+     *  there. While jamming the queue is kept short (jam_latency_ms in lab.cfg, default 30; raise it if you get XRUNs),
+     *  and jam_offset_ms moves recorded hits earlier for a sound card that adds its own delay.
+     *  Linux repeats a held key as release + press pairs with the same time stamp; a release waits 25 ms for its twin
+     *  before it counts, so a held key sustains. */
+    static final int NPADS = 10;
+    static final int[] PAD_KEYS = {KeyEvent.VK_Z, KeyEvent.VK_X, KeyEvent.VK_C, KeyEvent.VK_V, KeyEvent.VK_B, KeyEvent.VK_N, KeyEvent.VK_M,
+                                   KeyEvent.VK_COMMA, KeyEvent.VK_PERIOD, KeyEvent.VK_SLASH};
+    static final String PAD_CHARS = "ZXCVBNM,./";
+    /** Musical typing, in semitones above the keys' C. */
+    static final int[] PIANO_KEYS = {KeyEvent.VK_A, KeyEvent.VK_W, KeyEvent.VK_S, KeyEvent.VK_E, KeyEvent.VK_D, KeyEvent.VK_F, KeyEvent.VK_T,
+                                     KeyEvent.VK_G, KeyEvent.VK_Y, KeyEvent.VK_H, KeyEvent.VK_U, KeyEvent.VK_J, KeyEvent.VK_K, KeyEvent.VK_O,
+                                     KeyEvent.VK_L, KeyEvent.VK_P, KeyEvent.VK_SEMICOLON, KeyEvent.VK_QUOTE};
+    /** A drum's name: one of these at the start of the name or of a word in it (open_hat, kick2, big_tom; not marimba). */
+    static final java.util.regex.Pattern DRUMMY = java.util.regex.Pattern.compile(
+            "(?i)(^|[_\\-\\s0-9])(kick|snare|hat|hihat|hh|clap|tom|rim|crash|ride|cym|shaker|perc|drum|cowbell|tamb|conga|bongo|clave|snap|808|909)");
+    static boolean drummy(String name) { return DRUMMY.matcher(name).find(); }
+    static final String[] PAD_ORDER = {"kick", "snare", "clap", "rim", "hat", "tom", "perc", "crash", "ride", "cym"};
+    static final double GHOST = 0.45, ACCENT = 1.35;
+    final String[] pads = new String[NPADS];   // what each pad plays: instrument names joined by '+'; null = nothing
+    String jamKeys = null;                     // what the piano keys play (the same form)
+    int jamC = 3;                              // the keys' C (key A), in semitones from A2: 3 = C3
+    boolean jamOn = false, recQuant = true;
+    volatile boolean recOn = false;
+    int recCount = 0;
+    int jamLatMs = 30, jamOffMs = 0;           // lab.cfg: jam_latency_ms, jam_offset_ms
+    final long[] padFlash = new long[NPADS];
+    long keysFlash = 0;
+    final HashSet<Integer> keysDown = new HashSet<>();               // keys held now (a repeat's press is not a new hit)
+    final HashMap<Integer, Long> relPending = new HashMap<>();       // releases waiting to see whether they were a repeat
+    final HashMap<Integer, List<Clip>> heldLive = new HashMap<>();    // a held piano key: the clips it is sounding
+    final HashMap<Integer, List<Clip>> heldRec = new HashMap<>();     // ... the notes it is recording
+    final HashMap<Integer, Long> heldWhen = new HashMap<>();          // ... and when it went down (event time, ms)
+    /** A hit for the audio thread: it starts the clip on the jam engine's clock; a held one sustains until released. */
+    record JamHit(Clip c, boolean hold) {}
+    final java.util.concurrent.ConcurrentLinkedQueue<JamHit> jamQ = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    final java.util.concurrent.ConcurrentLinkedQueue<Clip> jamRelQ = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    volatile double heardPos = 0;     // the timeline position leaving the speakers, as the audio thread last measured it
+    volatile long heardAt = 0;        // ... and when (ms)
+    volatile long passSeq = 0;        // loop wraps so far
+    long undoPass = -1;               // the pass the last recording undo step was taken for
+    /** A recorded note waiting for the loop to come round (guarded by `lock`); waits > 0 lets that many wraps go by. */
+    static final class Pending { final Clip c; int waits; Pending(Clip c, int w) { this.c = c; waits = w; } }
+    final ArrayList<Pending> pending = new ArrayList<>();
+
+    List<Clip> specInsts(String spec) {
+        ArrayList<Clip> out = new ArrayList<>();
+        if (spec == null) return out;
+        for (String n : spec.split("\\+")) { Clip in = insts.get(n); if (in != null) out.add(in); }
+        return out;
+    }
+    static String specLabel(String spec) { return spec == null ? "—" : spec.replace("+", " + "); }
+    static int padRank(String name) {
+        String n = name.toLowerCase(Locale.ROOT);
+        for (int k = 0; k < PAD_ORDER.length; k++) if (n.contains(PAD_ORDER[k])) return k;
+        return PAD_ORDER.length;
+    }
+    /** Empty pads take the project's drum-like instruments (kick, snare, hats ... first); one named another's name
+     *  plus `_something` layers onto that one's pad. Does nothing when any pad is already set. */
+    void autoPads() {
+        for (String p : pads) if (p != null) return;
+        ArrayList<String> drums = new ArrayList<>();
+        for (String n : insts.keySet()) if (drummy(n)) drums.add(n);
+        ArrayList<String> heads = new ArrayList<>();
+        for (String n : drums) {
+            boolean layer = false;
+            for (String h : drums) if (!h.equals(n) && n.startsWith(h + "_")) { layer = true; break; }
+            if (!layer) heads.add(n);
+        }
+        heads.sort(Comparator.comparingInt(SfxLab::padRank));   // stable: the project's order within a rank
+        for (int i = 0; i < Math.min(NPADS, heads.size()); i++) {
+            StringBuilder sb = new StringBuilder(heads.get(i));
+            for (String n : drums) if (n.startsWith(heads.get(i) + "_")) sb.append('+').append(n);
+            pads[i] = sb.toString();
+        }
+    }
+    /** The keys play the current instrument if it isn't a drum, else the project's first that isn't. */
+    void autoKeys() {
+        if (jamKeys != null && !specInsts(jamKeys).isEmpty()) return;
+        jamKeys = null;
+        if (curInst != null && insts.containsKey(curInst) && !drummy(curInst)) jamKeys = curInst;
+        else for (String n : insts.keySet()) if (!drummy(n)) { jamKeys = n; break; }
+        centerKeys();
+    }
+    /** The keys' C: the C at or just below the instrument's own pitch, so the home row plays in its register. */
+    void centerKeys() {
+        List<Clip> ls = specInsts(jamKeys);
+        if (ls.isEmpty()) return;
+        Clip in = ls.get(0);
+        Double lp = lastPitch.get(in.name);
+        double p = (lp != null ? lp : in.p[P_PITCH]) + pitchOffset(in);
+        jamC = 3 + 12 * (int) Math.floor((p - 3) / 12.0);
+    }
+    /** The bank's drum instruments into the project (those it lacks), and the pads refilled from them. */
+    void kitFromBank() {
+        LinkedHashMap<String, Clip> bank = loadBank();
+        pushUndo("");
+        int added = 0;
+        for (Clip b : bank.values())
+            if (drummy(b.name) && !insts.containsKey(b.name)) { insts.put(b.name, copyClip(b)); added++; }
+        Arrays.fill(pads, null);
+        autoPads();
+        markEdit();
+        int n = 0;
+        for (String p : pads) if (p != null) n++;
+        toast(n == 0 ? INST_BANK.getFileName() + " has no drum instruments" : added + " drum instruments added from the bank · " + n + " pads filled");
+    }
+    void setSpec(int pad, String spec) {
+        if (pad < 0) { jamKeys = spec; centerKeys(); toast("the keys play " + specLabel(spec) + " · A = " + midiName(jamC)); }
+        else { pads[pad] = spec; toast("pad " + PAD_CHARS.charAt(pad) + " plays " + specLabel(spec)); }
+        markQuietEdit();
+    }
+    /** A pad's menu (pad -1: the keys): what it plays, layers on top, the bank's kit. */
+    void padMenu(int pad, int x, int y) {
+        String cur = pad < 0 ? jamKeys : pads[pad];
+        JPopupMenu m = new JPopupMenu();
+        JMenuItem hd = new JMenuItem(pad < 0 ? "the keys (A … ') play:" : "pad " + PAD_CHARS.charAt(pad) + " plays:");
+        hd.setEnabled(false);
+        m.add(hd);
+        if (insts.isEmpty()) { JMenuItem e = new JMenuItem("no instruments in this project yet"); e.setEnabled(false); m.add(e); }
+        List<String> layers = cur == null ? List.of() : Arrays.asList(cur.split("\\+"));
+        for (String n : insts.keySet()) {
+            JCheckBoxMenuItem it = new JCheckBoxMenuItem(n + "  (" + TYPE_NAMES[insts.get(n).type] + ")", n.equals(cur));
+            it.addActionListener(ev -> setSpec(pad, n));
+            m.add(it);
+        }
+        if (cur != null) {
+            m.addSeparator();
+            JMenu lay = new JMenu("layer on top of " + specLabel(cur));
+            for (String n : insts.keySet()) if (!layers.contains(n)) lay.add(item(n, () -> setSpec(pad, cur + "+" + n)));
+            m.add(lay);
+            if (layers.size() > 1) {
+                JMenu rm = new JMenu("take a layer off");
+                for (String n : layers) rm.add(item(n, () -> setSpec(pad, String.join("+", layers.stream().filter(s -> !s.equals(n)).toList()))));
+                m.add(rm);
+            }
+            if (pad >= 0) m.add(item("empty this pad", () -> setSpec(pad, null)));
+        }
+        m.addSeparator();
+        m.add(item("fill the pads with the bank's drum kit (replaces them)", this::kitFromBank));
+        m.add(item("add instruments from the bank…  (ctrl+I)", () -> showInstrumentMenu(this, x, y)));
+        m.show(this, x, y);
+    }
+
+    void toggleJam() {
+        if (benchOn) { toast("jam mode plays the timeline's instruments — H switches back"); return; }
+        if (jamOn) {
+            stopRec();
+            releaseAllKeys();
+            jamOn = false;
+            toast("jam mode off — the keys are shortcuts again");
+            return;
+        }
+        autoPads(); autoKeys();
+        jamOn = true;
+        keysDown.clear(); relPending.clear();
+        int n = 0;
+        for (String p : pads) if (p != null) n++;
+        toast(n == 0 && jamKeys == null ? "jam mode · no instruments yet: r-click a pad → fill the pads with the bank's drum kit"
+                : "jam mode · pads Z X C V B N M , . / · keys A–' · shift: ghost · R records · ESC leaves");
+    }
+
+    /** One note of an instrument for a hit: its pitch, its length, ghosted or not. */
+    Clip jamNote(Clip in, double pitch, double len, boolean ghost) {
+        Clip c = twin(in);
+        c.seed = uiRng.nextLong(); c.start = 0; c.dur = len; c.track = 0;
+        PSpec ps = spec(c.type, P_PITCH);
+        c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), pitch));
+        if (ghost) c.p[P_LEVEL] = c.p[P_LEVEL] * GHOST;
+        return c;
+    }
+    /** A pad note's length and pitch: what its notes were last stretched / tuned to, else the instrument's own. */
+    double padLen(Clip in) { Double ll = lastNoteLen.get(in.name); return ll != null ? ll : in.dur > 0 ? in.dur : hasTempo() ? beatS() / 2 : 0.25; }
+    double padPitch(Clip in) { Double lp = lastPitch.get(in.name); return lp != null ? lp : in.p[P_PITCH]; }
+    boolean recording() { return recOn && playing && !benchOn; }
+
+    void hitPad(int i, boolean ghost, long when) {
+        List<Clip> ls = specInsts(pads[i]);
+        if (ls.isEmpty()) { toast("pad " + PAD_CHARS.charAt(i) + " plays nothing yet — right-click it in the bar above to pick an instrument"); return; }
+        padFlash[i] = System.currentTimeMillis();
+        double at = recording() ? recTime(when) : 0;
+        for (Clip in : ls) {
+            Clip c = jamNote(in, padPitch(in), padLen(in), ghost);
+            jamQ.add(new JamHit(c, false));
+            if (recording()) record(twin(c), at);
+        }
+    }
+    void keyDown(int kc, int semi, boolean ghost, long when) {
+        List<Clip> ls = specInsts(jamKeys);
+        if (ls.isEmpty()) { toast("the keys play nothing yet — ↑ ↓ or click the keys box above to pick an instrument"); return; }
+        keysFlash = System.currentTimeMillis();
+        Clip lead = ls.get(0);
+        double shift = jamC + semi - (lead.p[P_PITCH] + pitchOffset(lead));   // every layer moves by the same interval
+        double at = recording() ? recTime(when) : 0;
+        ArrayList<Clip> live = new ArrayList<>(), rec = new ArrayList<>();
+        for (Clip in : ls) {
+            Clip c = jamNote(in, in.p[P_PITCH] + shift, Math.max(padLen(in), 0.3), ghost);
+            jamQ.add(new JamHit(c, true));
+            live.add(c);
+            if (recording()) rec.add(record(twin(c), at));
+        }
+        heldLive.put(kc, live);
+        if (!rec.isEmpty()) { heldRec.put(kc, rec); heldWhen.put(kc, when); }
+    }
+    /** A key let go: its sound releases, and a note it was recording gets the length it was held (plus the release). */
+    void releaseKey(int kc, long when) {
+        keysDown.remove(kc);
+        List<Clip> live = heldLive.remove(kc);
+        if (live != null) jamRelQ.addAll(live);
+        List<Clip> rec = heldRec.remove(kc);
+        Long w0 = heldWhen.remove(kc);
+        if (rec != null && w0 != null) {
+            double held = Math.max(0.02, (when - w0) / 1000.0);
+            for (Clip c : rec) c.dur = held + Math.max(0.01, c.p[P_REL]);
+            markEdit();
+        }
+    }
+    void releaseAllKeys() {
+        long now = System.currentTimeMillis();
+        for (Integer k : new ArrayList<>(keysDown)) releaseKey(k, now);
+        for (Integer k : new ArrayList<>(heldLive.keySet())) releaseKey(k, now);
+        keysDown.clear(); relPending.clear();
+    }
+    void handleKeyRelease(KeyEvent e) {
+        int kc = e.getKeyCode();
+        if (!keysDown.contains(kc)) return;
+        relPending.put(kc, e.getWhen());
+        javax.swing.Timer t = new javax.swing.Timer(25, ev -> { Long w = relPending.remove(kc); if (w != null) releaseKey(kc, w); });
+        t.setRepeats(false);
+        t.start();
+    }
+
+    /** Where the listener was in the timeline when a key event happened: the audio thread's last measurement carried
+     *  forward to the event's time, less the offset, folded into the loop region (the engine wraps before the ear). */
+    double recTime(long when) {
+        double t = heardPos + (when - heardAt) / 1000.0 - jamOffMs / 1000.0;
+        if (loopRegion()) {
+            double len = loopB - loopA;
+            while (t < loopA) t += len;
+            while (t >= loopB) t -= len;
+        }
+        return Math.max(0, t);
+    }
+    /** The step a recording quantizes to and the step grid shows: the grid when it is a beat or finer, else 1/16. */
+    double stepS() { return !hasTempo() ? 0.125 : gridIdx >= 2 ? gridS(gridIdx) : beatS() / 4; }
+    /** A hit for the timeline: onto the grid (if quantizing), onto its instrument's track, and into the pass waiting
+     *  for the loop to come round. The first hit of a pass takes an undo step, so ctrl+Z takes back a pass. */
+    Clip record(Clip c, double t) {
+        int waits = 0;
+        if (recQuant && hasTempo()) {
+            double q = stepS(), base = loopRegion() ? loopA : 0;
+            t = base + Math.round((t - base) / q) * q;
+            if (loopRegion() && t >= loopB - 1e-9) {   // just ahead of the downbeat: it belongs to the top of the loop
+                t = loopA;
+                // the engine runs ahead of the ear: if it hasn't wrapped yet, the coming wrap would play this note a few
+                // ms after the hit you just heard; let that pass go by
+                if (playPos > loopA + (loopB - loopA) / 2) waits = 1;
+            }
+        }
+        c.start = t;
+        c.track = trackFor(c.name);
+        if (undoPass != passSeq) { pushUndo(""); undoPass = passSeq; }
+        synchronized (lock) { pending.add(new Pending(c, waits)); }
+        recCount++;
+        markEdit();
+        return c;
+    }
+    /** Where an instrument's notes go: the track already holding most of them, else the first empty track. */
+    int trackFor(String name) {
+        int[] n = new int[TRACKS];
+        boolean[] used = new boolean[TRACKS];
+        synchronized (lock) {
+            for (Clip c : clips) { used[c.track] = true; if (c.name.equals(name)) n[c.track]++; }
+            for (Pending p : pending) { used[p.c.track] = true; if (p.c.name.equals(name)) n[p.c.track]++; }
+        }
+        int best = -1;
+        for (int i = 0; i < TRACKS; i++) if (n[i] > 0 && (best < 0 || n[i] > n[best])) best = i;
+        if (best >= 0) return best;
+        for (int i = 0; i < TRACKS; i++) if (!used[i]) return i;
+        return selTrack;
+    }
+    /** The audio thread, as the loop wraps (under `lock`): the waiting notes join the timeline. */
+    boolean commitPass() {
+        boolean any = false;
+        for (Iterator<Pending> it = pending.iterator(); it.hasNext(); ) {
+            Pending p = it.next();
+            if (p.waits-- > 0) continue;
+            clips.add(p.c); it.remove(); any = true;
+        }
+        return any;
+    }
+    /** Not recording and not looping any more: whatever still waits joins now. */
+    void flushPending() {
+        if (recording() || (playing && loopOn)) return;
+        int n;
+        synchronized (lock) { n = pending.size(); for (Pending p : pending) clips.add(p.c); pending.clear(); }
+        if (n > 0) markEdit();
+    }
+    List<Clip> pendingClips() {
+        synchronized (lock) { ArrayList<Clip> out = new ArrayList<>(); for (Pending p : pending) out.add(p.c); return out; }
+    }
+    void startRec() {
+        if (!hasTempo()) { toast("recording needs a tempo (ctrl+T), so the loop and the grid are bars"); return; }
+        if (!loopRegion()) {
+            double b0 = Math.floor(playPos / barS() + 1e-9) * barS();
+            setLoopRegion(b0, b0 + 2 * barS());
+        }
+        loopOn = true;
+        boolean click = !metronome;
+        metronome = true;
+        recOn = true; recCount = 0; undoPass = -1;
+        if (!playing || playPos < loopA || playPos >= loopB) { seekTo = loopA; playing = true; }
+        toast("● recording " + barBeat(loopA) + " – " + barBeat(loopB) + " (" + beatsLen(loopB - loopA) + ")" + (click ? " · click on (ctrl+M)" : "")
+              + " · quantize " + (recQuant ? gridName(stepIdx()) : "off") + " · R stops");
+    }
+    void stopRec() {
+        if (!recOn) return;
+        long now = System.currentTimeMillis();
+        for (Integer k : new ArrayList<>(heldRec.keySet())) {   // held keys finish their notes now
+            List<Clip> rec = heldRec.remove(k);
+            Long w0 = heldWhen.remove(k);
+            if (rec != null && w0 != null) for (Clip c : rec) c.dur = Math.max(0.02, (now - w0) / 1000.0) + Math.max(0.01, c.p[P_REL]);
+        }
+        recOn = false;
+        flushPending();
+        toast("recording stopped · " + recCount + " note" + (recCount == 1 ? "" : "s") + " this take · ctrl+Z takes back the last pass");
+    }
+    /** The grid index the step size corresponds to (for its name). */
+    int stepIdx() { return gridIdx >= 2 ? gridIdx : 5; }
+    void cycleKeys(int d) {
+        ArrayList<String> ns = new ArrayList<>(insts.keySet());
+        if (ns.isEmpty()) { toast("no instruments yet — ctrl+I adds some from the bank"); return; }
+        String head = jamKeys != null ? jamKeys.split("\\+")[0] : null;
+        int i = head != null ? ns.indexOf(head) : -1;
+        i = Math.floorMod(i + d, ns.size());
+        releaseHeldKeys();
+        jamKeys = ns.get(i);
+        centerKeys();
+        markQuietEdit();
+        toast("the keys play " + jamKeys + " · A = " + midiName(jamC) + " · - = octave");
+    }
+    void shiftKeys(int d) {
+        releaseHeldKeys();
+        jamC = Math.max(-33, Math.min(63, jamC + d));
+        markQuietEdit();
+        toast("A = " + midiName(jamC));
+    }
+    void releaseHeldKeys() {
+        long now = System.currentTimeMillis();
+        for (Integer k : new ArrayList<>(heldLive.keySet())) releaseKey(k, now);
+    }
+    static final Set<Integer> CTRL_THROUGH = Set.of(KeyEvent.VK_Z, KeyEvent.VK_Y, KeyEvent.VK_M, KeyEvent.VK_T, KeyEvent.VK_I, KeyEvent.VK_A,
+            KeyEvent.VK_C, KeyEvent.VK_V, KeyEvent.VK_X, KeyEvent.VK_Q, KeyEvent.VK_L, KeyEvent.VK_P, KeyEvent.VK_UP, KeyEvent.VK_DOWN, KeyEvent.VK_CONTROL);
+    /** Jam mode's keys; false lets the key through to the ordinary bindings (ctrl shortcuts, ENTER, page keys). */
+    boolean jamKey(KeyEvent e) {
+        int kc = e.getKeyCode();
+        if (e.isAltDown() || e.isMetaDown()) return true;
+        if (e.isControlDown()) return !CTRL_THROUGH.contains(kc);   // the timeline's real ctrl shortcuts (undo, click, tempo ...)
+        if (kc == KeyEvent.VK_ENTER || kc == KeyEvent.VK_PAGE_UP || kc == KeyEvent.VK_PAGE_DOWN || kc == KeyEvent.VK_SHIFT) return false;
+        if (relPending.remove(kc) != null) return true;   // Linux's auto-repeat: a release and a press with no gap; still held
+        if (!keysDown.add(kc)) return true;               // the OS repeating a held key
+        boolean shift = e.isShiftDown();
+        long when = e.getWhen();
+        for (int i = 0; i < NPADS; i++) if (PAD_KEYS[i] == kc) { hitPad(i, shift, when); return true; }
+        for (int i = 0; i < PIANO_KEYS.length; i++) if (PIANO_KEYS[i] == kc) { keyDown(kc, i, shift, when); return true; }
+        switch (kc) {
+            case KeyEvent.VK_ESCAPE -> toggleJam();
+            case KeyEvent.VK_SPACE -> { if (shift) { keysDown.remove(kc); return false; } if (recOn) stopRec(); togglePlay(); }
+            case KeyEvent.VK_R -> { if (recOn) stopRec(); else startRec(); }
+            case KeyEvent.VK_Q -> { recQuant = !recQuant; toast(recQuant ? "recording quantizes to " + gridName(stepIdx()) + " (G-size: the grid box above)" : "recording keeps your timing as played"); }
+            case KeyEvent.VK_MINUS -> shiftKeys(-12);
+            case KeyEvent.VK_EQUALS -> shiftKeys(12);
+            case KeyEvent.VK_UP -> cycleKeys(-1);
+            case KeyEvent.VK_DOWN -> cycleKeys(1);
+            default -> { }
+        }
+        return true;
+    }
+
+    /** The bar above the tracks in jam mode (in place of the palette and the buttons). */
+    Rectangle padRect(int i) { return new Rectangle(12 + i * 58, paletteY(), 55, 24); }
+    Rectangle[] jamBar() {
+        int x = 12 + NPADS * 58 + 4;
+        return new Rectangle[]{new Rectangle(x, paletteY(), 214, 24), new Rectangle(x + 220, paletteY(), 74, 24),
+                               new Rectangle(x + 300, paletteY(), 96, 24), new Rectangle(x + 402, paletteY(), 104, 24)};
+    }
+    void paintJamBar(Graphics2D g, int w) {
+        long now = System.currentTimeMillis();
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
+        for (int i = 0; i < NPADS; i++) {
+            Rectangle r = padRect(i);
+            List<Clip> ls = specInsts(pads[i]);
+            Color tc = ls.isEmpty() ? Color.DARK_GRAY : TYPE_COLORS[ls.get(0).type];
+            long dt = now - padFlash[i];
+            int fl = dt < 160 ? (int) (150 * (1 - dt / 160.0)) : 0;
+            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 26 + fl));
+            g.fillRect(r.x, r.y, r.width, r.height);
+            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), ls.isEmpty() ? 90 : 170));
+            g.drawRect(r.x, r.y, r.width, r.height);
+            String nm = ls.isEmpty() ? "·" : ls.get(0).name + (ls.size() > 1 ? "+" : "");
+            String lb = PAD_CHARS.charAt(i) + " " + (nm.length() > 6 ? nm.substring(0, 5) + "…" : nm);
+            g.setColor(ls.isEmpty() ? Color.GRAY : Color.LIGHT_GRAY);
+            Shape pc0 = g.getClip();
+            g.clipRect(r.x + 1, r.y, r.width - 2, r.height);
+            g.drawString(lb, r.x + 4, r.y + 16);
+            g.setClip(pc0);
+        }
+        Rectangle[] rs = jamBar();
+        String[] lb = {"♪ keys: " + (jamKeys == null ? "— (click)" : specLabel(jamKeys)) + " · A=" + midiName(jamC),
+                       recOn ? "● REC " + recCount : "○ rec R",
+                       "Q " + (recQuant ? "grid " + gridName(stepIdx()) : "free"),
+                       "◀ leave (ESC)"};
+        for (int i = 0; i < rs.length; i++) {
+            Rectangle r = rs[i];
+            boolean flash = i == 0 && now - keysFlash < 160;
+            g.setColor(i == 1 && recOn ? new Color(110, 20, 20) : flash ? new Color(60, 70, 66) : new Color(40, 40, 40));
+            g.fillRect(r.x, r.y, r.width, r.height);
+            g.setColor(i == 1 && recOn ? new Color(255, 90, 90) : new Color(90, 255, 190, 150));
+            g.drawRect(r.x, r.y, r.width, r.height);
+            g.setColor(i == 1 && recOn ? Color.WHITE : Color.LIGHT_GRAY);
+            Shape c0 = g.getClip();
+            g.clipRect(r.x, r.y, r.width, r.height);
+            g.drawString(lb[i], r.x + 6, r.y + 16);
+            g.setClip(c0);
+        }
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+    }
+    boolean jamBarClick(MouseEvent e, int mx, int my) {
+        for (int i = 0; i < NPADS; i++)
+            if (padRect(i).contains(mx, my)) {
+                if (SwingUtilities.isRightMouseButton(e) || specInsts(pads[i]).isEmpty()) padMenu(i, mx, my);
+                else hitPad(i, e.isShiftDown(), e.getWhen());
+                return true;
+            }
+        Rectangle[] rs = jamBar();
+        if (rs[0].contains(mx, my)) { padMenu(-1, rs[0].x, rs[0].y + 26); return true; }
+        if (rs[1].contains(mx, my)) { if (recOn) stopRec(); else startRec(); return true; }
+        if (rs[2].contains(mx, my)) {
+            if (SwingUtilities.isRightMouseButton(e)) { recQuant = !recQuant; return true; }
+            if (!recQuant) { recQuant = true; return true; }
+            if (hasTempo()) { gridIdx = gridIdx < 2 || gridIdx >= GRID_BEATS.length - 1 ? 2 : gridIdx + 1; snapOn = true; toast("quantize / step " + gridName(gridIdx) + " · r-click: free timing"); }
+            return true;
+        }
+        if (rs[3].contains(mx, my)) { toggleJam(); return true; }
+        return my >= paletteY() && my < paletteY() + 24;   // the rest of the bar does nothing (the buttons are hidden)
+    }
+
+    // ---- the step grid (ctrl+G): the pads as rows of cells, a drum machine's view of the timeline
+    /** ctrl+G shows the pads as rows in place of the tracks, time across on the timeline's own ruler, zoom and loop;
+     *  each cell is a step of the grid (G; finer than a beat, else 1/16). Click a cell: a hit of the pad's instrument(s)
+     *  on its track, at the instrument's length and pitch; click a hit: it goes. Drag paints (or erases) along a row
+     *  and across rows. shift-click a hit cycles it normal → ghost → accent (when the level has room) → normal. A row's name:
+     *  click to hear it, right-click to pick what it plays. A cell shows any note of the pad's first instrument that
+     *  starts in it, whatever track it is on; notes waiting to join from a recording show dim. */
+    boolean stepsOn = false;
+    static final int DR_STEP = 31;
+    int stepPaint = 0, stepRow = -1;
+    long stepCell = Long.MIN_VALUE;
+    boolean inSteps() { return stepsOn && !benchOn && !inRoll(); }
+    int stepRowH() { return Math.max(16, tracksH() / NPADS); }
+    void toggleSteps() {
+        if (benchOn) { toast("the step grid is a timeline view — H switches back"); return; }
+        if (inSteps()) { stepsOn = false; toast("timeline"); return; }
+        rollTrack = -1;
+        autoPads();
+        stepsOn = true;
+        toast(!hasTempo() ? "the step grid needs a tempo — ctrl+T"
+                : "step grid · click a cell: hit / clear · drag paints · shift-click: ghost / accent · r-click a row name: its instrument · ctrl+G leaves");
+    }
+    List<Clip> cellNotes(List<Clip> ls, double t, double step) {
+        ArrayList<Clip> out = new ArrayList<>();
+        synchronized (lock) {
+            for (Clip c : clips)
+                if (c.start >= t - 1e-6 && c.start < t + step - 1e-6)
+                    for (Clip in : ls) if (c.type == in.type && c.name.equals(in.name)) { out.add(c); break; }
+        }
+        return out;
+    }
+    void stepsPress(MouseEvent e, int mx, int my) {
+        int row = (my - tracksY()) / stepRowH();
+        if (row < 0 || row >= NPADS) return;
+        List<Clip> ls = specInsts(pads[row]);
+        if (mx < tlX() || ls.isEmpty()) {
+            if (SwingUtilities.isRightMouseButton(e) || ls.isEmpty()) padMenu(row, mx, my);
+            else hitPad(row, e.isShiftDown(), e.getWhen());
+            return;
+        }
+        if (!hasTempo()) { toast("the step grid needs a tempo — ctrl+T"); return; }
+        double step = stepS();
+        long k = (long) Math.floor(tOf(mx) / step + 1e-9);
+        List<Clip> here = cellNotes(ls, k * step, step);
+        pushUndo("");
+        if (e.isShiftDown() && !here.isEmpty()) { cycleAccent(here); return; }
+        stepPaint = here.isEmpty() && !SwingUtilities.isRightMouseButton(e) ? 1 : -1;
+        stepRow = row; stepCell = k;
+        applyStep(row, k);
+        dragMode = DR_STEP;
+    }
+    void stepsDrag(int mx, int my) {
+        int row = Math.max(0, Math.min(NPADS - 1, (my - tracksY()) / stepRowH()));
+        long k = (long) Math.floor(tOf(mx) / stepS() + 1e-9);
+        if (k == stepCell && row == stepRow) return;
+        if (row == stepRow)   // along a row: every cell passed over, however fast the mouse moved
+            for (long j = Math.min(stepCell, k); j <= Math.max(stepCell, k); j++) applyStep(row, j);
+        else applyStep(row, k);
+        stepCell = k; stepRow = row;
+    }
+    /** One cell under the paint stroke: a hit added (the cell was empty) or every hit in it removed. */
+    void applyStep(int row, long k) {
+        List<Clip> ls = specInsts(pads[row]);
+        if (ls.isEmpty()) return;
+        double step = stepS(), t = k * step;
+        List<Clip> here = cellNotes(ls, t, step);
+        if (stepPaint < 0) {
+            if (here.isEmpty()) return;
+            synchronized (lock) { clips.removeAll(here); }
+            multi.removeAll(here);
+            if (here.contains(sel)) sel = null;
+            markEdit();
+        } else if (here.isEmpty()) {
+            for (Clip in : ls) {
+                Clip c = jamNote(in, padPitch(in), padLen(in), false);
+                c.start = t;
+                c.track = trackFor(in.name);
+                synchronized (lock) { clips.add(c); }
+                if (auditionOn && !playing) jamQ.add(new JamHit(twin(c), false));
+            }
+            padFlash[row] = System.currentTimeMillis();
+            markEdit();
+        }
+    }
+    /** shift-click on a hit: normal → ghost → accent (skipped when the instrument is already at full level) → normal. */
+    void cycleAccent(List<Clip> here) {
+        Clip lead = here.get(0), in = instOf(lead);
+        double base = in != null ? in.p[P_LEVEL] : lead.p[P_LEVEL];
+        double r = base > 1e-6 ? lead.p[P_LEVEL] / base : 1;
+        int state = r < 0.7 ? 1 : r > 1.03 ? 2 : 0;            // 0 normal, 1 ghost, 2 accent
+        double f = state == 0 ? GHOST : state == 1 && base < 0.97 ? ACCENT : 1;
+        for (Clip c : here) {
+            Clip ci = instOf(c);
+            double b = ci != null ? ci.p[P_LEVEL] : c.p[P_LEVEL];
+            c.p[P_LEVEL] = Math.min(1, b * f);
+        }
+        markEdit();
+        if (auditionOn && !playing) for (Clip c : here) jamQ.add(new JamHit(twin(c), false));
+        toast(f == GHOST ? "ghost" : f == ACCENT ? "accent" : "normal");
+    }
+    void paintSteps(Graphics2D g, int w) {
+        int y0 = tracksY(), rh = stepRowH(), x1 = w - 12, hh = NPADS * rh;
+        Shape c0 = g.getClip();
+        g.clipRect(0, y0, x1, Math.max(hh, tracksH()));
+        long now = System.currentTimeMillis();
+        // each row's hits by cell: the lead instrument's notes (and the waiting ones, dim)
+        double step = stepS();
+        ArrayList<HashMap<Long, Clip>> hits = new ArrayList<>(), waiting = new ArrayList<>();
+        HashMap<String, Integer> rowOf = new HashMap<>();
+        List<List<Clip>> rowInsts = new ArrayList<>();
+        for (int i = 0; i < NPADS; i++) {
+            hits.add(new HashMap<>()); waiting.add(new HashMap<>());
+            List<Clip> ls = specInsts(pads[i]);
+            rowInsts.add(ls);
+            if (!ls.isEmpty()) rowOf.putIfAbsent(ls.get(0).name + "/" + ls.get(0).type, i);
+        }
+        List<Clip> shown;
+        synchronized (lock) { shown = new ArrayList<>(clips); }
+        for (Clip c : shown) { Integer r = rowOf.get(c.name + "/" + c.type); if (r != null) hits.get(r).put((long) Math.floor(c.start / step + 1e-6), c); }
+        for (Clip c : pendingClips()) { Integer r = rowOf.get(c.name + "/" + c.type); if (r != null) waiting.get(r).put((long) Math.floor(c.start / step + 1e-6), c); }
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 10));
+        for (int i = 0; i < NPADS; i++) {
+            int y = y0 + i * rh;
+            List<Clip> ls = rowInsts.get(i);
+            g.setColor(i % 2 == 0 ? new Color(14, 14, 14) : new Color(19, 19, 19));
+            g.fillRect(tlX(), y, x1 - tlX(), rh);
+            long dt = now - padFlash[i];
+            g.setColor(dt < 160 ? new Color(90, 255, 190, (int) (40 + 100 * (1 - dt / 160.0))) : new Color(28, 28, 28));
+            g.fillRect(2, y + 1, tlX() - 6, rh - 2);
+            String nm = ls.isEmpty() ? "·" : ls.get(0).name;
+            g.setColor(ls.isEmpty() ? Color.GRAY : Color.LIGHT_GRAY);
+            g.drawString(PAD_CHARS.charAt(i) + " " + (nm.length() > 6 ? nm.substring(0, 5) + "…" : nm), 5, y + rh / 2 + 4);
+        }
+        if (!hasTempo()) {
+            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            g.setColor(Color.GRAY);
+            g.drawString("the step grid counts steps of a beat — ctrl+T sets a tempo", tlX() + 20, y0 + 30);
+            g.setClip(c0);
+            return;
+        }
+        if (step * pps < 4) {
+            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            g.setColor(Color.GRAY);
+            g.drawString("zoomed out too far to show " + gridName(stepIdx()) + " steps — ctrl+wheel zooms in", tlX() + 20, y0 + 30);
+        } else {
+            g.clipRect(tlX(), y0, x1 - tlX(), hh);
+            double bs = beatS();
+            for (long k = (long) Math.floor(scroll / step); ; k++) {
+                double t = k * step;
+                int x = xOf(t), xn = xOf(t + step);
+                if (x > x1) break;
+                long beat = (long) Math.floor(t / bs + 1e-6);
+                boolean alt = Math.floorMod(beat, 2) == 1;
+                int cw = Math.max(1, xn - x - 2);
+                for (int i = 0; i < NPADS; i++) {
+                    List<Clip> ls = rowInsts.get(i);
+                    if (ls.isEmpty()) continue;
+                    int y = y0 + i * rh;
+                    Clip hc = hits.get(i).get(k), wc = waiting.get(i).get(k);
+                    Color tc = TYPE_COLORS[ls.get(0).type];
+                    if (hc != null) {
+                        double base = ls.get(0).p[P_LEVEL], r = base > 1e-6 ? hc.p[P_LEVEL] / base : 1;
+                        int a = r < 0.7 ? 85 : r > 1.03 ? 255 : 190;
+                        g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), a));
+                        g.fillRect(x + 1, y + 2, cw, rh - 4);
+                        if (r > 1.03) { g.setColor(Color.WHITE); g.drawRect(x + 1, y + 2, cw - 1, rh - 5); }
+                    } else if (wc != null) {
+                        g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 70));
+                        g.fillRect(x + 1, y + 2, cw, rh - 4);
+                    } else {
+                        g.setColor(alt ? new Color(34, 34, 34) : new Color(44, 44, 44));
+                        g.fillRect(x + 1, y + 2, cw, rh - 4);
+                    }
+                }
+            }
+            // bars: a brighter line at each bar's start
+            for (long b = (long) Math.floor(scroll / barS()); ; b++) {
+                int x = xOf(b * barS());
+                if (x > x1) break;
+                if (x < tlX()) continue;
+                g.setColor(new Color(255, 255, 255, 70));
+                g.drawLine(x, y0, x, y0 + hh);
+            }
+        }
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        g.setClip(c0);
     }
 
     // ---- painting
@@ -5278,7 +5946,10 @@ public class SfxLab extends JPanel {
             pnl.setBackground(Color.BLACK);
             pnl.setPreferredSize(new Dimension(640, 396));
             pnl.setFocusable(true);
-            pnl.addKeyListener(new KeyAdapter() { @Override public void keyPressed(KeyEvent e) { handleKey(e); } });
+            pnl.addKeyListener(new KeyAdapter() {
+                @Override public void keyPressed(KeyEvent e) { handleKey(e); }
+                @Override public void keyReleased(KeyEvent e) { handleKeyRelease(e); }
+            });
             pnl.addMouseListener(new MouseAdapter() { @Override public void mousePressed(MouseEvent e) { pnl.requestFocusInWindow(); } });
             monitor = new JFrame("SfxLab — video monitor");
             monitor.setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
@@ -5429,6 +6100,8 @@ public class SfxLab extends JPanel {
                     case "export_norm" -> expNorm = v.equals("1");
                     case "export_trim" -> expTrim = v.equals("1");
                     case "mono_out" -> monoOut = v.equals("1");
+                    case "jam_latency_ms" -> { try { jamLatMs = Math.max(6, Integer.parseInt(v)); } catch (NumberFormatException ignored) {} }
+                    case "jam_offset_ms" -> { try { jamOffMs = Integer.parseInt(v); } catch (NumberFormatException ignored) {} }
                 }
             }
         } catch (Exception e) { System.err.println("cfg load failed: " + e); }
@@ -5436,9 +6109,9 @@ public class SfxLab extends JPanel {
     void saveCfg() {
         try {
             Files.createDirectories(DIR);
-            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%n",
+            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%n",
                     exportDir, expOgg ? 1 : 0, expMono ? 1 : 0, expNorm ? 1 : 0, expTrim ? 1 : 0, forgeMirror, browserOn ? 1 : 0,
-                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir));
+                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs));
         } catch (IOException e) { toast("cfg save failed: " + e); }
     }
 
@@ -5560,6 +6233,7 @@ public class SfxLab extends JPanel {
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0;
         insts.clear(); curInst = null; lastPitch.clear(); lastNoteLen.clear();
         Arrays.fill(trackName, null); rollTrack = -1; scaleIdx = 0;
+        Arrays.fill(pads, null); jamKeys = null; jamC = 3;
         lastStampName = null;
         markEdit();
         toast("workspace cleared (ctrl+Z undoes)");
@@ -5662,6 +6336,23 @@ public class SfxLab extends JPanel {
         toast(String.format(Locale.ROOT, "combo %d/%d inserted at %.2fs", comboIdx + 1, combos.size(), t0));
     }
 
+    /** One block of jam mode's own engine (the audio thread): queued hits start at its clock, a held one sustains
+     *  (its length grows ahead of the release ramp) until its key's release sets its end one release-time out, and
+     *  finished ones go once their echo and room have rung out. False when nothing sounds. */
+    boolean jamBlock(Engine je, ArrayList<Clip> live, HashSet<Clip> held, double[] l, double[] r) {
+        for (JamHit hh; (hh = jamQ.poll()) != null; ) { hh.c().start = je.t; live.add(hh.c()); if (hh.hold()) held.add(hh.c()); }
+        for (Clip rc; (rc = jamRelQ.poll()) != null; )
+            if (held.remove(rc)) rc.dur = Math.min(rc.dur, Math.max(0.005, je.t - rc.start) + Math.max(0.01, rc.p[P_REL]));
+        if (live.isEmpty()) return false;
+        for (Clip hc : held) if (je.t - hc.start > hc.dur - Math.max(0.01, hc.p[P_REL]) - 0.1) hc.dur += 0.5;
+        je.key = keyOff;
+        je.renderBlock(live, null, null, null, l, r, BLOCK);
+        final double jt = je.t;
+        live.removeIf(jc -> !held.contains(jc) && jt > jc.end() + 1.2);
+        je.voices.keySet().removeIf(jc -> !live.contains(jc));
+        return true;
+    }
+
     // =====================================================================
     // Realtime audio
     // =====================================================================
@@ -5676,6 +6367,10 @@ public class SfxLab extends JPanel {
         double[] bufL = new double[BLOCK], bufR = new double[BLOCK];
         double[] audL = new double[BLOCK], audR = new double[BLOCK];
         Engine audEng = null; long audSeen = 0; List<Clip> audList = List.of();   // audition: one note on its own engine
+        Engine jamEng = new Engine();                        // jam mode's hits, on their own clock
+        ArrayList<Clip> jamLive = new ArrayList<>();
+        HashSet<Clip> jamHeld = new HashSet<>();
+        double[] jamL = new double[BLOCK], jamR = new double[BLOCK];
         boolean wasCache = false;
         List<Clip> snap = new ArrayList<>();
         // Master fade: the output ramps over FADE_S around every start, pause and seek instead of cutting mid-cycle.
@@ -5727,10 +6422,12 @@ public class SfxLab extends JPanel {
                 audEng.renderBlock(audList, null, null, null, audL, audR, BLOCK);
                 if (audEng.t > ac.dur + 0.8) { audEng = null; if (audClip == ac) audClip = null; }   // its echo and room have rung out
             }
+            boolean jamming = jamBlock(jamEng, jamLive, jamHeld, jamL, jamR);
             for (int i = 0; i < BLOCK; i++) {
                 gain = gTarget > gain ? Math.min(1, gain + gStep) : Math.max(0, gain - gStep);
                 double l = render ? bufL[i] * gain : 0, r = render ? bufR[i] * gain : 0;
                 if (audEng != null) { l += audL[i]; r += audR[i]; }   // the audition sounds whether or not the transport runs
+                if (jamming) { l += jamL[i]; r += jamR[i]; }
                 if (monoOut) { double m = (l + r) * 0.5; l = m; r = m; }   // the game's positional sources are mono
                 scopeL[scopePos] = (float) l; scopeR[scopePos] = (float) r;
                 scopePos = (scopePos + 1) % scopeL.length;
@@ -5740,14 +6437,28 @@ public class SfxLab extends JPanel {
                 buf[i * 4 + 2] = (byte) sr; buf[i * 4 + 3] = (byte) (sr >> 8);
             }
             if (pl && eng.t >= end) {   // the end is now checked per block (5.8 ms), not per sample
-                if (so == null && loopOn) { eng.t = loopRegion() && end == loopB ? loopA : 0; eng.voices.clear(); }
+                if (so == null && loopOn) {
+                    eng.t = loopRegion() && end == loopB ? loopA : 0; eng.voices.clear();
+                    passSeq++;
+                    boolean joined;
+                    synchronized (lock) { joined = !pending.isEmpty() && commitPass(); }   // a recorded pass joins the loop
+                    if (joined) markEdit();
+                }
                 else { playing = false; solo = null; }
             }
             playPos = eng.t;
             if (eng.inPeak > 1) clipAt = System.currentTimeMillis();
             eng.inPeak = 0;
             if (pl && line.available() >= line.getBufferSize() && System.currentTimeMillis() - startedAt > 500) xrunAt = System.currentTimeMillis();   // the buffer ran dry: a dropout
+            if (jamOn) {   // jamming: keep the output queue short, so a key is heard soon after it is pressed
+                int keep = Math.max(BLOCK * 4 * 2, (int) (jamLatMs / 1000.0 * SR) * 4);
+                while (line.getBufferSize() - line.available() > keep) {
+                    try { Thread.sleep(1); } catch (InterruptedException ie) { return; }
+                }
+            }
             line.write(buf, 0, buf.length);
+            heardPos = eng.t - (line.getBufferSize() - line.available()) / 4.0 / SR;   // what is leaving the speakers now
+            heardAt = System.currentTimeMillis();
         }
     }
 
@@ -5955,12 +6666,15 @@ public class SfxLab extends JPanel {
 
         addKeyListener(new KeyAdapter() {
             @Override public void keyPressed(KeyEvent e) { handleKey(e); }
+            @Override public void keyReleased(KeyEvent e) { handleKeyRelease(e); }
         });
+        addFocusListener(new FocusAdapter() { @Override public void focusLost(FocusEvent e) { releaseAllKeys(); } });   // no stuck notes behind a dialog
         buildMouse();
 
         new javax.swing.Timer(33, ev -> {
             if (dirty && System.currentTimeMillis() - lastEditAt > 1200 && !Boolean.getBoolean("sfxlab.noautosave")) saveProject(true);   // -Dsfxlab.noautosave=true: headless tests must not touch project.sfx
             if (benchDirty && System.currentTimeMillis() - lastEditAt > 1200 && !Boolean.getBoolean("sfxlab.noautosave")) saveBench(true);
+            if (!recOn) flushPending();
             repaint();
             if (monitor != null && monitor.isVisible()) monitor.repaint();
         }).start();
@@ -5969,6 +6683,9 @@ public class SfxLab extends JPanel {
     /** All keys, shared by the main panel and the monitor window. */
     void handleKey(KeyEvent e) {
         int kc = e.getKeyCode();
+        if (!benchOn && e.isControlDown() && kc == KeyEvent.VK_J) { toggleJam(); return; }
+        if (!benchOn && e.isControlDown() && kc == KeyEvent.VK_G) { toggleSteps(); return; }
+        if (jamOn && !benchOn && jamKey(e)) return;   // jam mode owns the letters; ctrl shortcuts fall through
         if (kc >= KeyEvent.VK_1 && kc <= KeyEvent.VK_9) { addFromPalette(kc - KeyEvent.VK_1); return; }
         if (kc == KeyEvent.VK_0) { addFromPalette(9); return; }
         if (kc == KeyEvent.VK_H) { if (e.isShiftDown()) sendSelToBench(); else toggleBench(); return; }
@@ -6022,6 +6739,7 @@ public class SfxLab extends JPanel {
             case KeyEvent.VK_PAGE_DOWN -> scrollTracks(visTracks() / 2 + 1);
             case KeyEvent.VK_ESCAPE -> {
                 if (sel == null && inRoll()) toggleRoll();
+                else if (sel == null && inSteps()) toggleSteps();
                 else { clearSelection(); toast("selection cleared" + (inRoll() ? " — ESC again leaves the roll" : "")); }
             }
             case KeyEvent.VK_LEFT -> nudge(-nudgeStep(e.isShiftDown()));
@@ -6067,11 +6785,12 @@ public class SfxLab extends JPanel {
             @Override public void mousePressed(MouseEvent e) {
                 requestFocusInWindow();
                 int mx = e.getX(), my = e.getY();
-                if (inRoll() && rollBarClick(mx, my)) return;
-                if (!inRoll())
+                if (jamOn && !benchOn && jamBarClick(e, mx, my)) return;
+                if (inRoll() && !jamOn && rollBarClick(mx, my)) return;
+                if (!inRoll() && !(jamOn && !benchOn))
                     for (int i = 0; i < PALETTE.length; i++)
                         if (palRect(i).contains(mx, my)) { addFromPalette(i); return; }
-                for (int i = 0; i < actions().length; i++)
+                for (int i = 0; i < actions().length && !(jamOn && !benchOn); i++)
                     if (actRect(i).contains(mx, my)) {
                         if (benchOn) switch (i) {
                             case 0 -> openBench();
@@ -6126,6 +6845,7 @@ public class SfxLab extends JPanel {
                     return;
                 }
                 if (inRoll() && my >= tracksY() && my < tracksY() + rollH()) { rollPress(e, mx, my); return; }
+                if (inSteps() && my >= tracksY() && my < tracksY() + tracksH()) { stepsPress(e, mx, my); return; }
                 if (my >= tracksY() && my < tracksY() + tracksH()) {
                     int tr = trackAt(my);
                     if (mx < tlX()) {
@@ -6171,6 +6891,7 @@ public class SfxLab extends JPanel {
             }
             @Override public void mouseDragged(MouseEvent e) {
                 int mx = e.getX(), my = e.getY();
+                if (dragMode == DR_STEP) { stepsDrag(mx, my); return; }
                 if (dragMode >= DR_RMOVE) { rollDrag(e, mx, my); return; }
                 switch (dragMode) {
                     case DR_SEEK -> {
@@ -6705,7 +7426,8 @@ public class SfxLab extends JPanel {
 
         // ---- palette + action buttons
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
-        if (inRoll()) paintRollBar(g);
+        if (jamOn && !benchOn) paintJamBar(g, w);
+        else if (inRoll()) paintRollBar(g);
         else for (int i = 0; i < PALETTE.length; i++) {
             Rectangle r = palRect(i);
             Color tc = TYPE_COLORS[PALETTE[i].type()];
@@ -6717,7 +7439,7 @@ public class SfxLab extends JPanel {
             g.drawString(lb, r.x + (r.width - g.getFontMetrics().stringWidth(lb)) / 2, r.y + 16);
         }
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-        String[] acts = actions();
+        String[] acts = jamOn && !benchOn ? new String[0] : actions();
         for (int i = 0; i < acts.length; i++) {
             Rectangle r = actRect(i);
             g.setColor(new Color(40, 40, 40));
@@ -6783,6 +7505,7 @@ public class SfxLab extends JPanel {
         }
 
         if (inRoll()) paintRoll(g, w);
+        else if (inSteps()) paintSteps(g, w);
         else {
         // ---- tracks (the lanes shown; a bar at the numbers' edge says where they sit among all TRACKS)
         clampTrackScroll();
@@ -6849,6 +7572,13 @@ public class SfxLab extends JPanel {
                 g.drawString(note ? c.name + " " + noteLabel(c) : c.name, Math.max(r.x + 6, tlX() + 4), r.y + 16);
                 g.setClip(clip0);
             }
+        }
+        for (Clip c : pendingClips()) {   // recorded, joining as the loop comes round
+            if (!laneShown(c.track)) continue;
+            Rectangle r = clipRect(c);
+            Color tc = TYPE_COLORS[c.type];
+            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 150));
+            g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
         }
         g.setClip(clipArea);
         }   // end of the tracks (the piano roll draws its own)
@@ -7004,8 +7734,18 @@ public class SfxLab extends JPanel {
             g.drawString("       edits autosave to a working copy · S save family · shift+S save as · shift+O revert · O open · N scratch bench · H timeline (shift+H sends a clip) · ctrl+Z undo", 14, h - 9);
             return;
         }
+        if (jamOn) {
+            g.drawString("jam    pads Z X C V B N M , . / · keys A W S E D F T G Y H U J K O L P ; ' (held keys sustain) · shift: ghost note · - = octave · ↑↓ the keys' instrument", 14, h - 100);
+            g.drawString("       R record: the loop region plays round (2 bars at the playhead if none, click on) · hits land on the grid (Q: quantize / free) · SPACE play · ESC leave", 14, h - 87);
+            g.drawString("       a pass's hits join the timeline as the loop comes round, so you hear them next pass and keep adding · ctrl+Z takes back the last pass", 14, h - 74);
+            g.drawString("       click a pad: hear it · r-click a pad / click the keys box: what it plays, layers, the bank's drum kit · Q box: click cycles the step size", 14, h - 61);
+            g.drawString("       ctrl+G step grid · ctrl+M click · ctrl+T tempo · ctrl shortcuts still work · a laptop keyboard can drop some 3-key chords (ghosting)", 14, h - 48);
+            g.drawString("       timing: jam_latency_ms in lab.cfg shortens the output queue (raise it on XRUNs); jam_offset_ms moves recorded hits earlier if they land late", 14, h - 35);
+            return;
+        }
+        if (inSteps()) g.drawString("steps  click a cell: hit / clear · drag paints · r-click drag erases · shift-click: ghost → accent → normal · row name: hear · r-click: pick · G step · ctrl+G leaves", 14, h - 113);
         g.drawString("music  ctrl+T tempo · G grid · shift-drag ruler: loop (ctrl+L clears) · ctrl+M click · ctrl+I instruments · dbl-click track: a note · shift+SPACE: render & play", 14, h - 100);
-        g.drawString("select drag empty: box (shift adds) · shift-click · ctrl+A · ESC · D repeat · ctrl+C/X/V · ctrl+Q quantize · ctrl+↑↓ transpose · r-click: menus · ctrl+P piano roll", 14, h - 87);
+        g.drawString("select drag empty: box (shift adds) · shift-click · ctrl+A · ESC · D repeat · ctrl+C/X/V · ctrl+Q quantize · ctrl+↑↓ · ctrl+P piano roll · ctrl+J jam · ctrl+G steps", 14, h - 87);
         g.drawString("mouse  drag clip: move (up/down = track) · left edge: trim · right edge: resize · shift-drag: invert snap · track #: mute · bar under #: volume · ruler: scrub", 14, h - 74);
         g.drawString("       r-click marker: delete · ctrl-drag video: slide · wheel: scroll · ctrl+wheel: zoom · slider: drag, wheel: fine, r-click: type (an override: reset / push)", 14, h - 61);
         g.drawString("keys   1-9 0 palette at playhead · X split · D dup · DEL · arrows: nudge a grid cell or 10 ms (shift: bar, 100 ms) / track · C sample/choir/partials · T key-track", 14, h - 48);

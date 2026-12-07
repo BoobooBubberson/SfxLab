@@ -33,6 +33,180 @@ public class MusicCheck {
         return c;
     }
 
+    static void shot(SfxLab lab, Path out, String name) throws Exception {
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(lab.getWidth(), lab.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = img.createGraphics();
+        lab.paint(g);
+        g.dispose();
+        javax.imageio.ImageIO.write(img, "png", out.resolve(name).toFile());
+    }
+    static double peak(double[] l, double[] r) { double m = 0; for (int i = 0; i < l.length; i++) m = Math.max(m, Math.max(Math.abs(l[i]), Math.abs(r[i]))); return m; }
+
+    /** Jam mode: the pads and keys, loop recording (quantize, tracks, passes joining at the wrap, undo by pass, the
+     *  ear-vs-engine timing), the jam engine's sustain and release, the step grid. */
+    static void jam(SfxLab lab, Path music, Path out) throws Exception {
+        lab.clearWorkspace();
+        lab.setSize(1400, 931);
+        lab.pps = 100; lab.scroll = 0;
+        Files.deleteIfExists(SfxLab.INST_BANK);
+        SfxLab.bankProjects(List.of(music.resolve("kit_audition.sfx").toString()));
+        lab.kitFromBank();
+        long filled = Arrays.stream(lab.pads).filter(Objects::nonNull).count();
+        check("the bank's drum kit fills the pads, kick first and snare with its body layered on: " + String.join(" ", Arrays.stream(lab.pads).map(String::valueOf).toList()),
+              "kick".equals(lab.pads[0]) && "snare+snare_body".equals(lab.pads[1]) && Arrays.asList(lab.pads).contains("tom+tom_thump") && filled == 7);
+        check("drum names: open_hat, kick2, big_tom and 909_clap are drums; marimba and bell aren't",
+              SfxLab.drummy("open_hat") && SfxLab.drummy("kick2") && SfxLab.drummy("big_tom") && SfxLab.drummy("909_clap") && !SfxLab.drummy("marimba") && !SfxLab.drummy("bell"));
+        Clip bell = new Clip("bell", Sfx.TONE, 0, 0, 0.8, 7);
+        bell.p[Sfx.P_PITCH] = 19; bell.p[Sfx.P_REL] = 0.3;
+        lab.insts.put("bell", bell);
+        lab.jamKeys = null; lab.curInst = "kick";
+        lab.autoKeys();
+        check("the keys take the first instrument that isn't a drum, A on the C at or below its pitch (E4 → C4)", "bell".equals(lab.jamKeys) && lab.jamC == 15);
+        String txt = lab.projectText();
+        String[] keep = lab.pads.clone();
+        lab.loadMusic(Arrays.asList(txt.split("\n")));
+        check("the pads and keys survive the project file (`pads`, `jamkeys` lines)", Arrays.equals(keep, lab.pads) && "bell".equals(lab.jamKeys) && lab.jamC == 15
+              && txt.contains("\npads kick snare+snare_body"));
+        List<Clip> rt = SfxFormat.parseProject(Arrays.asList(txt.split("\n")), new boolean[1], null, null);
+        check("the runtime's parser reads past them", rt.isEmpty());
+
+        int hr = Arrays.asList(lab.pads).indexOf("hat");
+        lab.toggleJam();
+        check("ctrl+J: jam mode", lab.jamOn);
+        lab.jamQ.clear();
+        lab.keyDown(java.awt.event.KeyEvent.VK_K, 12, false, 0);
+        SfxLab.JamHit kh = lab.jamQ.poll();
+        check("K is the next C up: the bell at C5", kh != null && kh.hold() && kh.c().p[Sfx.P_PITCH] == 27 && "bell".equals(kh.c().name));
+        lab.releaseKey(java.awt.event.KeyEvent.VK_K, 100);
+        check("letting go queues its release", lab.jamRelQ.poll() == kh.c());
+        lab.hitPad(1, true, 0);
+        SfxLab.JamHit s1 = lab.jamQ.poll(), s2 = lab.jamQ.poll();
+        check("a pad plays every layer; shift: a ghost note", s1 != null && s2 != null && "snare".equals(s1.c().name) && "snare_body".equals(s2.c().name)
+              && !s1.hold() && Math.abs(s1.c().p[Sfx.P_LEVEL] - lab.insts.get("snare").p[Sfx.P_LEVEL] * SfxLab.GHOST) < 1e-9);
+        lab.jamQ.clear(); lab.jamRelQ.clear();
+
+        // ---- the jam engine: a held note sustains past its length, then rings out one release after the key comes up
+        Engine je = new Engine();
+        ArrayList<Clip> live = new ArrayList<>(); HashSet<Clip> held = new HashSet<>();
+        double[] l = new double[Sfx.BLOCK], r = new double[Sfx.BLOCK];
+        Clip hn = lab.jamNote(bell, 19, 0.3, false);
+        lab.jamQ.add(new SfxLab.JamHit(hn, true));
+        double pk = 0;
+        int blocks2s = (int) (2.0 * Sfx.SR / Sfx.BLOCK);
+        for (int b = 0; b < blocks2s; b++) { lab.jamBlock(je, live, held, l, r); if (b > blocks2s - 20) pk = Math.max(pk, peak(l, r)); }
+        check(String.format(Locale.ROOT, "a held key still sounds after 2 s, past its 0.3 s length (peak %.3f)", pk), pk > 0.01);
+        lab.jamRelQ.add(hn);
+        double after = 0;
+        for (int b = 0; b < (int) (0.5 * Sfx.SR / Sfx.BLOCK); b++) { lab.jamBlock(je, live, held, l, r); after = peak(l, r); }
+        check(String.format(Locale.ROOT, "released: its end is one release (0.3 s) out, so half a second later the note is done (dur %.2f, now %.2f)", hn.dur, je.t - hn.start),
+              hn.end() < je.t && hn.end() > je.t - 0.3);
+        for (int b = 0; b < (int) (1.5 * Sfx.SR / Sfx.BLOCK); b++) lab.jamBlock(je, live, held, l, r);
+        check("and once its tail has rung out the jam engine drops it", live.isEmpty() && je.voices.isEmpty());
+
+        // ---- recording
+        lab.setTempo(120, 4, 4, false);
+        lab.gridIdx = 5; lab.snapOn = true;           // 1/16 = 0.125 s
+        lab.loopA = lab.loopB = 0; lab.metronome = false;
+        lab.playPos = 0.5;
+        lab.startRec();
+        check("R with no loop region: two bars at the playhead, looping, the click on, playing", lab.loopA == 0 && Math.abs(lab.loopB - 4) < 1e-9
+              && lab.loopOn && lab.metronome && lab.recOn && lab.playing);
+        int undo0 = lab.undoStack.size();
+        lab.heardPos = 1.03; lab.heardAt = 1000;
+        lab.hitPad(0, false, 1000);
+        List<Clip> pc = lab.pendingClips();
+        check("a kick heard at 1.03 s lands at 1.0 (1/16 grid) on the first empty track, waiting for the loop",
+              pc.size() == 1 && Math.abs(pc.get(0).start - 1.0) < 1e-9 && pc.get(0).track == 0 && lab.clips.isEmpty());
+        lab.hitPad(1, false, 1500);   // heard 1.53 s → 1.5
+        pc = lab.pendingClips();
+        check("half a second later the snare and its body: 1.5 s, each layer on its own new track",
+              pc.size() == 3 && pc.get(1).start == 1.5 && pc.get(1).track == 1 && pc.get(2).track == 2);
+        check("one undo step for the pass, however many hits", lab.undoStack.size() == undo0 + 1);
+        lab.passSeq++;
+        synchronized (lab.lock) { lab.commitPass(); }
+        check("the loop comes round: the pass joins the timeline", lab.clips.size() == 3 && lab.pendingClips().isEmpty());
+        lab.hitPad(0, false, 2000);   // heard 2.03 s, a new pass
+        check("the next pass's first hit takes its own undo step, and a kick goes on the kick's track", lab.undoStack.size() == undo0 + 2 && lab.pendingClips().get(0).track == 0);
+        lab.heardPos = -0.02; lab.heardAt = 3000; lab.playPos = 0.01;   // the engine has wrapped, the ear hasn't
+        check(String.format(Locale.ROOT, "heard time folds into the loop: -0.02 s is 3.98 s (%.3f)", lab.recTime(3000)), Math.abs(lab.recTime(3000) - 3.98) < 1e-9);
+        lab.hitPad(hr, false, 3000);
+        Clip top = lab.pendingClips().get(lab.pendingClips().size() - 1);
+        boolean waitsNone;
+        synchronized (lab.lock) { waitsNone = lab.pending.get(lab.pending.size() - 1).waits == 0; }
+        check("a hat a hair before the downbeat goes to the top of the loop; the engine already wrapped, so it joins at the next wrap",
+              top.start == 0 && "hat".equals(top.name) && waitsNone);
+        lab.heardPos = 3.95; lab.heardAt = 4000; lab.playPos = 3.98;   // the engine hasn't wrapped yet
+        lab.hitPad(hr, false, 4000);
+        int w;
+        synchronized (lab.lock) { w = lab.pending.get(lab.pending.size() - 1).waits; }
+        check("...and when the engine hasn't wrapped yet, it sits out one wrap (no flam on the hit you just heard)", w == 1);
+        lab.heardPos = 2.0; lab.heardAt = 5000;
+        lab.keyDown(java.awt.event.KeyEvent.VK_A, 0, false, 5000);
+        lab.releaseKey(java.awt.event.KeyEvent.VK_A, 5250);
+        Clip kn = lab.pendingClips().stream().filter(c -> c.name.equals("bell")).findFirst().orElse(null);
+        check("a held key records its held time plus the release (0.25 + 0.3 s), at C4", kn != null && Math.abs(kn.dur - 0.55) < 1e-9 && kn.p[Sfx.P_PITCH] == 15);
+        lab.recQuant = false;
+        lab.heardPos = 2.71; lab.heardAt = 6000;
+        lab.hitPad(0, false, 6000);
+        check("quantize off: as played", Math.abs(lab.pendingClips().get(lab.pendingClips().size() - 1).start - 2.71) < 1e-9);
+        lab.recQuant = true;
+        lab.stopRec();
+        check("R stops; while the loop still plays the take waits for the wrap", !lab.recOn && !lab.pendingClips().isEmpty());
+        lab.playing = false;
+        lab.flushPending();
+        check("stopped: everything joins", lab.pendingClips().isEmpty() && lab.clips.size() == 8);
+        lab.doUndo();
+        check("ctrl+Z takes back the second pass", lab.clips.size() == 3);
+
+        // ---- the step grid
+        java.awt.event.KeyEvent ch = new java.awt.event.KeyEvent(lab, java.awt.event.KeyEvent.KEY_PRESSED, 0, java.awt.event.InputEvent.CTRL_DOWN_MASK, java.awt.event.KeyEvent.VK_H, 'h');
+        java.awt.event.KeyEvent cz = new java.awt.event.KeyEvent(lab, java.awt.event.KeyEvent.KEY_PRESSED, 0, java.awt.event.InputEvent.CTRL_DOWN_MASK, java.awt.event.KeyEvent.VK_Z, 'z');
+        check("in jam mode ctrl+H stays put (H alone would flip to the bench) while ctrl+Z gets through", lab.jamKey(ch) && !lab.jamKey(cz));
+        lab.toggleSteps();
+        check("ctrl+G: the step grid", lab.inSteps());
+        lab.stepPaint = 1;
+        lab.applyStep(1, 40);   // snare, 40 sixteenths in = 5 s
+        List<Clip> sn = lab.cellNotes(lab.specInsts(lab.pads[1]), 5.0, 0.125);
+        check("a cell: a hit of every layer, on their tracks", sn.size() == 2 && sn.stream().allMatch(c -> c.start == 5.0) && sn.get(0).track == 1);
+        lab.applyStep(1, 40);
+        check("painting over a hit doesn't double it", lab.cellNotes(lab.specInsts(lab.pads[1]), 5.0, 0.125).size() == 2);
+        double sb = lab.insts.get("snare").p[Sfx.P_LEVEL];
+        lab.cycleAccent(sn);
+        boolean gh = Math.abs(sn.get(0).p[Sfx.P_LEVEL] - sb * SfxLab.GHOST) < 1e-9;
+        lab.cycleAccent(sn);
+        boolean ac = Math.abs(sn.get(0).p[Sfx.P_LEVEL] - Math.min(1, sb * SfxLab.ACCENT)) < 1e-9;
+        lab.cycleAccent(sn);
+        check("shift-click: normal → ghost → accent → normal", gh && ac && Math.abs(sn.get(0).p[Sfx.P_LEVEL] - sb) < 1e-9);
+        lab.applyStep(0, 40);
+        List<Clip> kk = lab.cellNotes(lab.specInsts(lab.pads[0]), 5.0, 0.125);
+        lab.cycleAccent(kk); lab.cycleAccent(kk);
+        check("the kick is at full level already: ghost → normal (no accent to give)", Math.abs(kk.get(0).p[Sfx.P_LEVEL] - 1) < 1e-9);
+        int y = lab.tracksY() + hr * lab.stepRowH() + 5;
+        lab.stepsPress(press(lab, lab.xOf(6.0) + 3, y, false, false), lab.xOf(6.0) + 3, y);
+        lab.stepsDrag(lab.xOf(6.25) + 3, y);
+        lab.stepsDrag(lab.xOf(6.5) + 3, y);
+        long hats = lab.clips.stream().filter(c -> c.name.equals("hat") && c.start >= 6 - 1e-9 && c.start < 6.6).count();
+        check("click a hat cell at 6 s and drag: a hit in every cell passed over (" + hats + ")", hats == 5);
+        lab.dragMode = SfxLab.DR_NONE;
+        lab.stepsPress(press(lab, lab.xOf(6.25) + 3, y, true, false), lab.xOf(6.25) + 3, y);
+        lab.dragMode = SfxLab.DR_NONE;
+        check("right-click erases", lab.clips.stream().filter(c -> c.name.equals("hat") && c.start >= 6 - 1e-9 && c.start < 6.6).count() == 4);
+
+        // ---- pictures
+        lab.scroll = 0; lab.pps = 160;
+        lab.loopA = 4; lab.loopB = 8; lab.loopOn = true;
+        lab.recOn = true; lab.recCount = 12;
+        shot(lab, out, "steps.png");
+        lab.stepsOn = false;
+        synchronized (lab.lock) { lab.pending.add(new SfxLab.Pending(SfxLab.twin(lab.clips.get(0)), 0)); lab.pending.get(0).c.start = 6.75; }
+        shot(lab, out, "jam.png");
+        synchronized (lab.lock) { lab.pending.clear(); }
+        lab.recOn = false; lab.playing = false;
+        lab.toggleJam();
+        check("ESC / ctrl+J leaves jam mode", !lab.jamOn);
+        Files.deleteIfExists(SfxLab.INST_BANK);
+    }
+
     /** Selections, repeat, clipboard, quantize, humanize, group edits; the piano roll; audition; rendered playback; names. */
     static void arrangement(SfxLab lab, Path music) throws Exception {
         lab.clearWorkspace();
@@ -382,6 +556,7 @@ public class MusicCheck {
         Files.deleteIfExists(SfxLab.INST_BANK);
 
         arrangement(lab, music);
+        jam(lab, music, out);
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
