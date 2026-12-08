@@ -9,8 +9,9 @@ The groove is eight bars at 100 BPM: four of a backbeat with 16th hats, ghost sn
 the next closed one and a tom fill, then four on the ride with clap, rim, shaker and cowbell, ending on a crash.
 Every hit carries a velocity; the 'flat' pass plays the same notes all at full velocity.
 
-Each kit project holds the kit's instruments (named for the lab's pads: open one, ctrl+J, and the pads are the
-kit, each drum with its layers) and the groove on one track per drum.
+Each kit project holds the kit's instruments, named `<kit>_<drum>[_<layer>]` with a `kit <kit> <kit>_` line, and the
+groove on one track per drum. Open one and ctrl+J: the pads are the kit, each drum with its layers.
+`./sfxlab --bank projects/kit_studio.sfx` puts the kit in the instrument bank (ctrl+I > add from the bank > kits).
 """
 import sys
 from sfxsong import Song
@@ -128,7 +129,8 @@ def kit_project(name):
     tracks = {d: i for i, d in enumerate(drums)}
     s = Song(f"Kit: {name}", BPM, seed=8_12_2026, comment=f"the {name} layered kit (tools/music/layer_kit.py), by Claude",
              tracks=[(1.0, 0, d) for d in drums])
-    lk = LayerKit(s, kit, tracks=tracks, human=0.4, gain=GAIN[name], drums=drums)
+    s.kit(name, f"{name}_")
+    lk = LayerKit(s, kit, tracks=tracks, prefix=f"{name}_", human=0.4, gain=GAIN[name], drums=drums)
     groove(layer_player(lk))
     return s
 

@@ -21,7 +21,8 @@ the drums without the parts that make a kit sound like objects being hit:
   shorter, as a drum is. Ghost notes then sit behind the beat instead of being quiet copies of it.
 
 Layer names follow the lab's pad rule: `snare_wires` layers onto the `snare` pad, so the jam pads fill with
-whole drums (kick+kick_punch+kick_click ...). Each instrument carries `len=`, its jam-pad length.
+whole drums (kick+kick_thump+kick_click ...), and the lab places, selects and edits each drum as one hit.
+Each instrument carries `len=`, its jam-pad length. In the bank the kits are prefixed (studio_kick, tr_kick ...).
 """
 import math
 from dataclasses import dataclass, field

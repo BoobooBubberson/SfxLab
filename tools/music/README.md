@@ -27,7 +27,7 @@ choir grown from any recording, partials resynthesis, a bendable tuning) make un
 | `noise_kit.py` | a drum kit of noise clips only: the kick (cutoff 0.7 swept by -1; the piece uses it with resonance 0.6, brown noise, drive 0.4), snare (band-passed crack + a short closing thump), hats, ride, toms (resonant band-pass gliding onto each note), crash, swell |
 | `kit_audition.py` | the kit in one groove with seven kick variants, then toms and cymbals |
 | `layer_kit.py` | layered drum kits (2026-12-08): every drum a stack of short layers (body, drop, click, wires, metal ...), velocity that darkens and shortens as well as quietens, open hats choked by closed ones. Three kits: `studio`, `tr` (the 808's circuits), `foundry` (a machine hall: anvil snare, pipe toms, valve hats, steam vent, ratchet). Layer names fill the jam pads with whole drums |
-| `layer_kit_audition.py` | `--ab`: one eight-bar groove five ways (noise kit, studio at full velocity, studio as written, TR, Foundry), loudness-matched; `--kits` writes `projects/kit_<name>.sfx` (the kit's instruments, one track per drum, the groove) |
+| `layer_kit_audition.py` | `--ab`: one eight-bar groove five ways (noise kit, studio at full velocity, studio as written, TR, Foundry), loudness-matched; `--kits` writes `projects/kit_<name>.sfx` (the kit's instruments named `<kit>_<drum>[_<layer>]`, a `kit` line, one track per drum, the groove); `./sfxlab --bank projects/kit_<name>.sfx` puts a kit in the bank |
 | `sfxsong.py` | the helper the three above use: `Song.clip()` in beats, keys checked per clip type against `Sfx.java`, slider ranges and short envelopes reported |
 | `probe.py` | measure recordings before using them: pitch, envelope, a timeline, section levels of a render |
 | `listen.py` | look at a render: solo stems per track, RMS per track and section, spectrograms with bar lines, pitch classes per bar |
@@ -231,6 +231,16 @@ at different lengths. `layer_kit.py` builds each drum from the events a real hit
 - **balance**: set against the noise kit's (RMS over the groove, one drum at a time, relative to the kick): snare
   -4 to -5, toms -6 to -9, clap with the snare -12, ride -13, hats -22 to -25, shaker -28 dB. A sine-bodied kick
   carries far more RMS than the noise one, so the kicks are mixed down (`_mix` at the end of the kit table)
+
+### Drums in the lab (2026-12-08)
+
+The bank holds four kits: `noise` (the unprefixed kick, snare ...), `studio`, `tr` and `foundry`, declared by
+`kit <name> <prefix>` lines at the top of `instrument-bank.sfx` (`-` as the prefix: the drums no other kit claims).
+ctrl+I > add from the bank > a kit: the whole kit (and onto the pads), or one drum, which brings its layers. On the
+timeline a drum is one thing: double-click places every layer, a click takes the whole hit, alt-click one layer.
+A selected hit shows the drum strip (macros and a level per layer) in place of the sliders; a layer's name opens
+its own. To make a kit of your own: name its instruments `<prefix><drum>[_<layer>]`, put `kit <name> <prefix>` in
+the project (sfxsong: `song.kit(name, prefix)`) and `./sfxlab --bank` it.
 
 ## Checking a piece without ears
 

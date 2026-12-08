@@ -119,8 +119,8 @@ public class MusicCheck {
               pc.size() == 1 && Math.abs(pc.get(0).start - 1.0) < 1e-9 && pc.get(0).track == 0 && lab.clips.isEmpty());
         lab.hitPad(1, false, 1500);   // heard 1.53 s → 1.5
         pc = lab.pendingClips();
-        check("half a second later the snare and its body: 1.5 s, each layer on its own new track",
-              pc.size() == 3 && pc.get(1).start == 1.5 && pc.get(1).track == 1 && pc.get(2).track == 2);
+        check("half a second later the snare and its body: 1.5 s, the snare on a new track and its body layer on the snare's (2026-12-08)",
+              pc.size() == 3 && pc.get(1).start == 1.5 && pc.get(1).track == 1 && pc.get(2).track == 1);
         check("one undo step for the pass, however many hits", lab.undoStack.size() == undo0 + 1);
         lab.passSeq++;
         synchronized (lab.lock) { lab.commitPass(); }
@@ -346,6 +346,86 @@ public class MusicCheck {
         check("scrolling stops at the first lane", lab.trackScroll == 0);
     }
 
+    static java.awt.event.MouseEvent pressAlt(SfxLab lab, int x, int y, boolean alt) {
+        int mods = java.awt.event.InputEvent.BUTTON1_DOWN_MASK | (alt ? java.awt.event.InputEvent.ALT_DOWN_MASK : 0);
+        return new java.awt.event.MouseEvent(lab, java.awt.event.MouseEvent.MOUSE_PRESSED, 0, mods, x, y, 1, false, java.awt.event.MouseEvent.BUTTON1);
+    }
+    static void click(SfxLab lab, java.awt.event.MouseEvent e) {
+        for (var ml : lab.getMouseListeners()) ml.mousePressed(e);
+        for (var ml : lab.getMouseListeners()) ml.mouseReleased(e);
+    }
+    /** Drums (2026-12-08): kits in the bank, a drum placed and clicked as one hit, the drum strip. */
+    static void drums(SfxLab lab, Path music) throws Exception {
+        lab.clearWorkspace();
+        lab.setSize(1400, 931);
+        lab.pps = 100; lab.scroll = 0; lab.trackScroll = 0;
+        Files.deleteIfExists(SfxLab.INST_BANK);
+        SfxLab.bankProjects(List.of(music.resolve("kit_audition.sfx").toString(), music.resolve("kit_tr.sfx").toString()));
+        var bank = SfxLab.loadBank();
+        var kits = SfxLab.bankDrumsByKit(bank, SfxLab.bankKits());
+        check("--bank carries a project's kit line: the bank has the tr kit, and the noise kit's unprefixed drums as other drums: " + kits.keySet(),
+              kits.containsKey("tr") && kits.get("tr").contains("tr_kick") && kits.containsKey("other drums") && kits.get("other drums").contains("snare"));
+        check("a drum's layers are the names it begins followed by _: tr_hat + tr_hat_b + tr_hat_c",
+              SfxLab.drumNames("tr_hat", bank.keySet()).equals(List.of("tr_hat", "tr_hat_b", "tr_hat_c")));
+        lab.kitFromBank("tr");
+        check("filling the pads with the tr kit: its drums, with their layers: " + lab.pads[0] + " " + lab.pads[1],
+              "tr_kick+tr_kick_thump".equals(lab.pads[0]) && "tr_snare+tr_snare_snappy".equals(lab.pads[1]) && !lab.insts.containsKey("kick"));
+        check("the pads show a drum without its kit's prefix", lab.shortDrum("tr_open_hat").equals("open_hat") && lab.shortDrum("kick").equals("kick"));
+
+        lab.setTempo(120, 4, 4, false);
+        lab.snapOn = true; lab.gridIdx = 5;
+        lab.curInst = "tr_snare_snappy";   // a layer is current: placing it places its whole drum
+        lab.placeNote(2, 1.01);
+        List<Clip> hit = lab.selection();
+        check("double-click places every layer of the drum, on the grid, on the track, selected together",
+              hit.size() == 2 && hit.stream().allMatch(c -> c.track == 2 && Math.abs(c.start - 1.0) < 1e-9)
+              && hit.stream().map(c -> c.name).sorted().toList().equals(List.of("tr_snare", "tr_snare_snappy")));
+        check("...and the panel shows them as a drum strip", lab.drumView() != null && lab.drumView().get(0).name.equals("tr_snare"));
+        lab.placeNote(3, 2.0, true);
+        check("alt+double-click places the current layer alone", lab.selection().size() == 1 && lab.sel.name.equals("tr_snare_snappy"));
+        lab.placeNote(2, 3.0);
+        check("a layer recorded or stepped in goes to its drum's track", lab.trackFor("tr_snare_snappy") == 2);
+        Clip snappy = hit.stream().filter(c -> c.name.equals("tr_snare_snappy")).findFirst().orElseThrow();
+        check("hitOf a layer: the drum's notes starting with it (not the lone layer a bar on)", lab.hitOf(snappy).size() == 2);
+
+        lab.clearSelection();
+        Rectangle r = lab.clipRect(snappy);
+        click(lab, pressAlt(lab, r.x + r.width / 2, r.y + r.height / 2, false));
+        check("a click on one layer takes the whole hit", lab.selection().size() == 2 && lab.drumView() != null);
+        click(lab, pressAlt(lab, r.x + r.width / 2, r.y + r.height / 2, true));
+        check("alt-click takes that layer alone (its full sliders)", lab.selection().size() == 1 && lab.drumView() == null);
+        click(lab, pressAlt(lab, r.x + r.width / 2, r.y + r.height / 2, false));
+
+        // the strip: tune +12 on the instruments moves every note of both layers; noise moves its filter
+        List<Clip> dv = lab.drumView();
+        Clip in = lab.insts.get("tr_snare"), inN = lab.insts.get("tr_snare_snappy");
+        double p0 = in.p[Sfx.P_PITCH], c0 = inN.p[Sfx.P_CUT];
+        lab.editInst = true;
+        Rectangle tr = lab.drumRect(0, 1);
+        lab.grabDrum(dv, 1); lab.dragDrum(tr.x + tr.width);
+        lab.releaseDrum(); lab.dragMode = 0;
+        Clip other = lab.notesOf(in).stream().filter(c -> Math.abs(c.start - 3.0) < 1e-9).findFirst().orElseThrow();
+        check("tune +12 st: the instrument and every note of it, the hit's and another's",
+              Math.abs(in.p[Sfx.P_PITCH] - (p0 + 12)) < 1e-9 && Math.abs(other.p[Sfx.P_PITCH] - (p0 + 12)) < 1e-9);
+        check("...and the noise layer's filter by the same interval", Math.abs(inN.p[Sfx.P_CUT] - Math.min(1, c0 + 12 * Sfx.KEY_U)) < 1e-9);
+        lab.doUndo();
+        check("undo takes the whole strip drag back", Math.abs(lab.insts.get("tr_snare").p[Sfx.P_PITCH] - p0) < 1e-9);
+        dv = lab.drumView() != null ? lab.drumView() : lab.hitOf(lab.notesOf(lab.insts.get("tr_snare")).get(0));
+        lab.multi.clear(); lab.multi.addAll(dv); lab.sel = dv.get(0);
+        lab.editInst = false;
+        Rectangle lr = lab.drumRect(1, 1);
+        lab.grabDrum(dv, 101); lab.dragDrum(lr.x + lr.width / 2);
+        lab.releaseDrum(); lab.dragMode = 0;
+        Clip hs = dv.get(1);
+        check("a layer's level on this hit alone: the note moves, its instrument doesn't",
+              Math.abs(hs.p[Sfx.P_LEVEL] - 0.5) < 0.01 && Math.abs(lab.insts.get("tr_snare_snappy").p[Sfx.P_LEVEL] - 0.5) > 0.05);
+        lab.editInst = true;
+
+        lab.loadProjectFile(music.resolve("kit_tr.sfx"));
+        check("a kit project's kit line survives the lab", lab.projectText().contains("\nkit tr tr_\n"));
+        Files.deleteIfExists(SfxLab.INST_BANK);
+    }
+
     public static void main(String[] a) throws Exception {
         System.setProperty("java.awt.headless", "true");
         System.setProperty("sfxlab.noautosave", "true");
@@ -557,6 +637,7 @@ public class MusicCheck {
 
         arrangement(lab, music);
         jam(lab, music, out);
+        drums(lab, music);
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

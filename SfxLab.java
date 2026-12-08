@@ -254,6 +254,15 @@ import static sfxlab.runtime.BenchMixer.*;
  *          or a layered set, `pads` line), A W S E D F T G Y H U J K O L P ; ' a piano keyboard for the keys instrument
  *          (`jamkeys` line; held keys sustain). R loop-records into the timeline, overdubbing pass by pass; see the
  *          jam section in the code. ctrl+G: the step grid, the pads as rows of grid cells.
+ *   DRUMS (2026-12-08)  an instrument and those named it + `_something` (studio_snare, studio_snare_body ...) are one
+ *          drum, as on the pads. Double-click places every layer (alt: the current layer alone); a click on any layer
+ *          takes the whole hit (the drum's notes starting together), so it drags, copies, repeats and deletes as one;
+ *          alt-click takes one layer and its full sliders. A selected hit shows the drum strip: level / tune / decay /
+ *          tone macros over every layer (they spring back to 0 when let go) and a level per layer, going to the
+ *          instruments (all their notes, relative values kept) or after shift+I to this hit alone; a layer's name
+ *          opens its own sliders. The bank's `kit <name> <prefix>` lines group its drums into kits: ctrl+I > add from
+ *          the bank > a kit, whole (onto the pads too) or drum by drum, each with its layers; the pads' menu fills them
+ *          from a kit. `./sfxlab --bank` carries a project's kit lines over (tools/music/layer_kit_audition.py --kits).
  *
  * MARKERS: K drops a named marker at the playhead (shift+K removes the
  * nearest; right-click one in the ruler to delete). Clip drags snap to
@@ -1469,6 +1478,9 @@ public class SfxLab extends JPanel {
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0; scaleIdx = 0; scaleTonic = 9;
         Arrays.fill(trackName, null);
         Arrays.fill(pads, null); jamKeys = null; jamC = 3;
+        projKitLines.clear();
+        for (String line : lines) if (line.trim().startsWith("kit ")) projKitLines.add(line.trim());
+        refreshKits();
         for (String line : lines) {
             String[] t = line.trim().split("\\s+");
             if (t.length >= 5 && t[0].equals("track"))
@@ -1505,6 +1517,7 @@ public class SfxLab extends JPanel {
             sb.append('\n');
         }
         if (jamKeys != null) sb.append("jamkeys ").append(jamKeys).append(' ').append(jamC).append('\n');
+        for (String k : projKitLines) sb.append(k).append('\n');
         return sb.toString();
     }
 
@@ -1821,26 +1834,37 @@ public class SfxLab extends JPanel {
         toast(in != null ? sel.name + " is now a note of the instrument" : "renamed to " + nm);
     }
 
-    /** Double-click on an empty track: a note of the current instrument there, on the grid. */
-    void placeNote(int track, double t) {
+    /** Double-click on an empty track: a note of the current instrument there, on the grid; for a layered drum a note
+     *  of every layer (alt: the current layer alone). */
+    void placeNote(int track, double t) { placeNote(track, t, false); }
+    void placeNote(int track, double t, boolean single) {
         Clip in = curInst != null ? insts.get(curInst) : null;
         if (in == null) { toast(insts.isEmpty() ? "no instruments yet — select a clip and ctrl+I to make one" : "ctrl+I: pick the instrument to place"); return; }
         double g = gridS(gridIdx) > 0 && snapOn && hasTempo() ? gridS(gridIdx) : !hasTempo() && snapOn ? 0.05 : 0;
         if (g > 0) t = Math.floor(t / g + 1e-6) * g;   // the cell the click is in
-        Double ll = lastNoteLen.get(in.name);
-        double len = ll != null ? ll : in.dur > 0 ? in.dur : hasTempo() ? beatS() : 0.5;
+        String h = single ? null : drumHead(in.name);
+        List<String> names = h == null ? List.of(in.name) : drumNames(h, insts.keySet());
         pushUndo("");
-        Clip c = new Clip(in.name, in.type, track, t, len, uiRng.nextLong());
-        System.arraycopy(in.p, 0, c.p, 0, in.p.length);
-        c.file = in.file; c.keyed = in.keyed;
-        Double lp = lastPitch.get(in.name);
-        if (lp != null) c.p[P_PITCH] = lp;
-        synchronized (lock) { clips.add(c); }
-        sel = c; selTrack = track; multi.clear();
+        ArrayList<Clip> made = new ArrayList<>();
+        for (String nm : names) {
+            Clip li = insts.get(nm);
+            Double ll = lastNoteLen.get(nm);
+            double len = ll != null ? ll : li.dur > 0 ? li.dur : hasTempo() ? beatS() : 0.5;
+            Clip c = new Clip(li.name, li.type, track, t, len, uiRng.nextLong());
+            System.arraycopy(li.p, 0, c.p, 0, li.p.length);
+            c.file = li.file; c.keyed = li.keyed;
+            Double lp = lastPitch.get(nm);
+            if (lp != null) c.p[P_PITCH] = lp;
+            synchronized (lock) { clips.add(c); }
+            made.add(c);
+        }
+        sel = made.get(0); selTrack = track; multi.clear();
+        if (made.size() > 1) multi.addAll(made);
         markEdit();
-        audition(c);
-        toast(String.format(Locale.ROOT, "%s %s at %s · ctrl+↑↓ transposes (shift: octave)", in.name, noteLabel(c),
-                hasTempo() ? barBeat(t) : String.format(Locale.ROOT, "%.2fs", t)));
+        if (made.size() > 1) auditionHit(made); else audition(sel);
+        String at = hasTempo() ? barBeat(t) : String.format(Locale.ROOT, "%.2fs", t);
+        toast(made.size() > 1 ? String.format(Locale.ROOT, "%s (%d layers) at %s · it moves as one · alt-click a layer for it alone", h, made.size(), at)
+                : String.format(Locale.ROOT, "%s %s at %s · ctrl+↑↓ transposes (shift: octave)", in.name, noteLabel(sel), at));
     }
     /** ctrl+up / ctrl+down: the selected clip a semitone (shift: an octave) up or down. */
     void transposeSel(double st) {
@@ -1889,6 +1913,18 @@ public class SfxLab extends JPanel {
         Files.writeString(INST_BANK, String.join("\n", lines) + "\n");
         return replaced;
     }
+    /** Puts `kit` lines in the bank (after its comment lines), replacing any of the same name. */
+    static void bankKitsWrite(List<String[]> kits) throws IOException {
+        if (kits.isEmpty() || !Files.exists(INST_BANK)) return;
+        List<String> lines = new ArrayList<>(Files.readAllLines(INST_BANK));
+        for (String[] k : kits) {
+            lines.removeIf(l -> { String[] t = l.trim().split("\\s+"); return t.length > 1 && t[0].equals("kit") && t[1].equals(k[0]); });
+            int at = 0;
+            while (at < lines.size() && (lines.get(at).startsWith("#") || lines.get(at).startsWith("kit "))) at++;
+            lines.add(at, "kit " + k[0] + " " + k[1]);
+        }
+        Files.writeString(INST_BANK, String.join("\n", lines) + "\n");
+    }
     /** --bank: every instrument of each project (its `inst` lines, and every clip name of it: its most common type,
      *  each param the value most of those clips share) into the bank. */
     static void bankProjects(List<String> files) throws IOException {
@@ -1905,22 +1941,29 @@ public class SfxLab extends JPanel {
                 out.add(templateOf(top, e.getKey(), top.get(0).type));
             }
             int rep = bankWrite(out);
+            bankKitsWrite(parseKits(lines));
             System.out.printf(Locale.ROOT, "%s: %d instruments into %s (%d replaced one of the same name)%n", fn, out.size(), INST_BANK, rep);
         }
     }
-    void addFromBank(Clip b) {
-        Clip ex = insts.get(b.name);
-        if (ex != null && JOptionPane.showConfirmDialog(this, "The project already has an instrument called " + b.name
-                + ". Replace it with the bank's? Its notes keep their overrides.", "From the bank", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+    void addFromBank(Clip b) { addFromBank(List.of(b), b.name); }
+    /** Instruments from the bank into the project (a drum: its head and layers); `cur` becomes the current one. */
+    void addFromBank(List<Clip> bs, String cur) {
+        List<String> ex = bs.stream().map(b -> b.name).filter(insts::containsKey).toList();
+        if (!ex.isEmpty() && JOptionPane.showConfirmDialog(this, (ex.size() == 1 ? "The project already has an instrument called " + ex.get(0)
+                : "The project already has " + ex.size() + " of these (" + String.join(", ", ex) + ")")
+                + ". Replace with the bank's? Notes keep their overrides.", "From the bank", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
         pushUndo("");
-        Clip t = copyClip(b);
-        if (ex != null && ex.type == t.type)   // notes following the old patch follow the new one
-            for (Clip c : notesOf(ex))
-                for (int i = 0; i < c.p.length; i++) if (i != P_PITCH && sameVal(c.p[i], ex.p[i])) c.p[i] = t.p[i];
-        insts.put(t.name, t);
-        curInst = t.name;
+        for (Clip b : bs) {
+            Clip old = insts.get(b.name), t = copyClip(b);
+            if (old != null && old.type == t.type)   // notes following the old patch follow the new one
+                for (Clip c : notesOf(old))
+                    for (int i = 0; i < c.p.length; i++) if (i != P_PITCH && sameVal(c.p[i], old.p[i])) c.p[i] = t.p[i];
+            insts.put(t.name, t);
+        }
+        curInst = cur;
         markEdit();
-        toast(t.name + " added — double-click an empty track to place a note");
+        toast(bs.size() == 1 ? cur + " added — double-click an empty track to place a note"
+                : cur + " added with " + (bs.size() - 1) + " layer" + (bs.size() == 2 ? "" : "s") + " — double-click an empty track to place the drum");
     }
 
     /** ctrl+I: the instrument menu. */
@@ -1930,8 +1973,10 @@ public class SfxLab extends JPanel {
         if (insts.isEmpty()) { JMenuItem none = new JMenuItem("no instruments in this project yet"); none.setEnabled(false); m.add(none); }
         for (Clip in : insts.values()) {
             int n = notesOf(in).size();
-            JCheckBoxMenuItem it = new JCheckBoxMenuItem(String.format(Locale.ROOT, "%s  (%s · %d note%s)", in.name, TYPE_NAMES[in.type], n, n == 1 ? "" : "s"),
-                    in.name.equals(curInst));
+            String dh = drumHead(in.name);
+            boolean layer = dh != null && !dh.equals(in.name), drum = dh != null && !layer && drumNames(dh, insts.keySet()).size() > 1;
+            JCheckBoxMenuItem it = new JCheckBoxMenuItem(String.format(Locale.ROOT, "%s%s  (%s%s · %d note%s)", layer ? "   + " : "", in.name,
+                    drum ? "drum · " : "", TYPE_NAMES[in.type], n, n == 1 ? "" : "s"), in.name.equals(curInst));
             it.addActionListener(ev -> { curInst = in.name; toast(in.name + ": double-click an empty track to place a note"); });
             m.add(it);
         }
@@ -1947,9 +1992,27 @@ public class SfxLab extends JPanel {
             m.add(item("save " + target + " to the bank (" + INST_BANK.getFileName() + ")", () -> bankInstrument(target)));
         }
         LinkedHashMap<String, Clip> bank = loadBank();
+        refreshKits();
         JMenu bm = new JMenu("add from the bank");
         if (bank.isEmpty()) { JMenuItem e = new JMenuItem(INST_BANK.getFileName() + " is empty"); e.setEnabled(false); bm.add(e); }
-        for (Clip b : bank.values()) bm.add(item(b.name + "  (" + TYPE_NAMES[b.type] + ")", () -> addFromBank(b)));
+        // drums by kit: a drum comes with its layers; the kit whole fills the pads too
+        LinkedHashMap<String, List<String>> kits = bankDrumsByKit(bank, bankKits());
+        HashSet<String> drumNamesAll = new HashSet<>();
+        for (var e : kits.entrySet()) {
+            if (e.getValue().isEmpty()) continue;
+            JMenu km = new JMenu(e.getKey() + (e.getKey().equals("drums") ? "" : " kit") + "  (" + e.getValue().size() + " drums)");
+            km.add(item("the whole kit (and onto the pads)", () -> kitFromBank(e.getKey())));
+            km.addSeparator();
+            for (String h : e.getValue()) {
+                List<String> ns = drumNames(h, bank.keySet());
+                drumNamesAll.addAll(ns);
+                km.add(item(shortDrum(h) + (ns.size() > 1 ? "  (" + ns.size() + " layers)" : "  (" + TYPE_NAMES[bank.get(h).type] + ")"),
+                        () -> addFromBank(ns.stream().map(bank::get).toList(), h)));
+            }
+            bm.add(km);
+        }
+        if (!kits.isEmpty()) bm.addSeparator();
+        for (Clip b : bank.values()) if (!drumNamesAll.contains(b.name)) bm.add(item(b.name + "  (" + TYPE_NAMES[b.type] + ")", () -> addFromBank(b)));
         m.add(bm);
         m.addSeparator();
         JCheckBoxMenuItem tg = new JCheckBoxMenuItem("slider edits on a note go to its instrument (shift+I)", editInst);
@@ -2574,8 +2637,12 @@ public class SfxLab extends JPanel {
      *  plus `_something` layers onto that one's pad. Does nothing when any pad is already set. */
     void autoPads() {
         for (String p : pads) if (p != null) return;
+        padsFrom(insts.keySet());
+    }
+    /** The pads from the drums among `names` (instruments of the project), ranked kick, snare, hats ... */
+    void padsFrom(Collection<String> names) {
         ArrayList<String> drums = new ArrayList<>();
-        for (String n : insts.keySet()) if (drummy(n)) drums.add(n);
+        for (String n : names) if (drummy(n) && insts.containsKey(n)) drums.add(n);
         ArrayList<String> heads = new ArrayList<>();
         for (String n : drums) {
             boolean layer = false;
@@ -2606,20 +2673,313 @@ public class SfxLab extends JPanel {
         double p = (lp != null ? lp : in.p[P_PITCH]) + pitchOffset(in);
         jamC = 3 + 12 * (int) Math.floor((p - 3) / 12.0);
     }
-    /** The bank's drum instruments into the project (those it lacks), and the pads refilled from them. */
-    void kitFromBank() {
+    /** The bank's drum instruments into the project (those it lacks), and the pads refilled from them: one kit's (the
+     *  bank's `kit` lines name them), or with none named the first kit, or every drum when the bank declares no kits. */
+    void kitFromBank() { kitFromBank(null); }
+    void kitFromBank(String kit) {
         LinkedHashMap<String, Clip> bank = loadBank();
+        LinkedHashMap<String, List<String>> kits = bankDrumsByKit(bank, bankKits());
+        List<String> heads = kit != null && kits.containsKey(kit) ? kits.get(kit) : kits.isEmpty() ? List.of() : kits.values().iterator().next();
+        String kn = kit != null ? kit : kits.isEmpty() ? "" : kits.keySet().iterator().next();
         pushUndo("");
         int added = 0;
-        for (Clip b : bank.values())
-            if (drummy(b.name) && !insts.containsKey(b.name)) { insts.put(b.name, copyClip(b)); added++; }
+        ArrayList<String> names = new ArrayList<>();
+        for (String h : heads) names.addAll(drumNames(h, bank.keySet()));
+        for (String n : names) if (!insts.containsKey(n)) { insts.put(n, copyClip(bank.get(n))); added++; }
         Arrays.fill(pads, null);
-        autoPads();
+        padsFrom(names);
+        refreshKits();
         markEdit();
         int n = 0;
         for (String p : pads) if (p != null) n++;
-        toast(n == 0 ? INST_BANK.getFileName() + " has no drum instruments" : added + " drum instruments added from the bank · " + n + " pads filled");
+        toast(n == 0 ? INST_BANK.getFileName() + " has no drum instruments"
+                : added + " drum instruments added from the bank" + (kn.equals("drums") ? "" : " (" + kn + " kit)") + " · " + n + " pads filled");
     }
+
+    // ---- drums (2026-12-08): an instrument and the instruments named it + "_something" (snare, snare_body, snare_crack:
+    //      its layers) are one DRUM, as on the pads. Placing one places every layer; clicking one of a hit takes the
+    //      whole hit (the notes of one drum starting together), so it moves, copies and deletes as one; alt-click takes
+    //      a single layer. A selected hit shows the drum strip in the panel: macros over every layer and a level per
+    //      layer; a layer's name opens its own sliders. Nothing new in the file: a hit is only its notes' names and start.
+    /** The head of the drum `name` belongs to among `names`: the shortest drum-like name there that is `name` or begins
+     *  it followed by '_'. Null for a name that isn't a drum (or isn't among `names`). */
+    static String drumHead(String name, Collection<String> names) {
+        if (name == null || !drummy(name)) return null;
+        String best = null;
+        for (String n : names)
+            if ((name.equals(n) || name.startsWith(n + "_")) && drummy(n) && (best == null || n.length() < best.length())) best = n;
+        return best;
+    }
+    String drumHead(String name) { return drumHead(name, insts.keySet()); }
+    /** A drum's instrument names: the head, then its layers in `names`' order. */
+    static List<String> drumNames(String head, Collection<String> names) {
+        ArrayList<String> out = new ArrayList<>();
+        if (head == null) return out;
+        out.add(head);
+        for (String n : names) if (!n.equals(head) && head.equals(drumHead(n, names))) out.add(n);
+        return out;
+    }
+    /** The hit `c` is part of: the notes of its drum (any track) that start with it, head first; just `c` when it is no
+     *  layered drum's note. */
+    List<Clip> hitOf(Clip c) {
+        if (c == null) return List.of();
+        String h = benchOn || instOf(c) == null ? null : drumHead(c.name);
+        List<String> order = h == null ? List.of() : drumNames(h, insts.keySet());
+        if (order.size() < 2) return List.of(c);
+        ArrayList<Clip> out = new ArrayList<>();
+        synchronized (lock) {
+            for (Clip x : clips)
+                if (Math.abs(x.start - c.start) < 1e-4 && order.contains(x.name) && instOf(x) != null) out.add(x);
+        }
+        out.sort(Comparator.comparingInt(x -> order.indexOf(x.name)));
+        return out;
+    }
+    /** The hit the panel shows as a drum strip: the selection when it is exactly one layered hit. */
+    List<Clip> drumView() {
+        if (benchOn || sel == null) return null;
+        List<Clip> s = selection();
+        if (s.size() < 2) return null;
+        List<Clip> h = hitOf(sel);
+        return h.size() == s.size() && new HashSet<>(h).containsAll(s) ? h : null;
+    }
+    /** shift-click on a hit: the whole hit joins or leaves the selection. */
+    void toggleHit(List<Clip> hit, Clip c) {
+        if (hit.size() < 2) { toggleInSelection(c); return; }
+        adoptSel();
+        if (multi.contains(c)) { multi.removeAll(hit); sel = multi.isEmpty() ? null : multi.iterator().next(); }
+        else { multi.addAll(hit); sel = c; }
+        if (sel != null) selTrack = sel.track;
+        toast(selection().size() + " selected");
+    }
+    /** Hear several notes at once (a drum's layers), through jam mode's engine, which always runs. */
+    void auditionHit(List<Clip> cs) {
+        if (!auditionOn || benchOn || playing) return;
+        for (Clip c : cs) jamQ.add(new JamHit(twin(c), false));
+    }
+
+    // kits: `kit <name> <prefix>` lines in the bank (and in a kit's project, which --bank carries over) group drums
+    final ArrayList<String> projKitLines = new ArrayList<>();
+    final ArrayList<String[]> kitDecl = new ArrayList<>();   // the bank's kits, then the project's: {name, prefix}
+    static List<String[]> parseKits(List<String> lines) {
+        ArrayList<String[]> out = new ArrayList<>();
+        for (String l : lines) { String[] t = l.trim().split("\\s+"); if (t.length >= 3 && t[0].equals("kit")) out.add(new String[]{t[1], t[2]}); }
+        return out;
+    }
+    static List<String[]> bankKits() {
+        try { return Files.exists(INST_BANK) ? parseKits(Files.readAllLines(INST_BANK)) : List.of(); }
+        catch (IOException e) { return List.of(); }
+    }
+    void refreshKits() { kitDecl.clear(); kitDecl.addAll(bankKits()); kitDecl.addAll(parseKits(projKitLines)); }
+    /** A drum's name without its kit's prefix (studio_snare → snare), for the pads and the strip. */
+    String shortDrum(String n) {
+        String best = "";
+        for (String[] k : kitDecl) { String p = k[1]; if (!p.equals("-") && n.startsWith(p) && n.length() > p.length() && p.length() > best.length()) best = p; }
+        return n.substring(best.length());
+    }
+    /** The bank's drums (heads) by kit: each declared kit takes the heads beginning with its prefix ('-': the heads no
+     *  other kit's prefix claims), in the bank's order; drums no kit claims make "other drums". A bank with no `kit`
+     *  lines has one kit, "drums", of them all. */
+    static LinkedHashMap<String, List<String>> bankDrumsByKit(LinkedHashMap<String, Clip> bank, List<String[]> kits) {
+        Set<String> names = bank.keySet();
+        List<String> heads = names.stream().filter(n -> n.equals(drumHead(n, names))).toList();
+        LinkedHashMap<String, List<String>> out = new LinkedHashMap<>();
+        if (kits.isEmpty()) { if (!heads.isEmpty()) out.put("drums", heads); return out; }
+        HashSet<String> claimed = new HashSet<>();
+        for (String[] k : kits) {
+            List<String> ks = heads.stream().filter(h -> k[1].equals("-")
+                    ? kits.stream().noneMatch(o -> !o[1].equals("-") && h.startsWith(o[1])) : h.startsWith(k[1])).toList();
+            out.put(k[0], ks);
+            claimed.addAll(ks);
+        }
+        List<String> rest = heads.stream().filter(h -> !claimed.contains(h)).toList();
+        if (!rest.isEmpty()) out.put("other drums", rest);   // a bank whose kit lines don't cover every drum
+        return out;
+    }
+
+    // the drum strip: macros (col 0) move every layer of the hit at once and spring back to 0 when let go; each layer's
+    // level (col 1). Like every slider, they go to the instruments (all their notes, relative values kept: accents
+    // stay accents, toms stay apart) or, after shift+I, to this hit alone.
+    static final int DR_DRUM = 11;
+    static final String[] MACROS = {"level", "tune", "decay", "tone"};
+    static final double[][] MACRO_RANGE = {{-18, 12}, {-12, 12}, {-2, 2}, {-0.3, 0.3}};
+    int drumGrab = -1;                      // what a strip drag moves: a macro 0..3, or 100 + j: layer j's level
+    double drumVal = 0;                     // the macro's value while it is dragged
+    List<Clip> drumHitGrab = List.of();
+    record DSnap(Clip in, double[] inP, double inDur, List<Clip> notes, List<double[]> noteP, double[] noteDur) {}
+    final ArrayList<DSnap> drumSnap = new ArrayList<>();
+    Rectangle drumRect(int col, int row) { return sliderRect(col * SLIDER_ROWS + row); }
+    Rectangle drumNameRect(int j) { Rectangle r = drumRect(1, j); return new Rectangle(r.x - 92, r.y - 3, 88, r.height + 6); }
+    static Rectangle grow(Rectangle r) { return new Rectangle(r.x - 4, r.y - 5, r.width + 8, r.height + 10); }
+
+    void drumPress(MouseEvent e, int mx, int my, List<Clip> hit) {
+        if (editTgtRect != null && editTgtRect.contains(mx, my)) { toggleEditTarget(); return; }
+        for (int j = 0; j < hit.size(); j++) {
+            if (drumNameRect(j).contains(mx, my)) {   // that layer alone, with its full sliders
+                multi.clear(); sel = hit.get(j); selTrack = sel.track; curInst = sel.name;
+                toast(sel.name + " alone: its own sliders · click the hit on the timeline to take it whole again");
+                return;
+            }
+            if (grow(drumRect(1, j)).contains(mx, my)) { grabDrum(hit, 100 + j); dragDrum(mx); return; }
+        }
+        for (int k = 0; k < MACROS.length; k++)
+            if (grow(drumRect(0, k)).contains(mx, my)) { grabDrum(hit, k); dragDrum(mx); return; }
+    }
+    void grabDrum(List<Clip> hit, int what) {
+        grabUndo();
+        drumGrab = what; drumHitGrab = hit; drumVal = 0; dragMode = DR_DRUM;
+        drumSnap.clear();
+        LinkedHashSet<Clip> ins = new LinkedHashSet<>();
+        for (int j = 0; j < hit.size(); j++) {
+            if (what >= 100 && j != what - 100) continue;
+            Clip in = instOf(hit.get(j));
+            if (in != null) ins.add(in);
+        }
+        for (Clip in : ins) {
+            List<Clip> ns = notesOf(in);
+            ArrayList<double[]> np = new ArrayList<>();
+            double[] nd = new double[ns.size()];
+            for (int i = 0; i < ns.size(); i++) { np.add(ns.get(i).p.clone()); nd[i] = ns.get(i).dur; }
+            drumSnap.add(new DSnap(in, in.p.clone(), in.dur, ns, np, nd));
+        }
+    }
+    void dragDrum(int mx) {
+        if (drumGrab < 0) return;
+        commitPending();
+        Rectangle r = drumGrab >= 100 ? drumRect(1, drumGrab - 100) : drumRect(0, drumGrab);
+        double u = Math.max(0, Math.min(1, (mx - r.x) / (double) r.width));
+        if (drumGrab < 100) { double[] rg = MACRO_RANGE[drumGrab]; drumVal = rg[0] + (rg[1] - rg[0]) * u; }
+        HashSet<Clip> inHit = new HashSet<>(drumHitGrab);
+        for (DSnap d : drumSnap) {
+            if (editInst) applyDrum(d.in(), d.inP(), u);
+            if (editInst && drumGrab == 2 && d.inDur() > 0) d.in().dur = d.inDur() * Math.pow(2, drumVal);
+            for (int i = 0; i < d.notes().size(); i++) {
+                Clip n = d.notes().get(i);
+                boolean mine = inHit.contains(n);
+                if (!editInst && !mine) continue;
+                if (drumGrab >= 100) {   // the layer's level: the instrument takes it and its notes keep their ratio to it
+                    double b = d.noteP().get(i)[P_LEVEL], ib = d.inP()[P_LEVEL];
+                    n.p[P_LEVEL] = !editInst || ib < 1e-6 ? u : Math.min(1, b * u / ib);
+                } else applyDrum(n, d.noteP().get(i), u);
+                if (drumGrab == 2) {
+                    n.dur = Math.max(0.005, d.noteDur()[i] * Math.pow(2, drumVal));
+                    if (mine) lastNoteLen.put(n.name, n.dur);
+                }
+            }
+        }
+        markEdit();
+    }
+    /** A strip edit on one clip (an instrument or a note) from its values when the drag began. */
+    void applyDrum(Clip c, double[] b, double u) {
+        if (drumGrab >= 100) { c.p[P_LEVEL] = u; return; }
+        double v = drumVal;
+        switch (drumGrab) {
+            case 0 -> c.p[P_LEVEL] = Math.max(0, Math.min(1, b[P_LEVEL] * Math.pow(10, v / 20)));
+            case 1 -> {   // tune: synths move their pitch; noise moves its filter by the same interval
+                if (c.type == NOISE) c.p[P_CUT] = Math.max(0, Math.min(1, b[P_CUT] + v * KEY_U));
+                else { PSpec ps = spec(c.type, P_PITCH); c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), b[P_PITCH] + v)); }
+            }
+            case 2 -> {   // decay: the decay stage when the layer has one, else its release (the clip lengths follow)
+                double f = Math.pow(2, v);
+                int di = idxOf(c.type, "decay");
+                if (di >= 0 && b[di] > 1e-4) c.p[di] = Math.min(spec(c.type, di).max(), b[di] * f);
+                else c.p[P_REL] = Math.min(spec(c.type, P_REL).max(), b[P_REL] * f);
+            }
+            case 3 -> c.p[P_CUT] = Math.max(0, Math.min(1, b[P_CUT] + v));
+            default -> { }
+        }
+    }
+    void releaseDrum() {
+        if (drumGrab >= 0 && !drumSnap.isEmpty()) auditionHit(drumHitGrab);
+        drumGrab = -1; drumVal = 0; drumSnap.clear();
+    }
+    void paintDrumStrip(Graphics2D g, List<Clip> hit) {
+        Clip head = hit.get(0);
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        FontMetrics fm = g.getFontMetrics();
+        String hn = drumHead(head.name);
+        String where = hasTempo() ? "at " + barBeat(head.start) : String.format(Locale.ROOT, "at %.2fs", head.start);
+        String title = String.format(Locale.ROOT, "%s  drum hit · %d layers · track %d · %s   ", hn, hit.size(), head.track + 1, where);
+        int x = 14;
+        g.setColor(TYPE_COLORS[head.type]);
+        g.drawString(title, x, panelY() + 16);
+        x += fm.stringWidth(title);
+        String tgt = editInst ? "[ edits → the instruments, every hit ]" : "[ edits → this hit only ]";
+        g.setColor(editInst ? new Color(255, 200, 120) : new Color(255, 140, 60));
+        g.drawString(tgt, x, panelY() + 16);
+        editTgtRect = new Rectangle(x - 2, panelY() + 3, fm.stringWidth(tgt) + 4, 17);
+        g.setColor(Color.GRAY);
+        g.drawString("  shift+I flips", x + fm.stringWidth(tgt), panelY() + 16);
+        // macros
+        for (int k = 0; k < MACROS.length; k++) {
+            Rectangle r = drumRect(0, k);
+            double[] rg = MACRO_RANGE[k];
+            boolean on = dragMode == DR_DRUM && drumGrab == k;
+            double v = on ? drumVal : 0;
+            int x0 = r.x + 1 + (int) ((0 - rg[0]) / (rg[1] - rg[0]) * (r.width - 2)), xv = r.x + 1 + (int) ((v - rg[0]) / (rg[1] - rg[0]) * (r.width - 2));
+            g.setColor(Color.GRAY);
+            g.drawString(MACROS[k], r.x - 92, r.y + 11);
+            g.drawRect(r.x, r.y, r.width, r.height);
+            g.setColor(new Color(255, 200, 120, 170));
+            g.fillRect(Math.min(x0, xv), r.y + 1, Math.max(1, Math.abs(xv - x0)), r.height - 1);
+            g.setColor(new Color(255, 200, 120));
+            g.drawLine(x0, r.y - 2, x0, r.y + r.height + 2);
+            String vs = switch (k) {
+                case 0 -> String.format(Locale.ROOT, "%+.1f dB", v);
+                case 1 -> String.format(Locale.ROOT, "%+.1f st", v);
+                case 2 -> String.format(Locale.ROOT, "×%.2f", Math.pow(2, v));
+                default -> String.format(Locale.ROOT, "%+.2f", v);
+            };
+            g.setColor(Color.LIGHT_GRAY);
+            g.drawString(on ? vs : "drag ↔", r.x + r.width - fm.stringWidth(on ? vs : "drag ↔") - 4, r.y + 11);
+        }
+        g.setColor(new Color(110, 110, 110));
+        Rectangle m4 = drumRect(0, MACROS.length);
+        g.drawString("every layer at once;", m4.x - 92, m4.y + 11);
+        g.drawString("springs back when let go", m4.x - 92, m4.y + 33);
+        // layers
+        for (int j = 0; j < hit.size(); j++) {
+            Clip c = hit.get(j);
+            Rectangle r = drumRect(1, j), nr = drumNameRect(j);
+            Color tc = TYPE_COLORS[c.type];
+            String nm = j == 0 ? shortDrum(c.name) : c.name.startsWith(hn + "_") ? "+" + c.name.substring(hn.length() + 1) : c.name;
+            g.setColor(tc);
+            Shape c0 = g.getClip();
+            g.clipRect(nr.x, nr.y - 4, nr.width, nr.height + 8);
+            g.drawString(nm, nr.x, r.y + 11);
+            g.setClip(c0);
+            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 90));
+            g.drawLine(nr.x, r.y + 14, nr.x + Math.min(nr.width - 4, fm.stringWidth(nm)), r.y + 14);
+            g.setColor(Color.GRAY);
+            g.drawRect(r.x, r.y, r.width, r.height);
+            double u = Math.max(0, Math.min(1, c.p[P_LEVEL]));
+            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 170));
+            g.fillRect(r.x + 1, r.y + 1, (int) (u * (r.width - 2)), r.height - 1);
+            Clip in = instOf(c);
+            if (in != null && overrides(c, in, P_LEVEL)) {
+                g.setColor(new Color(255, 160, 60));
+                g.fillOval(r.x - 9, r.y + 4, 5, 5);
+                int xi = r.x + 1 + (int) (Math.max(0, Math.min(1, in.p[P_LEVEL])) * (r.width - 2));
+                g.drawLine(xi, r.y - 2, xi, r.y + r.height + 2);
+            }
+            String vs = String.format(Locale.ROOT, "%s %.2f", TYPE_NAMES[c.type], c.p[P_LEVEL]);
+            int vx = r.x + r.width - fm.stringWidth(vs) - 4, fx = r.x + 1 + (int) (u * (r.width - 2));
+            Shape sc = g.getClip();
+            g.clipRect(r.x, r.y - 2, fx - r.x, r.height + 4);
+            g.setColor(Color.BLACK);
+            g.drawString(vs, vx, r.y + 11);
+            g.setClip(sc);
+            g.clipRect(fx, r.y - 2, r.x + r.width - fx + 4, r.height + 4);
+            g.setColor(Color.LIGHT_GRAY);
+            g.drawString(vs, vx, r.y + 11);
+            g.setClip(sc);
+        }
+        g.setColor(new Color(110, 110, 110));
+        Rectangle l0 = drumRect(1, hit.size());
+        g.drawString("level per layer · click a name:", l0.x - 92, l0.y + 11);
+        g.drawString("its own sliders (alt-click", l0.x - 92, l0.y + 33);
+        g.drawString("a layer on the timeline too)", l0.x - 92, l0.y + 55);
+    }
+
     void setSpec(int pad, String spec) {
         if (pad < 0) { jamKeys = spec; centerKeys(); toast("the keys play " + specLabel(spec) + " · A = " + midiName(jamC)); }
         else { pads[pad] = spec; toast("pad " + PAD_CHARS.charAt(pad) + " plays " + specLabel(spec)); }
@@ -2652,7 +3012,13 @@ public class SfxLab extends JPanel {
             if (pad >= 0) m.add(item("empty this pad", () -> setSpec(pad, null)));
         }
         m.addSeparator();
-        m.add(item("fill the pads with the bank's drum kit (replaces them)", this::kitFromBank));
+        LinkedHashMap<String, List<String>> bkits = bankDrumsByKit(loadBank(), bankKits());
+        if (bkits.size() <= 1) m.add(item("fill the pads with the bank's drum kit (replaces them)", this::kitFromBank));
+        else {
+            JMenu fk = new JMenu("fill the pads with a kit from the bank (replaces them)");
+            for (var e : bkits.entrySet()) fk.add(item(e.getKey() + " kit  (" + e.getValue().size() + " drums)", () -> kitFromBank(e.getKey())));
+            m.add(fk);
+        }
         m.add(item("add instruments from the bank…  (ctrl+I)", () -> showInstrumentMenu(this, x, y)));
         m.show(this, x, y);
     }
@@ -2782,6 +3148,12 @@ public class SfxLab extends JPanel {
     }
     /** Where an instrument's notes go: the track already holding most of them, else the first empty track. */
     int trackFor(String name) {
+        String h = drumHead(name);
+        if (h != null && !h.equals(name)) {   // a drum's layer goes where its head's notes are
+            boolean any;
+            synchronized (lock) { any = clips.stream().anyMatch(c -> c.name.equals(h)) || pending.stream().anyMatch(p -> p.c.name.equals(h)); }
+            if (any) name = h;
+        }
         int[] n = new int[TRACKS];
         boolean[] used = new boolean[TRACKS];
         synchronized (lock) {
@@ -2912,7 +3284,7 @@ public class SfxLab extends JPanel {
             g.fillRect(r.x, r.y, r.width, r.height);
             g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), ls.isEmpty() ? 90 : 170));
             g.drawRect(r.x, r.y, r.width, r.height);
-            String nm = ls.isEmpty() ? "·" : ls.get(0).name + (ls.size() > 1 ? "+" : "");
+            String nm = ls.isEmpty() ? "·" : shortDrum(ls.get(0).name) + (ls.size() > 1 ? "+" : "");
             String lb = PAD_CHARS.charAt(i) + " " + (nm.length() > 6 ? nm.substring(0, 5) + "…" : nm);
             g.setColor(ls.isEmpty() ? Color.GRAY : Color.LIGHT_GRAY);
             Shape pc0 = g.getClip();
@@ -3089,7 +3461,7 @@ public class SfxLab extends JPanel {
             long dt = now - padFlash[i];
             g.setColor(dt < 160 ? new Color(90, 255, 190, (int) (40 + 100 * (1 - dt / 160.0))) : new Color(28, 28, 28));
             g.fillRect(2, y + 1, tlX() - 6, rh - 2);
-            String nm = ls.isEmpty() ? "·" : ls.get(0).name;
+            String nm = ls.isEmpty() ? "·" : shortDrum(ls.get(0).name);
             g.setColor(ls.isEmpty() ? Color.GRAY : Color.LIGHT_GRAY);
             g.drawString(PAD_CHARS.charAt(i) + " " + (nm.length() > 6 ? nm.substring(0, 5) + "…" : nm), 5, y + rh / 2 + 4);
         }
@@ -6233,7 +6605,7 @@ public class SfxLab extends JPanel {
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0;
         insts.clear(); curInst = null; lastPitch.clear(); lastNoteLen.clear();
         Arrays.fill(trackName, null); rollTrack = -1; scaleIdx = 0;
-        Arrays.fill(pads, null); jamKeys = null; jamC = 3;
+        Arrays.fill(pads, null); jamKeys = null; jamC = 3; projKitLines.clear();
         lastStampName = null;
         markEdit();
         toast("workspace cleared (ctrl+Z undoes)");
@@ -6635,6 +7007,7 @@ public class SfxLab extends JPanel {
         loadCombos();
         loadLibrary();
         loadCfg();
+        refreshKits();
         try {
             if (Files.exists(PROJECT_FILE)) {
                 boolean[] lp = new boolean[1];
@@ -6810,6 +7183,8 @@ public class SfxLab extends JPanel {
                         return;
                     }
                 if (my >= panelY()) {
+                    List<Clip> dv = drumView();
+                    if (dv != null) { drumPress(e, mx, my, dv); return; }
                     if (editTgtRect != null && editTgtRect.contains(mx, my) && instOf(sel) != null) { toggleEditTarget(); return; }
                     if (sel != null)
                         for (int i = 0; i < sel.p.length; i++) {
@@ -6866,9 +7241,10 @@ public class SfxLab extends JPanel {
                         for (Clip c : clips) if (c.track == tr && clipRect(c).contains(mx, my)) hit = c;
                     }
                     if (hit != null) {
-                        if (e.isShiftDown() && SwingUtilities.isLeftMouseButton(e)) { toggleInSelection(hit); return; }
-                        boolean inGroup = selection().size() > 1 && selection().contains(hit);
-                        if (!inGroup) multi.clear();
+                        List<Clip> whole = e.isAltDown() ? List.of(hit) : hitOf(hit);   // a drum's hit comes whole; alt: one layer
+                        if (e.isShiftDown() && SwingUtilities.isLeftMouseButton(e)) { toggleHit(whole, hit); return; }
+                        boolean inGroup = !e.isAltDown() && selection().size() > 1 && selection().contains(hit);
+                        if (!inGroup) { multi.clear(); if (whole.size() > 1) multi.addAll(whole); }
                         sel = hit; selTrack = tr;
                         if (instOf(hit) != null) { curInst = hit.name; lastPitch.put(hit.name, hit.p[P_PITCH]); }
                         if (SwingUtilities.isRightMouseButton(e)) { clipMenu(hit, mx, my); return; }
@@ -6878,7 +7254,7 @@ public class SfxLab extends JPanel {
                         else if (r.width > 20 && r.x >= tlX() && mx < r.x + 8) dragMode = DR_TRIM;
                         else { dragMode = DR_MOVE; grabOff = tOfRaw(mx) - hit.start; grabGroup(hit); }
                     } else if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
-                        placeNote(tr, tOf(mx));
+                        placeNote(tr, tOf(mx), e.isAltDown());
                     } else if (SwingUtilities.isRightMouseButton(e)) {
                         clipMenu(null, mx, my);
                     } else {
@@ -6892,6 +7268,7 @@ public class SfxLab extends JPanel {
             @Override public void mouseDragged(MouseEvent e) {
                 int mx = e.getX(), my = e.getY();
                 if (dragMode == DR_STEP) { stepsDrag(mx, my); return; }
+                if (dragMode == DR_DRUM) { dragDrum(mx); return; }
                 if (dragMode >= DR_RMOVE) { rollDrag(e, mx, my); return; }
                 switch (dragMode) {
                     case DR_SEEK -> {
@@ -6941,6 +7318,7 @@ public class SfxLab extends JPanel {
             @Override public void mouseReleased(MouseEvent e) {
                 if (dragMode == DR_LOOP) setLoopRegion(loopA, loopB);
                 if (dragMode == DR_BOX) selectBox();
+                if (dragMode == DR_DRUM) releaseDrum();
                 if (dragMode >= DR_RMOVE) rollRelease();
                 boxX0 = -1; groupFrom = null;
                 dragMode = DR_NONE; dragParam = -1; dragTrack = -1; pendingSnap = null; pendingBench = null;
@@ -6949,7 +7327,7 @@ public class SfxLab extends JPanel {
                 if (benchOn && e.getY() < panelY()) { benchScroll = Math.max(0, benchScroll + (e.getWheelRotation() > 0 ? 1 : -1)); return; }
                 if (e.getY() >= panelY()) {
                     // wheel over a slider row fine-feeds that param
-                    if (sel == null) return;
+                    if (sel == null || drumView() != null) return;
                     for (int i = 0; i < sel.p.length; i++) {
                         Rectangle r = sliderRect(i);
                         if (new Rectangle(r.x - 96, r.y - 4, r.width + 160, r.height + 8).contains(e.getX(), e.getY())) {
@@ -7542,6 +7920,12 @@ public class SfxLab extends JPanel {
         // frame of waveforms painted while holding it starved the audio into dropouts
         List<Clip> shown;
         synchronized (lock) { shown = new ArrayList<>(clips); }
+        // a drum hit's layers lie stacked: one label for the hit (the drum's short name), on its longest layer
+        HashMap<String, Clip> hitLabel = new HashMap<>();
+        for (Clip c : shown) {
+            String dh = instOf(c) != null ? drumHead(c.name) : null;
+            if (dh != null) hitLabel.merge(dh + "@" + c.track + "@" + Math.round(c.start * 1e4), c, (a, b) -> b.dur > a.dur ? b : a);
+        }
         Set<Clip> selSet = new HashSet<>(selection());
         for (Clip c : shown) {
             if (!laneShown(c.track)) continue;
@@ -7569,7 +7953,11 @@ public class SfxLab extends JPanel {
                 Shape clip0 = g.getClip();
                 g.clipRect(r.x + 2, r.y, r.width - 4, r.height);
                 boolean note = instOf(c) != null;
-                g.drawString(note ? c.name + " " + noteLabel(c) : c.name, Math.max(r.x + 6, tlX() + 4), r.y + 16);
+                String dh = note ? drumHead(c.name) : null;
+                String lb = dh == null ? (note ? c.name + " " + noteLabel(c) : c.name)
+                        : hitLabel.get(dh + "@" + c.track + "@" + Math.round(c.start * 1e4)) != c ? ""
+                        : shortDrum(dh.equals(c.name) || insts.get(dh) == null ? c.name : dh) + (c.type == NOISE || c.type == ARC ? "" : " " + noteLabel(c));
+                g.drawString(lb, Math.max(r.x + 6, tlX() + 4), r.y + 16);
                 g.setClip(clip0);
             }
         }
@@ -7614,7 +8002,9 @@ public class SfxLab extends JPanel {
         // ---- parameter panel
         g.setColor(new Color(40, 40, 40));
         g.drawLine(0, panelY() - 2, w, panelY() - 2);
-        if (sel != null) {
+        List<Clip> dview = drumView();
+        if (dview != null) paintDrumStrip(g, dview);
+        else if (sel != null) {
             Color tc = TYPE_COLORS[sel.type];
             g.setColor(tc);
             g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
@@ -7744,8 +8134,8 @@ public class SfxLab extends JPanel {
             return;
         }
         if (inSteps()) g.drawString("steps  click a cell: hit / clear · drag paints · r-click drag erases · shift-click: ghost → accent → normal · row name: hear · r-click: pick · G step · ctrl+G leaves", 14, h - 113);
-        g.drawString("music  ctrl+T tempo · G grid · shift-drag ruler: loop (ctrl+L clears) · ctrl+M click · ctrl+I instruments · dbl-click track: a note · shift+SPACE: render & play", 14, h - 100);
-        g.drawString("select drag empty: box (shift adds) · shift-click · ctrl+A · ESC · D repeat · ctrl+C/X/V · ctrl+Q quantize · ctrl+↑↓ · ctrl+P piano roll · ctrl+J jam · ctrl+G steps", 14, h - 87);
+        g.drawString("music  ctrl+T tempo · G grid · shift-drag ruler: loop (ctrl+L clears) · ctrl+M click · ctrl+I instruments, kits · dbl-click track: a note (a drum: all its layers) · shift+SPACE: render", 14, h - 100);
+        g.drawString("select drag empty: box (shift adds) · shift-click · a drum hit comes whole (alt-click: one layer) · ctrl+A · ESC · D repeat · ctrl+C/X/V · ctrl+Q · ctrl+P roll · ctrl+J jam · ctrl+G steps", 14, h - 87);
         g.drawString("mouse  drag clip: move (up/down = track) · left edge: trim · right edge: resize · shift-drag: invert snap · track #: mute · bar under #: volume · ruler: scrub", 14, h - 74);
         g.drawString("       r-click marker: delete · ctrl-drag video: slide · wheel: scroll · ctrl+wheel: zoom · slider: drag, wheel: fine, r-click: type (an override: reset / push)", 14, h - 61);
         g.drawString("keys   1-9 0 palette at playhead · X split · D dup · DEL · arrows: nudge a grid cell or 10 ms (shift: bar, 100 ms) / track · C sample/choir/partials · T key-track", 14, h - 48);

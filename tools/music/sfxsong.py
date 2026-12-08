@@ -120,6 +120,7 @@ class Song:
             raise ValueError(f"meter {meter!r}: write it like 4/4 or 7/8")
         self.meter = meter
         self.insts = {}                         # name -> (type, kw): `inst` lines; their notes carry overrides only
+        self.kits = []                          # (name, prefix): `kit` lines, a drum kit's instruments (see layer_kit.py)
         self.spb = 60.0 / bpm
         self.R = random.Random(seed)            # seeds + musical randomness
         self.tracks = tracks or [(1.0, 0)] * 6  # (volume, mute)
@@ -157,6 +158,13 @@ class Song:
         if len is not None:
             kw["len"] = float(len)
         self.insts[name] = (typ, kw)
+
+    def kit(self, name, prefix):
+        """Declares a drum kit: the instruments named `prefix`... (`--bank` carries the line into the bank, whose menu
+        then offers the kit whole or drum by drum). The engine and the mod skip the line."""
+        if " " in name or " " in prefix or not prefix:
+            raise ValueError(f"kit {name!r} {prefix!r}: no spaces, and a prefix ('-' for unprefixed drums)")
+        self.kits.append((name, prefix))
 
     def note(self, name, track, beat, beats, seed=None, **kw):
         """A note of an instrument: kw are the note's overrides (its pitch, a level ...)."""
@@ -217,6 +225,8 @@ class Song:
         out.write(f"# '{self.title}' - {self.comment}\n")
         out.write(f"loop {self.loop}\nroot {self.root:.4f}\n")
         out.write(f"tempo {_fmt(float(self.bpm))} {self.meter}\n")
+        for name, prefix in self.kits:
+            out.write(f"kit {name} {prefix}\n")
         for i, tr in enumerate(self.tracks):   # (volume, mute) or (volume, mute, name): the lab shows the name
             vol, mute, name = (tuple(tr) + (None,))[:3]
             out.write(f"track {i} {vol:.3f} {mute}" + (f" name={name.replace(' ', '_')}" if name else "") + "\n")
