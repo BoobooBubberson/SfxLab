@@ -1,5 +1,5 @@
 # SfxLab project v2: clip name type track start dur seed key=value...
-# 'Dusk at the Hen House: the lull' - E minor, 132 BPM, a part of the raid on the hens' score (hen_raid.py), by Claude. SECTION, eight bars: between the waves
+# 'Dusk at the Hen House: the lull' - E minor, 132 BPM, a part of the raid on the hens' score (skirmish.py), by Claude. SECTION, eight bars: between the waves
 loop 1
 root 110.0000
 tempo 132 4/4

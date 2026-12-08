@@ -52,7 +52,7 @@ wants to find the source.
 | `monsters/the-vampires-monster-chicken-screams-nervous-343103.mp3` | the-vampires-monster on Pixabay (the name as the download carries it) | Pixabay Content License | `chicken-screams-nervous-343103` |
 | `blade/sword-blade-slicing-flesh.wav` | Universfield on Pixabay | Pixabay Content License | `sword-blade-slicing-flesh`; projects/coyote_finisher_2.sfx plays it |
 | `blade/sword_swoosh_00001.ogg` | Ferris (own recording) | MIT, with the repo | projects/coyote_finisher_2.sfx plays it |
-| `monsters/low_growl_00001.ogg` | Ferris (own recording) | MIT, with the repo | projects/fightsong1.sfx plays it |
+| `monsters/low_growl_00001.ogg` | Ferris (own recording) | MIT, with the repo | projects/hen_raid.sfx plays it |
 | `random/freesound_community-bonk-sound-effect-36055.mp3` | freesound_community on Pixabay | Pixabay Content License | `bonk-sound-effect-36055`; the coyote's parry (the mod's sounds/monsters/coyote_parry.ogg is made from it) |
 | `random/old-camera-flash.wav` | freesound_community on Pixabay | Pixabay Content License | `old-camera-flash`; projects/spike_driver.sfx plays it |
 

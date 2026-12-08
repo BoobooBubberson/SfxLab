@@ -1,0 +1,46 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Dusk at the Hen House: a wave' - E minor, 132 BPM, a part of the raid on the hens' score (skirmish.py), by Claude. MOMENT, two bars: a wave lands
+loop 0
+root 110.0000
+tempo 132 4/4
+track 0 1.000 0 name=hits
+track 1 0.900 0 name=brass
+inst tom 2 attack=0.001 release=0.4081 filter=1 cutoff_swp=-0.045 resonance=0.88 color=0.3 env_curve=0.45 reverb=0.3 keyed=0
+inst tom_thump 2 attack=0.001 release=0.0899 filter=0 cutoff_swp=-0.4 color=0.7 env_curve=0.4 keyed=0
+inst kick 2 level=1 attack=0.001 release=0.299 filter=0 cutoff=0.7 cutoff_swp=-1 resonance=0 color=0.5 drive=0 env_curve=0.2 keyed=0
+inst crash 2 level=0.2 attack=0.001 release=3.6354 filter=2 cutoff=0.8 color=0 env_curve=0.75 reverb=0.45 pan=0.2 keyed=0
+inst horn 1 attack=0.08 release=0.4 pitch_swp=0 interval=-12 timbre=1 detune=0.12 cutoff=0.3 resonance=0.15 drive=0.2 env>cut=0.4 decay=0.35 sus_level=0.7 lfo_rate=5 lfo>pitch=0.04 reverb=0.45
+clip tom 2 0 0.0000 0.4091 4169628545406818328 level=0.54 cutoff=0.3643 pan=0.35
+clip tom_thump 2 0 0.0000 0.0909 1066101788068242881 level=0.21 cutoff=0.505 pan=0.35
+clip kick 2 0 0.0000 0.3000 2137735343499225414 
+clip crash 2 0 0.0000 3.6364 9190510273421847165 
+clip horn 1 1 0.0000 2.7273 1970062328528698876 level=0.22 pitch=13.93 pan=-0.25
+clip horn 1 1 0.0000 2.7273 4461836314267116247 level=0.22 pitch=14.07 pan=0.25
+clip horn 1 1 0.0000 2.7273 4373043356948990869 level=0.16 pitch=6.93 pan=-0.25
+clip horn 1 1 0.0000 2.7273 9046458733355658280 level=0.16 pitch=7.07 pan=0.25
+clip tom 2 0 0.2273 0.4091 1987561566934731038 level=0.567 cutoff=0.3643 pan=0.35
+clip tom_thump 2 0 0.2273 0.0909 5833057884413791668 level=0.2205 cutoff=0.505 pan=0.35
+clip tom 2 0 0.3409 0.4091 5396862409434063480 level=0.594 cutoff=0.3643 pan=0.35
+clip tom_thump 2 0 0.3409 0.0909 4812026573383942655 level=0.231 cutoff=0.505 pan=0.35
+clip tom 2 0 0.4545 0.4091 9214836847704729806 level=0.621 cutoff=0.3168 pan=0.21
+clip tom_thump 2 0 0.4545 0.0909 3842858243026181239 level=0.2415 cutoff=0.4574 pan=0.21
+clip tom 2 0 0.6818 0.4091 3046551975282610249 level=0.648 cutoff=0.3168 pan=0.21
+clip tom_thump 2 0 0.6818 0.0909 4216061732396010888 level=0.252 cutoff=0.4574 pan=0.21
+clip tom 2 0 0.7955 0.4091 538894269514498495 level=0.675 cutoff=0.3168 pan=0.21
+clip tom_thump 2 0 0.7955 0.0909 689568224642044008 level=0.2625 cutoff=0.4574 pan=0.21
+clip tom 2 0 0.9091 0.4091 5669422189006731440 level=0.702 cutoff=0.2764 pan=0.07
+clip tom_thump 2 0 0.9091 0.0909 2920635194892008990 level=0.273 cutoff=0.417 pan=0.07
+clip tom 2 0 1.0227 0.4091 8003466245220253546 level=0.729 cutoff=0.2764 pan=0.07
+clip tom_thump 2 0 1.0227 0.0909 1069594969879853538 level=0.2835 cutoff=0.417 pan=0.07
+clip tom 2 0 1.1364 0.4091 3017594461422262267 level=0.756 cutoff=0.2764 pan=0.07
+clip tom_thump 2 0 1.1364 0.0909 6869956548644725130 level=0.294 cutoff=0.417 pan=0.07
+clip tom 2 0 1.2500 0.4091 5510655913006740970 level=0.783 cutoff=0.2317 pan=-0.07
+clip tom_thump 2 0 1.2500 0.0909 8886693380112872019 level=0.3045 cutoff=0.3723 pan=-0.07
+clip tom 2 0 1.3636 0.4091 7596927536351468970 level=0.81 cutoff=0.1913 pan=-0.21
+clip tom_thump 2 0 1.3636 0.0909 3906714958086192999 level=0.315 cutoff=0.3319 pan=-0.21
+clip tom 2 0 1.4773 0.4091 5849803985143559298 level=0.837 cutoff=0.1913 pan=-0.21
+clip tom_thump 2 0 1.4773 0.0909 791309578871442688 level=0.3255 cutoff=0.3319 pan=-0.21
+clip tom 2 0 1.5909 0.4091 7224572514689468188 level=0.864 cutoff=0.1508 pan=-0.35
+clip tom_thump 2 0 1.5909 0.0909 6388072850539881439 level=0.336 cutoff=0.2915 pan=-0.35
+clip tom 2 0 1.7045 0.4091 7023170767689917369 level=0.891 cutoff=0.1508 pan=-0.35
+clip tom_thump 2 0 1.7045 0.0909 8465049022175049069 level=0.3465 cutoff=0.2915 pan=-0.35

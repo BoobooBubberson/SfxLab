@@ -1,0 +1,31 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Dusk at the Hen House: won' - E minor, 132 BPM, a part of the raid on the hens' score (skirmish.py), by Claude. MOMENT, four bars: the raid beaten
+loop 0
+root 110.0000
+tempo 132 4/4
+track 0 1.000 0 name=hits
+track 1 0.900 0 name=brass
+track 2 0.900 0 name=run
+inst kick 2 level=1 attack=0.001 release=0.299 filter=0 cutoff=0.7 cutoff_swp=-1 resonance=0 color=0.5 drive=0 env_curve=0.2 keyed=0
+inst crash 2 level=0.22 attack=0.001 release=3.6354 filter=2 cutoff=0.8 color=0 env_curve=0.75 reverb=0.45 pan=0.2 keyed=0
+inst horn 1 attack=0.08 pitch_swp=0 interval=-12 timbre=1 detune=0.12 cutoff=0.3 resonance=0.15 drive=0.2 env>cut=0.4 decay=0.35 sus_level=0.7 lfo_rate=5 lfo>pitch=0.04 reverb=0.45
+inst pluck 4 attack=0.001 release=0.8172 damp=0.16 sustain=0.9 pick=0.9 reverb=0.3
+inst glass 1 level=0.25 attack=0.001 release=2.7263 pitch=43 interval=0 timbre=2 fm_ratio=3.5 fm_depth=0.7 mod_decay=0.04 env_curve=0.6 reverb=0.6 pan=0
+clip kick 2 0 0.0000 0.3000 3140431915333825521 
+clip crash 2 0 0.0000 3.6364 1412615169892544491 
+clip horn 1 1 0.0000 0.9091 55305470030883863 level=0.18 release=0.2727 pitch=18.93 pan=-0.25
+clip horn 1 1 0.0000 0.9091 4164266432401443095 level=0.18 release=0.2727 pitch=19.07 pan=0.25
+clip horn 1 1 0.0000 3.6364 8731669185096778130 level=0.14 release=0.4 pitch=6.93 pan=-0.25
+clip horn 1 1 0.0000 3.6364 5615723893023943482 level=0.14 release=0.4 pitch=7.07 pan=0.25
+clip horn 1 1 0.9091 2.7273 3128037521042629610 level=0.2 release=0.4 pitch=25.93 pan=-0.25
+clip horn 1 1 0.9091 2.7273 2132977790556702789 level=0.2 release=0.4 pitch=26.07 pan=0.25
+clip horn 1 1 0.9091 2.7273 2742668713353521181 level=0.16 release=0.4 pitch=22.93 pan=-0.25
+clip horn 1 1 0.9091 2.7273 406173601485068221 level=0.16 release=0.4 pitch=23.07 pan=0.25
+clip pluck 4 2 0.9091 0.8182 251206556130632015 level=0.5 pitch=19 pan=-0.45
+clip pluck 4 2 1.1364 0.8182 2553716315305601523 level=0.55 pitch=23 pan=-0.3
+clip pluck 4 2 1.3636 0.8182 3305691635826419459 level=0.6 pitch=26 pan=-0.15
+clip pluck 4 2 1.5909 0.8182 7054956899205464907 level=0.65 pitch=31 pan=0
+clip pluck 4 2 1.8182 0.8182 9013039025572970646 level=0.7 pitch=35 pan=0.15
+clip pluck 4 2 2.0455 0.8182 9092132979603111427 level=0.75 pitch=38 pan=0.3
+clip pluck 4 2 2.2727 0.8182 3489072020986903021 level=0.8 pitch=43 pan=0.45
+clip glass 1 2 2.7273 2.7273 7221877382301178290 

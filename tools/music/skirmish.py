@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """'Dusk at the Hen House': the raid on the hens' score, a 16-bar loop in E minor at 132 BPM, by Claude (2026-12-05).
 
-    python3 tools/music/hen_raid.py > projects/hen_raid.sfx
-    python3 tools/music/hen_raid.py last > projects/hen_raid_last.sfx     # the last wave's section: the same sixteen
+    python3 tools/music/skirmish.py > projects/skirmish.sfx
+    python3 tools/music/skirmish.py last > projects/skirmish_last.sfx     # the last wave's section: the same sixteen
                                     # bars driven harder (four on the floor, sixteenth hats, the bass in octaves, the horn doubled above)
 
-The raid's other sections and its moments are hen_raid_parts.py. Once a file has been edited in the lab the lab's
+The raid's other sections and its moments are skirmish_parts.py. Once a file has been edited in the lab the lab's
 file is the source: do not write over it from here.
 
 An experiment in a score the game mixes: every track is a STEM, written to stand alone and to stack, and the game
-plays the project live and rides each track's volume on the raid's signals (the mod's scores/hen_raid.json says
-which). So nothing here fades in or out by itself: the arrangement is the fight's. Synth clips only; every sound
+plays the project live and rides each track's volume on the raid's signals (the mod's scores/skirmish.json says
+which). It was written as the raid's score and called hen_raid until 2026-12-08, when Ferris's own song took the
+raid and that name (projects/hen_raid.sfx); this one is kept, under a name of no one fight, for whatever next wants
+a fight scored. So nothing here fades in or out by itself: the arrangement is the fight's. Synth clips only; every sound
 is an instrument in the file (auto_insts), so it is edited in the lab a sound at a time.
 
   1 heart   a lub-dub kick and a low E: all that is left in the lull between waves

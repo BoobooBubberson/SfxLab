@@ -1,17 +1,17 @@
 # SfxLab project v2: clip name type track start dur seed key=value...
-# 'Dusk at the Hen House: a hen taken' - E minor, 132 BPM, a part of the raid on the hens' score (hen_raid.py), by Claude. MOMENT, a bar: a hen in a coyote's jaws
+# 'Fight song: a hen taken' - C, 120 BPM, a moment of the raid's score for projects/hen_raid.sfx: skirmish_parts.py's, a major third down, by Claude. MOMENT, a bar: a hen in a coyote's jaws
 loop 0
 root 110.0000
-tempo 132 4/4
+tempo 120 4/4
 track 0 1.000 0 name=stab
 inst glass 1 attack=0.001 interval=0 timbre=2 fm_ratio=3.5 fm_depth=0.7 mod_decay=0.04 env_curve=0.6
-inst snare 2 level=0.765 attack=0.001 release=0.2263 filter=1 cutoff=0.74 resonance=0.2 color=0.3 env_curve=0.6 reverb=0.5 keyed=0
-inst snare_body 2 level=0.63 attack=0.001 release=0.1126 filter=0 cutoff=0.55 cutoff_swp=-0.45 resonance=0.35 color=0.6 env_curve=0.4 keyed=0
-clip glass 1 0 0.0000 1.5909 8762234165132474181 level=0.42 release=1.5899 pitch=31 reverb=0.5 pan=-0.4
-clip glass 1 0 0.0000 1.5909 3909872536172859021 level=0.42 release=1.5899 pitch=32 reverb=0.5 pan=0
-clip glass 1 0 0.0000 1.5909 681264060633374679 level=0.42 release=1.5899 pitch=38 reverb=0.5 pan=0.4
-clip snare 2 0 0.0000 0.2273 8461125433117676287 
-clip snare_body 2 0 0.0000 0.1136 2544784228483052535 
-clip glass 1 0 0.2273 1.3636 8395866358146107979 level=0.2 release=1.3626 pitch=43 reverb=0.6 pan=0.4
-clip glass 1 0 0.2273 1.3636 9057759851799177022 level=0.2 release=1.3626 pitch=44 reverb=0.6 pan=0
-clip glass 1 0 0.2273 1.3636 3947671376942630492 level=0.2 release=1.3626 pitch=50 reverb=0.6 pan=-0.4
+inst snare 2 level=0.765 attack=0.001 release=0.249 filter=1 cutoff=0.74 resonance=0.2 color=0.3 env_curve=0.6 reverb=0.5 keyed=0
+inst snare_body 2 level=0.63 attack=0.001 release=0.124 filter=0 cutoff=0.55 cutoff_swp=-0.45 resonance=0.35 color=0.6 env_curve=0.4 keyed=0
+clip glass 1 0 0.0000 1.7500 2581783374671171569 level=0.42 release=1.749 pitch=27 reverb=0.5 pan=-0.4
+clip glass 1 0 0.0000 1.7500 916273160912236144 level=0.42 release=1.749 pitch=28 reverb=0.5 pan=0
+clip glass 1 0 0.0000 1.7500 7382656115086241137 level=0.42 release=1.749 pitch=34 reverb=0.5 pan=0.4
+clip snare 2 0 0.0000 0.2500 1010140379289356853 
+clip snare_body 2 0 0.0000 0.1250 3423252507538885421 
+clip glass 1 0 0.2500 1.5000 4309060053082713349 level=0.2 release=1.499 pitch=39 reverb=0.6 pan=0.4
+clip glass 1 0 0.2500 1.5000 1169102662657332463 level=0.2 release=1.499 pitch=40 reverb=0.6 pan=0
+clip glass 1 0 0.2500 1.5000 3919071557447763666 level=0.2 release=1.499 pitch=46 reverb=0.6 pan=-0.4
