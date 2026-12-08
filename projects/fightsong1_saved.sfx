@@ -1,0 +1,15 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Fight song: a hen saved' - C, 120 BPM, a moment of the raid's score for projects/fightsong1.sfx: hen_raid_parts.py's, a major third down, by Claude. MOMENT, a bar: the thief put down, the hen loose
+loop 0
+root 110.0000
+tempo 120 4/4
+track 0 1.000 0 name=run
+inst pluck 4 attack=0.001 release=0.899 damp=0.16 sustain=0.9 pick=0.9 reverb=0.3
+inst glass 1 level=0.22 attack=0.001 release=1.499 pitch=39 interval=0 timbre=2 fm_ratio=3.5 fm_depth=0.7 mod_decay=0.04 env_curve=0.6 reverb=0.6 pan=0
+clip pluck 4 0 0.0000 0.9000 2581783374671171569 level=0.5 pitch=15 pan=-0.4
+clip pluck 4 0 0.1250 0.9000 4309060053082713349 level=0.56 pitch=18 pan=-0.24
+clip pluck 4 0 0.2500 0.9000 916273160912236144 level=0.62 pitch=22 pan=-0.08
+clip pluck 4 0 0.3750 0.9000 1169102662657332463 level=0.68 pitch=27 pan=0.08
+clip pluck 4 0 0.5000 0.9000 7382656115086241137 level=0.74 pitch=30 pan=0.24
+clip pluck 4 0 0.6250 0.9000 3919071557447763666 level=0.8 pitch=34 pan=0.4
+clip glass 1 0 0.7500 1.5000 1010140379289356853 
