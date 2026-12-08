@@ -26,6 +26,8 @@ choir grown from any recording, partials resynthesis, a bendable tuning) make un
 | `hen_raid_parts.py` | the same seven moments for Ferris's own raid song (`projects/hen_raid.sfx`, written in the lab, C at 120 BPM): skirmish_parts.py's notes a major third down. `--all` writes `projects/hen_raid_<moment>.sfx` |
 | `noise_kit.py` | a drum kit of noise clips only: the kick (cutoff 0.7 swept by -1; the piece uses it with resonance 0.6, brown noise, drive 0.4), snare (band-passed crack + a short closing thump), hats, ride, toms (resonant band-pass gliding onto each note), crash, swell |
 | `kit_audition.py` | the kit in one groove with seven kick variants, then toms and cymbals |
+| `layer_kit.py` | layered drum kits (2026-12-08): every drum a stack of short layers (body, drop, click, wires, metal ...), velocity that darkens and shortens as well as quietens, open hats choked by closed ones. Three kits: `studio`, `tr` (the 808's circuits), `foundry` (a machine hall: anvil snare, pipe toms, valve hats, steam vent, ratchet). Layer names fill the jam pads with whole drums |
+| `layer_kit_audition.py` | `--ab`: one eight-bar groove five ways (noise kit, studio at full velocity, studio as written, TR, Foundry), loudness-matched; `--kits` writes `projects/kit_<name>.sfx` (the kit's instruments, one track per drum, the groove) |
 | `sfxsong.py` | the helper the three above use: `Song.clip()` in beats, keys checked per clip type against `Sfx.java`, slider ranges and short envelopes reported |
 | `probe.py` | measure recordings before using them: pitch, envelope, a timeline, section levels of a render |
 | `listen.py` | look at a render: solo stems per track, RMS per track and section, spectrograms with bar lines, pitch classes per bar |
@@ -201,6 +203,34 @@ sampler line lands within 0.16 st. Things learned:
 - a choir clip (meow or voice) costs about ten times a cloud voice: every voice re-aligns a grain every
   25 ms by searching ~400 offsets (`Sfx.alignGrain`). Keep choir `voices` to 3-5 in long pieces
 - `sigh` falls about 6 st; `meow(..., "sigh")` is tuned by where it lands, so start it before the beat it sighs onto
+
+## Drums from layers (2026-12-08)
+
+What the noise kit lacked, measured hit by hit: its kick fell 20 dB in 11 ms with no settled pitch, its snare had
+no shell tone near 200 Hz, and its hats, ride and crash were one white-noise spectrum (centroid ~14 kHz, unmoving)
+at different lengths. `layer_kit.py` builds each drum from the events a real hit is made of:
+
+- **a body with a pitch**: kick a ~62 Hz sine (`timbre=2`, `interval=0` so it is mono) drooping 2-3 st; snare a
+  190 Hz shell; toms at their notes. `decay` with `sus_level=0` gives an exponential fall (the release ramp alone
+  is linear)
+- **drumhead overtones**: a tones bank with `stretch=-0.3` puts harmonic h at h^0.7 (1, 1.62, 2.16, 2.64, 3.09),
+  near a membrane's modes (1, 1.59, 2.14, 2.65 ...). Stretched the other way (+0.14 .. +0.25) it is struck metal:
+  the Foundry's anvil and pipes. `stretch=-0.126` lands harmonic 2 on 1.83x: the 808 snare's 180 + 330 Hz
+- **the drop**: `pitch_swp` is linear over the whole clip, so a body clip only droops. A second sine sweeping
+  onto the body's pitch cancels it wherever their phases cross (5-14 dB dips in the first 50 ms, whatever its
+  length). Noise only adds: the kick's drop is noise through a resonant low-pass (`resonance` 0.6-0.85) closed by
+  `env>cut` on a short `mod decay`, an exponential sweep from ~3 kHz to ~90 Hz in 20-40 ms
+- **metal**: a tones pair with `timbre=1` (12 harmonics each) at an unmusical interval, frequency-modulated at
+  an irrational ratio (1.414, 1.618 ...) with `env>fm=0` for a steady depth, high-passed. The TR kit uses the
+  808's own six oscillators (205/304, 370/523, 540/800 Hz) as three pairs; the saws stop near 9.6 kHz, so its
+  high-pass sits at ~4.5 kHz, not the 808's 7 kHz. Tone 1 plays left and tone 2 right: cymbals get width for free
+- **a clap**: an arc at ~110 Hz (`snap=0`, a noise burst per pulse) for 34-44 ms fires three or four hands; the
+  tail is a separate noise layer whose `attack` waits for them
+- **velocity**: each layer's `soft` dict says what a parameter becomes at velocity 0 (cutoffs down, FM down,
+  `decay` shorter), `vel_len` shortens the clip; level goes as vel^1.4. A ghost note is then a different sound
+- **balance**: set against the noise kit's (RMS over the groove, one drum at a time, relative to the kick): snare
+  -4 to -5, toms -6 to -9, clap with the snare -12, ride -13, hats -22 to -25, shaker -28 dB. A sine-bodied kick
+  carries far more RMS than the noise one, so the kicks are mixed down (`_mix` at the end of the kit table)
 
 ## Checking a piece without ears
 

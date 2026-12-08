@@ -147,12 +147,15 @@ class Song:
         if bad:
             raise ValueError(f"{name} ({typ}): no such key(s) {bad} (checked against {self.allowed_src})")
 
-    def inst(self, name, typ, **kw):
-        """Declares an instrument: a patch its notes (note(), or clip() with the same name and type) inherit."""
+    def inst(self, name, typ, len=None, **kw):
+        """Declares an instrument: a patch its notes (note(), or clip() with the same name and type) inherit.
+        `len` (seconds) is the length a pad or key plays it at in the lab's jam mode (the `len=` of its line)."""
         kw = {ALIASES.get(k, k): v for k, v in kw.items()}
         if kw.get("release") == "full":
             raise ValueError(f"inst {name}: release='full' depends on a note's length; give it per note")
         self._check(name, typ, kw)
+        if len is not None:
+            kw["len"] = float(len)
         self.insts[name] = (typ, kw)
 
     def note(self, name, track, beat, beats, seed=None, **kw):
@@ -169,6 +172,7 @@ class Song:
             self.tracks = list(self.tracks) + [(1.0, 0)]
         self._check(name, typ, kw)
         base = self.insts[name][1] if name in self.insts and self.insts[name][0] == typ else {}
+        base = {k: v for k, v in base.items() if k != "len"}
         eff = {**base, **kw}                   # what the note plays, for the checks below
         if self.max_beat is not None:          # looping projects: keep tails inside the loop
             beats = min(beats, self.max_beat - beat)

@@ -68,7 +68,7 @@ def band(x, lo, hi):
 
 def wavs(d):
     return [("mix", os.path.join(d, "mix.wav"))] + [
-        (f"t{i}", os.path.join(d, f"t{i}.wav")) for i in range(1, 7) if os.path.exists(os.path.join(d, f"t{i}.wav"))]
+        (f"t{i}", os.path.join(d, f"t{i}.wav")) for i in range(1, 13) if os.path.exists(os.path.join(d, f"t{i}.wav"))]
 
 
 def report(d, barlen, *secs):
