@@ -121,6 +121,7 @@ class Song:
         self.meter = meter
         self.insts = {}                         # name -> (type, kw): `inst` lines; their notes carry overrides only
         self.kits = []                          # (name, prefix): `kit` lines, a drum kit's instruments (see layer_kit.py)
+        self.chokes = []                        # `choke` lines: drums whose hits cut each other (the lab trims them)
         self.spb = 60.0 / bpm
         self.R = random.Random(seed)            # seeds + musical randomness
         self.tracks = tracks or [(1.0, 0)] * 6  # (volume, mute)
@@ -165,6 +166,11 @@ class Song:
         if " " in name or " " in prefix or not prefix:
             raise ValueError(f"kit {name!r} {prefix!r}: no spaces, and a prefix ('-' for unprefixed drums)")
         self.kits.append((name, prefix))
+
+    def choke(self, *drums):
+        """A choke group: these drums (heads) cut each other, each hit ending where the group's next begins. The lab
+        trims the notes (to their instrument's length, or the gap) whenever the project is edited."""
+        self.chokes.append(drums)
 
     def note(self, name, track, beat, beats, seed=None, **kw):
         """A note of an instrument: kw are the note's overrides (its pitch, a level ...)."""
@@ -227,6 +233,8 @@ class Song:
         out.write(f"tempo {_fmt(float(self.bpm))} {self.meter}\n")
         for name, prefix in self.kits:
             out.write(f"kit {name} {prefix}\n")
+        for g in self.chokes:
+            out.write("choke " + " ".join(g) + "\n")
         for i, tr in enumerate(self.tracks):   # (volume, mute) or (volume, mute, name): the lab shows the name
             vol, mute, name = (tuple(tr) + (None,))[:3]
             out.write(f"track {i} {vol:.3f} {mute}" + (f" name={name.replace(' ', '_')}" if name else "") + "\n")

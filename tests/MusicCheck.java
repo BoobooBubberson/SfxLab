@@ -481,6 +481,50 @@ public class MusicCheck {
         Files.deleteIfExists(SfxLab.INST_BANK);
     }
 
+    /** Choke groups and one track per drum (2026-12-08). */
+    static void chokes(SfxLab lab, Path music) throws Exception {
+        lab.clearWorkspace();
+        Files.deleteIfExists(SfxLab.INST_BANK);
+        lab.loadProjectFile(music.resolve("kit_audition.sfx"));
+        lab.instrumentsFromNames();
+        double klen = lab.insts.get("kick").dur, hlen = lab.insts.get("open_hat").dur;
+        List<Clip> ks; synchronized (lab.lock) { ks = lab.clips.stream().filter(c -> c.name.equals("kick")).sorted(Comparator.comparingDouble(c -> c.start)).toList(); }
+        Clip k0 = null, k1 = null;
+        for (int i = 0; i + 1 < ks.size(); i++) if (ks.get(i + 1).start - ks.get(i).start < klen - 0.01) { k0 = ks.get(i); k1 = ks.get(i + 1); break; }
+        check("the fixture has two kicks closer than a kick's length", k0 != null);
+        lab.toggleSelfChoke("kick");
+        check("kick chokes: a kick ends where the next begins, with a quick fade", Math.abs(k0.dur - (k1.start - k0.start)) < 1e-9
+              && k0.p[Sfx.P_REL] <= SfxLab.CHOKE_FADE + 1e-9 && lab.projectText().contains("\nchoke kick\n"));
+        double s1 = k1.start;
+        k1.start += 0.5; lab.markEdit();
+        check("moving the next kick away lets it ring again (its instrument's length)", Math.abs(k0.dur - Math.min(klen, s1 + 0.5 - k0.start)) < 1e-9);
+        k1.start = s1; lab.markEdit();
+        lab.toggleChokeWith("hat", "open_hat");
+        Clip oh; synchronized (lab.lock) { oh = lab.clips.stream().filter(c -> c.name.equals("open_hat")).findFirst().orElseThrow(); }
+        double nextHat; synchronized (lab.lock) { nextHat = lab.clips.stream().filter(c -> (c.name.equals("hat") || c.name.equals("open_hat")) && c.start > oh.start + 1e-6).mapToDouble(c -> c.start).min().orElse(1e9); }
+        check("hat and open_hat choke each other: the open hat stops at the next hat", Math.abs(oh.dur - Math.min(hlen, nextHat - oh.start)) < 1e-9
+              && lab.chokeGroupOf("open_hat") == lab.chokeGroupOf("hat"));
+        lab.doUndo();
+        check("undo takes the hat group back, and the open hat rings", lab.chokeGroupOf("open_hat") == null);
+        String txt = lab.projectText();
+        lab.loadMusic(Arrays.asList(txt.split("\n")));
+        check("choke lines survive the file", lab.chokeGroupOf("kick") != null && lab.chokeGroupOf("kick").size() == 1);
+        lab.toggleSelfChoke("kick");
+        check("kick unchoked: every kick back to its length", ks.stream().allMatch(c -> Math.abs(c.dur - klen) < 1e-9 || !lab.clips.contains(c)));
+
+        // spread: the fixture's drums share track 1 (kick on 0)
+        lab.spreadDrums();
+        HashMap<String, Set<Integer>> on = new HashMap<>();
+        synchronized (lab.lock) { for (Clip c : lab.clips) if (lab.instOf(c) != null) on.computeIfAbsent(lab.swapUnit(c.name), x -> new HashSet<>()).add(c.track); }
+        HashMap<Integer, Set<String>> per = new HashMap<>();
+        for (var e : on.entrySet()) for (int tr : e.getValue()) per.computeIfAbsent(tr, x -> new HashSet<>()).add(e.getKey());
+        check("spread: each drum (an instrument) on one track, no track shared, the layers with their drum: " + per,
+              on.values().stream().allMatch(v -> v.size() == 1) && per.values().stream().allMatch(v -> v.size() == 1)
+              && on.get("kick").contains(0) && "snare".equals(lab.trackName[on.get("snare").iterator().next()]));
+        lab.doUndo();
+        check("undo puts them back", on.size() > 0 && lab.clips.stream().filter(c -> c.name.equals("snare")).allMatch(c -> c.track == 1));
+    }
+
     public static void main(String[] a) throws Exception {
         System.setProperty("java.awt.headless", "true");
         System.setProperty("sfxlab.noautosave", "true");
@@ -694,6 +738,7 @@ public class MusicCheck {
         jam(lab, music, out);
         drums(lab, music);
         swaps(lab, music);
+        chokes(lab, music);
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

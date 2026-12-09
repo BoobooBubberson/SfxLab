@@ -4,6 +4,8 @@ loop 0
 root 110.0000
 tempo 100 4/4
 kit tr tr_
+choke tr_hat tr_open_hat
+choke tr_kick
 track 0 1.000 0 name=kick
 track 1 1.000 0 name=snare
 track 2 1.000 0 name=hat

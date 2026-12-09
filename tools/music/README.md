@@ -248,8 +248,15 @@ filters belong to tone. Right-click a note to **swap** its instrument (or drum) 
 everywhere or in the selection, or every drum for the same drum of a kit: the notes keep their timing, velocity
 (level against the instrument's) and pitch (melody: the sounding note; drums: their tuning), and the pads follow.
 `projects/hen_raid.sfx` with its noise kit swapped for each kit, measured over its loop (RMS): studio's kick and
-snare land where the noise kit's were (-19 dB), hats and toms ~4 dB up; tr's kick and snare ~6 dB up. To make a kit
-of your own: name its instruments `<prefix><drum>[_<layer>]`, put `kit <name> <prefix>` in
+snare land where the noise kit's were (-19 dB), hats and toms ~4 dB up; tr's kick and snare ~6 dB up. Right-click a drum note > **choke**: it cuts
+itself, or joins a group whose hits cut each other (`choke hat open_hat` lines; the kit projects choke their hats,
+and tr its kick, an 808's habit). A choked drum's notes play their instrument's length, trimmed where the group's
+next hit begins, recomputed after every edit and saved as trimmed notes, so the mod plays them choked too. A long
+kick with fast doubles (hen_raid has 39 kicks a 16th apart) otherwise stacks booms that partly cancel and push
+the master into its limiter. Right-click > **move to its own track** / **spread the drums** (one track each) makes
+room for `duck from` on a bass: a sub ducking under the kick alone (`duck` ~0.7) let the TR kick through hen_raid's
+dense sub by 15 dB in measurements, at full sub level between kicks. hen_raid itself is spread (2026-12-08).
+To make a kit of your own: name its instruments `<prefix><drum>[_<layer>]`, put `kit <name> <prefix>` in
 the project (sfxsong: `song.kit(name, prefix)`) and `./sfxlab --bank` it.
 
 ## Checking a piece without ears

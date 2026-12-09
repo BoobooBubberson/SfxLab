@@ -4,6 +4,7 @@ loop 0
 root 110.0000
 tempo 100 4/4
 kit studio studio_
+choke studio_hat studio_open_hat studio_pedal_hat
 track 0 1.000 0 name=kick
 track 1 1.000 0 name=snare
 track 2 1.000 0 name=hat

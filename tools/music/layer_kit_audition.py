@@ -130,6 +130,10 @@ def kit_project(name):
     s = Song(f"Kit: {name}", BPM, seed=8_12_2026, comment=f"the {name} layered kit (tools/music/layer_kit.py), by Claude",
              tracks=[(1.0, 0, d) for d in drums])
     s.kit(name, f"{name}_")
+    hats = [f"{name}_{d}" for d in ("hat", "open_hat", "pedal_hat") if d in kit]
+    s.choke(*hats)                                    # a closed hat stops an open one (the groove trims them too)
+    if name == "tr":
+        s.choke(f"{name}_kick")                       # the 808's kick restarts its boom on each hit
     lk = LayerKit(s, kit, tracks=tracks, prefix=f"{name}_", human=0.4, gain=GAIN[name], drums=drums)
     groove(layer_player(lk))
     return s

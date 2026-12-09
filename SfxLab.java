@@ -268,6 +268,12 @@ import static sfxlab.runtime.BenchMixer.*;
  *          bank's, everywhere or in the selection; or every drum for the same drum of a bank kit. Each note becomes
  *          a note of the new one at its start and track, at its velocity (level against its instrument's); melody
  *          keeps its length and sounding pitch, a drum its tuning and the new drum's own length. Pads follow.
+ *   CHOKE, TRACKS (2026-12-08)  right-click a drum note > choke: it cuts itself (a hit ends where the next begins) and
+ *          cuts / is cut by other drums (`choke a b ...` lines: hat open_hat pedal_hat). After every edit a choked
+ *          drum's notes take their instrument's length, trimmed at the group's next hit with a 15 ms fade, so the file
+ *          itself holds the cut notes. Right-click: move every note of an instrument to its own track, or spread the
+ *          drums one track each (also on a track number's menu): the track each leads stays, the rest go to empty
+ *          tracks, named, at the volume they had; then a bass can duck under the kick alone (`duck from`).
  *
  * MARKERS: K drops a named marker at the playhead (shift+K removes the
  * nearest; right-click one in the ruler to delete). Clip drags snap to
@@ -1287,13 +1293,16 @@ public class SfxLab extends JPanel {
     // ---- undo/redo: whole-project snapshots. Continuous gestures (drags,
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
-                        LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames; }
+                        LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
+                        ArrayList<LinkedHashSet<String>> chokes; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
 
     Snap snapshot() {
         Snap s = new Snap();
+        s.chokes = new ArrayList<>();
+        for (var gr : chokeGroups) s.chokes.add(new LinkedHashSet<>(gr));
         s.clips = new ArrayList<>();
         synchronized (lock) { for (Clip c : clips) s.clips.add(copyClip(c)); }
         s.tvol = trackVol.clone(); s.mute = mute.clone();
@@ -1344,6 +1353,8 @@ public class SfxLab extends JPanel {
         for (var e : s.insts.entrySet()) insts.put(e.getKey(), copyClip(e.getValue()));
         bpm = s.bpm; meterNum = s.mnum; meterDen = s.mden; loopA = s.loopA; loopB = s.loopB;
         System.arraycopy(s.tnames, 0, trackName, 0, TRACKS);
+        chokeGroups.clear();
+        if (s.chokes != null) for (var gr : s.chokes) chokeGroups.add(new LinkedHashSet<>(gr));
         sel = null; solo = null; multi.clear();
         markEdit();
     }
@@ -1374,6 +1385,7 @@ public class SfxLab extends JPanel {
         lastEditAt = System.currentTimeMillis();
     }
     void markEdit() {
+        if (!benchOn && !chokeGroups.isEmpty()) applyChokes();
         if (benchOn) benchDirty = true;
         else dirty = true;
         editSeq++;
@@ -1485,6 +1497,11 @@ public class SfxLab extends JPanel {
         Arrays.fill(pads, null); jamKeys = null; jamC = 3;
         projKitLines.clear();
         for (String line : lines) if (line.trim().startsWith("kit ")) projKitLines.add(line.trim());
+        chokeGroups.clear();
+        for (String line : lines) {
+            String[] t = line.trim().split("\\s+");
+            if (t.length >= 2 && t[0].equals("choke")) chokeGroups.add(new LinkedHashSet<>(Arrays.asList(t).subList(1, t.length)));
+        }
         refreshKits();
         for (String line : lines) {
             String[] t = line.trim().split("\\s+");
@@ -1523,6 +1540,7 @@ public class SfxLab extends JPanel {
         }
         if (jamKeys != null) sb.append("jamkeys ").append(jamKeys).append(' ').append(jamC).append('\n');
         for (String k : projKitLines) sb.append(k).append('\n');
+        for (var gr : chokeGroups) sb.append("choke ").append(String.join(" ", gr)).append('\n');
         return sb.toString();
     }
 
@@ -2287,6 +2305,8 @@ public class SfxLab extends JPanel {
         m.add(item("rename…", this::renameSel));
         m.add(item("new instrument from this clip…", this::newInstrumentFromSel));
         addSwapMenus(m, clip);
+        addChokeMenu(m, clip);
+        addTrackMenus(m, clip);
         m.add(item("instruments menu  (ctrl+I)", () -> showInstrumentMenu(this, x, y)));
         m.add(item("open track " + (clip.track + 1) + " as a piano roll  (ctrl+P)", () -> { sel = clip; toggleRoll(); }));
         m.show(this, x, y);
@@ -2312,6 +2332,7 @@ public class SfxLab extends JPanel {
             toast(selection().size() + " selected");
         }));
         m.add(item(mute[tr] ? "unmute" : "mute", () -> { pushUndo(""); mute[tr] = !mute[tr]; markEdit(); }));
+        m.add(item("spread the drums: one track each", this::spreadDrums));
         m.show(this, x, y);
     }
 
@@ -2761,6 +2782,181 @@ public class SfxLab extends JPanel {
     void auditionHit(List<Clip> cs) {
         if (!auditionOn || benchOn || playing) return;
         for (Clip c : cs) jamQ.add(new JamHit(twin(c), false));
+    }
+
+    // ---- choke (2026-12-08): drums that cut each other, as a drum machine's choke groups. A `choke a b ...` line names
+    //      drums (heads) whose hits end where the next hit of any of them begins: `choke kick` for a long kick that
+    //      shouldn't ring under the next one, `choke hat open_hat pedal_hat` for hats. After every edit a choked drum's
+    //      notes play their instrument's length (len), cut short at the group's next hit with a quick fade; so the file
+    //      holds the cut lengths and the mod, which knows nothing of chokes, plays them choked too.
+    final ArrayList<LinkedHashSet<String>> chokeGroups = new ArrayList<>();
+    static final double CHOKE_FADE = 0.015;   // s: the release of a cut note
+    LinkedHashSet<String> chokeGroupOf(String head) {
+        for (var gr : chokeGroups) if (gr.contains(head)) return gr;
+        return null;
+    }
+    void applyChokes() {
+        synchronized (lock) {
+            for (var gr : chokeGroups) {
+                ArrayList<Clip> ns = new ArrayList<>();
+                TreeSet<Double> starts = new TreeSet<>();
+                for (Clip c : clips) {
+                    Clip in = instOf(c);
+                    if (in == null) continue;
+                    String h = drumHead(c.name);
+                    if (h != null && gr.contains(h)) { ns.add(c); starts.add(c.start); }
+                }
+                for (Clip c : ns) {
+                    Clip in = instOf(c);
+                    if (in.dur <= 0) continue;   // no length of its own to come back to
+                    Double nx = starts.higher(c.start + 1e-6);
+                    double gap = nx == null ? Double.MAX_VALUE : nx - c.start;
+                    if (gap < in.dur - 1e-6) { c.dur = Math.max(0.005, gap); c.p[P_REL] = Math.min(in.p[P_REL], CHOKE_FADE); }
+                    else { c.dur = in.dur; if (sameVal(c.p[P_REL], Math.min(in.p[P_REL], CHOKE_FADE))) c.p[P_REL] = in.p[P_REL]; }
+                }
+            }
+        }
+    }
+    /** `head` choking itself on or off (off also takes it out of a group with others). */
+    void toggleSelfChoke(String head) {
+        pushUndo("");
+        LinkedHashSet<String> gr = chokeGroupOf(head);
+        if (gr != null) {
+            gr.remove(head);
+            if (gr.isEmpty()) chokeGroups.remove(gr);
+            unchoke(head);
+            toast(head + " rings out again");
+        } else {
+            chokeGroups.add(new LinkedHashSet<>(List.of(head)));
+            toast(head + " chokes: each hit ends where the next begins");
+        }
+        markEdit();
+    }
+    /** `other` into or out of `head`'s choke group. */
+    void toggleChokeWith(String head, String other) {
+        pushUndo("");
+        LinkedHashSet<String> gr = chokeGroupOf(head), og = chokeGroupOf(other);
+        if (gr != null && gr == og) {
+            gr.remove(other);
+            unchoke(other);
+            toast(other + " no longer chokes with " + head);
+        } else {
+            if (og != null) { og.remove(other); if (og.isEmpty()) chokeGroups.remove(og); }
+            if (gr == null) { gr = new LinkedHashSet<>(List.of(head)); chokeGroups.add(gr); }
+            gr.add(other);
+            toast(String.join(", ", gr) + " choke each other");
+        }
+        markEdit();
+    }
+    /** A drum leaving the chokes: its notes back to their instrument's length and release. */
+    void unchoke(String head) {
+        synchronized (lock) {
+            for (Clip c : clips) {
+                Clip in = instOf(c);
+                if (in == null || !head.equals(drumHead(c.name)) || in.dur <= 0) continue;
+                c.dur = in.dur;
+                if (sameVal(c.p[P_REL], Math.min(in.p[P_REL], CHOKE_FADE))) c.p[P_REL] = in.p[P_REL];
+            }
+        }
+    }
+    void addChokeMenu(JPopupMenu m, Clip clip) {
+        String h = instOf(clip) != null ? drumHead(clip.name) : null;
+        if (h == null) return;
+        JMenu cm = new JMenu("choke");
+        LinkedHashSet<String> gr = chokeGroupOf(h);
+        JCheckBoxMenuItem self = new JCheckBoxMenuItem(shortDrum(h) + " cuts itself: a hit ends where the next begins", gr != null);
+        self.addActionListener(ev -> toggleSelfChoke(h));
+        cm.add(self);
+        cm.addSeparator();
+        JMenuItem hd = new JMenuItem("cuts and is cut by:"); hd.setEnabled(false); cm.add(hd);
+        for (String n : insts.keySet()) {
+            if (n.equals(h) || !n.equals(drumHead(n))) continue;
+            JCheckBoxMenuItem it = new JCheckBoxMenuItem(shortDrum(n), gr != null && gr.contains(n));
+            it.addActionListener(ev -> toggleChokeWith(h, n));
+            cm.add(it);
+        }
+        m.add(cm);
+    }
+
+    // ---- drums on their own tracks (2026-12-08)
+    /** The tracks a unit's notes sit on, most first. */
+    int homeTrack(String unit) {
+        int[] n = new int[TRACKS];
+        for (Clip c : unitNotes(unit, null)) if (c.name.equals(unit) || !drummy(unit)) n[c.track]++;
+        int best = -1;
+        for (int i = 0; i < TRACKS; i++) if (n[i] > 0 && (best < 0 || n[i] > n[best])) best = i;
+        return best;
+    }
+    int firstEmptyTrack(Set<Integer> taken) {
+        boolean[] used = new boolean[TRACKS];
+        synchronized (lock) { for (Clip c : clips) used[c.track] = true; }
+        for (int i = 0; i < TRACKS; i++) if (!used[i] && !taken.contains(i)) return i;
+        return -1;
+    }
+    /** Every note of a unit (a drum: all its layers) onto track `tr`, named after it, at the volume of the track
+     *  most of them came from. No undo step of its own. */
+    void moveUnit(String unit, int tr) {
+        int from = homeTrack(unit);
+        for (Clip c : unitNotes(unit, null)) c.track = tr;
+        if (from >= 0 && from != tr) { trackVol[tr] = trackVol[from]; mute[tr] = mute[from]; }
+        trackName[tr] = drummy(unit) ? shortDrum(unit) : unit;
+    }
+    void moveUnitToOwnTrack(String unit) {
+        int tr = firstEmptyTrack(Set.of());
+        if (tr < 0) { toast("no empty track left"); return; }
+        pushUndo("");
+        moveUnit(unit, tr);
+        markEdit();
+        toast("every " + unit + " on track " + (tr + 1));
+    }
+    /** One track per drum: on a track several units share, the one with the most hits stays; every other drum moves to
+     *  the track most of its hits are on if it leads there, else to an empty one. Other instruments stay put. */
+    void spreadDrums() {
+        LinkedHashMap<String, int[]> count = new LinkedHashMap<>();   // unit -> hits per track
+        synchronized (lock) {
+            for (Clip c : clips) {
+                if (instOf(c) == null) continue;
+                String u = swapUnit(c.name);
+                if (drummy(u) && !c.name.equals(u)) continue;   // a layer: its head counts the hit
+                count.computeIfAbsent(u, k -> new int[TRACKS])[c.track]++;
+            }
+        }
+        String[] lead = new String[TRACKS];
+        for (int t = 0; t < TRACKS; t++)
+            for (var e : count.entrySet()) if (e.getValue()[t] > 0 && (lead[t] == null || e.getValue()[t] > count.get(lead[t])[t])) lead[t] = e.getKey();
+        HashSet<Integer> taken = new HashSet<>();
+        LinkedHashMap<String, Integer> home = new LinkedHashMap<>();
+        ArrayList<String> drums = new ArrayList<>(count.keySet().stream().filter(SfxLab::drummy).toList());
+        drums.sort(Comparator.comparingInt(SfxLab::padRank));
+        for (String u : drums) {
+            int best = -1;
+            for (int t = 0; t < TRACKS; t++) if (u.equals(lead[t]) && (best < 0 || count.get(u)[t] > count.get(u)[best])) best = t;
+            if (best >= 0) { home.put(u, best); taken.add(best); }
+        }
+        int moved = 0;
+        pushUndo("");
+        for (String u : drums) {
+            if (!home.containsKey(u)) {
+                int t = firstEmptyTrack(taken);
+                if (t < 0) { toast("ran out of empty tracks at " + u); break; }
+                home.put(u, t); taken.add(t);
+            }
+            int t = home.get(u);
+            boolean already = true;
+            for (Clip c : unitNotes(u, null)) if (c.track != t) { already = false; break; }
+            moveUnit(u, t);
+            if (!already) moved++;
+        }
+        markEdit();
+        toast(moved == 0 ? "every drum already has its own track" : moved + " drum" + (moved == 1 ? "" : "s") + " moved: one track each (names on the tracks)");
+    }
+    void addTrackMenus(JPopupMenu m, Clip clip) {
+        if (instOf(clip) == null) return;
+        String u = swapUnit(clip.name);
+        boolean shared;
+        synchronized (lock) { shared = clips.stream().anyMatch(c -> c.track == clip.track && !u.equals(swapUnit(c.name))); }
+        if (shared) m.add(item("move every " + u + " to its own track", () -> moveUnitToOwnTrack(u)));
+        if (drummy(u)) m.add(item("spread the drums: one track each", this::spreadDrums));
     }
 
     // ---- swapping instruments (2026-12-08): a written part played by another instrument or drum. Each note of the
@@ -6953,7 +7149,7 @@ public class SfxLab extends JPanel {
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0;
         insts.clear(); curInst = null; lastPitch.clear(); lastNoteLen.clear(); drumRefSeen.clear();
         Arrays.fill(trackName, null); rollTrack = -1; scaleIdx = 0;
-        Arrays.fill(pads, null); jamKeys = null; jamC = 3; projKitLines.clear();
+        Arrays.fill(pads, null); jamKeys = null; jamC = 3; projKitLines.clear(); chokeGroups.clear();
         lastStampName = null;
         markEdit();
         toast("workspace cleared (ctrl+Z undoes)");
@@ -8483,7 +8679,7 @@ public class SfxLab extends JPanel {
         }
         if (inSteps()) g.drawString("steps  click a cell: hit / clear · drag paints · r-click drag erases · shift-click: ghost → accent → normal · row name: hear · r-click: pick · G step · ctrl+G leaves", 14, h - 113);
         g.drawString("music  ctrl+T tempo · G grid · shift-drag ruler: loop (ctrl+L clears) · ctrl+M click · ctrl+I instruments, kits · dbl-click track: a note (a drum: all its layers) · shift+SPACE: render", 14, h - 100);
-        g.drawString("select drag empty: box (shift adds) · shift-click · a drum hit comes whole (alt-click: one layer) · r-click: swap its instrument / kit · ctrl+A · ESC · D · ctrl+C/X/V · ctrl+Q · ctrl+J · ctrl+G", 14, h - 87);
+        g.drawString("select drag empty: box (shift adds) · shift-click · a drum hit comes whole (alt-click: one layer) · r-click: swap, choke, own track · ctrl+A · ESC · D · ctrl+C/X/V · ctrl+Q · ctrl+J · ctrl+G", 14, h - 87);
         g.drawString("mouse  drag clip: move (up/down = track) · left edge: trim · right edge: resize · shift-drag: invert snap · track #: mute · bar under #: volume · ruler: scrub", 14, h - 74);
         g.drawString("       r-click marker: delete · ctrl-drag video: slide · wheel: scroll · ctrl+wheel: zoom · slider: drag, wheel: fine, r-click: type (an override: reset / push)", 14, h - 61);
         g.drawString("keys   1-9 0 palette at playhead · X split · D dup · DEL · arrows: nudge a grid cell or 10 ms (shift: bar, 100 ms) / track · C sample/choir/partials · T key-track", 14, h - 48);
