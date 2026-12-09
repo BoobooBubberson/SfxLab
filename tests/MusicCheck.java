@@ -407,7 +407,16 @@ public class MusicCheck {
         Clip other = lab.notesOf(in).stream().filter(c -> Math.abs(c.start - 3.0) < 1e-9).findFirst().orElseThrow();
         check("tune +12 st: the instrument and every note of it, the hit's and another's",
               Math.abs(in.p[Sfx.P_PITCH] - (p0 + 12)) < 1e-9 && Math.abs(other.p[Sfx.P_PITCH] - (p0 + 12)) < 1e-9);
-        check("...and the noise layer's filter by the same interval", Math.abs(inN.p[Sfx.P_CUT] - Math.min(1, c0 + 12 * Sfx.KEY_U)) < 1e-9);
+        check("...and leaves the noise layer's filter to tone", Math.abs(inN.p[Sfx.P_CUT] - c0) < 1e-9);
+        dv = lab.hitOf(other);
+        check("the tune macro reads +12 st against the bank's patch", Math.abs(lab.macroNow(1, dv) - 12) < 1e-9 && lab.macroNow(3, dv) == 0);
+        lab.setMacro(dv, 3, 0.3); lab.setMacro(dv, 3, 0);
+        check("tone up to a layer's limit (the body's low-pass is open) and back to 0: every layer at its own reference cutoff",
+              Math.abs(lab.insts.get("tr_snare_snappy").p[Sfx.P_CUT] - c0) < 1e-9 && lab.insts.get("tr_snare").p[Sfx.P_CUT] == 1 && lab.macroNow(3, dv) == 0);
+        lab.setMacro(dv, 1, 0);
+        check("tune back to 0 (a double-click): the reference pitch and cutoff again",
+              Math.abs(lab.insts.get("tr_snare").p[Sfx.P_PITCH] - p0) < 1e-9 && Math.abs(lab.insts.get("tr_snare_snappy").p[Sfx.P_CUT] - c0) < 1e-9);
+        lab.doUndo(); lab.doUndo(); lab.doUndo();
         lab.doUndo();
         check("undo takes the whole strip drag back", Math.abs(lab.insts.get("tr_snare").p[Sfx.P_PITCH] - p0) < 1e-9);
         dv = lab.drumView() != null ? lab.drumView() : lab.hitOf(lab.notesOf(lab.insts.get("tr_snare")).get(0));

@@ -239,7 +239,12 @@ The bank holds four kits: `noise` (the unprefixed kick, snare ...), `studio`, `t
 ctrl+I > add from the bank > a kit: the whole kit (and onto the pads), or one drum, which brings its layers. On the
 timeline a drum is one thing: double-click places every layer, a click takes the whole hit, alt-click one layer.
 A selected hit shows the drum strip (macros and a level per layer) in place of the sliders; a layer's name opens
-its own. Right-click a note to **swap** its instrument (or drum) for another from the project or the bank,
+its own. Each macro reads how far the drum sits from its reference, the bank's patch of the same name (a drum the
+bank lacks: as the strip first showed it): the blue tick is 0, the readout gives the offset and where the drum is
+now (tune: the note its first pitched layer plays; decay: the head's decay; tone: the head's cutoff). Double-click a
+macro, or drag onto the tick (it is sticky), to put it back: every layer to its own reference value. Right-click: type
+a value, all four back, or the whole drum back to the reference. Tune moves the pitched layers only; noise layers'
+filters belong to tone. Right-click a note to **swap** its instrument (or drum) for another from the project or the bank,
 everywhere or in the selection, or every drum for the same drum of a kit: the notes keep their timing, velocity
 (level against the instrument's) and pitch (melody: the sounding note; drums: their tuning), and the pads follow.
 `projects/hen_raid.sfx` with its noise kit swapped for each kit, measured over its loop (RMS): studio's kick and

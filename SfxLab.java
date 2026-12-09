@@ -258,7 +258,8 @@ import static sfxlab.runtime.BenchMixer.*;
  *          drum, as on the pads. Double-click places every layer (alt: the current layer alone); a click on any layer
  *          takes the whole hit (the drum's notes starting together), so it drags, copies, repeats and deletes as one;
  *          alt-click takes one layer and its full sliders. A selected hit shows the drum strip: level / tune / decay /
- *          tone macros over every layer (they spring back to 0 when let go) and a level per layer, going to the
+ *          tone macros over every layer, each reading how far the drum is from its reference (the bank's patch of
+ *          its name; a blue tick marks it; double- or right-click goes back) and a level per layer, going to the
  *          instruments (all their notes, relative values kept) or after shift+I to this hit alone; a layer's name
  *          opens its own sliders. The bank's `kit <name> <prefix>` lines group its drums into kits: ctrl+I > add from
  *          the bank > a kit, whole (onto the pads too) or drum by drum, each with its layers; the pads' menu fills them
@@ -2964,37 +2965,182 @@ public class SfxLab extends JPanel {
         return out;
     }
 
-    // the drum strip: macros (col 0) move every layer of the hit at once and spring back to 0 when let go; each layer's
-    // level (col 1). Like every slider, they go to the instruments (all their notes, relative values kept: accents
-    // stay accents, toms stay apart) or, after shift+I, to this hit alone.
+    // the drum strip: macros (col 0) move every layer of the hit at once; each layer's level (col 1). A macro shows
+    // where the drum sits against its REFERENCE, the bank's patch of the same name (or, for a drum the bank lacks, the
+    // patch as the strip first showed it this session): 0 is the reference, the bar runs from there, and a right-click
+    // takes it back. What it reads is the median over the layers (a layer pinned at a limit, a low-pass already open,
+    // doesn't hide the rest). Like every slider, edits go to the instruments (all their notes, relative values kept:
+    // accents stay accents, toms stay apart) or, after shift+I, to this hit alone, and then the reading is the hit's.
     static final int DR_DRUM = 11;
     static final String[] MACROS = {"level", "tune", "decay", "tone"};
     static final double[][] MACRO_RANGE = {{-18, 12}, {-12, 12}, {-2, 2}, {-0.3, 0.3}};
     int drumGrab = -1;                      // what a strip drag moves: a macro 0..3, or 100 + j: layer j's level
-    double drumVal = 0;                     // the macro's value while it is dragged
+    double drumVal = 0, drumOff0 = 0;       // a macro's offset while dragged, and where it was when grabbed
+    double[] perLayer = null;               // a reset's own delta for each grabbed instrument (else one delta for all)
     List<Clip> drumHitGrab = List.of();
     record DSnap(Clip in, double[] inP, double inDur, List<Clip> notes, List<double[]> noteP, double[] noteDur) {}
     final ArrayList<DSnap> drumSnap = new ArrayList<>();
+    final HashMap<String, Clip> drumRefSeen = new HashMap<>();   // the reference of drums the bank doesn't have
+    LinkedHashMap<String, Clip> bankCache = null;
+    long bankStamp = -1;
     Rectangle drumRect(int col, int row) { return sliderRect(col * SLIDER_ROWS + row); }
     Rectangle drumNameRect(int j) { Rectangle r = drumRect(1, j); return new Rectangle(r.x - 92, r.y - 3, 88, r.height + 6); }
     static Rectangle grow(Rectangle r) { return new Rectangle(r.x - 4, r.y - 5, r.width + 8, r.height + 10); }
 
+    /** The bank, re-read only when its file changes (the strip asks every frame). */
+    LinkedHashMap<String, Clip> bankNow() {
+        long t;
+        try { t = Files.exists(INST_BANK) ? Files.getLastModifiedTime(INST_BANK).toMillis() : 0; } catch (IOException e) { t = 0; }
+        if (bankCache == null || t != bankStamp) { bankCache = loadBank(); bankStamp = t; }
+        return bankCache;
+    }
+    /** A layer's reference patch: the bank's of its name and type, else the instrument as the strip first saw it. */
+    Clip drumRef(Clip in) {
+        Clip b = bankNow().get(in.name);
+        if (b != null && b.type == in.type) return b;
+        return drumRefSeen.computeIfAbsent(in.name, k -> copyClip(in));
+    }
+    boolean refFromBank(Clip in) { Clip b = bankNow().get(in.name); return b != null && b.type == in.type; }
+    /** One layer's reading for macro k: what its values (`v`, an instrument's or a note's) are off its reference. */
+    static double macroOf(int k, Clip c, double[] v, Clip ref) {
+        double[] r = ref.p;
+        return switch (k) {
+            case 0 -> v[P_LEVEL] > 1e-6 && r[P_LEVEL] > 1e-6 ? 20 * Math.log10(v[P_LEVEL] / r[P_LEVEL]) : Double.NaN;
+            case 1 -> c.type == NOISE ? Double.NaN : v[P_PITCH] - r[P_PITCH];   // noise has no pitch: tone is its filter
+            case 2 -> {
+                int di = idxOf(c.type, "decay");
+                double a = di >= 0 && r[di] > 1e-4 ? v[di] : v[P_REL], b = di >= 0 && r[di] > 1e-4 ? r[di] : r[P_REL];
+                yield a > 1e-6 && b > 1e-6 ? Math.log(a / b) / Math.log(2) : Double.NaN;
+            }
+            case 3 -> v[P_CUT] - r[P_CUT];
+            default -> Double.NaN;
+        };
+    }
+    /** Macro k's reading for a hit: the median over its layers (instruments, or with edits to this hit the notes). */
+    double macroNow(int k, List<Clip> hit) {
+        ArrayList<Double> vs = new ArrayList<>();
+        for (Clip c : hit) {
+            Clip in = instOf(c);
+            if (in == null) continue;
+            double v = macroOf(k, c, editInst ? in.p : c.p, drumRef(in));
+            if (!Double.isNaN(v)) vs.add(v);
+        }
+        if (vs.isEmpty()) return 0;
+        Collections.sort(vs);
+        int n = vs.size();
+        double m = n % 2 == 1 ? vs.get(n / 2) : (vs.get(n / 2 - 1) + vs.get(n / 2)) / 2;
+        return Math.abs(m) < 1e-9 ? 0 : m;
+    }
+    /** A macro's reading as text, with where the drum's head now is in absolute terms. */
+    String macroText(int k, double v, List<Clip> hit) {
+        Clip h = hit.get(0), hi = instOf(h);
+        double[] p = editInst && hi != null ? hi.p : h.p;
+        return switch (k) {
+            case 0 -> String.format(Locale.ROOT, "%+.1f dB", v);
+            case 1 -> {   // with the note the first pitched layer now plays
+                Clip t = hit.stream().filter(c -> c.type != NOISE).findFirst().orElse(null);
+                if (t == null) yield "— noise: tone";
+                Clip ti = instOf(t);
+                double tp = (editInst && ti != null ? ti.p : t.p)[P_PITCH];
+                yield String.format(Locale.ROOT, "%+.1f st %s", v, noteName(110 * Math.pow(2, tp / 12)).split(" ")[0]);
+            }
+            case 2 -> {
+                int di = idxOf(h.type, "decay");
+                double d = di >= 0 && p[di] > 1e-4 ? p[di] : p[P_REL];
+                yield String.format(Locale.ROOT, "×%.2f %.0fms", Math.pow(2, v), d * 1000);
+            }
+            default -> {
+                double hz = 40 * Math.pow(250, p[P_CUT]);
+                yield String.format(Locale.ROOT, "%+.2f %s", v, hz >= 1000 ? String.format(Locale.ROOT, "%.1fkHz", hz / 1000) : String.format(Locale.ROOT, "%.0fHz", hz));
+            }
+        };
+    }
+
     void drumPress(MouseEvent e, int mx, int my, List<Clip> hit) {
         if (editTgtRect != null && editTgtRect.contains(mx, my)) { toggleEditTarget(); return; }
+        boolean right = SwingUtilities.isRightMouseButton(e);
         for (int j = 0; j < hit.size(); j++) {
             if (drumNameRect(j).contains(mx, my)) {   // that layer alone, with its full sliders
                 multi.clear(); sel = hit.get(j); selTrack = sel.track; curInst = sel.name;
                 toast(sel.name + " alone: its own sliders · click the hit on the timeline to take it whole again");
                 return;
             }
-            if (grow(drumRect(1, j)).contains(mx, my)) { grabDrum(hit, 100 + j); dragDrum(mx); return; }
+            if (grow(drumRect(1, j)).contains(mx, my)) {
+                if (right) { layerMenu(hit, j, mx, my); return; }
+                grabDrum(hit, 100 + j); dragDrum(mx); return;
+            }
         }
         for (int k = 0; k < MACROS.length; k++)
-            if (grow(drumRect(0, k)).contains(mx, my)) { grabDrum(hit, k); dragDrum(mx); return; }
+            if (grow(drumRect(0, k)).contains(mx, my)) {
+                if (right) { macroMenu(hit, k, mx, my); return; }
+                if (e.getClickCount() >= 2) { setMacro(hit, k, 0); return; }   // double-click: back to the reference
+                if (k == 1 && hit.stream().allMatch(c -> c.type == NOISE)) { toast("an all-noise drum has no pitch: tone moves its filters"); return; }
+                grabDrum(hit, k); dragDrum(mx); return;
+            }
+        if (right && grow(drumRect(0, MACROS.length)).union(grow(drumRect(0, MACROS.length + 1))).contains(mx, my)) macroMenu(hit, -1, mx, my);
+    }
+    void macroMenu(List<Clip> hit, int k, int x, int y) {
+        JPopupMenu m = new JPopupMenu();
+        Clip in0 = instOf(hit.get(0));
+        String ref = in0 != null && refFromBank(in0) ? "the bank's " + drumHead(hit.get(0).name) : "how it was first shown";
+        if (k >= 0) {
+            m.add(item(MACROS[k] + " back to 0 (" + ref + ")  · double-click", () -> setMacro(hit, k, 0)));
+            m.add(item("type " + MACROS[k] + "…", () -> numberDialog(MACROS[k], switch (k) {
+                case 0 -> "dB against " + ref + ":"; case 1 -> "semitones against " + ref + ":";
+                case 2 -> "decay as a multiple of " + ref + "'s (2 doubles it):"; default -> "cutoff offset against " + ref + " (-0.3 .. 0.3):";
+            }, k == 2 ? fmtNum(Math.pow(2, macroNow(k, hit))) : fmtNum(Math.round(macroNow(k, hit) * 100) / 100.0),
+                    v -> setMacro(hit, k, k == 2 ? Math.log(Math.max(1e-3, v)) / Math.log(2) : v))));
+            m.addSeparator();
+        }
+        m.add(item("all four macros back to 0", () -> { for (int i = 0; i < MACROS.length; i++) setMacro(hit, i, 0); }));
+        if (editInst) m.add(item("the whole drum back to " + ref + " (every layer, every slider)", () -> restoreDrum(hit)));
+        m.show(this, x, y);
+    }
+    void layerMenu(List<Clip> hit, int j, int x, int y) {
+        Clip in = instOf(hit.get(j));
+        if (in == null) return;
+        JPopupMenu m = new JPopupMenu();
+        Clip r = drumRef(in);
+        m.add(item(String.format(Locale.ROOT, "level back to %.2f (%s)", r.p[P_LEVEL], refFromBank(in) ? "the bank's" : "as first shown"), () -> {
+            grabDrum(hit, 100 + j);
+            Rectangle rr = drumRect(1, j);
+            dragDrum(rr.x + (int) Math.round(r.p[P_LEVEL] * rr.width));
+            releaseDrum(); dragMode = DR_NONE;
+        }));
+        m.show(this, x, y);
+    }
+    /** Macro k to an offset from the reference, as one undo step (a drag that lands exactly there). */
+    void setMacro(List<Clip> hit, int k, double target) {
+        grabDrum(hit, k);
+        moveMacro(target);
+        releaseDrum(); dragMode = DR_NONE;
+    }
+    /** Every layer's instrument back to its reference patch, every param; the notes keep their own offsets (level as a
+     *  ratio, pitch as an interval) and follow wherever they followed. */
+    void restoreDrum(List<Clip> hit) {
+        pushUndo("");
+        LinkedHashSet<Clip> ins = new LinkedHashSet<>();
+        for (Clip c : hit) { Clip in = instOf(c); if (in != null) ins.add(in); }
+        for (Clip in : ins) {
+            Clip ref = drumRef(in);
+            for (Clip n : notesOf(in))
+                for (int i = 0; i < n.p.length; i++) {
+                    if (i == P_LEVEL) n.p[i] = in.p[i] > 1e-6 ? Math.min(1, n.p[i] * ref.p[i] / in.p[i]) : ref.p[i];
+                    else if (i == P_PITCH) n.p[i] += ref.p[i] - in.p[i];
+                    else if (sameVal(n.p[i], in.p[i])) n.p[i] = ref.p[i];
+                }
+            System.arraycopy(ref.p, 0, in.p, 0, in.p.length);
+            if (ref.dur > 0) in.dur = ref.dur;
+        }
+        markEdit();
+        auditionHit(hit);
+        toast(drumHead(hit.get(0).name) + " is its reference sound again · ctrl+Z undoes");
     }
     void grabDrum(List<Clip> hit, int what) {
         grabUndo();
-        drumGrab = what; drumHitGrab = hit; drumVal = 0; dragMode = DR_DRUM;
+        drumGrab = what; drumHitGrab = hit; dragMode = DR_DRUM;
+        drumOff0 = what < 100 ? macroNow(what, hit) : 0;
+        drumVal = drumOff0;
         drumSnap.clear();
         LinkedHashSet<Clip> ins = new LinkedHashSet<>();
         for (int j = 0; j < hit.size(); j++) {
@@ -3012,14 +3158,38 @@ public class SfxLab extends JPanel {
     }
     void dragDrum(int mx) {
         if (drumGrab < 0) return;
-        commitPending();
         Rectangle r = drumGrab >= 100 ? drumRect(1, drumGrab - 100) : drumRect(0, drumGrab);
         double u = Math.max(0, Math.min(1, (mx - r.x) / (double) r.width));
-        if (drumGrab < 100) { double[] rg = MACRO_RANGE[drumGrab]; drumVal = rg[0] + (rg[1] - rg[0]) * u; }
+        if (drumGrab >= 100) { applyStrip(u, 0); return; }
+        double[] rg = MACRO_RANGE[drumGrab];
+        moveMacro(rg[0] + (rg[1] - rg[0]) * u);
+    }
+    /** The grabbed macro to an offset from the reference: every layer moves by the difference from where it was. */
+    void moveMacro(double target) {
+        double[] rg = MACRO_RANGE[drumGrab];
+        if (Math.abs(target) < 0.03 * (rg[1] - rg[0])) target = 0;   // the reference tick is sticky
+        drumVal = target;
+        if (target != 0) { applyStrip(0, target - drumOff0); return; }
+        // at 0 each layer goes to its own reference value, so a layer pinned at a limit on the way comes back too
+        perLayer = new double[drumSnap.size()];
+        for (int i = 0; i < drumSnap.size(); i++) {
+            DSnap d = drumSnap.get(i);
+            Clip hn = drumHitGrab.stream().filter(c -> c.name.equals(d.in().name)).findFirst().orElse(null);
+            double v = macroOf(drumGrab, d.in(), editInst || hn == null ? d.inP() : hn.p, drumRef(d.in()));
+            perLayer[i] = Double.isNaN(v) ? 0 : -v;
+        }
+        applyStrip(0, 0);
+        perLayer = null;
+    }
+    /** The grabbed strip control applied from the values at the grab: a layer level `u`, or a macro moved by `delta`. */
+    void applyStrip(double u, double delta) {
+        commitPending();
         HashSet<Clip> inHit = new HashSet<>(drumHitGrab);
-        for (DSnap d : drumSnap) {
-            if (editInst) applyDrum(d.in(), d.inP(), u);
-            if (editInst && drumGrab == 2 && d.inDur() > 0) d.in().dur = d.inDur() * Math.pow(2, drumVal);
+        for (int di = 0; di < drumSnap.size(); di++) {
+            DSnap d = drumSnap.get(di);
+            if (perLayer != null) delta = perLayer[di];
+            if (editInst) applyDrum(d.in(), d.inP(), u, delta);
+            if (editInst && drumGrab == 2 && d.inDur() > 0) d.in().dur = d.inDur() * Math.pow(2, delta);
             for (int i = 0; i < d.notes().size(); i++) {
                 Clip n = d.notes().get(i);
                 boolean mine = inHit.contains(n);
@@ -3027,9 +3197,9 @@ public class SfxLab extends JPanel {
                 if (drumGrab >= 100) {   // the layer's level: the instrument takes it and its notes keep their ratio to it
                     double b = d.noteP().get(i)[P_LEVEL], ib = d.inP()[P_LEVEL];
                     n.p[P_LEVEL] = !editInst || ib < 1e-6 ? u : Math.min(1, b * u / ib);
-                } else applyDrum(n, d.noteP().get(i), u);
+                } else applyDrum(n, d.noteP().get(i), u, delta);
                 if (drumGrab == 2) {
-                    n.dur = Math.max(0.005, d.noteDur()[i] * Math.pow(2, drumVal));
+                    n.dur = Math.max(0.005, d.noteDur()[i] * Math.pow(2, delta));
                     if (mine) lastNoteLen.put(n.name, n.dur);
                 }
             }
@@ -3037,14 +3207,12 @@ public class SfxLab extends JPanel {
         markEdit();
     }
     /** A strip edit on one clip (an instrument or a note) from its values when the drag began. */
-    void applyDrum(Clip c, double[] b, double u) {
+    void applyDrum(Clip c, double[] b, double u, double v) {
         if (drumGrab >= 100) { c.p[P_LEVEL] = u; return; }
-        double v = drumVal;
         switch (drumGrab) {
             case 0 -> c.p[P_LEVEL] = Math.max(0, Math.min(1, b[P_LEVEL] * Math.pow(10, v / 20)));
-            case 1 -> {   // tune: synths move their pitch; noise moves its filter by the same interval
-                if (c.type == NOISE) c.p[P_CUT] = Math.max(0, Math.min(1, b[P_CUT] + v * KEY_U));
-                else { PSpec ps = spec(c.type, P_PITCH); c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), b[P_PITCH] + v)); }
+            case 1 -> {   // tune: the pitched layers (noise layers keep their filters: those are tone's)
+                if (c.type != NOISE) { PSpec ps = spec(c.type, P_PITCH); c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), b[P_PITCH] + v)); }
             }
             case 2 -> {   // decay: the decay stage when the layer has one, else its release (the clip lengths follow)
                 double f = Math.pow(2, v);
@@ -3077,33 +3245,44 @@ public class SfxLab extends JPanel {
         editTgtRect = new Rectangle(x - 2, panelY() + 3, fm.stringWidth(tgt) + 4, 17);
         g.setColor(Color.GRAY);
         g.drawString("  shift+I flips", x + fm.stringWidth(tgt), panelY() + 16);
-        // macros
+        // macros: the offset from the reference, a tick at 0
+        Clip hin = instOf(head);
+        String ref = hin != null && refFromBank(hin) ? "the bank's " + shortDrum(hn) : hn + " as first shown";
         for (int k = 0; k < MACROS.length; k++) {
             Rectangle r = drumRect(0, k);
             double[] rg = MACRO_RANGE[k];
             boolean on = dragMode == DR_DRUM && drumGrab == k;
-            double v = on ? drumVal : 0;
-            int x0 = r.x + 1 + (int) ((0 - rg[0]) / (rg[1] - rg[0]) * (r.width - 2)), xv = r.x + 1 + (int) ((v - rg[0]) / (rg[1] - rg[0]) * (r.width - 2));
-            g.setColor(Color.GRAY);
+            double v = on ? drumVal : macroNow(k, hit), vc = Math.max(rg[0], Math.min(rg[1], v));
+            int x0 = r.x + 1 + (int) ((0 - rg[0]) / (rg[1] - rg[0]) * (r.width - 2)), xv = r.x + 1 + (int) ((vc - rg[0]) / (rg[1] - rg[0]) * (r.width - 2));
+            boolean moved = Math.abs(v) > (k == 0 ? 0.05 : k == 1 ? 0.05 : k == 2 ? 0.01 : 0.004);
+            g.setColor(moved ? new Color(255, 200, 120) : Color.GRAY);
             g.drawString(MACROS[k], r.x - 92, r.y + 11);
+            if (moved) g.fillOval(r.x - 9, r.y + 4, 5, 5);
+            g.setColor(Color.GRAY);
             g.drawRect(r.x, r.y, r.width, r.height);
-            g.setColor(new Color(255, 200, 120, 170));
+            g.setColor(new Color(255, 200, 120, 150));
             g.fillRect(Math.min(x0, xv), r.y + 1, Math.max(1, Math.abs(xv - x0)), r.height - 1);
-            g.setColor(new Color(255, 200, 120));
-            g.drawLine(x0, r.y - 2, x0, r.y + r.height + 2);
-            String vs = switch (k) {
-                case 0 -> String.format(Locale.ROOT, "%+.1f dB", v);
-                case 1 -> String.format(Locale.ROOT, "%+.1f st", v);
-                case 2 -> String.format(Locale.ROOT, "×%.2f", Math.pow(2, v));
-                default -> String.format(Locale.ROOT, "%+.2f", v);
-            };
+            g.setColor(new Color(120, 200, 255));
+            g.drawLine(x0, r.y - 3, x0, r.y + r.height + 3);   // the reference
+            String vs = macroText(k, v, hit);
+            int vx = r.x + r.width - fm.stringWidth(vs) - 4, fa = Math.min(x0, xv), fb = Math.max(x0, xv) + 1;
+            Shape sc = g.getClip();
+            g.clipRect(fa, r.y - 2, fb - fa, r.height + 4);
+            g.setColor(Color.BLACK);
+            g.drawString(vs, vx, r.y + 11);
+            g.setClip(sc);
+            java.awt.geom.Area rest = new java.awt.geom.Area(new Rectangle(r.x - 2, r.y - 2, r.width + 8, r.height + 4));
+            rest.subtract(new java.awt.geom.Area(new Rectangle(fa, r.y - 2, fb - fa, r.height + 4)));
+            g.clip(rest);
             g.setColor(Color.LIGHT_GRAY);
-            g.drawString(on ? vs : "drag ↔", r.x + r.width - fm.stringWidth(on ? vs : "drag ↔") - 4, r.y + 11);
+            g.drawString(vs, vx, r.y + 11);
+            g.setClip(sc);
         }
         g.setColor(new Color(110, 110, 110));
         Rectangle m4 = drumRect(0, MACROS.length);
-        g.drawString("every layer at once;", m4.x - 92, m4.y + 11);
-        g.drawString("springs back when let go", m4.x - 92, m4.y + 33);
+        g.drawString("blue tick = 0: " + ref, m4.x - 92, m4.y + 11);
+        g.drawString("dbl-click: back to it", m4.x - 92, m4.y + 33);
+        g.drawString("r-click: type, reset all", m4.x - 92, m4.y + 55);
         // layers
         for (int j = 0; j < hit.size(); j++) {
             Clip c = hit.get(j);
@@ -6740,6 +6919,7 @@ public class SfxLab extends JPanel {
             playing = false; solo = null;
             synchronized (lock) { clips.clear(); clips.addAll(cs); }
             insts.clear(); insts.putAll(in);
+            drumRefSeen.clear();
             curInst = insts.isEmpty() ? null : insts.keySet().iterator().next();
             System.arraycopy(tv, 0, trackVol, 0, TRACKS);
             System.arraycopy(mu, 0, mute, 0, TRACKS);
@@ -6771,7 +6951,7 @@ public class SfxLab extends JPanel {
         loopOn = false; sel = null; seekTo = 0;
         rootHz = ROOT_DEFAULT;
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0;
-        insts.clear(); curInst = null; lastPitch.clear(); lastNoteLen.clear();
+        insts.clear(); curInst = null; lastPitch.clear(); lastNoteLen.clear(); drumRefSeen.clear();
         Arrays.fill(trackName, null); rollTrack = -1; scaleIdx = 0;
         Arrays.fill(pads, null); jamKeys = null; jamC = 3; projKitLines.clear();
         lastStampName = null;
