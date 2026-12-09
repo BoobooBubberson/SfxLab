@@ -259,6 +259,17 @@ dense sub by 15 dB in measurements, at full sub level between kicks. hen_raid it
 To make a kit of your own: name its instruments `<prefix><drum>[_<layer>]`, put `kit <name> <prefix>` in
 the project (sfxsong: `song.kit(name, prefix)`) and `./sfxlab --bank` it.
 
+### hen_raid's sub, as lines (2026-12-08)
+
+`projects/hen_raid_sub_lines.sfx` is hen_raid with its sub's notes written out clean: the sub is two voices at once
+much of the time (B1 under G2, A1 under D2, C2 under F2 ...) plus swoops and fx stabs, and its bends, octave layer,
+gathered harmonics and FM make a clip's root a poor guide to what is heard. Track 11 `sub_line` is the line the ear
+follows: per 16th, of the written notes sounding there (bends rounded to the semitone, swoops and fx left out), the
+one Spotify's Basic Pitch transcription hears strongest in a dry render; track 12 `sub_low` is the lower voice. Both
+play a plain sine (`timbre=2`, a little bank for small speakers); the original sub is muted on track 2. Transcribed
+back, the clean lines' strongest note matches the original's on 85% of the pitched 16ths, and is one of its two
+strongest on 97%.
+
 ## Checking a piece without ears
 
 Measure, then listen: the numbers catch a buried kick, not a bad melody.
