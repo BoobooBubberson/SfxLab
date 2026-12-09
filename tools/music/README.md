@@ -239,7 +239,12 @@ The bank holds four kits: `noise` (the unprefixed kick, snare ...), `studio`, `t
 ctrl+I > add from the bank > a kit: the whole kit (and onto the pads), or one drum, which brings its layers. On the
 timeline a drum is one thing: double-click places every layer, a click takes the whole hit, alt-click one layer.
 A selected hit shows the drum strip (macros and a level per layer) in place of the sliders; a layer's name opens
-its own. To make a kit of your own: name its instruments `<prefix><drum>[_<layer>]`, put `kit <name> <prefix>` in
+its own. Right-click a note to **swap** its instrument (or drum) for another from the project or the bank,
+everywhere or in the selection, or every drum for the same drum of a kit: the notes keep their timing, velocity
+(level against the instrument's) and pitch (melody: the sounding note; drums: their tuning), and the pads follow.
+`projects/hen_raid.sfx` with its noise kit swapped for each kit, measured over its loop (RMS): studio's kick and
+snare land where the noise kit's were (-19 dB), hats and toms ~4 dB up; tr's kick and snare ~6 dB up. To make a kit
+of your own: name its instruments `<prefix><drum>[_<layer>]`, put `kit <name> <prefix>` in
 the project (sfxsong: `song.kit(name, prefix)`) and `./sfxlab --bank` it.
 
 ## Checking a piece without ears

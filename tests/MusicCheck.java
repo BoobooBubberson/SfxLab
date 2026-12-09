@@ -426,6 +426,52 @@ public class MusicCheck {
         Files.deleteIfExists(SfxLab.INST_BANK);
     }
 
+    static long count(SfxLab lab, String name) { synchronized (lab.lock) { return lab.clips.stream().filter(c -> c.name.equals(name)).count(); } }
+    /** Swapping instruments (2026-12-08): a part played by another instrument, a kit's drums by another kit's. */
+    static void swaps(SfxLab lab, Path music) throws Exception {
+        // melody: a chord of one instrument becomes the same chord, lengths and velocities of another
+        lab.clearWorkspace();
+        Clip a = new Clip("lead", Sfx.TONE, 0, 0, 0.5, 0); a.p[Sfx.P_PITCH] = 19; a.p[Sfx.P_LEVEL] = 0.8;
+        Clip b = new Clip("bell", Sfx.TONE, 0, 0, 1.0, 0); b.p[Sfx.P_PITCH] = 7; b.p[Sfx.P_LEVEL] = 0.4;
+        lab.insts.put("lead", a); lab.insts.put("bell", b);
+        double[] ps = {19, 23, 26};
+        for (int i = 0; i < 3; i++) {
+            Clip n = new Clip("lead", Sfx.TONE, 3, 1.0, 0.75, i); System.arraycopy(a.p, 0, n.p, 0, a.p.length);
+            n.p[Sfx.P_PITCH] = ps[i]; n.p[Sfx.P_LEVEL] = i == 2 ? 0.4 : 0.8;
+            synchronized (lab.lock) { lab.clips.add(n); }
+        }
+        lab.doSwap("lead", "bell", null);
+        List<Clip> bs; synchronized (lab.lock) { bs = lab.clips.stream().filter(c -> c.name.equals("bell")).sorted(Comparator.comparingDouble(c -> c.p[Sfx.P_PITCH])).toList(); }
+        check("a chord of lead swapped for bell: three bell notes, the same pitches, start, length and track",
+              bs.size() == 3 && count(lab, "lead") == 0 && bs.get(0).p[Sfx.P_PITCH] == 19 && bs.get(2).p[Sfx.P_PITCH] == 26
+              && bs.stream().allMatch(c -> c.start == 1.0 && c.dur == 0.75 && c.track == 3));
+        check("...each at its velocity against the new instrument's level (a half-level note stays half)",
+              Math.abs(bs.get(0).p[Sfx.P_LEVEL] - 0.4) < 1e-9 && Math.abs(bs.get(2).p[Sfx.P_LEVEL] - 0.2) < 1e-9);
+        lab.doUndo();
+        check("ctrl+Z swaps back", count(lab, "lead") == 3 && count(lab, "bell") == 0);
+
+        // drums: the noise kit's piece for the tr kit, drum by drum
+        lab.clearWorkspace();
+        Files.deleteIfExists(SfxLab.INST_BANK);
+        SfxLab.bankProjects(List.of(music.resolve("kit_audition.sfx").toString(), music.resolve("kit_tr.sfx").toString()));
+        lab.loadProjectFile(music.resolve("kit_audition.sfx"));
+        lab.instrumentsFromNames();
+        lab.autoPads();
+        long snares = count(lab, "snare"), kicks = count(lab, "kick"), rides = count(lab, "ride");
+        lab.swapKit("tr", null);
+        check("the tr kit for the noise kit: a tr snare hit (both layers) for each snare hit, a tr kick for each kick",
+              count(lab, "tr_snare") == snares && count(lab, "tr_snare_snappy") == snares && count(lab, "snare_body") == 0
+              && count(lab, "tr_kick") == kicks && count(lab, "tr_kick_thump") == kicks && count(lab, "kick") == 0);
+        check("...the ride, which tr lacks, kept", count(lab, "ride") == rides);
+        check("...and the pads play the new drums: " + lab.pads[0] + " " + lab.pads[1],
+              "tr_kick+tr_kick_thump".equals(lab.pads[0]) && lab.pads[1] != null && lab.pads[1].startsWith("tr_snare"));
+        Clip hs; synchronized (lab.lock) { hs = lab.clips.stream().filter(c -> c.name.equals("tr_snare")).findFirst().orElseThrow(); }
+        check("a swapped hit is a hit: a click on it takes both layers", lab.hitOf(hs).size() == 2);
+        lab.doUndo();
+        check("ctrl+Z brings the noise kit's notes back", count(lab, "snare") == snares && count(lab, "tr_snare") == 0);
+        Files.deleteIfExists(SfxLab.INST_BANK);
+    }
+
     public static void main(String[] a) throws Exception {
         System.setProperty("java.awt.headless", "true");
         System.setProperty("sfxlab.noautosave", "true");
@@ -638,6 +684,7 @@ public class MusicCheck {
         arrangement(lab, music);
         jam(lab, music, out);
         drums(lab, music);
+        swaps(lab, music);
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

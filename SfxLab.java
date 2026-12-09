@@ -240,7 +240,7 @@ import static sfxlab.runtime.BenchMixer.*;
  *          type; pitch moves them all by the same interval). D on a group repeats it after itself, whole bars on with a
  *          tempo; ctrl+C / ctrl+X / ctrl+V copy, cut and paste at the playhead (exact copies, seeds included);
  *          ctrl+Q quantizes the starts to the grid. Right-click a clip: copy / paste / repeat / quantize / humanize /
- *          transpose / scale level / rename / instruments / piano roll; right-click empty space: paste here.
+ *          transpose / scale level / rename / swap the instrument / instruments / piano roll; right-click empty space: paste here.
  *   PIANO ROLL  ctrl+P (or a menu) shows one track as pitch rows; see the roll's section in the code. Click a row:
  *          a note of the track's instrument; drag it to move (time and pitch) or by its edge to resize; right-click
  *          deletes; up / down transpose; wheel scrolls the pitches. The bar above it picks a key to shade
@@ -263,6 +263,10 @@ import static sfxlab.runtime.BenchMixer.*;
  *          opens its own sliders. The bank's `kit <name> <prefix>` lines group its drums into kits: ctrl+I > add from
  *          the bank > a kit, whole (onto the pads too) or drum by drum, each with its layers; the pads' menu fills them
  *          from a kit. `./sfxlab --bank` carries a project's kit lines over (tools/music/layer_kit_audition.py --kits).
+ *   SWAP (2026-12-08)  right-click a note: swap its instrument (a drum: its hits) for another, the project's or the
+ *          bank's, everywhere or in the selection; or every drum for the same drum of a bank kit. Each note becomes
+ *          a note of the new one at its start and track, at its velocity (level against its instrument's); melody
+ *          keeps its length and sounding pitch, a drum its tuning and the new drum's own length. Pads follow.
  *
  * MARKERS: K drops a named marker at the playhead (shift+K removes the
  * nearest; right-click one in the ruler to delete). Clip drags snap to
@@ -2281,6 +2285,7 @@ public class SfxLab extends JPanel {
         m.addSeparator();
         m.add(item("rename…", this::renameSel));
         m.add(item("new instrument from this clip…", this::newInstrumentFromSel));
+        addSwapMenus(m, clip);
         m.add(item("instruments menu  (ctrl+I)", () -> showInstrumentMenu(this, x, y)));
         m.add(item("open track " + (clip.track + 1) + " as a piano roll  (ctrl+P)", () -> { sel = clip; toggleRoll(); }));
         m.show(this, x, y);
@@ -2755,6 +2760,169 @@ public class SfxLab extends JPanel {
     void auditionHit(List<Clip> cs) {
         if (!auditionOn || benchOn || playing) return;
         for (Clip c : cs) jamQ.add(new JamHit(twin(c), false));
+    }
+
+    // ---- swapping instruments (2026-12-08): a written part played by another instrument or drum. Each note of the
+    //      old one (each hit, for a drum) becomes a note (a hit, every layer) of the new one at its start, on its track,
+    //      at its velocity (its level against its instrument's). Melody keeps its length and its sounding pitch; a drum
+    //      for a drum keeps its tuning against the instrument (a noise layer's filter counting as its pitch), while a
+    //      new drum plays its own length. Pads that played the old one play the new one. The old instruments stay,
+    //      so a swap back is another swap (or ctrl+Z).
+    /** What a name swaps as: a drum's head, or the instrument itself. */
+    String swapUnit(String name) { String h = drumHead(name); return h != null ? h : name; }
+    List<String> unitNames(String unit, Collection<String> names) {
+        return drummy(unit) && names.contains(unit) ? drumNames(unit, names) : List.of(unit);
+    }
+    /** The notes a swap of `unit` takes: in `scope` (null: the whole timeline). */
+    List<Clip> unitNotes(String unit, Collection<Clip> scope) {
+        List<String> ns = unitNames(unit, insts.keySet());
+        ArrayList<Clip> out = new ArrayList<>();
+        synchronized (lock) {
+            Collection<Clip> live = scope != null ? new HashSet<>(clips) : null;
+            for (Clip c : scope != null ? scope : clips) if (ns.contains(c.name) && instOf(c) != null && (live == null || live.contains(c))) out.add(c);
+        }
+        return out;
+    }
+    /** How a note sits against its instrument in pitch: semitones off its pitch (a noise clip: off its cutoff). */
+    static double tuneOff(Clip c, Clip in) { return c.type == NOISE ? (c.p[P_CUT] - in.p[P_CUT]) / KEY_U : c.p[P_PITCH] - in.p[P_PITCH]; }
+    /** Brings `unit`'s instruments in from the bank when the project lacks them; false when neither has it. */
+    boolean ensureUnit(String unit, LinkedHashMap<String, Clip> bank) {
+        if (insts.containsKey(unit)) return true;
+        if (bank == null || !bank.containsKey(unit)) return false;
+        for (String n : unitNames(unit, bank.keySet())) if (!insts.containsKey(n)) insts.put(n, copyClip(bank.get(n)));
+        return true;
+    }
+    /** Swaps `from`'s notes in `scope` (null: all) for `to` (in the project, else brought from `bank`); no undo step of
+     *  its own. Returns the new notes. */
+    List<Clip> swapUnit(String from, String to, Collection<Clip> scope, LinkedHashMap<String, Clip> bank) {
+        ArrayList<Clip> made = new ArrayList<>();
+        if (from.equals(to) || !ensureUnit(to, bank)) return made;
+        List<Clip> olds = unitNotes(from, scope);
+        if (olds.isEmpty()) return made;
+        List<String> toNames = unitNames(to, insts.keySet());
+        boolean drums = drummy(from) && drummy(to);
+        // the old notes by hit: a layered drum's notes starting together, the head's (or the first layer's) leading;
+        // anything else note by note (a chord stays a chord)
+        boolean layered = unitNames(from, insts.keySet()).size() > 1;
+        LinkedHashMap<Object, List<Clip>> hits = new LinkedHashMap<>();
+        for (Clip c : olds.stream().sorted(Comparator.comparingDouble(c -> c.start)).toList())
+            hits.computeIfAbsent(layered ? (Object) Math.round(c.start * 1e4) : c, k -> new ArrayList<>()).add(c);
+        Clip toHead = insts.get(to);
+        for (List<Clip> h : hits.values()) {
+            Clip lead = h.stream().filter(c -> c.name.equals(from)).findFirst().orElse(h.get(0)), lin = instOf(lead);
+            double vel = lin != null && lin.p[P_LEVEL] > 1e-6 ? lead.p[P_LEVEL] / lin.p[P_LEVEL] : 1;
+            double tune = lin != null ? tuneOff(lead, lin) : 0;
+            double sounding = lead.p[P_PITCH] + (lin != null ? pitchOffset(lin) : 0);
+            for (String nm : toNames) {
+                Clip li = insts.get(nm);
+                double len = drummy(to) && li.dur > 0 ? li.dur : lead.dur;
+                Clip c = new Clip(li.name, li.type, lead.track, lead.start, len, uiRng.nextLong());
+                System.arraycopy(li.p, 0, c.p, 0, li.p.length);
+                c.file = li.file; c.keyed = li.keyed;
+                c.p[P_LEVEL] = Math.max(0, Math.min(1, li.p[P_LEVEL] * vel));
+                PSpec ps = spec(c.type, P_PITCH);
+                if (drums) {
+                    if (c.type == NOISE) c.p[P_CUT] = Math.max(0, Math.min(1, li.p[P_CUT] + tune * KEY_U));
+                    else c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), li.p[P_PITCH] + tune));
+                } else if (c.type != NOISE) {   // the same sounding note; a layer keeps its interval to the new head
+                    double rel = li.p[P_PITCH] - toHead.p[P_PITCH];
+                    c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), sounding - pitchOffset(toHead) + rel));
+                }
+                made.add(c);
+            }
+        }
+        synchronized (lock) { clips.removeAll(olds); clips.addAll(made); }
+        multi.removeAll(olds);
+        if (olds.contains(sel)) sel = null;
+        // pads and keys that played the old one play the new one
+        String spec = String.join("+", toNames);
+        for (int i = 0; i < pads.length; i++) if (pads[i] != null && pads[i].split("\\+")[0].equals(from)) pads[i] = spec;
+        if (jamKeys != null && jamKeys.split("\\+")[0].equals(from)) jamKeys = spec;
+        return made;
+    }
+    /** The swap a menu picks: one undo step, the new notes selected. */
+    void doSwap(String from, String to, Collection<Clip> scope) {
+        int n = unitNotes(from, scope).size();
+        pushUndo("");
+        List<Clip> made = swapUnit(from, to, scope, loadBank());
+        if (made.isEmpty()) { toast("nothing to swap"); return; }
+        multi.clear(); multi.addAll(made); sel = made.get(0); selTrack = sel.track;
+        curInst = to;
+        markEdit();
+        toast(String.format(Locale.ROOT, "%d %s note%s → %d %s note%s · ctrl+Z swaps back", n, from, n == 1 ? "" : "s", made.size(), to, made.size() == 1 ? "" : "s"));
+    }
+    /** Every drum in `scope` (null: all) for the same drum of a bank kit: kick for its kick, open_hat for its open_hat ... */
+    void swapKit(String kit, Collection<Clip> scope) {
+        LinkedHashMap<String, Clip> bank = loadBank();
+        List<String> kitHeads = bankDrumsByKit(bank, bankKits()).getOrDefault(kit, List.of());
+        HashMap<String, String> byShort = new HashMap<>();
+        for (String h : kitHeads) byShort.put(shortDrum(h), h);
+        LinkedHashSet<String> froms = new LinkedHashSet<>();
+        synchronized (lock) { for (Clip c : scope != null ? scope : clips) { String h = instOf(c) != null ? drumHead(c.name) : null; if (h != null) froms.add(h); } }
+        pushUndo("");
+        ArrayList<Clip> made = new ArrayList<>();
+        ArrayList<String> kept = new ArrayList<>();
+        int swapped = 0;
+        for (String f : froms) {
+            String to = byShort.get(shortDrum(f));
+            if (to == null) { if (!kitHeads.contains(f)) kept.add(f); continue; }
+            if (to.equals(f)) continue;
+            List<Clip> m = swapUnit(f, to, scope, bank);
+            if (!m.isEmpty()) { made.addAll(m); swapped++; }
+        }
+        if (made.isEmpty()) { toast(kept.isEmpty() ? "no drums to swap" : "the " + kit + " kit has none of " + String.join(", ", kept)); return; }
+        multi.clear(); multi.addAll(made); sel = made.get(0); selTrack = sel.track;
+        markEdit();
+        toast(String.format(Locale.ROOT, "%d drum%s swapped for the %s kit's%s · ctrl+Z swaps back", swapped, swapped == 1 ? "" : "s", kit,
+                kept.isEmpty() ? "" : " · it has no " + String.join(", ", kept) + ": kept"));
+    }
+    /** The swap menus for a clip: its instrument (or drum) for another, everywhere or in the selection; the drums for a kit. */
+    void addSwapMenus(JPopupMenu m, Clip clip) {
+        if (instOf(clip) == null) return;
+        String from = swapUnit(clip.name);
+        List<Clip> g = selection();
+        boolean part = g.size() > hitOf(clip).size();
+        List<Clip> scope = part ? new ArrayList<>(g) : null;
+        LinkedHashMap<String, Clip> bank = loadBank();
+        refreshKits();
+        int n = unitNotes(from, scope).size(), all = unitNotes(from, null).size();
+        if (part) m.add(swapTargets("swap the selected " + from + " (" + n + " notes) for", from, scope, bank));
+        m.add(swapTargets("swap every " + from + " (" + all + " notes) for", from, null, bank));
+        LinkedHashMap<String, List<String>> kits = bankDrumsByKit(bank, bankKits());
+        if (drumHead(clip.name) != null && !kits.isEmpty()) {
+            JMenu km = new JMenu("swap " + (part ? "the selected" : "every") + " drum for a kit's");
+            for (String k : kits.keySet()) km.add(item(k + (k.endsWith("drums") ? "" : " kit"), () -> swapKit(k, scope)));
+            m.add(km);
+        }
+    }
+    JMenu swapTargets(String title, String from, List<Clip> scope, LinkedHashMap<String, Clip> bank) {
+        JMenu sm = new JMenu(title);
+        boolean any = false;
+        for (String n : insts.keySet()) {
+            if (n.equals(from) || !n.equals(swapUnit(n))) continue;   // heads and plain instruments, not layers
+            int k = unitNames(n, insts.keySet()).size();
+            sm.add(item(n + (k > 1 ? "  (" + k + " layers)" : "  (" + TYPE_NAMES[insts.get(n).type] + ")"), () -> doSwap(from, n, scope)));
+            any = true;
+        }
+        if (!any) { JMenuItem e = new JMenuItem("no other instrument in the project"); e.setEnabled(false); sm.add(e); }
+        JMenu bm = new JMenu("from the bank");
+        LinkedHashMap<String, List<String>> kits = bankDrumsByKit(bank, bankKits());
+        HashSet<String> inKits = new HashSet<>();
+        for (var e : kits.entrySet()) {
+            JMenu km = new JMenu(e.getKey() + (e.getKey().endsWith("drums") ? "" : " kit"));
+            for (String h : e.getValue()) {
+                List<String> ns = drumNames(h, bank.keySet());
+                inKits.addAll(ns);
+                if (!h.equals(from)) km.add(item(shortDrum(h) + (ns.size() > 1 ? "  (" + ns.size() + " layers)" : ""), () -> doSwap(from, h, scope)));
+            }
+            bm.add(km);
+        }
+        if (!kits.isEmpty()) bm.addSeparator();
+        for (Clip b : bank.values()) if (!inKits.contains(b.name) && !b.name.equals(from))
+            bm.add(item(b.name + "  (" + TYPE_NAMES[b.type] + ")", () -> doSwap(from, b.name, scope)));
+        sm.addSeparator();
+        sm.add(bm);
+        return sm;
     }
 
     // kits: `kit <name> <prefix>` lines in the bank (and in a kit's project, which --bank carries over) group drums
@@ -8135,7 +8303,7 @@ public class SfxLab extends JPanel {
         }
         if (inSteps()) g.drawString("steps  click a cell: hit / clear · drag paints · r-click drag erases · shift-click: ghost → accent → normal · row name: hear · r-click: pick · G step · ctrl+G leaves", 14, h - 113);
         g.drawString("music  ctrl+T tempo · G grid · shift-drag ruler: loop (ctrl+L clears) · ctrl+M click · ctrl+I instruments, kits · dbl-click track: a note (a drum: all its layers) · shift+SPACE: render", 14, h - 100);
-        g.drawString("select drag empty: box (shift adds) · shift-click · a drum hit comes whole (alt-click: one layer) · ctrl+A · ESC · D repeat · ctrl+C/X/V · ctrl+Q · ctrl+P roll · ctrl+J jam · ctrl+G steps", 14, h - 87);
+        g.drawString("select drag empty: box (shift adds) · shift-click · a drum hit comes whole (alt-click: one layer) · r-click: swap its instrument / kit · ctrl+A · ESC · D · ctrl+C/X/V · ctrl+Q · ctrl+J · ctrl+G", 14, h - 87);
         g.drawString("mouse  drag clip: move (up/down = track) · left edge: trim · right edge: resize · shift-drag: invert snap · track #: mute · bar under #: volume · ruler: scrub", 14, h - 74);
         g.drawString("       r-click marker: delete · ctrl-drag video: slide · wheel: scroll · ctrl+wheel: zoom · slider: drag, wheel: fine, r-click: type (an override: reset / push)", 14, h - 61);
         g.drawString("keys   1-9 0 palette at playhead · X split · D dup · DEL · arrows: nudge a grid cell or 10 ms (shift: bar, 100 ms) / track · C sample/choir/partials · T key-track", 14, h - 48);
