@@ -21,7 +21,26 @@ public final class SfxFormat {
         sb.append(" keyed=").append(c.keyed);
         if (c.id != null) sb.append(" id=").append(c.id);   // only bench-born clips carry one: old files re-save byte-identical
         if (c.on != ON_NONE) sb.append(" on=").append(ON_NAMES[c.on]);
+        sb.append(curveTokens(c));
         return sb.append('\n').toString();
+    }
+    /** A clip's control curves as crv= tokens, each with a leading space (nothing when it has none). */
+    public static String curveTokens(Clip c) {
+        Curve[] cv = c.curves;
+        if (cv == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (Curve u : cv) sb.append(' ').append(u.token());
+        return sb.toString();
+    }
+    /** A project's lanes (`lane` lines): control curves in timeline time. Lines that do not parse are skipped. */
+    public static List<Curve.Lane> parseLanes(List<String> lines) {
+        ArrayList<Curve.Lane> out = new ArrayList<>();
+        for (String line : lines) {
+            String[] t = line.trim().split("\\s+");
+            if (!t[0].equals("lane")) continue;
+            try { out.add(Curve.Lane.parse(t)); } catch (IllegalArgumentException ignored) {}
+        }
+        return out;
     }
 
     /** The clips of a timeline project's lines (loop / track lines fill the optional outs). */
@@ -92,6 +111,7 @@ public final class SfxFormat {
             for (int i = 0; i < c.p.length; i++) if (!given[i]) c.p[i] = in.p[i];
             if (!file) c.file = in.file;
             if (!keyed) c.keyed = in.keyed;
+            c.curves = in.curves;   // an instrument's curves play on every note of it, in the note's own time
         }
     }
     /** A project as it plays: parseProject, then every note filled in from its instrument (`inst` lines). The lab loads
@@ -100,6 +120,7 @@ public final class SfxFormat {
         List<Clip> cs = parseProject(lines, loopOut, tvolOut, muteOut);
         LinkedHashMap<String, Clip> in = parseInsts(lines);
         fillNotes(lines, cs, in);
+        Curve.attach(cs, parseLanes(lines));
         if (instsOut != null) { instsOut.clear(); instsOut.putAll(in); }
         return cs;
     }
@@ -121,6 +142,14 @@ public final class SfxFormat {
                 case "id" -> c.id = val;
                 case "on" -> c.on = val.equals("lock") ? ON_LOCK : val.equals("unlock") ? ON_UNLOCK : val.equals("accept") ? ON_ACCEPT : ON_NONE;
                 case "mute" -> c.lmute = val.equals("1");
+                case "crv" -> {
+                    try {
+                        Curve u = Curve.parse(val);
+                        Curve[] old = c.curves;
+                        if (old == null) c.curves = new Curve[]{u};
+                        else if (old.length < Curve.MAX) { Curve[] nw = Arrays.copyOf(old, old.length + 1); nw[old.length] = u; c.curves = nw; }
+                    } catch (IllegalArgumentException ignored) {}   // an unreadable curve is dropped, like an unknown key
+                }
                 default -> {
                     int pi = idxOf(type, k);
                     if (pi >= 0) c.p[pi] = Double.parseDouble(val);
@@ -260,6 +289,7 @@ public final class SfxFormat {
         sb.append(" keyed=").append(c.keyed);
         if (c.on != ON_NONE) sb.append(" on=").append(ON_NAMES[c.on]);
         if (c.lmute) sb.append(" mute=1");
+        sb.append(curveTokens(c));
         return sb.append('\n').toString();
     }
     /** Why a recipe cannot be built (null when it can): an axis holds one motion at a ratio, never two (two on one
@@ -294,7 +324,7 @@ public final class SfxFormat {
      *  2026-09-28; a change to the lines or keys bumps it, and a reader refuses a newer file (validateFamily). */
     public static final int FAMILY_FORMAT = 1;
     static final Set<String> FAMILY_LINES = Set.of("bench", "root", "palette", "name", "recipe", "note", "layer", "range", "bind", "spell");
-    static final Set<String> CLIP_KEYS = Set.of("file", "vlink", "keyed", "id", "on", "mute");
+    static final Set<String> CLIP_KEYS = Set.of("file", "vlink", "keyed", "id", "on", "mute", "crv");
 
     /** Everything wrong with a family file that the lenient parser would silently skip or misread: unknown lines and keys,
      *  bad numbers, binds and ranges that point at no layer, param or signal, duplicate ids, spells the machine cannot
@@ -361,6 +391,9 @@ public final class SfxFormat {
                         Double.parseDouble(t[4]); Long.parseLong(t[5]);
                         Integer type = ls.get(t[1]);
                         if (type == null) break;   // reported in pass 1
+                        int ncrv = 0, kcrv = 0;
+                        for (int k = 6; k < t.length; k++) if (t[k].startsWith("crv=")) ncrv++;
+                        if (ncrv > Curve.MAX) out.add(at + "layer " + t[1] + " has " + ncrv + " curves; a clip takes " + Curve.MAX);
                         for (int k = 6; k < t.length; k++) {
                             int eq = t[k].indexOf('=');
                             if (eq < 0) { out.add(at + "layer " + t[1] + ": `" + t[k] + "` is not key=value"); continue; }
@@ -368,6 +401,11 @@ public final class SfxFormat {
                             if (CLIP_KEYS.contains(key)) {
                                 if (key.equals("on") && !Arrays.asList(ON_NAMES).contains(val)) out.add(at + "layer " + t[1] + ": on=" + val + " is not one of " + String.join(", ", ON_NAMES));
                                 if (key.equals("keyed")) Integer.parseInt(val);
+                                if (key.equals("crv")) {
+                                    try { String pr = Curve.parse(val).problem(type, kcrv, ncrv); if (pr != null) out.add(at + "layer " + t[1] + ": " + pr); }
+                                    catch (IllegalArgumentException e) { out.add(at + "layer " + t[1] + ": " + e.getMessage()); }
+                                    kcrv++;
+                                }
                             } else if (idxOf(type, key) < 0) out.add(at + "layer " + t[1] + " (" + TYPE_NAMES[type] + ") has no param `" + key + "`");
                             else Double.parseDouble(val);
                         }

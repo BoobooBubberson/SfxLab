@@ -1294,7 +1294,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1313,6 +1313,7 @@ public class SfxLab extends JPanel {
         for (var e : insts.entrySet()) s.insts.put(e.getKey(), copyClip(e.getValue()));
         s.bpm = bpm; s.mnum = meterNum; s.mden = meterDen; s.loopA = loopA; s.loopB = loopB;
         s.tnames = trackName.clone();
+        s.lanes = new ArrayList<>(lanes);
         return s;
     }
     void pushUndo(String tag) {
@@ -1355,6 +1356,7 @@ public class SfxLab extends JPanel {
         System.arraycopy(s.tnames, 0, trackName, 0, TRACKS);
         chokeGroups.clear();
         if (s.chokes != null) for (var gr : s.chokes) chokeGroups.add(new LinkedHashSet<>(gr));
+        lanes.clear(); if (s.lanes != null) lanes.addAll(s.lanes);
         sel = null; solo = null; multi.clear();
         markEdit();
     }
@@ -1386,6 +1388,8 @@ public class SfxLab extends JPanel {
     }
     void markEdit() {
         if (!benchOn && !chokeGroups.isEmpty()) applyChokes();
+        if (!benchOn) synchronized (lock) { Curve.attach(clips, lanes); }
+        if (shapes != null) shapes.repaint();
         if (benchOn) benchDirty = true;
         else dirty = true;
         editSeq++;
@@ -1403,6 +1407,7 @@ public class SfxLab extends JPanel {
         for (Marker m : markers) sb.append(String.format(Locale.ROOT, "marker %.4f %s%n", m.t, m.name));
         VideoRef v = video;
         if (v != null) sb.append(String.format(Locale.ROOT, "video %.4f %s%n", v.start, v.path));
+        for (Curve.Lane l : lanes) sb.append(l.line());
         for (Clip in : insts.values()) sb.append(instLine(in));
         synchronized (lock) {
             for (Clip c : clips) { Clip in = instOf(c); sb.append(in != null ? noteLine(c, in) : clipLine(c)); }
@@ -1427,6 +1432,7 @@ public class SfxLab extends JPanel {
         double[] rt = {ROOT_DEFAULT};
         parseExtras(f, ms, vid, rt);
         loadMusic(Files.readAllLines(f));
+        lanes.clear(); lanes.addAll(SfxFormat.parseLanes(Files.readAllLines(f)));
         rootHz = rt[0] > 0 ? rt[0] : ROOT_DEFAULT;
         markers.clear(); markers.addAll(ms);
         if (vid[0] == null) { video = null; return; }
@@ -1657,6 +1663,7 @@ public class SfxLab extends JPanel {
         if (in.file != null) sb.append(" file=").append(in.file);
         sb.append(" keyed=").append(in.keyed);
         if (in.dur > 0) sb.append(String.format(Locale.ROOT, " len=%.4f", in.dur));
+        sb.append(SfxFormat.curveTokens(in));
         return sb.append('\n').toString();
     }
     /** A note's clip line: only what differs from its instrument. */
@@ -1667,6 +1674,7 @@ public class SfxLab extends JPanel {
         if (c.file != null && !c.file.equals(in.file)) sb.append(" file=").append(c.file);
         if (c.vlink) sb.append(" vlink=1");
         if (c.keyed != in.keyed) sb.append(" keyed=").append(c.keyed);
+        if (c.curves != in.curves) sb.append(SfxFormat.curveTokens(c));   // normally the instrument's own; a note that drifted keeps its curves on its line
         return sb.append('\n').toString();
     }
 
@@ -1698,6 +1706,7 @@ public class SfxLab extends JPanel {
         t.keyed = Collections.max(kv.entrySet(), Map.Entry.comparingByValue()).getKey();
         double[] ds = cs.stream().mapToDouble(c -> c.dur).sorted().toArray();
         t.dur = ds[ds.length / 2];   // the typical note length: what placing a note starts from
+        t.curves = cs.get(0).curves;
         return t;
     }
     /** How many param values the notes of `in` inherit, and how many they override (pitch left out). */
@@ -7007,6 +7016,7 @@ public class SfxLab extends JPanel {
                     case "browser" -> browserOn = v.equals("1");
                     case "bench" -> benchOn = v.equals("1");
                     case "bpanel" -> bpanelOn = v.equals("1");
+                    case "shapes" -> shapesOn = v.equals("1");
                     case "bench_name" -> benchName = v.isEmpty() ? null : v;
                     case "family" -> family = v.isEmpty() ? null : v;
                     case "bpanel_fold" -> panelFold = v;
@@ -7024,9 +7034,9 @@ public class SfxLab extends JPanel {
     void saveCfg() {
         try {
             Files.createDirectories(DIR);
-            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%n",
+            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%nshapes=%d%n",
                     exportDir, expOgg ? 1 : 0, expMono ? 1 : 0, expNorm ? 1 : 0, expTrim ? 1 : 0, forgeMirror, browserOn ? 1 : 0,
-                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs));
+                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs, shapesOn ? 1 : 0));
         } catch (IOException e) { toast("cfg save failed: " + e); }
     }
 
@@ -7150,6 +7160,7 @@ public class SfxLab extends JPanel {
         insts.clear(); curInst = null; lastPitch.clear(); lastNoteLen.clear(); drumRefSeen.clear();
         Arrays.fill(trackName, null); rollTrack = -1; scaleIdx = 0;
         Arrays.fill(pads, null); jamKeys = null; jamC = 3; projKitLines.clear(); chokeGroups.clear();
+        lanes.clear();
         lastStampName = null;
         markEdit();
         toast("workspace cleared (ctrl+Z undoes)");
@@ -7529,7 +7540,7 @@ public class SfxLab extends JPanel {
     Rectangle palRect(int i) { return new Rectangle(12 + i * 66, paletteY(), 63, 24); }   // eleven presets clear of the action buttons
     static final String[] ACTIONS = {"video", "library", "+ lib", "preview", "export", "save"};
     Rectangle actRect(int i) { return new Rectangle(getWidth() - (actions().length - i) * 74 - 12, paletteY(), 68, 24); }
-    static final int SLIDER_ROWS = 16;   // partials has 46 params: three columns of 16
+    static final int SLIDER_ROWS = 16;   // three columns of 16, and a short fourth for the types with more than 48 params
     Rectangle sliderRect(int i) {
         int col = i / SLIDER_ROWS, row = i % SLIDER_ROWS;
         return new Rectangle(14 + col * 310 + 92, panelY() + 30 + row * 22, 150, 13);
@@ -7548,6 +7559,7 @@ public class SfxLab extends JPanel {
         setPreferredSize(new Dimension(1200, 918));   // 16 slider rows + 6 legend lines
         setBackground(Color.BLACK);
         setFocusable(true);
+        ToolTipManager.sharedInstance().registerComponent(this);
         loadCombos();
         loadLibrary();
         loadCfg();
@@ -7593,6 +7605,7 @@ public class SfxLab extends JPanel {
             if (benchDirty && System.currentTimeMillis() - lastEditAt > 1200 && !Boolean.getBoolean("sfxlab.noautosave")) saveBench(true);
             if (!recOn) flushPending();
             repaint();
+            if (shapes != null && shapes.isShowing()) shapes.repaint();
             if (monitor != null && monitor.isVisible()) monitor.repaint();
         }).start();
     }
@@ -7608,6 +7621,7 @@ public class SfxLab extends JPanel {
         if (kc == KeyEvent.VK_H) { if (e.isShiftDown()) sendSelToBench(); else toggleBench(); return; }
         if (kc == KeyEvent.VK_J) { toggleBenchPanel(); return; }
         if (kc == KeyEvent.VK_U) { showMachine(); return; }
+        if (kc == KeyEvent.VK_Y && !e.isControlDown()) { toggleShapes(); return; }
         if (kc == KeyEvent.VK_M && e.isShiftDown()) { monoOut = !monoOut; saveCfg(); toast(monoOut ? "mono: the mix as the game plays it (one positional source)" : "stereo"); repaint(); return; }
         if (benchOn) {   // the bench's own bindings; everything timeline-only is inert here
             switch (kc) {
@@ -8247,6 +8261,71 @@ public class SfxLab extends JPanel {
         if (benchOn) { sel.p[i] = val; markEdit(); } else writeParam(sel, i, val);
     }
 
+    static String fmtHz(double hz) { return hz >= 1000 ? String.format(Locale.ROOT, "%.1f kHz", hz / 1000) : String.format(Locale.ROOT, "%.0f Hz", hz); }
+    // ---- what the sliders are called on screen, and what they do. The file keys (Sfx's spec names) never change.
+    static final Map<String, String> LABELS = Map.of(
+        "decay", "decay time", "sus level", "sustain lvl", "env>cut", "env→cutoff", "env>fm", "env→FM", "mod decay", "mod env dec",
+        "cut 2 follow", "f2 follow", "lfo>cut", "lfo→cutoff", "lfo>pitch", "lfo→pitch", "lfo>amp", "lfo→level");
+    static String label(PSpec s) { return LABELS.getOrDefault(s.name(), s.name()); }
+    static final Map<String, String> TIPS = new HashMap<>();
+    static {
+        TIPS.put("level", "How loud the clip is at the top of its envelope.");
+        TIPS.put("attack", "Seconds the level takes to rise from silence to full at the start of the clip (a straight ramp, bent by env curve).");
+        TIPS.put("release", "Seconds of fade at the END of the clip: the level ramps to silence over the clip's last stretch.");
+        TIPS.put("decay", "After the attack, the level falls toward the sustain level. This is how fast: about two thirds of the way after this many seconds, settled after three times it. 0 = no decay stage (the level just holds).");
+        TIPS.put("sus level", "Where the decay settles: 1 holds at full, 0 dies away to silence (a pluck or a drum). Does nothing while decay time is 0.");
+        TIPS.put("env curve", "Bends the whole level envelope: above 0 percussive (drops fast, long tail), below 0 swelling.");
+        TIPS.put("env>cut", "How far the envelope pushes the filter's cutoff, in cutoff-slider units (0.125 = one octave). The filter opens with each note and closes as the mod envelope falls; negative closes it on the hit instead. The cutoff tops out at 1, so a fully open filter has nowhere to open to.");
+        TIPS.put("env>fm", "Tones only: how much the FM depth follows the envelope. 1 = bright on the strike, pure as it fades; 0 = a steady FM depth. Needs fm depth above 0.");
+        TIPS.put("mod decay", "The filter and FM follow the 'mod envelope'. At 0 that is simply the level envelope. Above 0 it is its own shape: up with the attack, then falling to nothing at this speed, so the note can dull before it fades. Only matters when env→cutoff or env→FM is in use.");
+        TIPS.put("cutoff", "The filter's frequency, 40 Hz (0) to 10 kHz (1); 0.125 is one octave. The sweep, the LFO, the envelope and curves all add to it.");
+        TIPS.put("cutoff swp", "A straight glide of the cutoff over the clip's length: ends this far from where it started (0.125 = one octave).");
+        TIPS.put("resonance", "A peak at the cutoff frequency: 0 smooth, high values ring and whistle.");
+        TIPS.put("filter", "Which side the filter keeps: LP below the cutoff, HP above it, BP a band around it, notch everything but that band.");
+        TIPS.put("filter 2", "A second filter after the first. Off costs nothing. A high-pass here with a low-pass on the first gives a band with an upper and a lower cutoff; two of the same kind at the same cutoff give a steeper slope.");
+        TIPS.put("cutoff 2", "The second filter's frequency, on the same scale as cutoff. It stays where you put it unless 'f2 follow' or a curve moves it.");
+        TIPS.put("res 2", "The second filter's resonance.");
+        TIPS.put("cut 2 follow", "How much of the first filter's movement (sweep, LFO, envelope) the second filter shares. 1: the two cutoffs move as one band.");
+        TIPS.put("pitch swp", "A straight glide of the pitch over the clip's length, in semitones.");
+        TIPS.put("pan swp", "A straight glide of the pan over the clip's length.");
+        TIPS.put("lfo rate", "Speed of the clip's wobble (LFO), in cycles per second. It does nothing until one of the lfo→ depths is raised.");
+        TIPS.put("lfo>pitch", "LFO to pitch: vibrato depth in semitones.");
+        TIPS.put("lfo>cut", "LFO to filter cutoff: wah depth, in cutoff units.");
+        TIPS.put("lfo>amp", "LFO to level: tremolo depth; 1 gates fully.");
+        TIPS.put("lfo shape", "The wobble's shape: sine, triangle, square, or random steps. For any other shape, draw a looping curve in the shapes panel (Y).");
+    }
+    /** Why a slider does nothing at the clip's current settings (null: it is live). Its label is drawn dim. */
+    static String inert(Clip c, int i) {
+        String n = spec(c.type, i).name();
+        int lb = c.p.length - N_TAIL;
+        boolean fm = c.type == TONE && c.p[NCOMMON + 5] > 1e-4;
+        boolean f2 = c.p[lb + 22] >= 0.5;
+        return switch (n) {
+            case "sus level" -> c.p[lb + 17] <= 1e-4 ? "decay time is 0, so there is no decay stage to settle" : null;
+            case "env>fm" -> c.type != TONE ? "only tones clips have FM" : !fm ? "fm depth is 0" : null;
+            case "env>cut" -> c.p[i] > 0 && c.p[P_CUT] >= 0.999 && c.p[P_CSWP] >= 0 ? "the cutoff is already fully open: lower cutoff to give the envelope room" : null;
+            case "mod decay" -> Math.abs(c.p[lb + 19]) < 0.005 && !(fm && c.p[lb + 20] > 0.005) ? "nothing follows the mod envelope: env→cutoff is off" + (c.type == TONE ? " and FM is not in use" : "") : null;
+            case "cutoff 2", "res 2", "cut 2 follow" -> !f2 ? "filter 2 is off" : null;
+            case "lfo rate", "lfo shape" -> c.p[lb + 1] == 0 && c.p[lb + 2] == 0 && c.p[lb + 3] == 0 && c.p[lb + 7] <= 0.005 && c.p[lb + 15] < 0 ? "no lfo→ depth is raised (and no flange rides it)" : null;
+            default -> null;
+        };
+    }
+    @Override public String getToolTipText(MouseEvent e) {
+        if (sel == null || e.getY() < panelY() || drumView() != null) return null;
+        for (int i = 0; i < sel.p.length; i++) {
+            Rectangle r = sliderRect(i);
+            if (new Rectangle(r.x - 96, r.y - 4, r.width + 100, r.height + 8).contains(e.getX(), e.getY())) {
+                PSpec s = spec(sel.type, i);
+                String tip = TIPS.get(s.name()), why = inert(sel, i);
+                if (tip == null && why == null && label(s).equals(s.name())) return null;
+                return "<html><div style='width:360px'><b>" + label(s) + "</b>" + (label(s).equals(s.name()) ? "" : " &nbsp;(file key: " + key(sel.type, i).replace(">", "&gt;") + ")")
+                     + (tip != null ? "<br>" + tip.replace(">", "&gt;") : "")
+                     + (why != null ? "<br><i>Does nothing right now: " + why + ".</i>" : "") + "</div></html>";
+            }
+        }
+        return null;
+    }
+
     void setParam(int mx) {
         if (sel == null || dragParam < 0 || dragParam >= sel.p.length) return;
         PSpec s = spec(sel.type, dragParam);
@@ -8263,7 +8342,10 @@ public class SfxLab extends JPanel {
         double v = c.p[i];
         String n = spec(c.type, i).name();
         return switch (n) {
-            case "filter" -> new String[]{"LP", "BP", "HP"}[(int) Math.max(0, Math.min(2, Math.round(v)))];
+            case "filter" -> new String[]{"LP", "BP", "HP", "notch"}[(int) Math.max(0, Math.min(3, Math.round(v)))];
+            case "filter 2" -> new String[]{"off", "LP", "BP", "HP", "notch"}[(int) Math.max(0, Math.min(4, Math.round(v)))];
+            case "cutoff 2" -> fmtHz(40 * Math.pow(250, v));
+            case "cut 2 follow" -> String.format(Locale.ROOT, "%.2f%s", v, v < 0.005 ? " own" : v > 0.995 ? " as one" : "");
             case "lfo shape" -> new String[]{"sine", "tri", "square", "random"}[(int) Math.max(0, Math.min(3, Math.round(v)))];
             case "lfo rate" -> String.format(Locale.ROOT, "%.1f Hz", v);
             case "env curve" -> v > 0.05 ? String.format(Locale.ROOT, "%.2f perc", v)
@@ -8505,6 +8587,26 @@ public class SfxLab extends JPanel {
                 g.setClip(clip0);
             }
         }
+        for (int li = 0; li < lanes.size(); li++) {   // lanes: each one's shape over its stretch of its track (every shown track for an `all` lane)
+            Curve.Lane l = lanes.get(li);
+            int x0 = Math.max(tlX(), xOf(l.start)), x1 = Math.min(w - 12, xOf(l.end()));
+            if (x1 <= x0) continue;
+            boolean cur = shapes != null && shapes.laneMode && shapes.cur == li;
+            for (int tr = trackScroll; tr < trackScroll + visTracks(); tr++) {
+                if (l.track >= 0 && l.track != tr) continue;
+                int ly = laneY(tr), lh = trackH();
+                g.setColor(new Color(255, 120, 220, cur ? 190 : 90));
+                int px = -1, py = 0;
+                for (int x = x0; x <= x1; x += 2) {
+                    double rel = tOfRaw(x) - l.start;
+                    double yv = l.curve.at(l.curve.phase(rel / (l.curve.len > 0 ? l.curve.len : l.dur)));
+                    int y = ly + lh / 2 - (int) Math.round(yv * (lh / 2 - 4));
+                    if (px >= 0) g.drawLine(px, py, x, y);
+                    px = x; py = y;
+                }
+                g.drawLine(x0, ly + 2, x0, ly + lh - 2); g.drawLine(x1, ly + 2, x1, ly + lh - 2);
+            }
+        }
         for (Clip c : pendingClips()) {   // recorded, joining as the loop comes round
             if (!laneShown(c.track)) continue;
             Rectangle r = clipRect(c);
@@ -8577,8 +8679,10 @@ public class SfxLab extends JPanel {
             for (int i = 0; i < sel.p.length; i++) {
                 PSpec s = spec(sel.type, i);
                 Rectangle r = sliderRect(i);
-                g.setColor(Color.GRAY);
-                g.drawString(s.name(), r.x - 92, r.y + 11);
+                boolean dim = inert(sel, i) != null;
+                g.setColor(dim ? new Color(78, 78, 78) : Color.GRAY);
+                g.drawString(label(s), r.x - 92, r.y + 11);
+                if (curveOn(sel, i)) { g.setColor(new Color(255, 120, 220)); g.drawString("~", r.x - 101, r.y + 11); g.setColor(dim ? new Color(78, 78, 78) : Color.GRAY); }   // a curve moves this param
                 g.drawRect(r.x, r.y, r.width, r.height);
                 double u = (sel.p[i] - s.min()) / (s.max() - s.min());
                 g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 170));
@@ -8654,7 +8758,7 @@ public class SfxLab extends JPanel {
         }
 
         // ---- little Lissajous, because it would be wrong to lose it
-        drawScope(g, w - 105, panelY() + 88, 82);
+        drawScope(g, w - 105, sel != null && sel.p.length > 3 * SLIDER_ROWS ? panelY() + 30 + SLIDER_ROWS * 22 - 86 : panelY() + 88, 82);   // under a fourth slider column
 
         // ---- help: every binding in handleKey / buildMouse (keep in sync)
         g.setColor(new Color(110, 110, 110));
@@ -8665,7 +8769,7 @@ public class SfxLab extends JPanel {
             g.drawString("keys   1-9 0 add a synth layer · W import recording · A sample browser (adds land here) · DEL remove · D dup · up/down select · C sample/choir/partials", 14, h - 48);
             g.drawString("       SPACE play bench · ENTER stop · P solo / fire · T key-track · R tune to root · shift+R degree · ctrl+R root · < > key ±1 st · U the machine · shift+M mono", 14, h - 35);
             g.drawString("       J regulator panel: signal sliders, signature picker, lock / unlock events, binds, ranges, notes · signals move bound params live (white tick)", 14, h - 22);
-            g.drawString("       edits autosave to a working copy · S save family · shift+S save as · shift+O revert · O open · N scratch bench · H timeline (shift+H sends a clip) · ctrl+Z undo", 14, h - 9);
+            g.drawString("       edits autosave to a working copy · S save family · shift+S save as · shift+O revert · O open · N scratch bench · H timeline (shift+H sends a clip) · ctrl+Z undo · Y shapes", 14, h - 9);
             return;
         }
         if (jamOn) {
@@ -8685,7 +8789,7 @@ public class SfxLab extends JPanel {
         g.drawString("keys   1-9 0 palette at playhead · X split · D dup · DEL · arrows: nudge a grid cell or 10 ms (shift: bar, 100 ms) / track · C sample/choir/partials · T key-track", 14, h - 48);
         g.drawString("       SPACE play · ENTER rewind · L loop · P solo · K mark (shift+K unmark) · [ ] frame · V video · M monitor · shift+M mono · < > key ±1 st (? resets)", 14, h - 35);
         g.drawString("       R tune to root · shift+R tune to a degree · ctrl+R set root · , . pick combo · I insert combo · B bank clip · Q library · W import sample", 14, h - 22);
-        g.drawString("       A sample browser · F forge (promote sounds for the mod) · E export · S save as · O open · N clear · ctrl+Z undo · ctrl+Y redo", 14, h - 9);
+        g.drawString("       A sample browser · F forge (promote sounds for the mod) · E export · S save as · O open · N clear · ctrl+Z undo · ctrl+Y redo · Y shapes panel", 14, h - 9);
     }
 
     /** Sample clips show their waveform, mapped through the clip's playback
@@ -8724,6 +8828,735 @@ public class SfxLab extends JPanel {
             g.setColor(new Color(90, 255, 190, (int) (age * age * 150) + 6));
             g.drawLine(cx + (int) (scopeL[idx] * size), cy - (int) (scopeR[idx] * size),
                        cx + (int) (scopeL[idx2] * size), cy - (int) (scopeR[idx2] * size));
+        }
+    }
+
+    // =====================================================================
+    // The shapes panel (Y): the selected clip's envelopes and filters as pictures you can drag, and the control
+    // curves: breakpoint shapes sent to any continuous param (Curve), on a clip in its own time or, as a lane, on a
+    // track in timeline time. Everything here writes through the same paths the sliders use, so undo, instruments
+    // and the bench behave as they do there.
+    // =====================================================================
+    final ArrayList<Curve.Lane> lanes = new ArrayList<>();
+    ShapePanel shapes;
+    boolean shapesOn = true;   // remembered in lab.cfg
+    void toggleShapes() { showShapes(!shapesOn); }
+    void showShapes(boolean on) {
+        if (frame == null) return;
+        if (shapes == null) shapes = new ShapePanel(this);
+        if (on == shapesOn && on == (shapes.getParent() != null)) return;
+        dock(shapes, on);
+        shapesOn = on;
+        saveCfg();
+        requestFocusInWindow();
+    }
+    /** The clip whose curves play: on the bench a spell's layer blends into the palette's, and that one sounds. */
+    Clip curveOwner(Clip c) { return benchOn ? liveRef(c, selSpell) : c; }
+    boolean curveOn(Clip c, int i) {
+        Curve[] cv = curveOwner(c).curves;
+        if (cv != null) for (Curve u : cv) if (u.paramIdx(c.type) == i) return true;
+        Curve.Lane[] ln = c.lanes;
+        if (ln != null) for (Curve.Lane l : ln) if (l.curve.paramIdx(c.type) == i) return true;
+        return false;
+    }
+    /** Swaps a clip's curves for a new set (curves are never changed in place). A note's curves are its instrument's:
+     *  the instrument takes them and so does every note of it. Other selected clips of the type take them too. */
+    void setCurves(Clip c, Curve[] nw) {
+        if (nw != null && nw.length == 0) nw = null;
+        if (benchOn) { curveOwner(c).curves = nw; c.curves = nw; markEdit(); return; }
+        Clip in = instOf(c);
+        if (in != null) { in.curves = nw; for (Clip n : notesOf(in)) n.curves = nw; }
+        for (Clip x : selection()) if (x.type == c.type) x.curves = nw;
+        c.curves = nw;
+        markEdit();
+    }
+    /** A value from the shapes panel into the selected clip's param, as a slider drag would write it. */
+    void shapeSet(int i, double val) {
+        if (sel == null || i < 0 || i >= sel.p.length) return;
+        PSpec s = spec(sel.type, i);
+        val = Math.max(s.min(), Math.min(s.max(), val));
+        if (discrete(sel.type, i)) val = Math.round(val);
+        if (sel.p[i] == val) return;
+        commitPending();
+        if (benchOn) { sel.p[i] = val; markEdit(); } else writeParam(sel, i, val);
+    }
+    /** The level envelope and the mod envelope of a clip's params at clip time lt: the engine's arithmetic (Engine.clipSample). */
+    static void envAt(double[] p, double lt, double dur, double[] out) {
+        int lb = p.length - N_TAIL;
+        double env = 1;
+        if (p[P_ATT] > 1e-4) env = Math.min(1, lt / p[P_ATT]);
+        double atk = env;
+        if (p[P_REL] > 1e-4) env = Math.min(env, (dur - lt) / p[P_REL]);
+        env = Math.max(0, env);
+        double dec = p[lb + 17];
+        if (dec > 1e-4) { double past = lt - Math.max(0, p[P_ATT]); if (past > 0) { double sus = p[lb + 18]; env *= sus + (1 - sus) * Math.exp(-past / dec); } }
+        if (p[lb + 5] != 0) env = Math.pow(env, Math.pow(8, p[lb + 5]));
+        double mdec = p[lb + 21], menv = env;
+        if (mdec > 1e-4) menv = atk * Math.exp(-Math.max(0, lt - Math.max(0, p[P_ATT])) / mdec);
+        out[0] = env; out[1] = menv;
+    }
+    /** The gain of one state-variable filter (mode 0 LP, 1 BP, 2 HP, 3 notch) at f Hz: the ideal two-pole response. */
+    static double svfGain(int mode, double fc, double res, double f) {
+        double w = f / fc, q1 = 1.0 / (0.5 + 7.5 * res);
+        double den = Math.sqrt((1 - w * w) * (1 - w * w) + q1 * w * q1 * w);
+        if (den < 1e-9) den = 1e-9;
+        return (mode == 0 ? 1 : mode == 1 ? w : mode == 2 ? w * w : Math.abs(1 - w * w)) / den;
+    }
+
+    static class ShapePanel extends JPanel {
+        static final int W = 348, PAD = 12, GW = W - 2 * PAD;
+        static final Color DIMC = new Color(110, 110, 110), MODC = new Color(110, 200, 255), CRVC = new Color(255, 120, 220), F2C = new Color(255, 190, 90);
+        static final Font F12 = new Font(Font.MONOSPACED, Font.PLAIN, 12), F11 = new Font(Font.MONOSPACED, Font.PLAIN, 11);
+        static final String[] INTERP = {"lines", "smooth", "steps"};
+        final SfxLab lab;
+        boolean laneMode;                 // the curve list shows the project's lanes, not the clip's curves
+        int cur = 0;                      // which curve / lane of the list is in the editor
+        int drag = 0, dragPt = -1; double dragV0; int dragX0, dragY0; boolean dragged;
+        static final int D_NONE = 0, D_ATT = 1, D_DEC = 2, D_REL = 3, D_MOD = 4, D_F1 = 5, D_F2 = 6, D_POINT = 7, D_DEPTH = 8;
+        String hint = "";
+        final ArrayList<Object[]> hits = new ArrayList<>();   // {Rectangle, Runnable}: what a click does, rebuilt every paint
+        Rectangle envR = new Rectangle(), filR = new Rectangle(), edR = new Rectangle(), depthR = new Rectangle();
+        /** A graph's area for the mouse: a handle on its edge is half outside it. */
+        static boolean in(Rectangle r, int x, int y) { return r.width > 0 && x >= r.x - 7 && x <= r.x + r.width + 7 && y >= r.y - 7 && y <= r.y + r.height + 7; }
+
+        ShapePanel(SfxLab lab) {
+            this.lab = lab;
+            setPreferredSize(new Dimension(W, 100));
+            setBackground(Color.BLACK);
+            setFocusable(false);
+            ToolTipManager.sharedInstance().registerComponent(this);
+            MouseAdapter m = new MouseAdapter() {
+                @Override public void mousePressed(MouseEvent e) { press(e); repaint(); }
+                @Override public void mouseDragged(MouseEvent e) { dragTo(e); repaint(); }
+                @Override public void mouseReleased(MouseEvent e) { drag = D_NONE; dragPt = -1; lab.pendingSnap = null; lab.pendingBench = null; lab.requestFocusInWindow(); repaint(); }
+                @Override public void mouseMoved(MouseEvent e) { String h = hintAt(e.getX(), e.getY()); if (!h.equals(hint)) { hint = h; repaint(); } }
+            };
+            addMouseListener(m); addMouseMotionListener(m);
+        }
+
+        // ---- what is shown
+        Clip clip() { return lab.sel; }
+        Curve[] clipCurves() { Clip c = clip(); if (c == null) return new Curve[0]; Curve[] cv = lab.curveOwner(c).curves; return cv == null ? new Curve[0] : cv; }
+        int count() { return laneMode ? lab.lanes.size() : clipCurves().length; }
+        Curve curve(int k) { return laneMode ? lab.lanes.get(k).curve : clipCurves()[k]; }
+        Curve curCurve() { int n = count(); if (n == 0) return null; cur = Math.max(0, Math.min(n - 1, cur)); return curve(cur); }
+        /** The seconds the envelope graph spans: the clip's length, or for an endless bench layer enough to show its shape. */
+        double span(Clip c) {
+            if (c.dur < ENDLESS / 2) return Math.max(0.01, c.dur);
+            int lb = c.p.length - N_TAIL;
+            return Math.max(1, Math.min(20, c.p[P_ATT] + 4 * Math.max(c.p[lb + 17], c.p[lb + 21]) + 0.5));
+        }
+        boolean modUsed(Clip c) {
+            int lb = c.p.length - N_TAIL;
+            return Math.abs(c.p[lb + 19]) >= 0.005 || c.type == TONE && c.p[NCOMMON + 5] > 1e-4 && c.p[lb + 20] > 0.005;
+        }
+        /** The spec of what a curve moves on the shown clip (null: volume, a chain, or no clip). */
+        PSpec targetSpec(Curve u) {
+            Clip c = clip();
+            if (u.isVolume() || u.isChain()) return null;
+            if (c != null && u.paramIdx(c.type) >= 0) return spec(c.type, u.paramIdx(c.type));
+            for (int t = 0; t < TYPE_NAMES.length; t++) if (u.paramIdx(t) >= 0) return spec(t, u.paramIdx(t));
+            return null;
+        }
+        double depthRange(Curve u) { PSpec s = targetSpec(u); return s == null ? 2 : s.max() - s.min(); }
+        static String targetName(Curve u) {
+            if (u.isVolume()) return "volume";
+            if (u.isChain()) return "curve " + (u.chainTo + 1) + "'s " + (u.chainKind == Curve.T_DEPTH ? "depth" : "speed");
+            return LABELS.getOrDefault(u.target.replace('_', ' '), u.target.replace('_', ' '));
+        }
+        String lenName(Curve u) {
+            if (u.len <= 0) return laneMode ? "the lane's length" : "the clip's length";
+            String s = String.format(Locale.ROOT, "%.3f s", u.len);
+            if (lab.hasTempo()) { double b = u.len / lab.beatS(); if (Math.abs(b * 8 - Math.rint(b * 8)) < 1e-3) s += " (" + fmtNum(b) + " beat" + (b == 1 ? "" : "s") + ")"; }
+            return s;
+        }
+
+        // ---- edits
+        void put(int k, Curve nu) {
+            if (laneMode) { Curve.Lane l = lab.lanes.get(k); lab.lanes.set(k, new Curve.Lane(l.track, l.start, l.dur, nu)); lab.markEdit(); return; }
+            Curve[] cv = clipCurves().clone();
+            cv[k] = nu;
+            lab.setCurves(clip(), cv);
+        }
+        void edit(String tag, java.util.function.UnaryOperator<Curve> f) {
+            Curve u = curCurve();
+            if (u == null) return;
+            lab.pushUndo(tag);
+            put(cur, f.apply(u));
+        }
+        void addCurve(String target) {
+            Clip c = clip();
+            Curve u = new Curve(target, 0, 0, false, Curve.LINEAR, new double[]{0, 1}, new double[]{1, 0});
+            PSpec s = targetSpec(u);
+            u = u.withDepth(s == null ? 0.5 : (s.max() - s.min()) * 0.25);
+            lab.pushUndo("");
+            if (laneMode) {
+                double a = lab.loopRegion() ? lab.loopA : c != null ? c.start : 0, b = lab.loopRegion() ? lab.loopB : c != null ? c.end() : Math.max(1, timelineEnd(lab.clips));
+                lab.lanes.add(new Curve.Lane(c != null ? c.track : -1, a, b - a, u.withPoints(new double[]{0, 1}, new double[]{0, 1})));
+                cur = lab.lanes.size() - 1;
+                lab.markEdit();
+                lab.toast("lane on " + (c != null ? "track " + (c.track + 1) : "every track") + (lab.loopRegion() ? " over the loop region" : c != null ? " over the selected clip's span" : "") + " — drag its points; click its span to move it");
+                return;
+            }
+            Curve[] cv = clipCurves();
+            if (cv.length >= Curve.MAX) { lab.toast("a clip takes " + Curve.MAX + " curves"); return; }
+            cv = Arrays.copyOf(cv, cv.length + 1);
+            cv[cv.length - 1] = u;
+            cur = cv.length - 1;
+            lab.setCurves(c, cv);
+        }
+        void removeCur() {
+            if (curCurve() == null) return;
+            lab.pushUndo("");
+            if (laneMode) { lab.lanes.remove(cur); lab.markEdit(); }
+            else {
+                // curves after the removed one move up a place: chains that pointed past it follow, chains onto it go
+                Curve[] cv = clipCurves(); ArrayList<Curve> out = new ArrayList<>();
+                for (int k = 0; k < cv.length; k++) {
+                    if (k == cur) continue;
+                    Curve u = cv[k];
+                    if (u.isChain()) {
+                        if (u.chainTo == cur) continue;
+                        if (u.chainTo > cur) u = u.withTarget("c" + u.chainTo + "." + (u.chainKind == Curve.T_DEPTH ? "depth" : "rate"));
+                    }
+                    out.add(u);
+                }
+                lab.setCurves(clip(), out.toArray(new Curve[0]));
+            }
+            cur = Math.max(0, cur - 1);
+        }
+        void dupCur() {
+            Curve u = curCurve();
+            if (u == null) return;
+            if (laneMode) { lab.pushUndo(""); Curve.Lane l = lab.lanes.get(cur); lab.lanes.add(new Curve.Lane(l.track, l.start, l.dur, l.curve)); cur = lab.lanes.size() - 1; lab.markEdit(); return; }
+            Curve[] cv = clipCurves();
+            if (cv.length >= Curve.MAX) { lab.toast("a clip takes " + Curve.MAX + " curves"); return; }
+            if (u.isChain()) { lab.toast("a chained curve is not duplicated: it would have to move itself"); return; }
+            lab.pushUndo("");
+            cv = Arrays.copyOf(cv, cv.length + 1);
+            cv[cv.length - 1] = u;
+            cur = cv.length - 1;
+            lab.setCurves(clip(), cv);
+        }
+        /** The targets menu: the params a curve may move (those of the clip, or of any type for a lane), the volume, and
+         *  for a clip's curve the later curves it can chain onto. */
+        void targetMenu(int x, int y, java.util.function.Consumer<String> pick, int forCurve) {
+            JPopupMenu m = new JPopupMenu();
+            Clip c = clip();
+            m.add(item("volume  (multiplies the level: fades, swells, gates)", () -> pick.accept(Curve.VOLUME)));
+            LinkedHashSet<String> names = new LinkedHashSet<>();
+            if (!laneMode && c != null) { for (int i = 0; i < c.p.length; i++) if (Curve.curveTarget(c.type, i) >= 0) names.add(key(c.type, i)); }
+            else {
+                for (int i = 0; i < NCOMMON; i++) if (Curve.curveTarget(TONE, i) >= 0) names.add(key(TONE, i));
+                for (int j = 0; j < N_TAIL; j++) { int i = tailIdx(TONE, j); if (Curve.curveTarget(TONE, i) >= 0) names.add(key(TONE, i)); }
+                if (c != null) for (int i = NCOMMON; i < c.p.length - N_TAIL; i++) if (Curve.curveTarget(c.type, i) >= 0) names.add(key(c.type, i));
+            }
+            JMenu sub = null; int k = 0;
+            for (String n : names) {
+                if (k % 16 == 0) { sub = new JMenu(k == 0 ? "a param" : "more params"); m.add(sub); }
+                String shown = LABELS.getOrDefault(n.replace('_', ' '), n.replace('_', ' '));
+                sub.add(item(shown, () -> pick.accept(n)));
+                k++;
+            }
+            if (!laneMode && forCurve >= 0) {
+                int n = clipCurves().length;
+                for (int j = forCurve + 1; j < n; j++) {
+                    final int jj = j;
+                    m.add(item("curve " + (j + 1) + "'s depth  (" + targetName(curve(j)) + ")", () -> pick.accept("c" + (jj + 1) + ".depth")));
+                    m.add(item("curve " + (j + 1) + "'s speed", () -> pick.accept("c" + (jj + 1) + ".rate")));
+                }
+                if (forCurve >= n - 1 && n > 0) { JMenuItem it = new JMenuItem("(a curve can drive the curves listed after it: add one below this to chain)"); it.setEnabled(false); m.add(it); }
+            }
+            m.show(this, x, y);
+        }
+        void lengthMenu(int x, int y) {
+            JPopupMenu m = new JPopupMenu();
+            m.add(item(laneMode ? "the lane's whole length" : "the clip's whole length (stretches with it)", () -> edit("", u -> u.withLen(0))));
+            if (lab.hasTempo()) {
+                double b = lab.beatS();
+                String[] nm = {"4 bars", "2 bars", "1 bar", "2 beats", "1 beat", "1/2 beat", "1/4 beat", "1/8 beat"};
+                double[] ln = {4 * lab.barS(), 2 * lab.barS(), lab.barS(), 2 * b, b, b / 2, b / 4, b / 8};
+                for (int i = 0; i < nm.length; i++) { final double l = ln[i]; m.add(item(nm[i] + String.format(Locale.ROOT, "  (%.3f s)", l), () -> edit("", u -> u.withLen(l)))); }
+            } else for (double l : new double[]{0.05, 0.1, 0.25, 0.5, 1, 2, 4}) m.add(item(fmtNum(l) + " s", () -> edit("", u -> u.withLen(l))));
+            m.add(item("type seconds… (or e.g. 4hz for a loop)", () -> {
+                Curve u = curCurve();
+                String in = JOptionPane.showInputDialog(lab, "Seconds for one pass of the curve (0 = the whole clip), or a rate like 4hz:", fmtNum(u.len));
+                if (in == null) return;
+                try {
+                    in = in.trim().toLowerCase(Locale.ROOT);
+                    double l = in.endsWith("hz") ? 1 / Double.parseDouble(in.substring(0, in.length() - 2).trim()) : Double.parseDouble(in);
+                    edit("", v -> v.withLen(Math.max(0, l)));
+                } catch (NumberFormatException ex) { lab.toast("couldn't parse \"" + in + "\""); }
+            }));
+            m.show(this, x, y);
+        }
+        void presetMenu(int x, int y) {
+            JPopupMenu m = new JPopupMenu();
+            Object[][] ps = {
+                {"fall  (1 → 0)", new double[]{0, 1}, new double[]{1, 0}, Curve.LINEAR},
+                {"rise  (0 → 1)", new double[]{0, 1}, new double[]{0, 1}, Curve.LINEAR},
+                {"pluck  (jump up, fall away)", new double[]{0, 0.02, 0.15, 0.4, 1}, new double[]{0, 1, 0.4, 0.12, 0}, Curve.LINEAR},
+                {"hump  (0 → 1 → 0)", new double[]{0, 0.5, 1}, new double[]{0, 1, 0}, Curve.SMOOTH},
+                {"dip  (0 → -1 → 0)", new double[]{0, 0.5, 1}, new double[]{0, -1, 0}, Curve.SMOOTH},
+                {"wave  (one smooth cycle, for loops)", new double[]{0, 0.25, 0.75, 1}, new double[]{0, 1, -1, 0}, Curve.SMOOTH},
+                {"triangle  (for loops)", new double[]{0, 0.25, 0.75, 1}, new double[]{0, 1, -1, 0}, Curve.LINEAR},
+                {"saw  (for loops)", new double[]{0, 1}, new double[]{1, -1}, Curve.LINEAR},
+                {"square  (for loops)", new double[]{0, 0.5, 1}, new double[]{1, -1, -1}, Curve.HOLD},
+                {"gate  (on, off, on, off: 8 steps)", new double[]{0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1}, new double[]{0, -1, 0, -1, 0, -1, 0, -1, -1}, Curve.HOLD},
+            };
+            for (Object[] p : ps) m.add(item((String) p[0], () -> edit("", u -> u.withPoints((double[]) p[1], (double[]) p[2]).withInterp((Integer) p[3]))));
+            m.add(item("random steps  (8, a new roll each time)", () -> {
+                double[] xs = new double[9], ys = new double[9]; Random r = new Random();
+                for (int i = 0; i < 9; i++) { xs[i] = i / 8.0; ys[i] = Math.rint((r.nextDouble() * 2 - 1) * 8) / 8; }
+                ys[8] = ys[7];
+                edit("", u -> u.withPoints(xs, ys).withInterp(Curve.HOLD));
+            }));
+            m.addSeparator();
+            m.add(item("flip upside down", () -> edit("", u -> { double[] ny = u.y.clone(); for (int i = 0; i < ny.length; i++) ny[i] = -ny[i]; return u.withPoints(u.x, ny); })));
+            m.add(item("reverse in time", () -> edit("", u -> { int n = u.x.length; double[] nx = new double[n], ny = new double[n]; for (int i = 0; i < n; i++) { nx[i] = 1 - u.x[n - 1 - i]; ny[i] = u.y[n - 1 - i]; } return u.withPoints(nx, ny); })));
+            m.show(this, x, y);
+        }
+        void laneSpanMenu(int x, int y) {
+            Curve.Lane l = lab.lanes.get(cur);
+            JPopupMenu m = new JPopupMenu();
+            java.util.function.Consumer<Curve.Lane> set = nl -> { lab.pushUndo(""); lab.lanes.set(cur, nl); lab.markEdit(); };
+            if (lab.loopRegion()) m.add(item(String.format(Locale.ROOT, "over the loop region (%.2f .. %.2f s)", lab.loopA, lab.loopB), () -> set.accept(new Curve.Lane(l.track, lab.loopA, lab.loopB - lab.loopA, l.curve))));
+            Clip c = clip();
+            if (c != null) m.add(item(String.format(Locale.ROOT, "over the selected clip (%.2f .. %.2f s)", c.start, c.end()), () -> set.accept(new Curve.Lane(l.track, c.start, c.dur, l.curve))));
+            double end = Math.max(1, timelineEnd(lab.clips));
+            m.add(item(String.format(Locale.ROOT, "over the whole timeline (0 .. %.2f s)", end), () -> set.accept(new Curve.Lane(l.track, 0, end, l.curve))));
+            m.add(item("type start and length…", () -> {
+                String in = JOptionPane.showInputDialog(lab, "Start and length in seconds:", String.format(Locale.ROOT, "%.3f %.3f", l.start, l.dur));
+                if (in == null) return;
+                try { String[] t = in.trim().split("[\\s,]+"); set.accept(new Curve.Lane(l.track, Math.max(0, Double.parseDouble(t[0])), Double.parseDouble(t[1]), l.curve)); }
+                catch (RuntimeException ex) { lab.toast("couldn't parse \"" + in + "\""); }
+            }));
+            m.addSeparator();
+            m.add(item("on every track", () -> set.accept(new Curve.Lane(-1, l.start, l.dur, l.curve))));
+            JMenu tm = new JMenu("on track");
+            for (int t = 0; t < TRACKS; t++) { final int tt = t; tm.add(item((t + 1) + (lab.trackName[t] != null ? "  " + lab.trackName[t] : ""), () -> set.accept(new Curve.Lane(tt, l.start, l.dur, l.curve)))); }
+            m.add(tm);
+            m.show(this, x, y);
+        }
+
+        // ---- geometry shared by paint and the mouse
+        int envX(Clip c, double t) { return envR.x + (int) Math.round(t / span(c) * envR.width); }
+        int envY(double v) { return envR.y + envR.height - (int) Math.round(v * (envR.height - 8)); }
+        static final double F_LO = 20, F_HI = 20000, DB_HI = 24, DB_LO = -48;
+        int filX(double hz) { return filR.x + (int) Math.round(Math.log(hz / F_LO) / Math.log(F_HI / F_LO) * filR.width); }
+        double filHz(int x) { return F_LO * Math.pow(F_HI / F_LO, (x - filR.x) / (double) filR.width); }
+        int filY(double db) { return filR.y + (int) Math.round((DB_HI - Math.max(DB_LO, Math.min(DB_HI, db))) / (DB_HI - DB_LO) * filR.height); }
+        int resY(double res) { return filR.y + filR.height - 12 - (int) Math.round(res * (filR.height - 24)); }
+        int edX(double x) { return edR.x + (int) Math.round(x * edR.width); }
+        int edY(double y) { return edR.y + edR.height / 2 - (int) Math.round(y * (edR.height / 2 - 6)); }
+        Point[] envHandles(Clip c) {
+            int lb = c.p.length - N_TAIL;
+            double sp = span(c), att = c.p[P_ATT], dec = c.p[lb + 17], sus = c.p[lb + 18], mdec = c.p[lb + 21];
+            double[] o = new double[2];
+            double tr = Math.max(0, sp - c.p[P_REL]);
+            envAt(c.p, Math.max(0, tr - 1e-6), sp, o);
+            return new Point[]{
+                new Point(envX(c, Math.min(sp, att)), envY(1)),
+                new Point(envX(c, Math.min(sp, att + 3 * dec)), envY(dec > 1e-4 ? sus : sus)),
+                c.dur < ENDLESS / 2 ? new Point(envX(c, tr), envY(o[0])) : null,
+                new Point(envX(c, Math.min(sp, att + 3 * mdec)), envR.y + envR.height),
+            };
+        }
+        int f2idx(Clip c, int j) { return c.p.length - N_TAIL + 22 + j; }
+
+        String hintAt(int mx, int my) {
+            Clip c = clip();
+            if (c != null && in(envR, mx, my)) {
+                Point[] h = envHandles(c);
+                String[] nm = {"attack: drag sideways", "decay and sustain: sideways = how fast it falls, up/down = where it settles", "release: drag sideways", "mod envelope's own decay: drag sideways (far left = follows the level)"};
+                for (int i = 0; i < h.length; i++) if (h[i] != null && h[i].distance(mx, my) < 9) return nm[i];
+                return "white: the level over the clip · blue: the mod envelope (drives env→cutoff, env→FM)";
+            }
+            if (c != null && in(filR, mx, my)) return "drag a dot: sideways = cutoff, up/down = resonance · 1 and 2 are the two filters";
+            if (in(edR, mx, my) && curCurve() != null) return "drag a point · double-click: add · right-click: remove · shift: snap to the grid";
+            if (depthR.contains(mx, my)) return "depth: drag sideways, double-click to type";
+            return "";
+        }
+        @Override public String getToolTipText(MouseEvent e) {
+            for (Object[] h : hits) if (h.length > 2 && ((Rectangle) h[0]).contains(e.getPoint())) return (String) h[2];
+            return null;
+        }
+
+        void press(MouseEvent e) {
+            int mx = e.getX(), my = e.getY();
+            Clip c = clip();
+            dragged = false; dragX0 = mx; dragY0 = my;
+            for (Object[] h : hits) if (((Rectangle) h[0]).contains(mx, my)) { ((Runnable) h[1]).run(); return; }
+            if (c != null && in(envR, mx, my)) {
+                Point[] h = envHandles(c);
+                int best = -1; double bd = 12;
+                for (int i = 0; i < h.length; i++) if (h[i] != null && h[i].distance(mx, my) < bd) { bd = h[i].distance(mx, my); best = i; }
+                if (best >= 0) { lab.grabUndo(); drag = D_ATT + best; }
+                return;
+            }
+            if (c != null && in(filR, mx, my)) {
+                int lb = c.p.length - N_TAIL;
+                boolean two = c.p[lb + 22] >= 0.5;
+                double d1 = Point.distance(mx, my, filX(40 * Math.pow(250, c.p[P_CUT])), resY(c.p[P_RES]));
+                double d2 = two ? Point.distance(mx, my, filX(40 * Math.pow(250, c.p[lb + 23])), resY(c.p[lb + 24])) : 1e9;
+                lab.grabUndo();
+                drag = d2 < d1 ? D_F2 : D_F1;
+                dragTo(e);
+                return;
+            }
+            Curve u = curCurve();
+            if (u != null && depthR.contains(mx, my)) {
+                if (e.getClickCount() >= 2) {
+                    String in = JOptionPane.showInputDialog(lab, "Depth: what the curve adds to " + targetName(u) + " at its top (y = 1):", fmtNum(u.depth));
+                    if (in != null) try { double d = Double.parseDouble(in.trim()); edit("", v -> v.withDepth(d)); } catch (NumberFormatException ex) { lab.toast("couldn't parse \"" + in + "\""); }
+                    return;
+                }
+                lab.grabUndo(); drag = D_DEPTH; dragV0 = u.depth;
+                return;
+            }
+            if (u != null && in(edR, mx, my)) {
+                int best = -1; double bd = 10;
+                for (int i = 0; i < u.x.length; i++) { double d = Point.distance(mx, my, edX(u.x[i]), edY(u.y[i])); if (d < bd) { bd = d; best = i; } }
+                if (SwingUtilities.isRightMouseButton(e)) {
+                    if (best >= 0 && u.x.length > 2) {
+                        final int b = best;
+                        edit("", v -> { int n = v.x.length; double[] nx = new double[n - 1], ny = new double[n - 1]; for (int i = 0, j = 0; i < n; i++) if (i != b) { nx[j] = v.x[i]; ny[j++] = v.y[i]; } return v.withPoints(nx, ny); });
+                    }
+                    return;
+                }
+                if (best < 0 && e.getClickCount() >= 2 && u.x.length < Curve.MAX_POINTS) {
+                    double px = Math.max(0, Math.min(1, (mx - edR.x) / (double) edR.width)), py = Math.max(-1, Math.min(1, (edR.y + edR.height / 2 - my) / (edR.height / 2 - 6.0)));
+                    int at = 0;
+                    while (at < u.x.length && u.x[at] <= px) at++;
+                    final int ins = at;
+                    edit("", v -> { int n = v.x.length; double[] nx = new double[n + 1], ny = new double[n + 1]; for (int i = 0; i < n + 1; i++) { nx[i] = i < ins ? v.x[i] : i == ins ? px : v.x[i - 1]; ny[i] = i < ins ? v.y[i] : i == ins ? py : v.y[i - 1]; } return v.withPoints(nx, ny); });
+                    best = ins;
+                }
+                if (best >= 0) { lab.grabUndo(); drag = D_POINT; dragPt = best; }
+            }
+        }
+        void dragTo(MouseEvent e) {
+            Clip c = clip();
+            int mx = e.getX(), my = e.getY();
+            if (drag == D_NONE) return;
+            if (drag <= D_F2 && c == null) return;
+            switch (drag) {
+                case D_ATT, D_DEC, D_REL, D_MOD -> {
+                    int lb = c.p.length - N_TAIL;
+                    double sp = span(c), t = Math.max(0, Math.min(sp, (mx - envR.x) / (double) envR.width * sp));
+                    double v = Math.max(0, Math.min(1, (envR.y + envR.height - my) / (double) (envR.height - 8)));
+                    if (drag == D_ATT) lab.shapeSet(P_ATT, t);
+                    else if (drag == D_REL) lab.shapeSet(P_REL, sp - t);
+                    else if (drag == D_DEC) { lab.shapeSet(lb + 17, Math.max(0, t - c.p[P_ATT]) / 3); lab.shapeSet(lb + 18, v); }
+                    else lab.shapeSet(lb + 21, Math.max(0, t - c.p[P_ATT]) / 3);
+                }
+                case D_F1, D_F2 -> {
+                    int lb = c.p.length - N_TAIL;
+                    double u = Math.log(Math.max(40, Math.min(10000, filHz(mx))) / 40) / Math.log(250);
+                    double res = Math.max(0, Math.min(1, (filR.y + filR.height - 12 - my) / (double) (filR.height - 24)));
+                    lab.shapeSet(drag == D_F1 ? P_CUT : lb + 23, u);
+                    lab.shapeSet(drag == D_F1 ? P_RES : lb + 24, res);
+                }
+                case D_DEPTH -> {
+                    Curve u = curCurve();
+                    if (u == null) return;
+                    double d = dragV0 + (mx - dragX0) / 160.0 * depthRange(u) * (e.isShiftDown() ? 0.1 : 1);
+                    double lim = u.isVolume() || u.isChain() ? 4 : depthRange(u);
+                    d = Math.max(-lim, Math.min(lim, d));
+                    if (d == u.depth) return;
+                    lab.commitPending();
+                    put(cur, u.withDepth(d));
+                }
+                case D_POINT -> {
+                    Curve u = curCurve();
+                    if (u == null || dragPt < 0 || dragPt >= u.x.length) return;
+                    double px = Math.max(0, Math.min(1, (mx - edR.x) / (double) edR.width)), py = Math.max(-1, Math.min(1, (edR.y + edR.height / 2 - my) / (edR.height / 2 - 6.0)));
+                    if (e.isShiftDown()) { px = Math.rint(px * 16) / 16; py = Math.rint(py * 8) / 8; }
+                    if (Math.abs(py) < 0.03) py = 0;   // the centre line holds a point a little
+                    if (dragPt > 0) px = Math.max(px, u.x[dragPt - 1]);
+                    if (dragPt < u.x.length - 1) px = Math.min(px, u.x[dragPt + 1]);
+                    if (px == u.x[dragPt] && py == u.y[dragPt]) return;
+                    double[] nx = u.x.clone(), ny = u.y.clone();
+                    nx[dragPt] = px; ny[dragPt] = py;
+                    lab.commitPending();
+                    put(cur, u.withPoints(nx, ny));
+                }
+                default -> {}
+            }
+        }
+
+        // ---- painting
+        void button(Graphics2D g, String s, int x, int y, Color col, Runnable r, String tip) {
+            g.setFont(F12);
+            int w = g.getFontMetrics().stringWidth(s) + 10;
+            Rectangle rc = new Rectangle(x, y - 12, w, 16);
+            g.setColor(new Color(34, 34, 34)); g.fillRect(rc.x, rc.y, rc.width, rc.height);
+            g.setColor(col); g.drawString(s, x + 5, y);
+            hits.add(new Object[]{rc, r, tip});
+        }
+        int bx;   // where the next button of a row goes
+        void rowButton(Graphics2D g, String s, int y, Color col, Runnable r, String tip) { button(g, s, bx, y, col, r, tip); bx += g.getFontMetrics(F12).stringWidth(s) + 16; }
+
+        @Override protected void paintComponent(Graphics g0) {
+            super.paintComponent(g0);
+            Graphics2D g = (Graphics2D) g0;
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+            hits.clear();
+            Clip c = clip();
+            int y = 18;
+            g.setFont(F12);
+            g.setColor(Color.GRAY);
+            g.drawString("SHAPES" + (c != null ? "  " + c.name + " (" + TYPE_NAMES[c.type] + ")" : "  no clip selected"), PAD, y);
+            g.setColor(DIMC);
+            g.drawString("Y hides", W - PAD - 50, y);
+            y += 10;
+
+            // ---- envelope
+            envR = new Rectangle(PAD, y + 16, GW, 118);
+            g.setColor(Color.GRAY); g.drawString("envelope", PAD, y + 11);
+            if (c != null) paintEnv(g, c);
+            else { g.setColor(new Color(30, 30, 30)); g.drawRect(envR.x, envR.y, envR.width, envR.height); }
+            y = envR.y + envR.height + 16;
+
+            // ---- filter
+            filR = new Rectangle(PAD, y + 16, GW, 104);
+            g.setFont(F12); g.setColor(Color.GRAY); g.drawString("filter", PAD, y + 11);
+            if (c != null) paintFilter(g, c, y + 11);
+            else { g.setColor(new Color(30, 30, 30)); g.drawRect(filR.x, filR.y, filR.width, filR.height); }
+            y = filR.y + filR.height + 28;
+
+            // ---- curves
+            paintCurves(g, c, y);
+
+            g.setFont(F11); g.setColor(DIMC);
+            if (!hint.isEmpty()) drawWrapped(g, hint, PAD, getHeight() - 22, GW);
+        }
+        static void drawWrapped(Graphics2D g, String s, int x, int y, int w) {
+            FontMetrics fm = g.getFontMetrics();
+            StringBuilder line = new StringBuilder(); ArrayList<String> lines = new ArrayList<>();
+            for (String word : s.split(" ")) {
+                if (line.length() > 0 && fm.stringWidth(line + " " + word) > w) { lines.add(line.toString()); line.setLength(0); }
+                line.append(line.length() > 0 ? " " : "").append(word);
+            }
+            lines.add(line.toString());
+            for (int i = 0; i < lines.size(); i++) g.drawString(lines.get(i), x, y - (lines.size() - 1 - i) * 13);
+        }
+        void handle(Graphics2D g, Point p, Color col, boolean hot) {
+            g.setColor(Color.BLACK); g.fillOval(p.x - 5, p.y - 5, 10, 10);
+            g.setColor(col); g.setStroke(new BasicStroke(hot ? 2.2f : 1.4f)); g.drawOval(p.x - 4, p.y - 4, 8, 8);
+            g.setStroke(new BasicStroke(1));
+        }
+        void paintEnv(Graphics2D g, Clip c) {
+            int lb = c.p.length - N_TAIL;
+            Color tc = TYPE_COLORS[c.type];
+            double sp = span(c);
+            boolean endless = c.dur >= ENDLESS / 2, mod = modUsed(c);
+            g.setColor(new Color(18, 18, 18)); g.fillRect(envR.x, envR.y, envR.width, envR.height);
+            g.setColor(new Color(44, 44, 44)); g.drawRect(envR.x, envR.y, envR.width, envR.height);
+            g.setFont(F11);
+            // time ticks: a readable step
+            double step = sp <= 0.3 ? 0.05 : sp <= 0.8 ? 0.1 : sp <= 2 ? 0.25 : sp <= 5 ? 1 : sp <= 12 ? 2 : 5;
+            String right = endless ? "… (endless)" : String.format(Locale.ROOT, "%.2f s", sp);
+            int rightX = envR.x + envR.width - g.getFontMetrics().stringWidth(right);
+            for (double t = step; t < sp - 1e-9; t += step) {
+                int x = envX(c, t);
+                String tl = fmtNum(Math.rint(t * 100) / 100);
+                g.setColor(new Color(34, 34, 34)); g.drawLine(x, envR.y + 1, x, envR.y + envR.height - 1);
+                if (x + 2 + g.getFontMetrics().stringWidth(tl) < rightX - 6) { g.setColor(new Color(80, 80, 80)); g.drawString(tl, x + 2, envR.y + envR.height + 11); }
+            }
+            g.setColor(new Color(80, 80, 80));
+            g.drawString(right, envR.x + envR.width - g.getFontMetrics().stringWidth(right), envR.y + envR.height + 11);
+            // the curves
+            int n = envR.width;
+            int[] xs = new int[n + 3], yl = new int[n + 3], ym = new int[n + 1];
+            double[] o = new double[2];
+            for (int i = 0; i <= n; i++) {
+                envAt(c.p, sp * i / n, endless ? 1e9 : sp, o);
+                xs[i] = envR.x + i; yl[i] = envY(o[0]); ym[i] = envY(o[1]);
+            }
+            xs[n + 1] = envR.x + n; yl[n + 1] = envR.y + envR.height; xs[n + 2] = envR.x; yl[n + 2] = envR.y + envR.height;
+            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 46)); g.fillPolygon(xs, yl, n + 3);
+            g.setColor(new Color(235, 235, 235)); g.drawPolyline(xs, yl, n + 1);
+            if (mod) { g.setColor(MODC); g.drawPolyline(xs, ym, n + 1); }
+            else if (c.p[lb + 21] > 1e-4) { g.setColor(new Color(MODC.getRed(), MODC.getGreen(), MODC.getBlue(), 70)); g.drawPolyline(xs, ym, n + 1); }
+            // sustain line and handles
+            Point[] h = envHandles(c);
+            if (c.p[lb + 17] > 1e-4) {
+                g.setColor(new Color(120, 120, 120)); g.setStroke(new BasicStroke(1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1, new float[]{3, 3}, 0));
+                g.drawLine(h[1].x, h[1].y, envR.x + envR.width, h[1].y); g.setStroke(new BasicStroke(1));
+            }
+            String[] tag = {"A", "D", "R", "M"};
+            Color[] col = {Color.WHITE, c.p[lb + 17] > 1e-4 ? Color.WHITE : new Color(120, 120, 120), Color.WHITE, mod ? MODC : new Color(70, 110, 140)};
+            for (int i = h.length - 1; i >= 0; i--) {
+                if (h[i] == null) continue;
+                handle(g, h[i], col[i], drag == D_ATT + i);
+                g.setColor(col[i]); g.drawString(tag[i], h[i].x + (i == 2 ? -14 : 7), h[i].y + (i == 3 ? -4 : i == 1 ? 14 : 12));
+            }
+            // legend, right of the title
+            g.setFont(F11);
+            String rd = String.format(Locale.ROOT, "A %.2f  D %s  S %.2f  R %.2f", c.p[P_ATT], c.p[lb + 17] > 1e-4 ? String.format(Locale.ROOT, "%.2f", c.p[lb + 17]) : "off", c.p[lb + 18], c.p[P_REL]);
+            g.setColor(DIMC); g.drawString(rd, envR.x + 66, envR.y - 5);
+            String ms = mod ? (c.p[lb + 21] > 1e-4 ? String.format(Locale.ROOT, "M %.2f", c.p[lb + 21]) : "M = level") : "mod unused";
+            g.setColor(mod ? MODC : new Color(70, 110, 140)); g.drawString(ms, envR.x + envR.width - g.getFontMetrics().stringWidth(ms), envR.y - 5);
+            // the playhead inside the clip
+            if (!lab.benchOn && lab.playing && lab.playPos >= c.start && lab.playPos < c.end()) {
+                int x = envX(c, lab.playPos - c.start);
+                g.setColor(new Color(255, 90, 90)); g.drawLine(x, envR.y, x, envR.y + envR.height);
+            }
+        }
+        void paintFilter(Graphics2D g, Clip c, int ty) {
+            int lb = c.p.length - N_TAIL;
+            int m1 = (int) Math.max(0, Math.min(3, Math.round(c.p[P_MODE]))), m2 = (int) Math.max(0, Math.min(4, Math.round(c.p[lb + 22])));
+            String[] n1 = {"low-pass", "band-pass", "high-pass", "notch"}, n2 = {"off", "low-pass", "band-pass", "high-pass", "notch"};
+            bx = PAD + 52;
+            rowButton(g, "1: " + n1[m1], ty, Color.WHITE, () -> { JPopupMenu m = new JPopupMenu(); for (int i = 0; i < 4; i++) { final int k = i; m.add(item(n1[i], () -> { lab.pushUndo(""); lab.shapeSet(P_MODE, k); })); } m.show(this, PAD + 52, ty + 4); }, "the first filter's kind");
+            int b2 = bx;
+            rowButton(g, "2: " + n2[m2], ty, m2 > 0 ? F2C : DIMC, () -> { JPopupMenu m = new JPopupMenu(); for (int i = 0; i < 5; i++) { final int k = i; m.add(item(n2[i], () -> { lab.pushUndo(""); lab.shapeSet(lb + 22, k); })); } m.show(this, b2, ty + 4); }, "a second filter after the first: high-pass here + low-pass on 1 = a band with a lower and an upper cutoff");
+            if (m2 > 0) rowButton(g, c.p[lb + 25] > 0.5 ? "linked" : "apart", ty, c.p[lb + 25] > 0.5 ? F2C : DIMC, () -> { lab.pushUndo(""); lab.shapeSet(lb + 25, c.p[lb + 25] > 0.5 ? 0 : 1); }, "linked: filter 2's cutoff shares filter 1's sweep, LFO and envelope, so the band moves as one (the 'f2 follow' slider)");
+            g.setColor(new Color(18, 18, 18)); g.fillRect(filR.x, filR.y, filR.width, filR.height);
+            g.setColor(new Color(44, 44, 44)); g.drawRect(filR.x, filR.y, filR.width, filR.height);
+            g.setFont(F11);
+            for (double hz : new double[]{100, 1000, 10000}) {
+                int x = filX(hz);
+                g.setColor(new Color(34, 34, 34)); g.drawLine(x, filR.y + 1, x, filR.y + filR.height - 1);
+                g.setColor(new Color(80, 80, 80)); g.drawString(hz >= 1000 ? (int) (hz / 1000) + "k" : String.valueOf((int) hz), x + 2, filR.y + filR.height + 11);
+            }
+            g.setColor(new Color(52, 52, 52)); g.drawLine(filR.x, filY(0), filR.x + filR.width, filY(0));
+            double u1 = c.p[P_CUT], u2 = c.p[lb + 23], fol = c.p[lb + 25], ecut = c.p[lb + 19], swp = c.p[P_CSWP];
+            Shape clip0 = g.getClip();
+            g.clipRect(filR.x, filR.y, filR.width + 1, filR.height + 1);
+            // where the movement takes it: the envelope's peak (blue), the end of the sweep (grey)
+            if (Math.abs(ecut) >= 0.005) { g.setColor(new Color(MODC.getRed(), MODC.getGreen(), MODC.getBlue(), 120)); response(g, c, m1, m2, u1 + ecut, u2 + fol * ecut); }
+            if (Math.abs(swp) >= 0.005) { g.setColor(new Color(150, 150, 150, 110)); response(g, c, m1, m2, u1 + swp, u2 + fol * swp); }
+            g.setColor(new Color(235, 235, 235)); g.setStroke(new BasicStroke(1.5f));
+            response(g, c, m1, m2, u1, u2);
+            g.setStroke(new BasicStroke(1));
+            g.setClip(clip0);
+            Point p1 = new Point(filX(40 * Math.pow(250, u1)), resY(c.p[P_RES]));
+            handle(g, p1, Color.WHITE, drag == D_F1); g.setColor(Color.WHITE); g.drawString("1", p1.x + 7, p1.y + 4);
+            if (m2 > 0) { Point p2 = new Point(filX(40 * Math.pow(250, u2)), resY(c.p[lb + 24])); handle(g, p2, F2C, drag == D_F2); g.setColor(F2C); g.drawString("2", p2.x + 7, p2.y + 4); }
+            String rd = fmtHz(40 * Math.pow(250, u1)) + (m2 > 0 ? "  ·  " + fmtHz(40 * Math.pow(250, u2)) : "");
+            g.setColor(DIMC); g.drawString(rd, filR.x + filR.width - g.getFontMetrics().stringWidth(rd) - 4, filR.y + 12);
+        }
+        void response(Graphics2D g, Clip c, int m1, int m2, double u1, double u2) {
+            int lb = c.p.length - N_TAIL, n = filR.width;
+            double f1 = 40 * Math.pow(250, Math.max(0, Math.min(1, u1))), f2 = 40 * Math.pow(250, Math.max(0, Math.min(1, u2)));
+            int[] xs = new int[n + 1], ys = new int[n + 1];
+            for (int i = 0; i <= n; i++) {
+                double hz = filHz(filR.x + i);
+                double gn = svfGain(m1, f1, c.p[P_RES], hz);
+                if (m2 > 0) gn *= svfGain(m2 - 1, f2, c.p[lb + 24], hz);
+                xs[i] = filR.x + i; ys[i] = filY(20 * Math.log10(Math.max(1e-6, gn)));
+            }
+            g.drawPolyline(xs, ys, n + 1);
+        }
+        void paintCurves(Graphics2D g, Clip c, int y) {
+            g.setFont(F12);
+            bx = PAD;
+            rowButton(g, "clip curves", y, laneMode ? DIMC : CRVC, () -> { laneMode = false; cur = 0; }, "curves in the selected clip's own time: each note or hit plays them from its start. On a note they belong to its instrument");
+            rowButton(g, "lanes" + (lab.lanes.isEmpty() ? "" : " " + lab.lanes.size()), y, laneMode ? CRVC : DIMC, () -> { laneMode = true; cur = 0; }, "curves in timeline time: a shape over a section, for every clip on a track (or on all of them)");
+            if (laneMode && lab.benchOn) { g.setColor(DIMC); g.setFont(F11); g.drawString("lanes belong to the timeline (H)", PAD, y + 22); return; }
+            if (!laneMode && c == null) { g.setColor(DIMC); g.setFont(F11); g.drawString("select a clip to give it curves", PAD, y + 22); return; }
+            int n = count();
+            bx = W - PAD - 118;
+            final int y0 = y;
+            rowButton(g, "+ add", y, Color.WHITE, () -> targetMenu(W - PAD - 118, y0 + 4, this::addCurve, -1), "a new curve: pick what it moves");
+            if (n > 0) {
+                rowButton(g, "dup", y, Color.GRAY, this::dupCur, "another curve like the selected one");
+                rowButton(g, "del", y, Color.GRAY, this::removeCur, "remove the selected curve");
+            }
+            y += 8;
+            g.setFont(F11);
+            if (n == 0) {
+                g.setColor(DIMC);
+                drawWrapped(g, laneMode ? "No lanes. A lane is a shape over a stretch of the timeline that moves a param (or the volume) of every clip on a track: a filter opening across a section, a fade, a swell. + add puts one over the loop region, or the selected clip's span."
+                                        : "No curves on this clip. A curve is a shape you draw, sent to any param with a depth: the general form of the sweeps, the LFO and the envelope→cutoff. + add picks what it moves.", PAD, y + 70, GW);
+                edR = new Rectangle(); depthR = new Rectangle();
+                return;
+            }
+            Curve sc = curCurve();
+            for (int k = 0; k < n; k++) {
+                Curve u = curve(k);
+                Rectangle r = new Rectangle(PAD, y + 4 + k * 16, GW, 16);
+                if (k == cur) { g.setColor(new Color(44, 30, 42)); g.fillRect(r.x, r.y, r.width, r.height); }
+                g.setColor(k == cur ? CRVC : Color.GRAY);
+                String where = laneMode ? (lab.lanes.get(k).track < 0 ? "all" : "tr" + (lab.lanes.get(k).track + 1)) + String.format(Locale.ROOT, " %.1f-%.1fs", lab.lanes.get(k).start, lab.lanes.get(k).end())
+                                        : (u.len <= 0 ? "clip" : fmtNum(Math.rint(u.len * 1000) / 1000) + "s") + (u.loop ? " loop" : "");
+                String s = String.format(Locale.ROOT, "%d %-18s %+.3f  %s", k + 1, targetName(u), u.depth, where);
+                g.drawString(s, r.x + 4, r.y + 12);
+                final int kk = k;
+                hits.add(new Object[]{r, (Runnable) () -> cur = kk});
+            }
+            y += 4 + n * 16 + 18;
+            // the selected curve's settings
+            g.setFont(F12);
+            final int y1 = y;
+            g.setColor(Color.GRAY); g.drawString("moves", PAD, y);
+            button(g, targetName(sc) + " ▾", PAD + 46, y, CRVC, () -> targetMenu(PAD + 46, y1 + 4, t -> edit("", u -> { Curve nu = u.withTarget(t); PSpec ns = targetSpec(nu); double lim = ns == null ? 4 : ns.max() - ns.min(); return nu.withDepth(Math.max(-lim, Math.min(lim, ns == null ? (Math.abs(u.depth) > 1 ? 0.5 : u.depth) : u.depth))); }), cur), "what this curve moves");
+            y += 20;
+            g.setColor(Color.GRAY); g.drawString("depth", PAD, y);
+            depthR = new Rectangle(PAD + 46, y - 11, 150, 14);
+            double dr = sc.isVolume() || sc.isChain() ? 2 : depthRange(sc), du = Math.max(-1, Math.min(1, sc.depth / dr));
+            g.setColor(new Color(60, 60, 60)); g.drawRect(depthR.x, depthR.y, depthR.width, depthR.height);
+            int mid = depthR.x + depthR.width / 2, dx = (int) Math.round(du * (depthR.width / 2 - 1));
+            g.setColor(new Color(CRVC.getRed(), CRVC.getGreen(), CRVC.getBlue(), 150));
+            g.fillRect(Math.min(mid, mid + dx), depthR.y + 1, Math.abs(dx), depthR.height - 1);
+            g.setColor(new Color(110, 110, 110)); g.drawLine(mid, depthR.y, mid, depthR.y + depthR.height);
+            g.setColor(Color.LIGHT_GRAY); g.setFont(F11);
+            g.drawString(depthText(c, sc), depthR.x + depthR.width + 6, y);
+            g.setFont(F12);
+            y += 20;
+            final int y2 = y;
+            g.setColor(Color.GRAY); g.drawString("takes", PAD, y);
+            bx = PAD + 46;
+            rowButton(g, lenName(sc) + " ▾", y, Color.WHITE, () -> lengthMenu(PAD + 46, y2 + 4), "how long one pass of the curve lasts");
+            rowButton(g, sc.loop ? "loops" : "once", y, sc.loop ? CRVC : Color.GRAY, () -> edit("", u -> u.withLoop(!u.loop)), "once: after its pass the curve holds its last value. loops: it goes round, an LFO of any shape (give it a length in seconds)");
+            y += 20;
+            final int y3 = y;
+            g.setColor(Color.GRAY); g.drawString("shape", PAD, y);
+            bx = PAD + 46;
+            rowButton(g, INTERP[sc.interp], y, Color.WHITE, () -> edit("", u -> u.withInterp((u.interp + 1) % 3)), "how the points are joined: straight lines, eased (smooth), or held as steps");
+            rowButton(g, "presets ▾", y, Color.WHITE, () -> presetMenu(PAD + 46, y3 + 4), "ready-made shapes, flip, reverse");
+            if (laneMode) rowButton(g, "where ▾", y, Color.WHITE, () -> laneSpanMenu(PAD + 46, y3 + 4), "the lane's track and its stretch of the timeline");
+            y += 12;
+            // the editor
+            edR = new Rectangle(PAD, y, GW, Math.max(90, Math.min(190, getHeight() - y - 44)));
+            g.setColor(new Color(18, 18, 18)); g.fillRect(edR.x, edR.y, edR.width, edR.height);
+            g.setColor(new Color(44, 44, 44)); g.drawRect(edR.x, edR.y, edR.width, edR.height);
+            for (int i = 1; i < 8; i++) { g.setColor(new Color(i == 4 ? 44 : 30, i == 4 ? 44 : 30, i == 4 ? 44 : 30)); g.drawLine(edX(i / 8.0), edR.y + 1, edX(i / 8.0), edR.y + edR.height - 1); }
+            g.setColor(new Color(30, 30, 30)); g.drawLine(edR.x, edY(0.5), edR.x + edR.width, edY(0.5)); g.drawLine(edR.x, edY(-0.5), edR.x + edR.width, edY(-0.5));
+            g.setColor(new Color(70, 70, 70)); g.drawLine(edR.x, edY(0), edR.x + edR.width, edY(0));
+            g.setFont(F11); g.setColor(new Color(90, 90, 90));
+            g.drawString("+1", edR.x + 3, edR.y + 12); g.drawString("0", edR.x + 3, edY(0) - 2); g.drawString("-1", edR.x + 3, edR.y + edR.height - 4);
+            int w = edR.width;
+            int[] xs = new int[w + 1], ys = new int[w + 1];
+            for (int i = 0; i <= w; i++) { xs[i] = edR.x + i; ys[i] = edY(sc.at(i / (double) w)); }
+            g.setColor(CRVC); g.setStroke(new BasicStroke(1.5f)); g.drawPolyline(xs, ys, w + 1); g.setStroke(new BasicStroke(1));
+            for (int i = 0; i < sc.x.length; i++) handle(g, new Point(edX(sc.x[i]), edY(sc.y[i])), CRVC, drag == D_POINT && dragPt == i);
+            // where the curve is right now
+            double ph = phaseNow(c, sc);
+            if (ph >= 0) { g.setColor(new Color(255, 90, 90)); g.drawLine(edX(ph), edR.y, edX(ph), edR.y + edR.height); }
+            String prob = laneMode ? null : sc.problem(c.type, cur, n);
+            if (prob != null) { g.setColor(new Color(255, 120, 90)); drawWrapped(g, prob, edR.x + 24, edR.y + 14, edR.width - 30); }
+        }
+        /** What the depth does in the target's own terms. */
+        String depthText(Clip c, Curve u) {
+            String d = String.format(Locale.ROOT, "%+.3f", u.depth);
+            if (u.isVolume()) return d + "  (×" + fmtNum(Math.rint(Math.max(0, 1 + u.depth) * 100) / 100) + " at top)";
+            if (u.isChain()) return d + "  (×" + fmtNum(Math.rint((1 + u.depth) * 100) / 100) + " at top)";
+            String n = u.target.replace('_', ' ');
+            if (n.startsWith("cutoff") && !n.contains("swp")) return d + String.format(Locale.ROOT, "  (%+.1f oct)", u.depth * Math.log(250) / Math.log(2));
+            if (n.equals("pitch")) return d + " st";
+            return d;
+        }
+        /** The selected curve's phase at the playhead (-1: not sounding). */
+        double phaseNow(Clip c, Curve u) {
+            if (lab.benchOn || !lab.playing) return -1;
+            double t = lab.playPos;
+            if (laneMode) { Curve.Lane l = lab.lanes.get(cur); if (t < l.start || t >= l.end()) return -1; return u.phase((t - l.start) / (u.len > 0 ? u.len : l.dur)); }
+            if (c == null || t < c.start || t >= c.end()) return -1;
+            return u.phase((t - c.start) / (u.len > 0 ? u.len : c.dur));
         }
     }
 
@@ -8803,6 +9636,7 @@ public class SfxLab extends JPanel {
             f.setVisible(true);
             if (lab.browserOn) { lab.browserOn = false; lab.showBrowser(true); }
             if (lab.bpanelOn) { lab.bpanelOn = false; lab.showBenchPanel(true); }
+            if (lab.shapesOn) { lab.shapesOn = false; lab.showShapes(true); }
             lab.requestFocusInWindow();
         });
     }

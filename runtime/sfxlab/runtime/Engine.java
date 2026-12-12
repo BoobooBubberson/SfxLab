@@ -184,6 +184,13 @@ public class Engine {
     /** One sample of one clip: its stereo output and its echo / reverb sends into o[0..5]. False when it is silent. */
     public boolean clipSample(Clip c, Voice v, double lt, double[] tvol, double[] o) {
             double[] p = c.mod != null ? v.effective(c) : c.p;
+            double cvol = 1;
+            Curve[] cv = c.curves; Curve.Lane[] ln = c.lanes;
+            if (cv != null || ln != null) {   // control curves: only the clips that carry one pay for them
+                if (c.mod != null && p[P_LEVEL] < 1e-4) return false;   // a live layer waiting silent: its other params are not tracked, nothing to curve
+                p = v.curved(c, p, cv, ln, lt);
+                cvol = v.cvol;
+            }
             if (p[P_LEVEL] < 1e-4) return false;   // silent (a bench layer waiting for its cue): costs nothing
             double prog = lt / c.dur;
             int lb = p.length - N_TAIL;
@@ -693,21 +700,55 @@ public class Engine {
             double ecut = p[lb + 19];   // env>cut: the filter follows the (mod) envelope
             double u = Math.max(0, Math.min(1, p[P_CUT] + ku + p[P_CSWP] * prog + lfo * p[lb + 2]
                                                + (ecut != 0 ? ecut * menv : 0)));
-            double fc = 40 * Math.pow(250, u);   // 40 Hz .. 10 kHz
-            double fS = 2 * Math.sin(Math.PI * fc / (2 * SR));
+            if (u != v.fu) {   // the coefficient only when the cutoff has moved: a pow and a sin saved on every sample of a still filter
+                double fc = 40 * Math.pow(250, u);   // 40 Hz .. 10 kHz
+                v.ffS = 2 * Math.sin(Math.PI * fc / (2 * SR));
+                v.fu = u;
+            }
+            double fS = v.ffS;
             double q1 = 1.0 / (0.5 + 7.5 * p[P_RES]);
             int mode = (int) Math.round(p[P_MODE]);
             double hi1 = 0, hi2 = 0;
+            // The notch runs the filter clean: it is the input minus the band, and a band squashed by the tanh no longer
+            // cancels it (measured: a notch on a sine at its own frequency cut 2 dB with the tanh, 48 dB without).
+            // Stable without it too: at two half-steps fS² + 2·fS·q1 stays under 4 up to the 10 kHz top.
+            boolean sat = mode != 3;
             for (int os = 0; os < 2; os++) {
                 v.lo1 += fS * v.b1;
                 hi1 = sL - v.lo1 - q1 * v.b1;
-                v.b1 += fS * hi1; v.b1 = Math.tanh(v.b1 * 0.6) / 0.6;
+                v.b1 += fS * hi1; if (sat) v.b1 = Math.tanh(v.b1 * 0.6) / 0.6;
                 v.lo2 += fS * v.b2;
                 hi2 = sR - v.lo2 - q1 * v.b2;
-                v.b2 += fS * hi2; v.b2 = Math.tanh(v.b2 * 0.6) / 0.6;
+                v.b2 += fS * hi2; if (sat) v.b2 = Math.tanh(v.b2 * 0.6) / 0.6;
             }
-            sL = mode == 0 ? v.lo1 : mode == 1 ? v.b1 : hi1;
-            sR = mode == 0 ? v.lo2 : mode == 1 ? v.b2 : hi2;
+            sL = mode == 0 ? v.lo1 : mode == 1 ? v.b1 : mode == 2 ? hi1 : v.lo1 + hi1;   // 3: notch, what the band-pass leaves
+            sR = mode == 0 ? v.lo2 : mode == 1 ? v.b2 : mode == 2 ? hi2 : v.lo2 + hi2;
+
+            // The second filter, in series: the same state-variable filter with its own mode, cutoff and resonance.
+            // Off (the default) it is skipped whole. Its cutoff is its own slider plus the key, plus as much of the
+            // first filter's movement (sweep, LFO, envelope) as `cut 2 follow` asks for.
+            int mode2 = (int) Math.round(p[lb + 22]);
+            if (mode2 > 0) {
+                double fol = p[lb + 25];
+                double u2 = p[lb + 23] + ku;
+                if (fol != 0) u2 += fol * (p[P_CSWP] * prog + lfo * p[lb + 2] + (ecut != 0 ? ecut * menv : 0));
+                u2 = Math.max(0, Math.min(1, u2));
+                if (u2 != v.fu2) { v.ffS2 = 2 * Math.sin(Math.PI * (40 * Math.pow(250, u2)) / (2 * SR)); v.fu2 = u2; }
+                double fS2 = v.ffS2;
+                double q2 = 1.0 / (0.5 + 7.5 * p[lb + 24]);
+                double hi3 = 0, hi4 = 0;
+                boolean sat2 = mode2 != 4;
+                for (int os = 0; os < 2; os++) {
+                    v.lo3 += fS2 * v.b3;
+                    hi3 = sL - v.lo3 - q2 * v.b3;
+                    v.b3 += fS2 * hi3; if (sat2) v.b3 = Math.tanh(v.b3 * 0.6) / 0.6;
+                    v.lo4 += fS2 * v.b4;
+                    hi4 = sR - v.lo4 - q2 * v.b4;
+                    v.b4 += fS2 * hi4; if (sat2) v.b4 = Math.tanh(v.b4 * 0.6) / 0.6;
+                }
+                sL = mode2 == 1 ? v.lo3 : mode2 == 2 ? v.b3 : mode2 == 3 ? hi3 : v.lo3 + hi3;
+                sR = mode2 == 1 ? v.lo4 : mode2 == 2 ? v.b4 : mode2 == 3 ? hi4 : v.lo4 + hi4;
+            }
 
             double pan = Math.max(-1, Math.min(1, p[P_PAN] + p[P_PANSWP] * prog));
             double gL = pan <= 0 ? 1 : 1 - pan, gR = pan >= 0 ? 1 : 1 + pan;
@@ -716,6 +757,7 @@ public class Engine {
             int duckFrom = (int) Math.round(p[lb + 10]);
             if (duckFrom > 0 && p[lb + 9] > 0.005)   // sidechain: full dip once the key track passes -12 dBFS
                 amp *= 1 - p[lb + 9] * Math.min(1, trackEnv[duckFrom - 1] * 4);
+            if (cvol != 1) amp *= cvol;   // a `volume` curve or lane
             sL *= amp * gL; sR *= amp * gR;
             o[0] = sL; o[1] = sR; o[2] = sL * p[P_ECHO]; o[3] = sR * p[P_ECHO]; o[4] = sL * p[lb + 6]; o[5] = sR * p[lb + 6];
             return true;

@@ -36,6 +36,7 @@ color density ping_decay spread damp sustain pick start loop pitch_mode speed
 voices gather gather_swp chord wander drift scatter sines residual purity
 ring formant burst jitter misfire flicker snap divide
 decay sus_level env>cut env>fm mod_decay
+filter_2 cutoff_2 res_2 cut_2_follow
 """.split())
 NOT_SLIDERS = {"file", "keyed"}
 # Python-friendly spellings of the keys with > or / in them
@@ -113,6 +114,38 @@ def _fmt(v):
     return str(v)
 
 
+def curve(target, depth, points, len=0, loop=False, shape="lines"):
+    """A control curve (the lab's shapes panel, Y): a breakpoint shape sent to one param with a depth.
+    target   a param's key ("cutoff", "pitch", "pan", "fm_depth" ...; any continuous slider), "volume" (multiplies
+             the level by 1 + depth * y), or "c2.depth" / "c2.rate" to scale a LATER curve of the same list
+    depth    what it adds to the param at y = 1, in the param's own units (cutoff: 0.125 = an octave)
+    points   [(x, y), ...] with x 0..1 ascending and y -1..1
+    len      seconds for one pass; 0 = the whole note (or lane)
+    loop     go round (an LFO of any shape) instead of holding the last value
+    shape    "lines", "smooth" or "steps"
+    Pass a list of them as curves=[...] to inst() or clip(); or give one to Song.lane()."""
+    if shape not in ("lines", "smooth", "steps"):
+        raise ValueError(f"curve shape {shape!r}: lines, smooth or steps")
+    if not 2 <= builtins_len(points) <= 32:
+        raise ValueError("a curve takes 2..32 points")
+    xs = [x for x, _ in points]
+    if xs != sorted(xs) or xs[0] < 0 or xs[-1] > 1 or any(abs(y) > 1 for _, y in points):
+        raise ValueError(f"curve points {points}: x ascending within 0..1, y within -1..1")
+    flags = ("l" if loop else "") + {"lines": "", "smooth": "s", "steps": "h"}[shape] or "-"
+    return f"{ALIASES.get(target, target)}/{_fmt(float(depth))}/{_fmt(float(len))}/{flags}/" + ";".join(f"{_fmt(float(x))}:{_fmt(float(y))}" for x, y in points)
+
+
+builtins_len = len
+
+
+def _curve_tokens(kw):
+    """Takes curves=[...] out of a clip's or instrument's keys and returns its crv= tokens (with a leading space each)."""
+    cs = kw.pop("curves", None) or []
+    if builtins_len(cs) > 8:
+        raise ValueError("a clip takes 8 curves")
+    return "".join(f" crv={c}" for c in cs)
+
+
 class Song:
     def __init__(self, title, bpm, seed, comment="", loop=0, tracks=None, root=110.0, meter="4/4"):
         self.title, self.bpm, self.comment, self.loop, self.root = title, bpm, comment, loop, root
@@ -126,6 +159,7 @@ class Song:
         self.R = random.Random(seed)            # seeds + musical randomness
         self.tracks = tracks or [(1.0, 0)] * 6  # (volume, mute)
         self.clips = []
+        self.lanes = []                         # `lane` lines: curves in timeline time, for a track's clips
         self.warnings = set()
         self.short_env = {}                     # clip name -> worst loss (dB) from release > length
         self.max_beat = None                    # set for loops: clips are cut to end by here
@@ -155,10 +189,22 @@ class Song:
         kw = {ALIASES.get(k, k): v for k, v in kw.items()}
         if kw.get("release") == "full":
             raise ValueError(f"inst {name}: release='full' depends on a note's length; give it per note")
+        crv = _curve_tokens(kw)                 # curves=[curve(...)]: they play on every note of the instrument
         self._check(name, typ, kw)
         if len is not None:
             kw["len"] = float(len)
         self.insts[name] = (typ, kw)
+        self.inst_curves = getattr(self, "inst_curves", {})
+        self.inst_curves[name] = crv
+
+    def lane(self, track, beat, beats, crv):
+        """A lane: a curve() in timeline time over beats [beat, beat + beats), for every clip on `track` (None: on
+        every track) that has the param. A filter opening across a section, a fade, a swell."""
+        if track is not None and not 0 <= track < TRACKS:
+            raise ValueError(f"track {track} out of 0-{TRACKS - 1}")
+        if crv.split("/")[0].startswith("c") and "." in crv.split("/")[0]:
+            raise ValueError("a lane moves a param or the volume, not another curve")
+        self.lanes.append(("all" if track is None else str(track), beat * self.spb, beats * self.spb, crv))
 
     def kit(self, name, prefix):
         """Declares a drum kit: the instruments named `prefix`... (`--bank` carries the line into the bank, whose menu
@@ -184,7 +230,12 @@ class Song:
             raise ValueError(f"track {track} out of 0-{TRACKS - 1}")
         while len(self.tracks) <= track:        # a track past the listed ones gets a line of its own
             self.tracks = list(self.tracks) + [(1.0, 0)]
+        crv = _curve_tokens(kw)                 # curves=[curve(...)] on a whole clip (a note takes its instrument's)
+        if crv and name in self.insts:
+            raise ValueError(f"{name}: a note plays its instrument's curves; give curves= to inst()")
         self._check(name, typ, kw)
+        if crv:
+            kw["crv"] = crv
         base = self.insts[name][1] if name in self.insts and self.insts[name][0] == typ else {}
         base = {k: v for k, v in base.items() if k != "len"}
         eff = {**base, **kw}                   # what the note plays, for the checks below
@@ -216,6 +267,8 @@ class Song:
         for (name, t), cs in groups.items():
             if name in self.insts or any(n == name and tt != t for (n, tt) in groups):
                 continue                        # declared already, or one name on two clip types: left as whole clips
+            if any("crv" in c[6] for c in cs):
+                continue                        # clips with their own curves stay whole clips
             first = cs[0][6]
             common = {k: v for k, v in first.items() if all(k in c[6] and c[6][k] == v for c in cs)}
             if not common:
@@ -238,12 +291,14 @@ class Song:
         for i, tr in enumerate(self.tracks):   # (volume, mute) or (volume, mute, name): the lab shows the name
             vol, mute, name = (tuple(tr) + (None,))[:3]
             out.write(f"track {i} {vol:.3f} {mute}" + (f" name={name.replace(' ', '_')}" if name else "") + "\n")
+        for tr, start, dur, crv in self.lanes:
+            out.write(f"lane {tr} {start:.4f} {dur:.4f} {crv}\n")
         for name, (typ, kw) in self.insts.items():
             params = "".join(f" {k}={_fmt(v)}" for k, v in kw.items())
-            out.write(f"inst {name} {TYPES[typ]}{params}\n")
+            out.write(f"inst {name} {TYPES[typ]}{params}{getattr(self, 'inst_curves', {}).get(name, '')}\n")
         for start, dur, name, t, track, seed, kw in sorted(self.clips, key=lambda c: (c[0], c[4])):
-            params = " ".join(f"{k}={_fmt(v)}" for k, v in kw.items())
-            out.write(f"clip {name} {t} {track} {start:.4f} {dur:.4f} {seed} {params}\n")
+            params = " ".join(f"{k}={_fmt(v)}" for k, v in kw.items() if k != "crv")
+            out.write(f"clip {name} {t} {track} {start:.4f} {dur:.4f} {seed} {params}{kw.get('crv', '')}\n")
         self.summary()
 
     def summary(self):

@@ -140,7 +140,7 @@ public final class Sfx {
         new PSpec("cutoff",     0,   1,   1),
         new PSpec("cutoff swp",-1,   1,   0),
         new PSpec("resonance",  0,   1,   0),
-        new PSpec("filter",     0,   2,   0),      // LP / BP / HP
+        new PSpec("filter",     0,   3,   0),      // LP / BP / HP / notch (notch added 2026-12-11: low + high, the band cut out)
         new PSpec("pan",       -1,   1,   0),
         new PSpec("pan swp",   -2,   2,   0),
         new PSpec("echo",       0,   1,   0),
@@ -203,6 +203,12 @@ public final class Sfx {
         new PSpec("env>cut", -1, 1, 0),         // cutoff added at the envelope's peak: the filter opens with the note and closes as it fades
         new PSpec("env>fm", 0, 1, 1),           // how much FM depth follows the envelope (tones); 1 = as before, 0 = a steady depth
         new PSpec("mod decay", 0, 5, 0),        // s: > 0 gives env>cut and env>fm their own decay from the attack, faster than the level's (a pluck dulls before it fades)
+        // a second filter after the first (2026-12-11): low cut + high cut = a band of any width; both the same = a steeper slope.
+        // Off by default: older clips sound and cost exactly as before.
+        new PSpec("filter 2", 0, 4, 0),         // off / LP / BP / HP / notch
+        new PSpec("cutoff 2", 0, 1, 0.2),       // the same scale as `cutoff` (40 Hz .. 10 kHz); moved by the key like the first when the clip is filter-keyed
+        new PSpec("res 2", 0, 1, 0),
+        new PSpec("cut 2 follow", 0, 1, 0),     // how much of the first filter's movement (sweep, LFO, envelope) the second's cutoff shares: 1 = the band moves as one
     };
     public static final int N_TAIL = TAIL_SPECS.length;
     /** Index of a tail param for a given type (j = offset within TAIL_SPECS). */
@@ -300,7 +306,7 @@ public final class Sfx {
     }
     public static boolean discrete(int type, int i) {
         String n = spec(type, i).name();
-        return n.equals("filter") || n.equals("chord") || n.equals("voices") || n.equals("range")
+        return n.equals("filter") || n.equals("filter 2") || n.equals("chord") || n.equals("voices") || n.equals("range")
             || n.equals("lfo shape") || n.equals("loop") || n.equals("pitch mode") || n.equals("duck from")
             || n.equals("ph stages") || n.equals("floor") || n.equals("min len") || n.equals("root shift") || n.equals("divide");
     }
@@ -525,6 +531,8 @@ public final class Sfx {
         n.id = c.id; n.on = c.on; n.lmute = c.lmute;
         if (c.range != null) { n.range = new HashMap<>(); for (var e : c.range.entrySet()) n.range.put(e.getKey(), e.getValue().clone()); }
         if (c.rnote != null) n.rnote = new HashMap<>(c.rnote);
+        n.curves = c.curves;   // curves are values: shared, never changed in place
+        n.lanes = c.lanes;     // a copy rendered where the original stands (an export, a preview) plays under the same lanes
         return n;
     }
 

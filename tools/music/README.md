@@ -144,6 +144,42 @@ acid `timbre=1 cutoff=0.18 resonance=0.8 drive=0.35 env>cut=0.5 mod_decay=0.16`;
 env>cut=0.42 decay=0.35 sus_level=0.7`; a piano's hammer `env>cut=0.3 mod_decay=0.45` with FM; a marimba's knock
 `fm_ratio=4 mod_decay=0.05`. Remember `timbre=1` is the saw: a sine (2) has nothing for a filter to take away.
 
+## The second filter, the notch, curves and lanes (2026-12-11)
+
+All off by default: older files sound and cost exactly as before (the golden renders are bit-identical).
+
+| key | range | what it does |
+|---|---|---|
+| `filter` | 0-3 | 3 is new: a notch, everything but the band at the cutoff (it runs without the filter's saturation, so it really cancels) |
+| `filter_2` | 0-4 | a second filter after the first: 0 off, 1 LP, 2 BP, 3 HP, 4 notch. `filter=0 cutoff=0.6 filter_2=3 cutoff_2=0.3` is a band with an upper and a lower cutoff; two low-passes at one cutoff are a steeper slope |
+| `cutoff_2`, `res_2` | 0-1 | its cutoff (the same 40 Hz .. 10 kHz scale) and resonance |
+| `cut_2_follow` | 0-1 | how much of filter 1's movement (sweep, LFO, envelope) filter 2's cutoff shares; 1 = the band moves as one |
+
+A **curve** is a breakpoint shape sent to one param with a depth, the general form of the sweeps, the LFO and
+`env>cut`. In the file it is one token on a clip, `inst` or `layer` line:
+
+    crv=target/depth/len/flags/x:y;x:y;...
+
+`target` is a param key (any continuous slider: not the switches and counts, not the harmonic controls), `volume`
+(the level is multiplied by 1 + depth·y), or `cN.depth` / `cN.rate` to scale a LATER curve of the same clip (curves
+count from 1; a chain only points forward, so it cannot loop). `depth` is added at y = 1, in the param's units. `len`
+is the seconds one pass takes, 0 = the whole clip. Flags: `l` loops (an LFO of any shape), `s` smooth, `h` steps, `-`
+none. Points have x 0..1 ascending and y -1..1; up to 32 points, up to 8 curves a clip. An instrument's curves play
+on every note of it, in the note's own time.
+
+A **lane** is a curve in timeline time, for every clip on a track (or `all`) that has the param:
+
+    lane <track|all> <start s> <dur s> target/depth/len/flags/points
+
+Outside its span a lane adds nothing. In Python: `curves=[curve("cutoff", 0.5, [(0, 1), (1, 0)])]` on `inst()` or
+`clip()`, and `s.lane(track, beat, beats, curve(...))`. `curves_demo.py` is a tour: a band-passed pad opened over
+four bars by a lane, a pluck with a drawn filter shape, a wobble whose speed is driven by a second curve, gated
+noise with a notch swept through it, and a fade on every track.
+
+Cost (24 tones voices, measured by `tests/ShapeCheck`): three curves on every voice add about 10%; the second
+filter adds about a third to a voice that switches it on. A still cutoff now costs less than before (its
+coefficient is kept between samples).
+
 ## The clip types as instruments
 
 | type | what it is | parameters that matter |

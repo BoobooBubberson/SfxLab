@@ -1,0 +1,48 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Curves demo' - control curves, lanes and the second filter, by Claude
+loop 0
+root 110.0000
+tempo 100 4/4
+track 0 1.000 0 name=pad_band
+track 1 1.000 0 name=pluck
+track 2 1.000 0 name=wobble
+track 3 0.800 0 name=gate_notch
+track 4 1.000 0
+track 5 1.000 0
+lane 0 0.0000 9.6000 cutoff/0.5/0/s/0:0;0.75:1;1:0.6
+lane all 28.8000 4.8000 volume/-1/0/-/0:0;1:1
+inst curve_pluck 1 interval=12 timbre=1 detune=0.2 attack=0.002 release=0.3 env_curve=0.3 cutoff=0.2 resonance=0.5 echo=0.25 reverb=0.3 level=0.6 crv=cutoff/0.55/0/-/0:0;0.02:1;0.15:0.4;0.4:0.12;1:0
+inst wobble 1 interval=0 timbre=1 detune=0.1 attack=0.01 release=0.1 cutoff=0.2 resonance=0.6 drive=0.25 level=0.6 crv=c2.rate/3/0/-/0:0;1:1 crv=cutoff/0.4/0.6/ls/0:0;0.5:1;1:0
+clip band_pad 1 0 0.0000 9.6000 7072915285281385659 level=0.34 attack=0.6 release=1.2 pitch=-12 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip band_pad 1 0 0.0000 9.6000 4803526642923666819 level=0.34 attack=0.6 release=1.2 pitch=-5 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip band_pad 1 0 0.0000 9.6000 1033781420777649926 level=0.34 attack=0.6 release=1.2 pitch=0 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip band_pad 1 0 0.0000 9.6000 8441387172415709990 level=0.34 attack=0.6 release=1.2 pitch=4 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip band_pad 1 0 0.0000 9.6000 5095408667712887978 level=0.34 attack=0.6 release=1.2 pitch=7 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip curve_pluck 1 1 9.6000 0.6000 8491665397536543122 pitch=0
+clip curve_pluck 1 1 9.9000 0.6000 2554476006020523181 pitch=3
+clip curve_pluck 1 1 10.2000 0.6000 4948654825503129780 pitch=7
+clip curve_pluck 1 1 10.5000 0.6000 3825227956188924565 pitch=10
+clip curve_pluck 1 1 10.8000 0.6000 7540271453003625523 pitch=12
+clip curve_pluck 1 1 11.1000 0.6000 7241350151887041900 pitch=10
+clip curve_pluck 1 1 11.4000 0.6000 1936905848404120118 pitch=7
+clip curve_pluck 1 1 11.7000 0.6000 2195776749262872389 pitch=3
+clip curve_pluck 1 1 12.0000 0.6000 7595848427843401297 pitch=0
+clip curve_pluck 1 1 12.3000 0.6000 1234236798450285574 pitch=3
+clip curve_pluck 1 1 12.6000 0.6000 6807042528731728248 pitch=7
+clip curve_pluck 1 1 12.9000 0.6000 9128077871645100777 pitch=12
+clip curve_pluck 1 1 13.2000 0.6000 6170404125699092785 pitch=15
+clip curve_pluck 1 1 13.5000 0.6000 6044297717057372563 pitch=12
+clip curve_pluck 1 1 13.8000 0.6000 5695616288346358384 pitch=7
+clip curve_pluck 1 1 14.1000 0.6000 2769444750943659993 pitch=3
+clip wobble 1 2 14.4000 2.4000 8681992292650508182 pitch=-24
+clip wobble 1 2 16.8000 2.4000 147379584946346178 pitch=-24
+clip wobble 1 2 19.2000 2.4000 5085262502528763433 pitch=-21
+clip wobble 1 2 21.6000 2.4000 5963378480751935435 pitch=-19
+clip gate_notch 2 3 24.0000 4.8000 6595315903916544696 level=0.5 attack=0.01 release=0.2 cutoff=0.3 resonance=0.5 filter=3 reverb=0.2 crv=volume/1/0.6/lh/0:0;0.5:-1;0.75:0;0.875:-1;1:-1 crv=cutoff/0.5/0/-/0:0;1:1
+clip band_pad 1 0 28.8000 4.8000 6741022453431715598 level=0.34 attack=0.6 release=1.2 pitch=-12 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip band_pad 1 0 28.8000 4.8000 1970269549725656300 level=0.34 attack=0.6 release=1.2 pitch=-5 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip band_pad 1 0 28.8000 4.8000 6649518370495200338 level=0.34 attack=0.6 release=1.2 pitch=0 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip band_pad 1 0 28.8000 4.8000 9201650207410384615 level=0.34 attack=0.6 release=1.2 pitch=4 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip band_pad 1 0 28.8000 4.8000 6579884951905194075 level=0.34 attack=0.6 release=1.2 pitch=7 interval=12 timbre=1 detune=0.3 resonance=0.35 reverb=0.5 cutoff=0.34 filter_2=3 cutoff_2=0.22 res_2=0.2 cut_2_follow=1
+clip wobble 1 2 28.8000 2.4000 9196628425821588398 pitch=-24
+clip wobble 1 2 31.2000 2.4000 4211520870306315126 pitch=-19

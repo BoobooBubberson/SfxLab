@@ -33,6 +33,62 @@ public class Voice {
     public final double[] apx = new double[2 * PH_MAX], apy = new double[2 * PH_MAX];   // phaser all-pass states
     public double phFbL, phFbR; public double phAng, lfoAng;   // accumulated phaser / clip-LFO angles (cycles) for live clips                              // phaser feedback
     public double lo1, b1, lo2, b2;                          // stereo SVF state
+    public double lo3, b3, lo4, b4;                          // the second filter's
+    public double fu = Double.NaN, ffS, fu2 = Double.NaN, ffS2;   // each filter's coefficient, kept while its cutoff stands still
+    public double[] pc, cph, cdm, crm; public boolean[] cacc; public double cvol;   // curves: the curved params (timeline clips), each curve's accumulated cycles, the depth / rate factors chained onto it this sample, whether its rate is being moved; the volume factor
+    /** The params after the clip's control curves and lanes: each adds depth * shape to its param (clamped to the
+     *  spec), a `volume` one multiplies cvol, a chained one scales a later curve's depth or speed. p is the clip's own
+     *  array (copied first: it is never written) or this voice's `pe` (written in place: effective() rebuilds it every
+     *  sample). Nothing is allocated once the voice has seen the clip's curve count. */
+    public double[] curved(Clip c, double[] p, Curve[] cv, Curve.Lane[] ln, double lt) {
+        double[] q = p;
+        if (p != pe) {
+            if (pc == null || pc.length != p.length) pc = new double[p.length];
+            System.arraycopy(p, 0, pc, 0, p.length);
+            q = pc;
+        }
+        cvol = 1;
+        int type = c.type;
+        if (cv != null) {
+            int n = Math.min(cv.length, Curve.MAX);
+            if (cph == null || cph.length != n) { cph = new double[n]; cdm = new double[n]; crm = new double[n]; cacc = new boolean[n]; Arrays.fill(cph, Double.NaN); }
+            for (int k = 0; k < n; k++) { cdm[k] = 1; crm[k] = 1; cacc[k] = false; }
+            for (int k = 0; k < n; k++) {
+                Curve u = cv[k];
+                double span = u.len > 0 ? u.len : c.dur, cyc;
+                if (cacc[k] || !Double.isNaN(cph[k])) {   // its speed is being moved: the phase accumulates from where it stood
+                    if (Double.isNaN(cph[k])) cph[k] = lt / span;
+                    cyc = cph[k];
+                    cph[k] += crm[k] / (span * SR);
+                } else cyc = lt / span;
+                double val = u.depth * cdm[k] * u.at(u.phase(cyc));
+                switch (u.chainKind) {
+                    case Curve.T_DEPTH -> { int j = u.chainTo; if (j > k && j < n) cdm[j] *= 1 + val; }
+                    case Curve.T_RATE -> { int j = u.chainTo; if (j > k && j < n) { crm[j] *= Math.max(0, 1 + val); cacc[j] = true; } }
+                    case Curve.T_VOLUME -> cvol *= Math.max(0, 1 + val);
+                    default -> {
+                        int pi = u.paramIdx(type);
+                        if (pi >= 0) { PSpec s = spec(type, pi); double x = q[pi] + val; q[pi] = x < s.min() ? s.min() : x > s.max() ? s.max() : x; }
+                    }
+                }
+            }
+        }
+        if (ln != null) {
+            double T = c.start + lt;
+            for (Curve.Lane l : ln) {
+                double rel = T - l.start;
+                if (rel < 0 || rel >= l.dur) continue;
+                Curve u = l.curve;
+                double val = u.depth * u.at(u.phase(rel / (u.len > 0 ? u.len : l.dur)));
+                if (u.chainKind == Curve.T_VOLUME) cvol *= Math.max(0, 1 + val);
+                else {
+                    int pi = u.paramIdx(type);
+                    if (pi >= 0) { PSpec s = spec(type, pi); double x = q[pi] + val; q[pi] = x < s.min() ? s.min() : x > s.max() ? s.max() : x; }
+                }
+            }
+        }
+        return q;
+    }
     public double hxL1, hxL2, hyL1, hyL2, hxR1, hxR2, hyR1, hyR2;   // the fixed high-pass (Engine.HP_*) on the raw voice, stereo biquad state
     public double nextPing;                                  // sparkle spawn clock
     public double arcGr; public double arcPh, arcTh, arcEnv, arcAmp, arcDc, arcLp, arcFl = 1, arcFlTo = 1; public int arcFlN;   // arc: pulse phase and its next firing point, the crack's envelope and strength, DC and colour filters, flicker

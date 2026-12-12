@@ -93,6 +93,28 @@ key. The short version:
 - **ctrl+Z / ctrl+Y** undo and redo; **G** toggles snap
 - **H** switches to the bench, **J** docks the regulator panel (below)
 
+### Shapes: envelopes, filters, curves (Y)
+
+`Y` docks the shapes panel beside the timeline (and the bench). For the selected clip it shows:
+
+- **the envelope**: the level over the clip (white) and the mod envelope that drives `env→cutoff` and `env→FM`
+  (blue). Drag `A` (attack), `D` (sideways: how fast the level falls after the attack; up and down: where it settles),
+  `R` (release) and `M` (the mod envelope's own decay). These are the attack, release, decay time, sustain lvl and
+  mod env dec sliders; a slider that does nothing at the current settings is drawn dim, and hovering any of them
+  says what it does and why it is idle.
+- **the filter**: the response of filter 1 and, when it is on, filter 2 (a second filter in series: a high-pass under
+  a low-pass is a band with two cutoffs). Drag a dot: sideways the cutoff, up and down the resonance. The blue and grey
+  ghosts are where the envelope's peak and the end of the sweep take it. `linked` makes filter 2 share filter 1's
+  movement.
+- **curves**: shapes you draw, each sent to one param with a depth (`+ add` picks the param). A curve lasts the
+  clip's length or a time of its own, once or looping (a looping one is an LFO of any shape). A curve can also move
+  the depth or the speed of a curve listed after it. On a note the curves belong to its instrument. A `~` marks the
+  sliders a curve moves.
+- **lanes**: the same curves in timeline time, over a stretch of one track or all of them (a filter opening across a
+  section, a fade). They are drawn on the timeline in pink.
+
+The file form (`crv=` tokens, `lane` lines) and the costs are in [tools/music/README.md](tools/music/README.md).
+
 ### Writing music
 
 The timeline began as a one-shot editor; these make it work for a piece (details in the manual at the top of `SfxLab.java`):
@@ -234,6 +256,9 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
   ends of the arc, and every default recipe built by the casts alone.
 - `GuiCheck`: the regulator panel (binds, mutes, filter, undo) and the machine window conducted to a lock and
   voicing the crystal, by hand and by its auto-player for every spell of the family, headless.
+- `ShapeCheck`: control curves, lanes, the notch and the second filter in the engine and the file format, then the
+  shapes panel headless (dragging the envelope handles, the filter dots and curve points, undo, an instrument's notes
+  sharing its curves); prints what curves and the second filter cost.
 - `MusicCheck`: the timeline's music features headless: tempo, grid and loop region; plain projects loading exactly as the
   runtime parses them; three pieces in `tests/fixtures/music/` turned into instruments and expanded back clip for clip
   (one rendered both ways, bit-identical); instrument edits reaching followers and sparing overrides; undo; the bank;
