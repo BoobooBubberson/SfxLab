@@ -137,8 +137,13 @@ The timeline began as a one-shot editor; these make it work for a piece (details
   quantizes; sliders and **ctrl+↑/↓** act on every selected clip. Right-click a clip for humanize, scale level,
   transpose and the rest
 - **ctrl+P** opens the track as a **piano roll**: click a row to place a note (drag right for its length), drag notes in
-  time and pitch, right-click deletes, up/down transposes; the bar above it shades a key and switches audition (notes
-  sound as you place and move them)
+  time and pitch or by either end to resize (a selection resizes together), right-click deletes, up/down transposes;
+  the cursor and a dashed ghost show what a press would do. The bar above it shades a key, switches audition (notes
+  sound as you place and move them), and its view menu sets the row height (also ctrl+shift+wheel / alt+wheel) and
+  whether a click or a double-click places. **`** makes the roll tall (over the parameter panel) or gives the panel
+  back. With a key chosen the roll can **fold** to it: only the key's rows show (plus any row holding a note), and
+  drags and up/down move by scale steps. The **chord** menu makes a click place a whole chord (triad, 7th, sus in the
+  key, or a fixed shape) and stacks thirds, fifths and octaves on the selected notes
 - **shift+SPACE** renders the mix in the background and plays the render: for heavy pieces that stutter live. SPACE
   keeps using it until you edit
 - right-click a **track number** to name the track

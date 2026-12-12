@@ -273,8 +273,8 @@ public class MusicCheck {
         lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
         check("dragging right after placing sets the length on the grid", Math.abs(placed.end() - 1.375) < 1e-9);
         Rectangle r = lab.rollRect(placed);
-        lab.rollPress(press(lab, r.x + 3, r.y + 3, false, false), r.x + 3, r.y + 3);
-        int ny = r.y + 3 - 2 * SfxLab.ROW_H, nx = r.x + 3 + (int) Math.round(0.5 * lab.pps);
+        lab.rollPress(press(lab, r.x + 15, r.y + 3, false, false), r.x + 15, r.y + 3);   // its body: the ends resize
+        int ny = r.y + 3 - 2 * lab.rowH, nx = r.x + 15 + (int) Math.round(0.5 * lab.pps);
         lab.rollDrag(press(lab, nx, ny, false, false), nx, ny);
         lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
         check("dragging a note two rows up and half a second on: pitch +2, start +0.5", placed.p[Sfx.P_PITCH] == 17 && Math.abs(placed.start - 1.5) < 1e-9);
@@ -284,9 +284,95 @@ public class MusicCheck {
         double apk = 0;
         for (int k = 0; k < 40; k++) { ae.renderBlock(List.of(lab.audClip), null, null, null, al, ar, Sfx.BLOCK); for (double v : al) apk = Math.max(apk, Math.abs(v)); }
         check("the audition clip renders on its own engine from 0 s", apk > 0.01);
+        // forgiving grabs: a near miss off the end resizes rather than placing; the start is a handle too; a chord resizes together
         r = lab.rollRect(placed);
-        lab.rollPress(press(lab, r.x + 3, r.y + 3, true, false), r.x + 3, r.y + 3);
+        int nClips = lab.clips.size(), ex = r.x + r.width + 2, ey = r.y + lab.rowH - 1;
+        double end0 = placed.end(), st0 = placed.start;
+        lab.rollPress(press(lab, ex, ey, false, false), ex, ey);
+        check("a press 3 px past a note's end takes its end instead of placing another", lab.clips.size() == nClips && lab.dragMode == SfxLab.DR_RSIZE && lab.sel == placed);
+        lab.rollDrag(press(lab, lab.xOf(end0 + 0.25), ey, false, false), lab.xOf(end0 + 0.25), ey);
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        check("...and dragging it lengthens the note", Math.abs(placed.end() - (end0 + 0.25)) < 1e-9 && placed.start == st0);
+        r = lab.rollRect(placed);
+        lab.rollPress(press(lab, r.x + 1, r.y + 3, false, false), r.x + 1, r.y + 3);
+        check("a press on a note's first pixels takes its start", lab.dragMode == SfxLab.DR_RSIZEL);
+        lab.rollDrag(press(lab, lab.xOf(st0 + 0.125), r.y + 3, false, false), lab.xOf(st0 + 0.125), r.y + 3);
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        check("...and dragging it moves the start while the end stays", Math.abs(placed.start - (st0 + 0.125)) < 1e-9 && Math.abs(placed.end() - (end0 + 0.25)) < 1e-9);
+        int y2 = lab.rowY(21) + 3, x2 = lab.xOf(placed.start + 0.01);
+        lab.rollPress(press(lab, x2, y2, false, false), x2, y2);
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        Clip third = lab.sel;
+        double d3 = third.dur, d1 = placed.dur;
+        lab.multi.clear(); lab.multi.add(placed); lab.multi.add(third); lab.sel = third;
+        r = lab.rollRect(third);
+        lab.rollPress(press(lab, r.x + r.width - 2, r.y + 3, false, false), r.x + r.width - 2, r.y + 3);
+        lab.rollDrag(press(lab, lab.xOf(third.end() + 0.125), r.y + 3, false, false), lab.xOf(third.end() + 0.125), r.y + 3);
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        check("resizing one note of a selection resizes them all by as much", Math.abs(third.dur - d3 - 0.125) < 1e-9 && Math.abs(placed.dur - d1 - 0.125) < 1e-9);
+        lab.rollDbl = true;
+        nClips = lab.clips.size();
+        int y3 = lab.rowY(10) + 3;
+        lab.rollPress(press(lab, x2, y3, false, false), x2, y3);
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        check("place: double-click — a single click on empty space places nothing and clears the selection", lab.clips.size() == nClips && lab.sel == null);
+        java.awt.event.MouseEvent dbl = new java.awt.event.MouseEvent(lab, java.awt.event.MouseEvent.MOUSE_PRESSED, 0, java.awt.event.InputEvent.BUTTON1_DOWN_MASK, x2, y3, 2, false, java.awt.event.MouseEvent.BUTTON1);
+        lab.rollPress(dbl, x2, y3);
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        check("...and a double-click places", lab.clips.size() == nClips + 1 && lab.sel != null && lab.sel.p[Sfx.P_PITCH] == 10);
+        lab.rollDbl = false;
+        synchronized (lab.lock) { lab.clips.remove(lab.sel); lab.clips.remove(third); }
+        lab.clearSelection();
+        double pAt = lab.pitchAt(lab.tracksY() + 100); int h0 = lab.rowH;
+        lab.setRowH(22, lab.tracksY() + 100);
+        check("taller rows keep the pitch under the pointer", lab.rowH == 22 && Math.abs(lab.pitchAt(lab.tracksY() + 100) - pAt) <= 1);
+        lab.setRowH(h0, lab.tracksY() + 100);
+        r = lab.rollRect(placed);
+        lab.rollPress(press(lab, r.x + r.width / 2, r.y + 3, true, false), r.x + r.width / 2, r.y + 3);
         check("right-click deletes a note in the roll", !lab.clips.contains(placed));
+        // chords, stacking, folding to the key, the tall roll (pitches are semitones from A2: 3 = C3)
+        lab.scaleTonic = 0; lab.scaleIdx = 1; lab.rollFold = false; lab.rollTop = 30;   // C major
+        nClips = lab.clips.size();
+        lab.chordIdx = 1;
+        int cx = lab.xOf(3.01), cy = lab.rowY(5) + 3;   // D3
+        lab.rollPress(press(lab, cx, cy, false, false), cx, cy);
+        lab.rollDrag(press(lab, lab.xOf(3.5), cy, false, false), lab.xOf(3.5), cy);
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        List<Clip> ch = new ArrayList<>(lab.selection());
+        double[] cps = ch.stream().mapToDouble(c -> c.p[Sfx.P_PITCH]).sorted().toArray();
+        check("chord: triad on D in C major places D F A (the key's minor triad), all selected", lab.clips.size() == nClips + 3 && Arrays.equals(cps, new double[]{5, 8, 12}));
+        check("...and the drag after placing sizes the whole chord", ch.stream().allMatch(c -> Math.abs(c.end() - 3.5) < 1e-9));
+        lab.chordIdx = 0;
+        lab.stackSel(true, 6);   // a seventh above each: C E G, of which only C is new... D+6 = C, F+6 = E, A+6 = G
+        check("stacking in the key adds a copy of each selected note that many scale steps up, and selects them too", lab.clips.size() == nClips + 6 && lab.selection().size() == 6
+              && lab.selection().stream().mapToDouble(c -> c.p[Sfx.P_PITCH]).max().getAsDouble() == 22);
+        lab.stackSel(false, 12); int after = lab.clips.size();
+        lab.stackSel(false, 12);
+        check("stacking an octave skips the notes that are already there", after == nClips + 12 && lab.clips.size() == nClips + 18);   // 12 selected, 6 of their octaves exist
+        List<Clip> stacked = new ArrayList<>(lab.selection());
+        lab.clearSelection();
+        Clip odd = hit(2, 5.0, 4); odd.name = "keys";   // C#3: not in C major
+        synchronized (lab.lock) { lab.clips.add(odd); }
+        lab.rollFold = true; lab.rollTop = 15; lab.foldRows();
+        check("folded: the key's rows are adjacent (C D E), a note's odd row stays (C#), an empty one goes (D#)",
+              lab.rowY(5) - lab.rowY(7) == lab.rowH && lab.rowY(3) - lab.rowY(5) == 2 * lab.rowH && lab.rowY(4) - lab.rowY(5) == lab.rowH && lab.rowY(7) - lab.rowY(8) == lab.rowH);
+        check("...and a y maps back to its row's pitch", lab.pitchAt(lab.rowY(8) + 2) == 8 && lab.pitchAt(lab.rowY(4) + 2) == 4 && lab.pitchAt(lab.rowY(15) + 2) == 15);
+        Clip lone = hit(2, 6.0, 12); lone.name = "keys";   // A3
+        synchronized (lab.lock) { lab.clips.add(lone); }
+        lab.sel = lone;
+        lab.rollStepSel(2);
+        check("folded: up moves by rows, so A goes two scale steps to C", lone.p[Sfx.P_PITCH] == 15);
+        r = lab.rollRect(lone);
+        lab.rollPress(press(lab, r.x + r.width / 2, r.y + 3, false, false), r.x + r.width / 2, r.y + 3);
+        lab.rollDrag(press(lab, r.x + r.width / 2, r.y + 3 + 3 * lab.rowH, false, false), r.x + r.width / 2, r.y + 3 + 3 * lab.rowH);
+        lab.rollRelease(); lab.dragMode = SfxLab.DR_NONE;
+        check("folded: a drag three rows down lands three scale steps down (C to G)", lone.p[Sfx.P_PITCH] == 10 && Math.abs(lone.start - 6.0) < 1e-9);
+        lab.rollFold = false; lab.foldRows();
+        lab.rollTall = false; int shortH = lab.rollH();
+        lab.rollTall = true;
+        check("the tall roll runs down over the parameter panel", lab.rollH() > shortH + 200 && lab.panelY() > lab.getHeight() - 40);
+        synchronized (lab.lock) { lab.clips.removeAll(stacked); lab.clips.remove(odd); lab.clips.remove(lone); }
+        lab.clearSelection(); lab.scaleIdx = 0; lab.rollTop = 20;
         lab.toggleRoll();
         check("ctrl+P again: back to the tracks", !lab.inRoll());
 

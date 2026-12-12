@@ -242,9 +242,14 @@ import static sfxlab.runtime.BenchMixer.*;
  *          ctrl+Q quantizes the starts to the grid. Right-click a clip: copy / paste / repeat / quantize / humanize /
  *          transpose / scale level / rename / swap the instrument / instruments / piano roll; right-click empty space: paste here.
  *   PIANO ROLL  ctrl+P (or a menu) shows one track as pitch rows; see the roll's section in the code. Click a row:
- *          a note of the track's instrument; drag it to move (time and pitch) or by its edge to resize; right-click
- *          deletes; up / down transpose; wheel scrolls the pitches. The bar above it picks a key to shade
- *          (`scale` line) and switches the audition. ctrl+P or ESC goes back.
+ *          a note of the track's instrument; drag it to move (time and pitch) or by either end to resize (a whole
+ *          selection resizes together); right-click deletes; up / down transpose; wheel scrolls the pitches,
+ *          ctrl+shift+wheel or alt+wheel makes the rows taller. The cursor and a dashed ghost show what a press
+ *          would do. The bar above it picks a key to shade (`scale` line), switches the audition, sets the row
+ *          height and whether a click or a double-click places. ctrl+P or ESC goes back. ` makes the roll tall
+ *          (over the parameter panel) or gives the panel back. With a key chosen the roll can FOLD to it (only
+ *          the key's rows; drags and up / down then move by scale steps). `chord` in the bar makes a click place a
+ *          whole chord (in the key, or a fixed shape) and stacks thirds / fifths / octaves on the selected notes.
  *   AUDITION  a note sounds on its own when placed, transposed or grabbed in the roll; clicking the roll's keyboard
  *          plays its instrument at that pitch.
  *   RENDERED PLAYBACK  shift+SPACE renders the whole mix in the background (the exporter's loop) and plays it, so
@@ -2349,21 +2354,40 @@ public class SfxLab extends JPanel {
     /** ctrl+P opens one track as a piano roll in place of the tracks: pitch runs up (rows a semitone apart, keys and
      *  note names in the gutter, the chosen key's scale shaded), time runs across on the timeline's own ruler, grid,
      *  zoom and loop. Click on an empty row: a note of the roll's instrument there (drag right to set its length);
-     *  drag a note to move it in time and pitch, its right edge to resize; right-click a note deletes it; shift-click
-     *  and shift-drag select; up / down transpose (shift: an octave); wheel scrolls the pitches, shift+wheel the time.
+     *  drag a note to move it in time and pitch, either end to resize (the ends are generous, a near miss still takes
+     *  the note, and the whole selection resizes with it); right-click a note deletes it; shift-click and shift-drag
+     *  select; up / down transpose (shift: an octave); wheel scrolls the pitches, shift+wheel the time, ctrl+shift+wheel
+     *  or alt+wheel sets the row height. The cursor shows what a press would do, and a dashed ghost what a click
+     *  would place; with double-click placing (the view menu) a single click on empty space only deselects (a drag boxes).
+     *  ` (or the view menu) lets the roll run down over the parameter panel. Folded to the key (key or view menu) only
+     *  the key's rows show, plus any row that holds a note, and moves go by rows. The chord menu makes a click place a
+     *  chord and stacks intervals on the selection.
      *  Notes sound as they are placed or grabbed (audition). Recording-based notes sit where their analysis hears them.
      *  The scale is the project's `scale <tonic 0-11> <name>` line, chosen from the bar above the roll. */
     int rollTrack = -1;
     double rollTop = 30;                  // the pitch of the top row (semitones from A2)
-    static final int ROW_H = 9;
+    int rowH = 14;                        // a row's height in pixels (ROW_MIN..ROW_MAX): ctrl+shift+wheel, alt+wheel or the bar; lab.cfg roll_row_h
+    static final int ROW_MIN = 7, ROW_MAX = 30;
+    boolean rollDbl;                      // notes are placed by a double-click (a single click on empty space deselects / boxes); lab.cfg roll_place
+    boolean rollTall = true;              // the roll takes the parameter panel's space too (` or the view menu); lab.cfg roll_tall
+    boolean rollFold;                     // only the key's rows are shown (and any others that hold notes); lab.cfg roll_fold
+    Set<Integer> foldUsed = Set.of();     // while folded: the pitches this track's notes sit on (their rows stay)
+    int chordIdx = 0;                     // what a click places: one note (0) or a chord built up from it
+    static final String[] CHORD_NAMES = {"off", "triad", "7th", "sus2", "sus4", "major", "minor", "dim", "maj7", "min7", "dom7", "5th", "octave"};
+    static final int CHORD_KEYED = 4;     // 1..4 count steps of the key (so they follow it up the scale); the rest are semitones
+    static final int[][] CHORD_STEPS = {{0}, {0, 2, 4}, {0, 2, 4, 6}, {0, 1, 4}, {0, 3, 4}, {0, 4, 7}, {0, 3, 7}, {0, 3, 6}, {0, 4, 7, 11}, {0, 3, 7, 10}, {0, 4, 7, 10}, {0, 7}, {0, 12}};
+    static final int[][] CHORD_KEYLESS = {{0, 4, 7}, {0, 4, 7, 11}, {0, 2, 7}, {0, 5, 7}};   // what 1..4 mean without a seven-note key
+    int hoverX = -1, hoverY = -1;         // the pointer over the roll (-1: elsewhere): its row lights up, and a ghost shows what a click would place
+    Clip hoverNote;                       // the note a press there would take
+    int rollZone;                         // ...and by what: 0 its body (move), 1 its end, -1 its start; set by rollHit
     static final String[] SCALE_NAMES = {"off", "major", "minor", "dorian", "phrygian", "harmonic_minor", "penta_major", "penta_minor", "blues"};
     static final int[][] SCALES = {{}, {0, 2, 4, 5, 7, 9, 11}, {0, 2, 3, 5, 7, 8, 10}, {0, 2, 3, 5, 7, 9, 10}, {0, 1, 3, 5, 7, 8, 10},
             {0, 2, 3, 5, 7, 8, 11}, {0, 2, 4, 7, 9}, {0, 3, 5, 7, 10}, {0, 3, 5, 6, 7, 10}};
     int scaleIdx = 0, scaleTonic = 9;     // 9 = A (pitch classes from C)
-    HashMap<Clip, double[]> rollFrom = null;   // a roll drag: each grabbed note's start and pitch at the press
+    HashMap<Clip, double[]> rollFrom = null;   // a roll drag: each grabbed note's start, pitch and length at the press
     int rollGrabY;
     Clip rollLead;
-    static final int DR_RMOVE = 21, DR_RSIZE = 22, DR_RBOX = 23;
+    static final int DR_RMOVE = 21, DR_RSIZE = 22, DR_RBOX = 23, DR_RSIZEL = 24;
 
     boolean inRoll() { return rollTrack >= 0 && !benchOn; }
     /** Where a clip's pitch param 0 sounds, in semitones from A2: 0 for synths; for a recording, from its analysis. */
@@ -2373,9 +2397,67 @@ public class SfxLab extends JPanel {
         return hz > 0 ? 12 * Math.log(hz / 110) / Math.log(2) - c.p[P_PITCH] : 0;
     }
     double rollPitch(Clip c) { return c.p[P_PITCH] + pitchOffset(c); }
-    int rowY(double pitch) { return tracksY() + (int) Math.round((rollTop - pitch) * ROW_H); }
-    double pitchAt(int y) { return rollTop - Math.floor((y - tracksY()) / (double) ROW_H); }
+    int rowY(double pitch) {
+        if (!folded()) return tracksY() + (int) Math.round((rollTop - pitch) * rowH);
+        int p = (int) Math.round(pitch), top = (int) rollTop, k = 0;
+        if (p <= top) { for (int q = top; q > p; q--) if (rowShown(q)) k++; }
+        else for (int q = top + 1; q <= p; q++) if (rowShown(q)) k--;
+        return tracksY() + k * rowH;
+    }
+    double pitchAt(int y) {
+        int k = Math.floorDiv(y - tracksY(), rowH);
+        if (!folded()) return rollTop - k;
+        int f = (int) rollTop;
+        while (!rowShown(f)) f--;
+        return stepRows(f, -k);
+    }
     int rollH() { return tracksH(); }
+    boolean rollTallOn() { return inRoll() && rollTall && !jamOn; }
+    // ---- folding: with a key chosen, the roll can show only its rows, so a scale is adjacent rows and a triad every other one
+    boolean folded() { return rollFold && scaleIdx != 0; }
+    boolean rowShown(int p) { return !folded() || inScale(p) || foldUsed.contains(p); }
+    /** The pitch `n` shown rows above `p` (below for n < 0). */
+    int stepRows(int p, int n) {
+        if (!folded()) return p + n;
+        int d = n > 0 ? 1 : -1;
+        while (n != 0) { p += d; if (rowShown(p)) n -= d; }
+        return p;
+    }
+    /** The pitch `n` notes of the key above `p` (any semitone without a key). */
+    int scaleStep(int p, int n) {
+        int d = n > 0 ? 1 : -1;
+        while (n != 0) { p += d; if (inScale(p)) n -= d; }
+        return p;
+    }
+    boolean diatonic() { return scaleIdx != 0 && SCALES[scaleIdx].length == 7; }
+    void foldRows() {
+        if (!folded()) { foldUsed = Set.of(); return; }
+        HashSet<Integer> u = new HashSet<>();
+        for (Clip c : rollNotes()) u.add((int) Math.round(rollPitch(c)));
+        foldUsed = u;
+    }
+    /** Scrolls so this pitch sits mid-roll. */
+    void rollCentre(double pitch) {
+        foldRows();
+        int p = (int) Math.round(pitch);
+        while (!rowShown(p)) p--;
+        rollTop = Math.max(-30, Math.min(84, stepRows(p, rollH() / (2 * rowH))));
+    }
+    /** A change to how the rows are laid out (fold, key, tall), keeping what was mid-roll there. */
+    void rollView(Runnable change) {
+        if (!inRoll()) { change.run(); return; }
+        double p = pitchAt(tracksY() + rollH() / 2);
+        change.run();
+        rollCentre(p);
+    }
+    /** The pitches a click on `root` places: the root alone, or the chosen chord (in the key for the first four). */
+    int[] chordPitches(int root) {
+        int[] st = CHORD_STEPS[chordIdx], out = new int[st.length];
+        boolean keyed = chordIdx >= 1 && chordIdx <= CHORD_KEYED;
+        if (keyed && !diatonic()) { st = CHORD_KEYLESS[chordIdx - 1]; keyed = false; }
+        for (int i = 0; i < st.length; i++) out[i] = keyed ? scaleStep(root, st[i]) : root + st[i];
+        return out;
+    }
     static String midiName(double pitch) {   // semitones from A2 (MIDI 45)
         int m = (int) Math.round(pitch) + 45;
         return NOTE_NAMES[Math.floorMod(m, 12)] + (Math.floorDiv(m, 12) - 1);
@@ -2405,15 +2487,15 @@ public class SfxLab extends JPanel {
     }
     void toggleRoll() {
         if (benchOn) { toast("the piano roll is a timeline view — H switches back"); return; }
-        if (inRoll()) { rollTrack = -1; toast("timeline"); return; }
+        if (inRoll()) { rollTrack = -1; rollHover(-1, -1); toast("timeline"); return; }
         stepsOn = false;
         rollTrack = sel != null ? sel.track : selTrack;
         List<Clip> ns = rollNotes();
         if (!ns.isEmpty()) {   // centre the notes
             double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
             for (Clip c : ns) { double p = rollPitch(c); lo = Math.min(lo, p); hi = Math.max(hi, p); }
-            rollTop = Math.ceil((lo + hi) / 2 + rollH() / (2.0 * ROW_H));
-        } else { Clip t = rollTemplate(); rollTop = Math.ceil((t != null ? t.p[P_PITCH] + pitchOffset(t) : 12) + rollH() / (2.0 * ROW_H)); }
+            rollCentre((lo + hi) / 2);
+        } else { Clip t = rollTemplate(); rollCentre(t != null ? t.p[P_PITCH] + pitchOffset(t) : 12); }
         Clip t = rollTemplate();
         toast("piano roll: track " + (rollTrack + 1) + (t != null ? " · click a row to place " + t.name : " · ctrl+I: pick an instrument to place") + " · ctrl+P / ESC leaves");
     }
@@ -2424,8 +2506,9 @@ public class SfxLab extends JPanel {
             if (t != null) { Clip a = twin(t); a.p[P_PITCH] = pitchAt(my) - pitchOffset(t); a.dur = t.dur > 0 ? Math.min(t.dur, 1.5) : 0.6; audition(a); }
             return;
         }
-        Clip hit = null;
-        for (Clip c : rollNotes()) if (rollRect(c).contains(mx, my)) hit = c;   // the last drawn is on top
+        foldRows();
+        Clip hit = rollHit(mx, my);
+        int zone = rollZone;
         if (hit != null) {
             if (SwingUtilities.isRightMouseButton(e)) {
                 pushUndo("");
@@ -2441,32 +2524,135 @@ public class SfxLab extends JPanel {
             if (instOf(hit) != null) { curInst = hit.name; lastPitch.put(hit.name, hit.p[P_PITCH]); }
             audition(hit);
             pendingSnap = snapshot();
-            Rectangle r = rollRect(hit);
-            if (mx > r.x + r.width - 6) { dragMode = DR_RSIZE; return; }
-            dragMode = DR_RMOVE; grabOff = tOfRaw(mx) - hit.start; rollGrabY = my; rollLead = hit;
+            rollLead = hit;
             rollFrom = new HashMap<>();
-            for (Clip c : selection()) rollFrom.put(c, new double[]{c.start, c.p[P_PITCH]});
+            for (Clip c : selection()) rollFrom.put(c, new double[]{c.start, c.p[P_PITCH], c.dur});
+            if (zone != 0) { dragMode = zone > 0 ? DR_RSIZE : DR_RSIZEL; return; }
+            dragMode = DR_RMOVE; grabOff = tOfRaw(mx) - hit.start; rollGrabY = my;
             return;
         }
         if (SwingUtilities.isRightMouseButton(e)) return;
-        if (e.isShiftDown()) { dragMode = DR_RBOX; boxX0 = boxX1 = mx; boxY0 = boxY1 = my; boxAdd = true; return; }
+        if (e.isShiftDown() || (rollDbl && e.getClickCount() < 2)) {   // a box; without shift it starts from nothing selected
+            if (!e.isShiftDown()) clearSelection();
+            dragMode = DR_RBOX; boxX0 = boxX1 = mx; boxY0 = boxY1 = my; boxAdd = true; return;
+        }
         Clip t = rollTemplate();
         if (t == null) { toast("nothing to place: ctrl+I picks an instrument (or select a clip on this track)"); return; }
-        double at = tOf(mx), g = snapOn && hasTempo() && gridIdx != 0 ? gridS(gridIdx) : snapOn && !hasTempo() ? 0.05 : 0;
-        if (g > 0) at = Math.floor(at / g + 1e-6) * g;
         pushUndo("");
-        Clip c = twin(t);
-        c.seed = uiRng.nextLong(); c.track = rollTrack; c.start = at;
-        Double ll = lastNoteLen.get(t.name);
-        c.dur = ll != null ? ll : t.dur > 0 ? t.dur : hasTempo() ? beatS() : 0.5;
-        PSpec ps = spec(c.type, P_PITCH);
-        c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), pitchAt(my) - pitchOffset(t)));
-        synchronized (lock) { clips.add(c); }
+        PSpec ps = spec(t.type, P_PITCH);
+        double off = pitchOffset(t), at = rollCellT(mx), len = rollNewLen(t);
+        ArrayList<Clip> made = new ArrayList<>();
+        for (int cp : chordPitches((int) pitchAt(my))) {
+            if (!made.isEmpty() && (cp - off < ps.min() || cp - off > ps.max())) continue;   // a chord note past the instrument's range
+            Clip c = twin(t);
+            c.seed = uiRng.nextLong(); c.track = rollTrack; c.start = at; c.dur = len;
+            c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), cp - off));
+            made.add(c);
+        }
+        Clip c = made.get(0);
+        synchronized (lock) { clips.addAll(made); }
         multi.clear(); sel = c;
+        if (made.size() > 1) multi.addAll(made);
         if (instOf(c) != null) lastPitch.put(c.name, c.p[P_PITCH]);
         markEdit();
-        audition(c);
+        if (made.size() > 1) auditionHit(made); else audition(c);
+        rollLead = c; rollFrom = new HashMap<>();
+        for (Clip m : made) rollFrom.put(m, new double[]{m.start, m.p[P_PITCH], m.dur});
         dragMode = DR_RSIZE; pendingSnap = null;   // a drag right sets its length
+    }
+    /** Copies of the selected notes `n` steps of the key above them (keyed), or `n` semitones; the copies join the
+     *  selection, so a third and then another third makes triads. */
+    void stackSel(boolean keyed, int n) {
+        List<Clip> src = selection().stream().filter(c -> c.track == rollTrack).toList();
+        if (!inRoll() || src.isEmpty()) { toast("select the notes to stack on first"); return; }
+        ArrayList<Clip> made = new ArrayList<>();
+        List<Clip> all = rollNotes();
+        for (Clip c : src) {
+            double off = pitchOffset(c);
+            int from = (int) Math.round(c.p[P_PITCH] + off);
+            double np = (keyed ? scaleStep(from, n) : from + n) - off;
+            PSpec ps = spec(c.type, P_PITCH);
+            if (np < ps.min() || np > ps.max()) continue;
+            if (all.stream().anyMatch(o -> o.name.equals(c.name) && Math.abs(o.start - c.start) < 1e-6 && Math.abs(o.p[P_PITCH] - np) < 0.01)) continue;   // already there
+            Clip m = twin(c);
+            m.seed = uiRng.nextLong(); m.p[P_PITCH] = np;
+            made.add(m);
+        }
+        if (made.isEmpty()) { toast("nothing to add: those notes are already there (or out of the instrument's range)"); return; }
+        pushUndo("stack");
+        synchronized (lock) { clips.addAll(made); }
+        adoptSel(); multi.addAll(made);
+        markEdit();
+        auditionHit(made);
+        toast(made.size() + (made.size() == 1 ? " note" : " notes") + " stacked");
+    }
+    /** Up / down while folded: the selection moves by rows, so it stays in the key. */
+    void rollStepSel(int n) {
+        if (sel == null) { toast("select a clip first"); return; }
+        foldRows();
+        List<Clip> g = selection();
+        pushUndo("transpose");
+        for (Clip c : g) {
+            PSpec ps = spec(c.type, P_PITCH);
+            double off = pitchOffset(c);
+            c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), stepRows((int) Math.round(c.p[P_PITCH] + off), n) - off));
+        }
+        if (instOf(sel) != null) lastPitch.put(sel.name, sel.p[P_PITCH]);
+        markEdit();
+        if (g.size() == 1) audition(sel);
+    }
+    /** Where a note placed at this x starts: the start of its grid cell. */
+    double rollCellT(int mx) {
+        double at = tOf(mx), g = snapOn && hasTempo() && gridIdx != 0 ? gridS(gridIdx) : snapOn && !hasTempo() ? 0.05 : 0;
+        return g > 0 ? Math.floor(at / g + 1e-6) * g : at;
+    }
+    /** A new note's length: the last one given to this instrument, else its own, else a beat. */
+    double rollNewLen(Clip t) {
+        Double ll = lastNoteLen.get(t.name);
+        return ll != null ? ll : t.dur > 0 ? t.dur : hasTempo() ? beatS() : 0.5;
+    }
+    /** The note a press at (mx, my) takes, and by what (rollZone). The ends are generous: a quarter of the note (3 to 8 px)
+     *  inside, and a near miss of up to 4 px off either end in its row still takes it rather than placing another. A
+     *  note under 16 px wide has no start handle: its body moves it. */
+    Clip rollHit(int mx, int my) {
+        rollZone = 0;
+        Clip hit = null;
+        List<Clip> ns = rollNotes();
+        for (Clip c : ns) { Rectangle r = rollRect(c); if (mx >= r.x && mx < r.x + r.width && my >= r.y && my < r.y + rowH) hit = c; }   // the last drawn is on top
+        if (hit != null) {
+            Rectangle r = rollRect(hit);
+            int edge = Math.max(3, Math.min(8, r.width / 4));
+            if (mx >= r.x + r.width - edge) rollZone = 1;
+            else if (r.width >= 16 && mx < r.x + edge) rollZone = -1;
+            return hit;
+        }
+        int best = 5;
+        for (Clip c : ns) {
+            Rectangle r = rollRect(c);
+            if (my < r.y || my >= r.y + rowH) continue;
+            int d = mx < r.x ? r.x - mx : mx - (r.x + r.width - 1);
+            if (d < best) { best = d; hit = c; rollZone = mx >= r.x ? 1 : r.width >= 16 ? -1 : 0; }
+        }
+        return hit;
+    }
+    /** The pointer moved (no button down): the cursor says what a press would do, the row under it lights up. */
+    void rollHover(int mx, int my) {
+        boolean in = inRoll() && my >= tracksY() && my < tracksY() + rollH() && mx >= 0;
+        if (in) foldRows();
+        Clip h = in && mx >= tlX() ? rollHit(mx, my) : null;
+        int cur = h == null ? Cursor.DEFAULT_CURSOR : rollZone > 0 ? Cursor.E_RESIZE_CURSOR : rollZone < 0 ? Cursor.W_RESIZE_CURSOR : Cursor.MOVE_CURSOR;
+        if (getCursor().getType() != cur) setCursor(Cursor.getPredefinedCursor(cur));
+        int hx = in ? mx : -1, hy = in ? my : -1;
+        if (hx != hoverX || hy != hoverY || h != hoverNote) { hoverX = hx; hoverY = hy; hoverNote = h; repaint(); }
+    }
+    /** The row height, keeping the pitch at `anchorY` where it is. */
+    void setRowH(int h, int anchorY) {
+        h = Math.max(ROW_MIN, Math.min(ROW_MAX, h));
+        if (h == rowH) return;
+        int p = (int) pitchAt(anchorY);
+        rowH = h;
+        rollTop = Math.max(-30, Math.min(84, stepRows(p, Math.floorDiv(anchorY - tracksY(), rowH))));
+        saveCfg();
     }
     void rollDrag(MouseEvent e, int mx, int my) {
         switch (dragMode) {
@@ -2476,12 +2662,13 @@ public class SfxLab extends JPanel {
                 double[] l = rollFrom.get(rollLead);
                 if (l == null) return;
                 double dt = snap(tOfRaw(mx) - grabOff, e) - l[0];
-                int dp = (int) Math.round((rollGrabY - my) / (double) ROW_H);
+                int dp = (int) Math.round((rollGrabY - my) / (double) rowH);
                 boolean moved = false;
                 for (var en : rollFrom.entrySet()) {
                     Clip c = en.getKey();
                     PSpec ps = spec(c.type, P_PITCH);
-                    double np = Math.max(ps.min(), Math.min(ps.max(), en.getValue()[1] + dp));
+                    double off = folded() ? pitchOffset(c) : 0;   // folded: by rows, so every note stays in the key
+                    double np = Math.max(ps.min(), Math.min(ps.max(), folded() ? stepRows((int) Math.round(en.getValue()[1] + off), dp) - off : en.getValue()[1] + dp));
                     if (np != c.p[P_PITCH] && c == rollLead) moved = true;
                     c.start = en.getValue()[0] + dt; c.p[P_PITCH] = np;
                 }
@@ -2489,12 +2676,23 @@ public class SfxLab extends JPanel {
                 if (instOf(rollLead) != null) lastPitch.put(rollLead.name, rollLead.p[P_PITCH]);
                 markEdit();
             }
-            case DR_RSIZE -> {
-                if (sel == null) return;
+            case DR_RSIZE, DR_RSIZEL -> {   // the grabbed note's end (or start) follows the pointer; the rest of the selection changes by as much
+                double[] l = rollFrom != null ? rollFrom.get(rollLead) : null;
+                if (l == null) return;
                 commitPending();
-                double cell = hasTempo() ? (gridIdx != 0 ? gridS(gridIdx) : beatS() / 4) : 0.05;
-                sel.dur = Math.max(Math.min(cell, 0.05), snap(tOfRaw(mx), e) - sel.start);
-                if (instOf(sel) != null) lastNoteLen.put(sel.name, sel.dur);
+                double cell = hasTempo() ? (gridIdx != 0 ? gridS(gridIdx) : beatS() / 4) : 0.05, min = Math.min(cell, 0.05);
+                if (dragMode == DR_RSIZE) {
+                    double d = Math.max(min, snap(tOfRaw(mx), e) - l[0]) - l[2];
+                    for (var en : rollFrom.entrySet()) en.getKey().dur = Math.max(min, en.getValue()[2] + d);
+                } else {
+                    double d = Math.min(l[2] - min, snap(tOfRaw(mx), e) - l[0]);   // the end stays put
+                    for (var en : rollFrom.entrySet()) {
+                        double[] v = en.getValue();
+                        double dd = Math.max(-v[0], Math.min(v[2] - min, d));
+                        en.getKey().start = v[0] + dd; en.getKey().dur = v[2] - dd;
+                    }
+                }
+                if (instOf(rollLead) != null) lastNoteLen.put(rollLead.name, rollLead.dur);
                 markEdit();
             }
             case DR_RBOX -> { boxX1 = mx; boxY1 = my; }
@@ -2506,31 +2704,38 @@ public class SfxLab extends JPanel {
             adoptSel();
             Rectangle box = new Rectangle(xa, ya, Math.max(1, xb - xa), Math.max(1, yb - ya));
             for (Clip c : rollNotes()) if (rollRect(c).intersects(box)) { multi.add(c); if (sel == null) sel = c; }
-            toast(selection().size() + " selected");
+            if (!selection().isEmpty()) toast(selection().size() + " selected");
         }
         rollFrom = null;
     }
     Rectangle rollRect(Clip c) {
         int x = xOf(c.start), x2 = xOf(c.end());
-        return new Rectangle(x, rowY(rollPitch(c)), Math.max(4, x2 - x), ROW_H - 1);
+        return new Rectangle(x, rowY(rollPitch(c)), Math.max(4, x2 - x), rowH - 1);
     }
     void paintRoll(Graphics2D g, int w) {
         int y0 = tracksY(), h = rollH();
         Shape c0 = g.getClip();
         g.clipRect(0, y0, w - 12, h);
-        for (int k = 0; k * ROW_H < h + ROW_H; k++) {   // the rows and the keyboard
-            double p = rollTop - k;
-            int y = y0 + k * ROW_H, pc = Math.floorMod((int) Math.round(p) + 9, 12);
-            boolean black = pc == 1 || pc == 3 || pc == 6 || pc == 8 || pc == 10, tonic = scaleIdx != 0 && pc == scaleTonic;
-            g.setColor(tonic ? new Color(40, 34, 22) : scaleIdx != 0 && inScale(p) ? new Color(26, 26, 30) : black ? new Color(12, 12, 12) : new Color(19, 19, 19));
-            g.fillRect(tlX(), y, w - 12 - tlX(), ROW_H);
-            g.setColor(black ? new Color(30, 30, 30) : new Color(200, 200, 200));
-            g.fillRect(4, y, tlX() - 8, ROW_H - 1);
-            if (pc == 0 || tonic) {
-                g.setColor(new Color(255, 255, 255, 30)); g.drawLine(tlX(), y + ROW_H - 1, w - 12, y + ROW_H - 1);
-                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
-                g.setColor(tonic ? new Color(150, 100, 20) : Color.DARK_GRAY);
-                g.drawString(midiName(p), 6, y + ROW_H - 1);
+        int fs = Math.max(9, Math.min(11, rowH - 3)), base = (rowH + fs - 2) / 2;   // the label font, and its baseline within a row
+        Font small = new Font(Font.MONOSPACED, Font.PLAIN, fs);
+        double hoverP = hoverY >= 0 ? pitchAt(hoverY) : Double.NaN;
+        if (dragMode != DR_RMOVE) foldRows();   // a note dragged off an odd row keeps that row until it is let go
+        boolean fold = folded();
+        for (int k = 0, p = (int) pitchAt(y0); k * rowH < h + rowH; k++, p = stepRows(p, -1)) {   // the rows and the keyboard
+            int y = y0 + k * rowH, pc = Math.floorMod(p + 9, 12);
+            boolean black = pc == 1 || pc == 3 || pc == 6 || pc == 8 || pc == 10, tonic = scaleIdx != 0 && pc == scaleTonic, hov = p == hoverP;
+            g.setColor(tonic ? new Color(40, 34, 22) : fold ? (!inScale(p) ? new Color(30, 15, 15) : black ? new Color(14, 14, 16) : new Color(22, 22, 26))   // folded: every row is in the key but a note's odd one
+                     : scaleIdx != 0 && inScale(p) ? new Color(26, 26, 30) : black ? new Color(12, 12, 12) : new Color(19, 19, 19));
+            g.fillRect(tlX(), y, w - 12 - tlX(), rowH);
+            if (hov) { g.setColor(new Color(255, 255, 255, 16)); g.fillRect(tlX(), y, w - 12 - tlX(), rowH); }
+            else if (rowH >= 11) { g.setColor(new Color(255, 255, 255, 7)); g.drawLine(tlX(), y + rowH - 1, w - 12, y + rowH - 1); }
+            g.setColor(hov ? new Color(90, 255, 190) : black ? new Color(30, 30, 30) : new Color(200, 200, 200));
+            g.fillRect(4, y, tlX() - 8, rowH - 1);
+            if (pc == 0 || tonic) { g.setColor(new Color(255, 255, 255, 30)); g.drawLine(tlX(), y + rowH - 1, w - 12, y + rowH - 1); }
+            if (pc == 0 || tonic || hov || rowH >= 11) {   // every key is named once the rows are tall enough to read
+                g.setFont(small);
+                g.setColor(hov ? Color.BLACK : tonic ? new Color(150, 100, 20) : black ? new Color(120, 120, 120) : pc == 0 ? Color.DARK_GRAY : new Color(110, 110, 110));
+                g.drawString(midiName(p), 6, y + base);
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
             }
         }
@@ -2546,12 +2751,32 @@ public class SfxLab extends JPanel {
             g.fillRect(r.x, r.y, r.width, r.height);
             g.setColor(s ? Color.WHITE : tc.darker());
             g.drawRect(r.x, r.y, r.width, r.height);
+            if (c == hoverNote && dragMode == DR_NONE && rollZone != 0 && r.width >= 8) {   // the end a press would take
+                g.setColor(new Color(255, 255, 255, 200));
+                g.fillRect(rollZone > 0 ? r.x + r.width - 2 : r.x, r.y, 3, r.height + 1);
+            }
             if (r.width > 40) {
-                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
+                g.setFont(small);
                 g.setColor(Color.BLACK);
-                g.drawString(midiName(rollPitch(c)), r.x + 3, r.y + ROW_H - 1);
+                g.drawString(midiName(rollPitch(c)), r.x + 3, r.y + base);
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
             }
+        }
+        Clip gt = dragMode == DR_NONE && !rollDbl && hoverNote == null && hoverX >= tlX() ? rollTemplate() : null;
+        if (gt != null) {   // a ghost of what a click here would place
+            double at = rollCellT(hoverX);
+            int gx = xOf(at), gw = Math.max(4, xOf(at + rollNewLen(gt)) - gx);
+            Color tc = TYPE_COLORS[gt.type];
+            Stroke st0 = g.getStroke();
+            for (int gp : chordPitches((int) pitchAt(hoverY))) {
+                int gy = rowY(gp);
+                g.setStroke(st0);
+                g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 45)); g.fillRect(gx, gy, gw, rowH - 1);
+                g.setStroke(new BasicStroke(1, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, new float[]{3, 3}, 0));
+                g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 190)); g.drawRect(gx, gy, gw, rowH - 1);
+                if (chordIdx != 0 && gw > 30) { g.setFont(small); g.drawString(midiName(gp), gx + 3, gy + base); g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13)); }
+            }
+            g.setStroke(st0);
         }
         if (dragMode == DR_RBOX) {
             g.setColor(new Color(255, 255, 255, 140));
@@ -2559,26 +2784,44 @@ public class SfxLab extends JPanel {
         }
         g.setClip(c0);
     }
-    /** The bar above the roll (in place of the palette): back to the timeline, the track, the key, the audition. */
+    /** The bar above the roll (in place of the palette): back to the timeline, the track, the key, the audition, the
+     *  chord a click places (and stacking on the selection), the view (row height, fold to the key, tall roll, click
+     *  or double-click). Each is as wide as its label, to stay clear of the buttons on the right. */
+    String[] rollBarLabels() {
+        Clip t = rollTemplate();
+        String tr = "track " + (rollTrack + 1) + (trackName[rollTrack] != null ? " " + trackName[rollTrack] : "") + (t != null ? " · places " + t.name : " · nothing to place");
+        if (tr.length() > 30) tr = tr.substring(0, 29) + "…";
+        return new String[]{"◀ timeline", tr,
+                "key: " + (scaleIdx == 0 ? "off" : NOTE_NAMES[scaleTonic] + " " + SCALE_NAMES[scaleIdx].replace('_', ' ')) + (folded() ? " · folded" : "") + " ▾",
+                "hear: " + (auditionOn ? "on" : "off"), "chord: " + CHORD_NAMES[chordIdx] + " ▾", "view ▾"};
+    }
     Rectangle[] rollBar() {
-        return new Rectangle[]{new Rectangle(12, paletteY(), 170, 24), new Rectangle(188, paletteY(), 230, 24),
-                               new Rectangle(424, paletteY(), 200, 24), new Rectangle(630, paletteY(), 110, 24)};
+        String[] lb = rollBarLabels();
+        Rectangle[] rs = new Rectangle[lb.length];
+        int x = 12;
+        for (int i = 0; i < lb.length; i++) { int bw = (int) Math.ceil(lb[i].length() * 7.3) + 16; rs[i] = new Rectangle(x, paletteY(), bw, 24); x += bw + 6; }
+        return rs;
     }
     void paintRollBar(Graphics2D g) {
-        Clip t = rollTemplate();
-        String[] lb = {"◀ timeline (ctrl+P)", "track " + (rollTrack + 1) + (trackName[rollTrack] != null ? " " + trackName[rollTrack] : "") + (t != null ? " · places " + t.name : " · nothing to place"),
-                       "key: " + (scaleIdx == 0 ? "off" : NOTE_NAMES[scaleTonic] + " " + SCALE_NAMES[scaleIdx].replace('_', ' ')) + " ▾",
-                       "hear: " + (auditionOn ? "on" : "off")};
+        String[] lb = rollBarLabels();
         Rectangle[] rs = rollBar();
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         for (int i = 0; i < rs.length; i++) {
             Rectangle r = rs[i];
-            g.setColor(new Color(40, 40, 40)); g.fillRect(r.x, r.y, r.width, r.height);
-            g.setColor(new Color(90, 255, 190, 150)); g.drawRect(r.x, r.y, r.width, r.height);
+            boolean lit = i == 4 && chordIdx != 0;
+            g.setColor(lit ? new Color(30, 60, 50) : new Color(40, 40, 40)); g.fillRect(r.x, r.y, r.width, r.height);
+            g.setColor(new Color(90, 255, 190, lit ? 255 : 150)); g.drawRect(r.x, r.y, r.width, r.height);
             g.setColor(Color.LIGHT_GRAY);
             g.drawString(lb[i], r.x + 8, r.y + 16);
         }
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+    }
+    JMenuItem dimItem(String s) { JMenuItem it = new JMenuItem(s); it.setEnabled(false); return it; }
+    void setRollTall(boolean on) { rollView(() -> rollTall = on); saveCfg(); }
+    void setRollFold(boolean on) {
+        if (on && scaleIdx == 0) { toast("fold needs a key: pick one from the key menu first"); return; }
+        rollView(() -> rollFold = on); saveCfg();
+        if (on) toast("folded to " + NOTE_NAMES[scaleTonic] + " " + SCALE_NAMES[scaleIdx].replace('_', ' ') + ": only its rows (and any that hold notes) · up / down move by rows");
     }
     boolean rollBarClick(int mx, int my) {
         Rectangle[] rs = rollBar();
@@ -2587,13 +2830,61 @@ public class SfxLab extends JPanel {
         if (rs[2].contains(mx, my)) {
             JPopupMenu m = new JPopupMenu();
             JMenu tn = new JMenu("tonic: " + NOTE_NAMES[scaleTonic]);
-            for (int k = 0; k < 12; k++) { int fk = k; tn.add(item(NOTE_NAMES[k], () -> { scaleTonic = fk; if (scaleIdx == 0) scaleIdx = 2; markQuietEdit(); })); }
+            for (int k = 0; k < 12; k++) { int fk = k; tn.add(item(NOTE_NAMES[k], () -> rollView(() -> { scaleTonic = fk; if (scaleIdx == 0) scaleIdx = 2; markQuietEdit(); }))); }
             m.add(tn);
-            for (int k = 0; k < SCALE_NAMES.length; k++) { int fk = k; m.add(item(SCALE_NAMES[k].replace('_', ' '), () -> { scaleIdx = fk; markQuietEdit(); })); }
+            for (int k = 0; k < SCALE_NAMES.length; k++) { int fk = k; m.add(item(SCALE_NAMES[k].replace('_', ' '), () -> rollView(() -> { scaleIdx = fk; markQuietEdit(); }))); }
+            m.addSeparator();
+            m.add(item((folded() ? "● " : "") + "fold to the key: show only its rows", () -> setRollFold(!rollFold)));
             m.show(this, rs[2].x, rs[2].y + 26);
             return true;
         }
         if (rs[3].contains(mx, my)) { auditionOn = !auditionOn; return true; }
+        if (rs[4].contains(mx, my)) {
+            JPopupMenu m = new JPopupMenu();
+            boolean dia = diatonic();
+            m.add(dimItem("a click places…"));
+            m.add(item((chordIdx == 0 ? "● " : "") + "one note", () -> chordIdx = 0));
+            for (int k = 1; k < CHORD_NAMES.length; k++) {
+                int fk = k;
+                if (k == 1) m.add(dimItem(dia ? "in the key (the chord changes with the note it stands on)" : "no seven-note key chosen: these are the major-key shapes"));
+                if (k == CHORD_KEYED + 1) m.add(dimItem("fixed shapes"));
+                m.add(item((chordIdx == k ? "● " : "") + CHORD_NAMES[k], () -> chordIdx = fk));
+            }
+            m.addSeparator();
+            JMenu st = new JMenu("stack on the selected notes");
+            if (dia) {
+                st.add(item("a third above, in the key", () -> stackSel(true, 2)));
+                st.add(item("a third below, in the key", () -> stackSel(true, -2)));
+                st.add(item("a fifth above, in the key", () -> stackSel(true, 4)));
+                st.add(item("a sixth above, in the key", () -> stackSel(true, 5)));
+                st.addSeparator();
+            }
+            st.add(item("a minor third above  (+3)", () -> stackSel(false, 3)));
+            st.add(item("a major third above  (+4)", () -> stackSel(false, 4)));
+            st.add(item("a fifth above  (+7)", () -> stackSel(false, 7)));
+            st.add(item("an octave above", () -> stackSel(false, 12)));
+            st.add(item("an octave below", () -> stackSel(false, -12)));
+            m.add(st);
+            m.show(this, rs[4].x, rs[4].y + 26);
+            return true;
+        }
+        if (rs[5].contains(mx, my)) {
+            JPopupMenu m = new JPopupMenu();
+            int mid = tracksY() + rollH() / 2;
+            m.add(item((rollTall ? "● " : "") + "tall roll: over the parameter panel  (`)", () -> setRollTall(!rollTall)));
+            m.add(item((folded() ? "● " : "") + "fold to the key: show only its rows", () -> setRollFold(!rollFold)));
+            m.addSeparator();
+            for (int[] o : new int[][]{{9, 0}, {12, 1}, {14, 2}, {18, 3}, {24, 4}}) {
+                String nm = new String[]{"compact", "small", "medium", "tall", "taller"}[o[1]];
+                m.add(item((o[0] == rowH ? "● " : "") + "rows: " + nm + "  (" + o[0] + " px)", () -> setRowH(o[0], mid)));
+            }
+            m.add(dimItem("ctrl+shift+wheel or alt+wheel over the roll: any height"));
+            m.addSeparator();
+            m.add(item((!rollDbl ? "● " : "") + "a click on an empty row places", () -> { rollDbl = false; saveCfg(); }));
+            m.add(item((rollDbl ? "● " : "") + "a double-click places (a click deselects, a drag boxes)", () -> { rollDbl = true; saveCfg(); }));
+            m.show(this, rs[5].x, rs[5].y + 26);
+            return true;
+        }
         return false;
     }
 
@@ -7025,6 +7316,10 @@ public class SfxLab extends JPanel {
                     case "export_norm" -> expNorm = v.equals("1");
                     case "export_trim" -> expTrim = v.equals("1");
                     case "mono_out" -> monoOut = v.equals("1");
+                    case "roll_row_h" -> { try { rowH = Math.max(ROW_MIN, Math.min(ROW_MAX, Integer.parseInt(v))); } catch (NumberFormatException ignored) {} }
+                    case "roll_place" -> rollDbl = v.equals("2");
+                    case "roll_tall" -> rollTall = v.equals("1");
+                    case "roll_fold" -> rollFold = v.equals("1");
                     case "jam_latency_ms" -> { try { jamLatMs = Math.max(6, Integer.parseInt(v)); } catch (NumberFormatException ignored) {} }
                     case "jam_offset_ms" -> { try { jamOffMs = Integer.parseInt(v); } catch (NumberFormatException ignored) {} }
                 }
@@ -7034,9 +7329,9 @@ public class SfxLab extends JPanel {
     void saveCfg() {
         try {
             Files.createDirectories(DIR);
-            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%nshapes=%d%n",
+            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%nshapes=%d%nroll_row_h=%d%nroll_place=%d%nroll_tall=%d%nroll_fold=%d%n",
                     exportDir, expOgg ? 1 : 0, expMono ? 1 : 0, expNorm ? 1 : 0, expTrim ? 1 : 0, forgeMirror, browserOn ? 1 : 0,
-                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs, shapesOn ? 1 : 0));
+                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs, shapesOn ? 1 : 0, rowH, rollDbl ? 2 : 1, rollTall ? 1 : 0, rollFold ? 1 : 0));
         } catch (IOException e) { toast("cfg save failed: " + e); }
     }
 
@@ -7521,7 +7816,10 @@ public class SfxLab extends JPanel {
     int trackScroll = 0;
     /** Six lanes in the default window; a taller window shows more, up to all of them. */
     int visTracks() { return Math.max(1, Math.min(TRACKS, 6 + Math.max(0, (getHeight() - 918) / trackH()))); }
-    int tracksH() { return visTracks() * trackH(); }
+    int tracksH() {   // a tall roll runs down to the panel's title line
+        int th = visTracks() * trackH();
+        return rollTallOn() ? Math.max(th, getHeight() - tracksY() - 34) : th;
+    }
     int laneY(int tr) { return tracksY() + (tr - trackScroll) * trackH(); }
     int trackAt(int y) { return trackScroll + Math.floorDiv(y - tracksY(), trackH()); }
     boolean laneShown(int tr) { return tr >= trackScroll && tr < trackScroll + visTracks(); }
@@ -7675,8 +7973,9 @@ public class SfxLab extends JPanel {
             }
             case KeyEvent.VK_LEFT -> nudge(-nudgeStep(e.isShiftDown()));
             case KeyEvent.VK_RIGHT -> nudge(nudgeStep(e.isShiftDown()));
-            case KeyEvent.VK_UP -> { if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? 12 : 1); else moveTrack(-1); }
-            case KeyEvent.VK_DOWN -> { if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? -12 : -1); else moveTrack(1); }
+            case KeyEvent.VK_UP -> { if (inRoll() && folded() && !e.isShiftDown()) rollStepSel(1); else if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? 12 : 1); else moveTrack(-1); }
+            case KeyEvent.VK_DOWN -> { if (inRoll() && folded() && !e.isShiftDown()) rollStepSel(-1); else if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? -12 : -1); else moveTrack(1); }
+            case KeyEvent.VK_BACK_QUOTE -> { if (inRoll()) setRollTall(!rollTall); }
             case KeyEvent.VK_COMMA -> { if (e.isShiftDown()) setKey(keyOff - 1); else cycleCombo(-1); }
             case KeyEvent.VK_PERIOD -> { if (e.isShiftDown()) setKey(keyOff + 1); else cycleCombo(1); }
             case KeyEvent.VK_SLASH -> { if (e.isShiftDown()) setKey(0); }
@@ -7827,7 +8126,7 @@ public class SfxLab extends JPanel {
                 int mx = e.getX(), my = e.getY();
                 if (dragMode == DR_STEP) { stepsDrag(mx, my); return; }
                 if (dragMode == DR_DRUM) { dragDrum(mx); return; }
-                if (dragMode >= DR_RMOVE) { rollDrag(e, mx, my); return; }
+                if (dragMode >= DR_RMOVE) { if (hoverY >= 0) { hoverX = mx; hoverY = my; } rollDrag(e, mx, my); return; }
                 switch (dragMode) {
                     case DR_SEEK -> {
                         if (boxX0 >= 0 && my >= tracksY() && (Math.abs(mx - boxX0) > 5 || Math.abs(my - boxY0) > 5)) {   // a drag on empty track space: a selection box
@@ -7880,7 +8179,10 @@ public class SfxLab extends JPanel {
                 if (dragMode >= DR_RMOVE) rollRelease();
                 boxX0 = -1; groupFrom = null;
                 dragMode = DR_NONE; dragParam = -1; dragTrack = -1; pendingSnap = null; pendingBench = null;
+                if (inRoll()) rollHover(e.getX(), e.getY());
             }
+            @Override public void mouseMoved(MouseEvent e) { if (inRoll() || hoverY >= 0) rollHover(e.getX(), e.getY()); }
+            @Override public void mouseExited(MouseEvent e) { if (hoverY >= 0 && dragMode == DR_NONE) rollHover(-1, -1); }
             @Override public void mouseWheelMoved(MouseWheelEvent e) {
                 if (benchOn && e.getY() < panelY()) { benchScroll = Math.max(0, benchScroll + (e.getWheelRotation() > 0 ? 1 : -1)); return; }
                 if (e.getY() >= panelY()) {
@@ -7896,8 +8198,11 @@ public class SfxLab extends JPanel {
                     return;
                 }
                 if (!inRoll() && e.getX() < tlX() && e.getY() >= tracksY() && e.getY() < tracksY() + tracksH()) { scrollTracks(e.getWheelRotation() > 0 ? 1 : -1); return; }
-                if (e.isControlDown()) zoom(e.getWheelRotation() < 0 ? 1.15 : 0.87, e.getX());
-                else if (inRoll() && !e.isShiftDown() && e.getY() >= tracksY()) rollTop = Math.max(-30, Math.min(84, rollTop - e.getWheelRotation() * 2));
+                if (inRoll() && e.getY() >= tracksY() && (e.isAltDown() || (e.isControlDown() && e.isShiftDown()))) {   // taller / shorter rows
+                    setRowH(rowH + (e.getWheelRotation() < 0 ? 1 : -1) * (rowH >= 16 ? 2 : 1), e.getY()); rollHover(e.getX(), e.getY());
+                }
+                else if (e.isControlDown()) zoom(e.getWheelRotation() < 0 ? 1.15 : 0.87, e.getX());
+                else if (inRoll() && !e.isShiftDown() && e.getY() >= tracksY()) { foldRows(); rollTop = Math.max(-30, Math.min(84, stepRows((int) rollTop, -e.getWheelRotation() * 2))); }
                 else scroll = Math.max(0, scroll + e.getWheelRotation() * 30 / pps);
             }
         };
@@ -8756,6 +9061,8 @@ public class SfxLab extends JPanel {
             g.drawString(benchOn ? "no layer selected — click a row, or add with the palette / keys 1-9, W import, A browser"
                                  : "no clip selected — click one, or add with the palette / keys 1-9 (lands at the playhead)", 14, panelY() + 16);
         }
+
+        if (rollTallOn()) return;   // the roll has the rest: only the panel's title line shows under it (` brings the panel back)
 
         // ---- little Lissajous, because it would be wrong to lose it
         drawScope(g, w - 105, sel != null && sel.p.length > 3 * SLIDER_ROWS ? panelY() + 30 + SLIDER_ROWS * 22 - 86 : panelY() + 88, 82);   // under a fourth slider column

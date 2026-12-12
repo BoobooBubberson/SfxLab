@@ -30,3 +30,10 @@ mod_dir=
 # if the header shows XRUN), and how far to move recorded hits earlier if they consistently land late
 jam_latency_ms=30
 jam_offset_ms=0
+# the piano roll (ctrl+P): a row's height in pixels (7..30; ctrl+shift+wheel or the bar's rows menu), and whether a
+# click (1) or a double-click (2) on an empty row places a note
+roll_row_h=14
+roll_place=1
+# the roll runs down over the parameter panel (` toggles), and shows only the chosen key's rows (the key / view menus)
+roll_tall=1
+roll_fold=0
