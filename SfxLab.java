@@ -1291,6 +1291,25 @@ public class SfxLab extends JPanel {
     double keyOff = 0;   // audition transposition in semitones; not saved with the project
     volatile long clipAt;   // last time the master input went over 0 dB (header shows SAT for a second)
     volatile long xrunAt;   // last time the output buffer ran dry (header shows XRUN for a second)
+    volatile long soundAt;  // last time a block left the speakers with anything in it (the scope and the readout are moving)
+    volatile long wakeUntil;   // the window repaints at the full frame rate until then: see lively()
+    int idleTicks;
+    static final int IDLE_TICKS = 15;   // an idle window still repaints every 15th tick (2 Hz), so a change nothing announced shows within half a second
+
+    /** Something on screen may be about to change: repaint at the full rate for the next ms. Any thread. */
+    void wake(long ms) { long u = System.currentTimeMillis() + ms; if (u > wakeUntil) wakeUntil = u; }
+    /** Whether anything on screen is moving, so the frame timer should repaint at its full rate. An idle window
+     *  used to redraw itself 30 times a second regardless, which held most of a core (and the X server) busy. */
+    boolean lively() {
+        long now = System.currentTimeMillis();
+        return now < wakeUntil                                    // input within the last second, or a wake()
+            || playing || benchPlaying || recOn || solo != null   // the transport: playhead, readout, meters
+            || audClip != null || now - soundAt < 400             // an audition, a jam hit or a fade still sounding: the scope
+            || cacheProg >= 0                                     // rendering: the progress readout
+            || mix.driven                                         // the machine is writing the signals
+            || now - msgAt < 3100                                 // a toast fading
+            || now - clipAt < 1100 || now - xrunAt < 1100;        // SAT / XRUN in the header
+    }
     double rootHz = ROOT_DEFAULT;   // key 0 = this note; saved with the project (`root` line)
     long lastEditAt = 0;
     String lastStampName = null;      // last named .sfx stamped or opened; prefills the save dialog
@@ -7645,12 +7664,14 @@ public class SfxLab extends JPanel {
                 if (audEng.t > ac.dur + 0.8) { audEng = null; if (audClip == ac) audClip = null; }   // its echo and room have rung out
             }
             boolean jamming = jamBlock(jamEng, jamLive, jamHeld, jamL, jamR);
+            boolean sounding = false;
             for (int i = 0; i < BLOCK; i++) {
                 gain = gTarget > gain ? Math.min(1, gain + gStep) : Math.max(0, gain - gStep);
                 double l = render ? bufL[i] * gain : 0, r = render ? bufR[i] * gain : 0;
                 if (audEng != null) { l += audL[i]; r += audR[i]; }   // the audition sounds whether or not the transport runs
                 if (jamming) { l += jamL[i]; r += jamR[i]; }
                 if (monoOut) { double m = (l + r) * 0.5; l = m; r = m; }   // the game's positional sources are mono
+                if (l != 0 || r != 0) sounding = true;
                 scopeL[scopePos] = (float) l; scopeR[scopePos] = (float) r;
                 scopePos = (scopePos + 1) % scopeL.length;
                 // clamp: the limiter keeps this under 0.85, but an unclamped cast would wrap past full scale
@@ -7681,6 +7702,7 @@ public class SfxLab extends JPanel {
             line.write(buf, 0, buf.length);
             heardPos = eng.t - (line.getBufferSize() - line.available()) / 4.0 / SR;   // what is leaving the speakers now
             heardAt = System.currentTimeMillis();
+            if (sounding) soundAt = heardAt;
         }
     }
 
@@ -7897,11 +7919,19 @@ public class SfxLab extends JPanel {
         });
         addFocusListener(new FocusAdapter() { @Override public void focusLost(FocusEvent e) { releaseAllKeys(); } });   // no stuck notes behind a dialog
         buildMouse();
+        if (!GraphicsEnvironment.isHeadless())   // any key, click, drag, wheel or focus change, in any of the lab's windows and panels
+            Toolkit.getDefaultToolkit().addAWTEventListener(e -> wake(1000), AWTEvent.KEY_EVENT_MASK | AWTEvent.MOUSE_EVENT_MASK
+                    | AWTEvent.MOUSE_MOTION_EVENT_MASK | AWTEvent.MOUSE_WHEEL_EVENT_MASK | AWTEvent.FOCUS_EVENT_MASK | AWTEvent.WINDOW_EVENT_MASK);
 
         new javax.swing.Timer(33, ev -> {
-            if (dirty && System.currentTimeMillis() - lastEditAt > 1200 && !Boolean.getBoolean("sfxlab.noautosave")) saveProject(true);   // -Dsfxlab.noautosave=true: headless tests must not touch project.sfx
-            if (benchDirty && System.currentTimeMillis() - lastEditAt > 1200 && !Boolean.getBoolean("sfxlab.noautosave")) saveBench(true);
+            if (dirty && System.currentTimeMillis() - lastEditAt > 1200 && !Boolean.getBoolean("sfxlab.noautosave")) { saveProject(true); wake(100); }   // -Dsfxlab.noautosave=true: headless tests must not touch project.sfx
+            if (benchDirty && System.currentTimeMillis() - lastEditAt > 1200 && !Boolean.getBoolean("sfxlab.noautosave")) { saveBench(true); wake(100); }
             if (!recOn) flushPending();
+            // Repaint only while something is moving. Nothing here calls repaint() after a change (the frame timer
+            // always did it), so rather than track every change: any input wakes the window for a second, lively()
+            // names what moves on its own, and an idle window still repaints at 2 Hz.
+            if (!lively() && ++idleTicks < IDLE_TICKS) return;
+            idleTicks = 0;
             repaint();
             if (shapes != null && shapes.isShowing()) shapes.repaint();
             if (monitor != null && monitor.isVisible()) monitor.repaint();
