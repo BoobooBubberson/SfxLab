@@ -168,7 +168,7 @@ public final class Sfx {
                      PA_ODD = 7, PA_TILT = 8, PA_PURITY = 9, PA_STRETCH = 10, PA_GATHER = 11, PA_CHORD = 12, PA_SHIM = 13,
                      PA_ROOT = 14, PA_HTOL = 15;
     // tones bank extras (offsets from NCOMMON) and its size
-    public static final int TB_BANK = 6, TB_ODD = 7, TB_TILT = 8, TB_STRETCH = 9, TB_GATHER = 10, TB_CHORD = 11, TB_SHIM = 12, TB_HARM = 24;
+    public static final int TB_BANK = 6, TB_ODD = 7, TB_TILT = 8, TB_STRETCH = 9, TB_GATHER = 10, TB_CHORD = 11, TB_SHIM = 12, TB_NH = 13, TB_HARM = 24;
     /** Clips that read a recording: sample and choir. */
     public static boolean sampled(Clip c) { return (c.type == SAMPLE || c.type == CHOIR || c.type == PARTIALS) && c.file != null; }
     public static int startIdx(int type) { return type == CHOIR || type == PARTIALS ? NCOMMON + CH_START : NCOMMON + 1; }
@@ -230,7 +230,7 @@ public final class Sfx {
                 // same harmonic controls as a partials clip; `bank` 0 = off (old sound)
                 new PSpec("bank", 0, 1, 0), new PSpec("odd/even", -1, 1, 0), new PSpec("tilt", -1, 1, 0),
                 new PSpec("stretch", -0.3, 0.3, 0), new PSpec("gather", 0, 1, 0), new PSpec("chord", 0, NCHORD - 1, 1),
-                new PSpec("bank shimmer", 0, 1, 0)),
+                new PSpec("bank shimmer", 0, 1, 0), new PSpec("harmonics", 1, TB_HARM, TB_HARM)),
         withLfo(new PSpec("color", 0, 1, 0)),
         withLfo(new PSpec("density", 2, 40, 14), new PSpec("ping decay", 0.02, 0.4, 0.09),
                 new PSpec("spread", 0, 1, 0.8),  new PSpec("range", 0, 2, 1),
@@ -327,6 +327,23 @@ public final class Sfx {
             QUANT[type] = q;
         }
         return q;
+    }
+    /** A sine from the wavetable, phase in turns [0, 1): linear between 2048 points, within 1.2e-6 of Math.sin
+     *  (-118 dB) at a third of its cost. For oscillator banks; one-off angles keep Math.sin. */
+    public static double sinT(double phase) {
+        double idx = phase * WT;
+        int i0 = (int) idx;
+        float[] t = TABLES[2];
+        return t[i0] + (t[i0 + 1] - t[i0]) * (idx - i0);
+    }
+    /** tanh by one exp, within 2e-16 of Math.tanh at half its cost (Java 21 has no intrinsic for tanh). Past |x| = 20
+     *  it is 1 to the last bit, and exp would overflow further out. A state under 1e-16 comes back as exactly 0: a
+     *  filter left ringing down never crawls through the denormals. */
+    public static double ftanh(double x) {
+        if (x > 20) return 1;
+        if (x < -20) return -1;
+        double e = Math.exp(2 * x);
+        return (e - 1) / (e + 1);
     }
     public static double wrap01(double x) { x = x % 1; return x < 0 ? x + 1 : x; }
     public static final int KSN = 4096;   // string delay-line size; floors pitch at ~11 Hz

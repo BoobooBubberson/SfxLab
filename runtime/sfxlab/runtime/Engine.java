@@ -252,8 +252,8 @@ public class Engine {
             double drive = p[P_DRIVE];
             if (drive > 0.01) {
                 double dg = 1 + 24 * drive, mk = 1 - 0.45 * drive;
-                sL = Math.tanh(sL * dg) * mk;
-                sR = Math.tanh(sR * dg) * mk;
+                sL = ftanh(sL * dg) * mk;
+                sR = ftanh(sR * dg) * mk;
             }
 
             // flanger: the signal plus itself a few swept milliseconds ago —
@@ -332,10 +332,10 @@ public class Engine {
             for (int os = 0; os < 2; os++) {
                 v.lo1 += fS * v.b1;
                 hi1 = sL - v.lo1 - q1 * v.b1;
-                v.b1 += fS * hi1; if (sat) v.b1 = Math.tanh(v.b1 * 0.6) / 0.6;
+                v.b1 += fS * hi1; if (sat) v.b1 = ftanh(v.b1 * 0.6) / 0.6;
                 v.lo2 += fS * v.b2;
                 hi2 = sR - v.lo2 - q1 * v.b2;
-                v.b2 += fS * hi2; if (sat) v.b2 = Math.tanh(v.b2 * 0.6) / 0.6;
+                v.b2 += fS * hi2; if (sat) v.b2 = ftanh(v.b2 * 0.6) / 0.6;
             }
             sL = mode == 0 ? v.lo1 : mode == 1 ? v.b1 : mode == 2 ? hi1 : v.lo1 + hi1;   // 3: notch, what the band-pass leaves
             sR = mode == 0 ? v.lo2 : mode == 1 ? v.b2 : mode == 2 ? hi2 : v.lo2 + hi2;
@@ -357,10 +357,10 @@ public class Engine {
                 for (int os = 0; os < 2; os++) {
                     v.lo3 += fS2 * v.b3;
                     hi3 = sL - v.lo3 - q2 * v.b3;
-                    v.b3 += fS2 * hi3; if (sat2) v.b3 = Math.tanh(v.b3 * 0.6) / 0.6;
+                    v.b3 += fS2 * hi3; if (sat2) v.b3 = ftanh(v.b3 * 0.6) / 0.6;
                     v.lo4 += fS2 * v.b4;
                     hi4 = sR - v.lo4 - q2 * v.b4;
-                    v.b4 += fS2 * hi4; if (sat2) v.b4 = Math.tanh(v.b4 * 0.6) / 0.6;
+                    v.b4 += fS2 * hi4; if (sat2) v.b4 = ftanh(v.b4 * 0.6) / 0.6;
                 }
                 sL = mode2 == 1 ? v.lo3 : mode2 == 2 ? v.b3 : mode2 == 3 ? hi3 : v.lo3 + hi3;
                 sR = mode2 == 1 ? v.lo4 : mode2 == 2 ? v.b4 : mode2 == 3 ? hi4 : v.lo4 + hi4;
@@ -463,13 +463,17 @@ public class Engine {
                                 v.hf[h - 1] = harmFreq(h, v.cStr, v.cGat, v.cChord) * h;
                             }
                         }
-                        double bshim = p[NCOMMON + TB_SHIM], sum = 0;
-                        for (int h = 0; h < TB_HARM; h++) {
+                        // `harmonics`: how many of the series sound, from the fundamental up; the fraction is the level of the
+                        // top one, so the count can glide. The ones above it are not computed
+                        double bshim = p[NCOMMON + TB_SHIM], sum = 0, nh = p[NCOMMON + TB_NH];
+                        int full = (int) nh, hn = Math.min(TB_HARM, (int) Math.ceil(nh));
+                        for (int h = 0; h < hn; h++) {
                             double fh = f0 * v.hf[h];
                             if (bshim > 0) { v.hsh[h] += v.hsr[h] / SR; fh *= 1 + bshim * 0.012 * Math.sin(2 * Math.PI * v.hsh[h]); }
                             if (fh >= SR * 0.5) continue;
                             v.bph[h] += fh / SR; if (v.bph[h] >= 1) v.bph[h] -= 1;
-                            sum += v.hg[h] * Math.sin(2 * Math.PI * v.bph[h]);
+                            double hs = v.hg[h] * sinT(v.bph[h]);
+                            sum += h < full ? hs : hs * (nh - full);
                         }
                         double bs = bank * 0.6 * sum * 0.45;
                         sL += bs; sR += bs;
@@ -826,8 +830,8 @@ public class Engine {
             wetR = o - wetR * 0.5;
         }
         inPeak = Math.max(inPeak, Math.max(Math.abs(mixL + dl + wetL * 0.9), Math.abs(mixR + dr + wetR * 0.9)));   // pre-limiter level, for the SAT meter
-        out[0] = Math.tanh((mixL + dl + wetL * 0.9) * 1.1) * 0.85;
-        out[1] = Math.tanh((mixR + dr + wetR * 0.9) * 1.1) * 0.85;
+        out[0] = ftanh((mixL + dl + wetL * 0.9) * 1.1) * 0.85;
+        out[1] = ftanh((mixR + dr + wetR * 0.9) * 1.1) * 0.85;
         t += 1.0 / SR;
     }
 }

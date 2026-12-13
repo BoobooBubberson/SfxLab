@@ -8678,6 +8678,7 @@ public class SfxLab extends JPanel {
             case "tilt" -> String.format(Locale.ROOT, "%+.2f %s", v, v < -0.05 ? "dark" : v > 0.05 ? "bright" : "flat");
             case "purity" -> String.format(Locale.ROOT, "%.2f %s", v, v < 0.95 ? "cleaner" : v > 1.05 ? "more alien" : "as is");
             case "stretch" -> String.format(Locale.ROOT, "%+.3f %s", v, v > 0.01 ? "bell" : v < -0.01 ? "squashed" : "harmonic");
+            case "harmonics" -> String.format(Locale.ROOT, "%.1f of %d", v, TB_HARM);
             case "gather", "bank", "bank shimmer" -> String.format(Locale.ROOT, "%.2f%s", v, v < 0.005 ? " off" : "");
             case "root shift" -> {
                 Partials pa = c.file != null ? PARTS.get(partKey(c)) : null;
