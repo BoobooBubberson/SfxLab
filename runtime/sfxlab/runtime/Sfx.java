@@ -480,8 +480,10 @@ public final class Sfx {
     public static final int GK = 200, GSTEP = 3, GSRCH = SR / 80 / GSTEP * GSTEP;   // 4.5 ms match, ±12.5 ms search (0 is a candidate)
     public static double mono(float[][] s, double pos, int n, boolean loop) {
         int i = (int) Math.floor(pos);
-        if (loop) i = ((i % n) + n) % n;
-        else if (i < 0 || i >= n) return 0;
+        if (i < 0 || i >= n) {   // the wrap's two divisions only outside the recording: the aligner reads here 75 000 times a grain
+            if (!loop) return 0;
+            i = ((i % n) + n) % n;
+        }
         return s[0][i] + s[1][i];
     }
     /** Where should a grain start so that it continues, in phase, what the

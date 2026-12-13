@@ -120,6 +120,8 @@ public class Voice {
         }
         return pe;
     }
+    // per-sample pows kept until their input moves (NaN: never computed): the pitch, the tones interval, the noise colour
+    public double f0a = Double.NaN, f0v, iva = Double.NaN, ivv, nca = Double.NaN, nck, ncm;
     public Voice(Clip c) {
         rng = new Random(c.seed);
         if (c.type == PLUCK) { ks = new float[KSN]; ks2 = new float[KSN]; }

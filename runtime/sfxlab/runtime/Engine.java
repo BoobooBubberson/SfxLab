@@ -232,396 +232,12 @@ public class Engine {
                     default -> Math.sin(2 * Math.PI * frac);
                 };
             }
-            double f0 = 110 * Math.pow(2, (p[P_PITCH] + kp + p[P_PSWP] * prog + lfo * p[lb + 1]) / 12.0);
-            double sL = 0, sR = 0;
-
-            switch (c.type) {
-                case CLOUD -> {
-                    int n = (int) Math.max(1, Math.min(NV, Math.round(p[NCOMMON])));
-                    double gather = Math.max(0, Math.min(1, p[NCOMMON + 1] + p[NCOMMON + 6] * prog));
-                    double drift = p[NCOMMON + 2], timbre = p[NCOMMON + 3];
-                    int chord = chordIdx(p[NCOMMON + 4]);
-                    double[] tl = CHORD_LOGS[chord];
-                    double wr = 0.004 * drift * drift;
-                    for (int vi = 0; vi < n; vi++) {
-                        v.wander[vi] += (v.rng.nextDouble() - 0.5) * wr;
-                        if (v.wander[vi] < W_LO) v.wander[vi] = 2 * W_LO - v.wander[vi];
-                        if (v.wander[vi] > W_HI) v.wander[vi] = 2 * W_HI - v.wander[vi];
-                        double f = f0 * Math.exp(v.wander[vi] + (tl[vi] - v.wander[vi]) * gather) * (1 + v.det[vi]);
-                        v.ph[vi] += f / SR; if (v.ph[vi] >= 1) v.ph[vi] -= 1;
-                        double s = osc(v.ph[vi], timbre) * (n == 1 ? 1 : 1 - 0.55 * vi / (n - 1.0));
-                        double pv = (v.vpan[vi] + 1) * Math.PI / 4;
-                        sL += s * Math.cos(pv); sR += s * Math.sin(pv);
-                    }
-                    sL /= n * 0.5; sR /= n * 0.5;
-                    v.phSub += f0 * 0.5 / SR; if (v.phSub >= 1) v.phSub -= 1;
-                    double sub = osc(v.phSub, 2.0) * p[NCOMMON + 5];
-                    sL += sub; sR += sub;
-                }
-                case TONE -> {
-                    double interval = p[NCOMMON], timbre = p[NCOMMON + 1],
-                           det = p[NCOMMON + 2] * 0.01, shim = p[NCOMMON + 3];
-                    v.j = v.j * 0.9995 + (v.rng.nextDouble() - 0.5) * 0.004;
-                    double wob = 1 + v.j * shim * 1.5;
-                    double f1 = f0 * wob, f2 = f0 * Math.pow(2, interval / 12.0) * wob;
-                    v.ph1 += f1 / SR; if (v.ph1 >= 1) v.ph1 -= 1;
-                    v.ph2 += f2 / SR; if (v.ph2 >= 1) v.ph2 -= 1;
-                    // FM: phase-modulate the pair; depth rides the envelope so
-                    // percussive clips strike bright and mellow into the ring
-                    double efm = p[lb + 20];   // env>fm: 1 (the default) is exactly the old `depth * env`
-                    double m1 = 0, m2 = 0, fmDepth = p[NCOMMON + 5] * (efm == 1 ? menv : 1 - efm + efm * menv);
-                    if (fmDepth > 1e-4) {
-                        double fmRatio = p[NCOMMON + 4];
-                        v.phM1 += f1 * fmRatio / SR; if (v.phM1 >= 1) v.phM1 -= 1;
-                        v.phM2 += f2 * fmRatio / SR; if (v.phM2 >= 1) v.phM2 -= 1;
-                        m1 = fmDepth * Math.sin(2 * Math.PI * v.phM1) / (2 * Math.PI);
-                        m2 = fmDepth * Math.sin(2 * Math.PI * v.phM2) / (2 * Math.PI);
-                    }
-                    double a = osc(wrap01(v.ph1 + m1), timbre), b = osc(wrap01(v.ph2 + m2), timbre);
-                    if (det > 1e-5) {
-                        v.ph3 += f1 * (1 + det) / SR; if (v.ph3 >= 1) v.ph3 -= 1;
-                        v.ph4 += f2 * (1 - det) / SR; if (v.ph4 >= 1) v.ph4 -= 1;
-                        a = (a + osc(v.ph3, timbre)) * 0.7;
-                        b = (b + osc(v.ph4, timbre)) * 0.7;
-                    }
-                    // tone 1 left, tone 2 right — they draw the Lissajous
-                    sL = a * 0.6; sR = b * 0.6;
-                    // additive harmonic bank on the base pitch, centred, with the
-                    // partials clip's harmonic controls — a stand-in "bed" when a
-                    // recording has run out of range (bank 0 = exactly the old tone)
-                    double bank = p[NCOMMON + TB_BANK];
-                    if (bank > 0) {
-                        boolean ch = harmChanged(v, p[NCOMMON + TB_ODD], p[NCOMMON + TB_TILT], 1,
-                                                 p[NCOMMON + TB_STRETCH], p[NCOMMON + TB_GATHER], chordIdx(p[NCOMMON + TB_CHORD]), 0, 0.03);
-                        if (v.hg == null || v.hg.length != TB_HARM || ch) {
-                            if (v.hg == null || v.hg.length != TB_HARM) {
-                                v.hg = new double[TB_HARM]; v.hf = new double[TB_HARM]; v.bph = new double[TB_HARM];
-                                v.hsh = new double[TB_HARM]; v.hsr = new double[TB_HARM];
-                                for (int h = 0; h < TB_HARM; h++) { v.bph[h] = hash01(c.seed, h, 3); v.hsh[h] = hash01(c.seed, h, 1); v.hsr[h] = 0.05 + 0.35 * hash01(c.seed, h, 2); }
-                            }
-                            for (int h = 1; h <= TB_HARM; h++) {
-                                v.hg[h - 1] = harmGain(h, h, v.cOdd, v.cTilt, 1) / h;   // 1/h: a saw-like series before the controls
-                                v.hf[h - 1] = harmFreq(h, v.cStr, v.cGat, v.cChord) * h;
-                            }
-                        }
-                        double bshim = p[NCOMMON + TB_SHIM], sum = 0;
-                        for (int h = 0; h < TB_HARM; h++) {
-                            double fh = f0 * v.hf[h];
-                            if (bshim > 0) { v.hsh[h] += v.hsr[h] / SR; fh *= 1 + bshim * 0.012 * Math.sin(2 * Math.PI * v.hsh[h]); }
-                            if (fh >= SR * 0.5) continue;
-                            v.bph[h] += fh / SR; if (v.bph[h] >= 1) v.bph[h] -= 1;
-                            sum += v.hg[h] * Math.sin(2 * Math.PI * v.bph[h]);
-                        }
-                        double bs = bank * 0.6 * sum * 0.45;
-                        sL += bs; sR += bs;
-                    }
-                }
-                case NOISE -> {
-                    double w1 = (v.rng.nextDouble() * 2 - 1) * 0.8;
-                    double w2 = (v.rng.nextDouble() * 2 - 1) * 0.8;
-                    double color = p[NCOMMON];
-                    if (color > 0.01) {
-                        // one-pole lowpass with RMS makeup: white -> pink-ish -> brown
-                        double k = Math.pow(10, -3.2 * color);
-                        double mk = Math.sqrt((2 - k) / k);
-                        v.nl1 += k * (w1 - v.nl1);
-                        v.nl2 += k * (w2 - v.nl2);
-                        sL = v.nl1 * mk; sR = v.nl2 * mk;
-                    } else { sL = w1; sR = w2; }
-                }
-                case SPARKLE -> {
-                    double density = p[NCOMMON], dec = p[NCOMMON + 1], spread = p[NCOMMON + 2];
-                    int range = (int) Math.max(0, Math.round(p[NCOMMON + 3]));
-                    if (lt >= v.nextPing) {
-                        v.nextPing = lt + 1.0 / density;
-                        for (int k = 0; k < v.pf.length; k++) if (v.pa[k] < 0.01) {
-                            v.pf[k] = f0 * PENTA[v.rng.nextInt(PENTA.length)] * (1 << v.rng.nextInt(range + 1));
-                            v.pp[k] = 0; v.pm[k] = 0; v.pa[k] = 0.5;
-                            v.ppan[k] = (v.rng.nextDouble() * 2 - 1) * spread;
-                            break;
-                        }
-                    }
-                    double kDec = Math.exp(-1.0 / (dec * SR));
-                    double fmRatio = p[NCOMMON + 4], fmDepth = p[NCOMMON + 5];
-                    for (int k = 0; k < v.pf.length; k++) if (v.pa[k] >= 0.01) {
-                        v.pp[k] += v.pf[k] / SR; if (v.pp[k] >= 1) v.pp[k] -= 1;
-                        v.pa[k] *= kDec;
-                        double mm = 0;
-                        if (fmDepth > 1e-4) {   // each ping's FM brightness decays with its own ring-out
-                            v.pm[k] += v.pf[k] * fmRatio / SR; if (v.pm[k] >= 1) v.pm[k] -= 1;
-                            mm = fmDepth * (v.pa[k] / 0.5) * Math.sin(2 * Math.PI * v.pm[k]);
-                        }
-                        double s = Math.sin(2 * Math.PI * v.pp[k] + mm) * v.pa[k];
-                        double sp = (v.ppan[k] + 1) * Math.PI / 4;
-                        sL += s * Math.cos(sp); sR += s * Math.sin(sp);
-                    }
-                }
-                case ARC -> {
-                    double jit = p[NCOMMON] * p[NCOMMON], color = p[NCOMMON + 2], snap = p[NCOMMON + 5], flick = p[NCOMMON + 4];
-                    double rate = f0 / (1 << (int) Math.round(p[NCOMMON + 6]));
-                    v.arcPh += rate / SR;
-                    if (v.arcPh >= v.arcTh) {   // fire; the next interval is the period, exponentially spread by jitter squared (mean kept; squared so the slider's middle still has a pitch)
-                        v.arcPh -= v.arcTh;
-                        v.arcTh = (1 - jit) + (jit > 0 ? jit * -Math.log(1 - v.rng.nextDouble()) : 0);
-                        if (v.arcTh < 0.02) v.arcTh = 0.02;
-                        if (p[NCOMMON + 3] <= 0 || v.rng.nextDouble() >= p[NCOMMON + 3]) {
-                            v.arcAmp = jit > 0 ? 1 - 0.4 * jit * v.rng.nextDouble() : 1;   // random sparks differ in strength
-                            v.arcEnv = v.arcAmp; v.arcGr = 0;   // the ring's grain restarts with the crack
-                        }
-                    }
-                    if (flick > 0) {   // a new strength every ~70 ms, eased toward
-                        if (--v.arcFlN <= 0) { v.arcFlN = SR / 14; v.arcFlTo = 1 - flick * v.rng.nextDouble(); }
-                        v.arcFl += (v.arcFlTo - v.arcFl) * 0.002;
-                    } else v.arcFl = 1;
-                    double s = v.arcEnv * (snap + (1 - snap) * 1.6 * (v.rng.nextDouble() * 2 - 1));
-                    double ring = p[NCOMMON + 7];
-                    if (ring > 0) {   // each crack as a damped sine at the formant: the pulse train becomes a voice (FOF synthesis)
-                        v.arcGr += f0 * Math.pow(2, p[NCOMMON + 8] / 12.0) / SR;
-                        s = s * (1 - ring) + ring * 0.5 * v.arcEnv * Math.sin(2 * Math.PI * v.arcGr);
-                    }
-                    v.arcEnv *= Math.exp(-1000.0 / (p[NCOMMON + 1] * SR));
-                    v.arcDc += 0.02 * (s - v.arcDc);   // the clicks are one-sided: a ~140 Hz high-pass takes their DC and the rumble of random firing (the bass stays free)
-                    s -= v.arcDc;
-                    if (color > 0.01) { double k = Math.pow(10, -2.2 * color); v.arcLp += k * (s - v.arcLp); s = v.arcLp * (1 + 2 * color); }
-                    sL = s * 0.8 * v.arcFl; sR = sL;
-                }
-                case PLUCK -> {
-                    double damp = p[NCOMMON], sus = p[NCOMMON + 1], pick = p[NCOMMON + 2],
-                           itv = p[NCOMMON + 3];
-                    double k = 0.05 + 0.95 * damp;      // per-cycle high-freq loss
-                    double fb = 0.9 + 0.099 * sus;      // overall ring length
-                    double s = ksString(v, v.ks, f0, lt, k, fb, pick);
-                    if (itv != 0)   // second string: summed BEFORE drive, so a
-                                    // power chord distorts as one (intermodulation)
-                        s += 0.9 * ksString(v, v.ks2, f0 * Math.pow(2, itv / 12.0) * 1.0012, lt, k, fb, pick);
-                    v.kp = (v.kp + 1) % KSN;
-                    // DC blocker (~7 Hz): the excitation burst's random DC
-                    // component would otherwise circulate and bias the drive
-                    v.dcp += 0.001 * (s - v.dcp);
-                    sL = (s - v.dcp) * 0.9; sR = sL;
-                }
-                case SAMPLE -> {
-                    if (c.file == null) break;
-                    float[][] smp = sample(c.file);
-                    int n = smp[0].length;
-                    boolean loop = p[NCOMMON] >= 0.5;
-                    double base = p[NCOMMON + 1] * n, ratio = f0 / 110.0, speed = p[NCOMMON + 3];
-                    if (p[NCOMMON + 2] < 0.5) {
-                        // tape: pitch IS playback speed, like a classic sampler
-                        double rate = ratio * speed;
-                        if (v.sp < 0) v.sp = lt * SR * rate;   // seek landed mid-clip
-                        double pos = base + v.sp;
-                        v.sp += rate;
-                        if (loop) pos = pos % n;
-                        else if (pos >= n - 1) break;          // one-shot: silent after the end
-                        sL = smpAt(smp[0], pos, n); sR = smpAt(smp[1], pos, n);
-                    } else {
-                        // keep len: the source position advances at `speed` no matter
-                        // the pitch; two overlapping grains read from around it at
-                        // the pitch ratio (see alignGrain for why it doesn't flutter)
-                        if (v.sp < 0) {
-                            v.sp = lt * SR * speed;
-                            v.gpos[0] = base + v.sp; v.gage[0] = 0;
-                            v.gpos[1] = -1; v.gage[1] = GHALF;   // idle until grain 0 is half-way
-                            v.gFirst = true;
-                        }
-                        double src = base + v.sp;
-                        v.sp += speed;
-                        if (!loop && src >= n - 1) break;
-                        for (int g = 0; g < 2; g++)   // spawn first, so the alignment sees
-                            if (v.gage[g] >= GLEN) {  // the other grain's NEXT read position
-                                v.gage[g] = 0;
-                                v.gpos[g] = alignGrain(smp, n, src, v.gpos[1 - g], ratio, loop, v.gref);
-                                v.gFirst = false;
-                            }
-                        for (int g = 0; g < 2; g++) {
-                            double pos = v.gpos[g];
-                            if (pos >= 0) {
-                                double w = 0.5 - 0.5 * Math.cos(2 * Math.PI * v.gage[g] / GLEN);
-                                if (v.gFirst && v.gage[g] < GHALF) w = 1;   // the very first grain doesn't fade in
-                                if (loop) pos = ((pos % n) + n) % n;
-                                if (loop || pos < n - 1) {
-                                    sL += w * smpAt(smp[0], pos, n);
-                                    sR += w * smpAt(smp[1], pos, n);
-                                }
-                                v.gpos[g] += ratio;
-                            }
-                            v.gage[g]++;
-                        }
-                    }
-                }
-                case PARTIALS -> {
-                    if (c.file == null) break;
-                    long fl = Math.round(p[NCOMMON + PA_FLOOR]), ml = Math.round(p[NCOMMON + PA_MINLEN]);
-                    if (c.pa == null || fl != c.paFloor || ml != c.paMin) {
-                        if (c.pa == null && fl == c.paFloor && ml == c.paMin && (c.paRetry++ & 2047) != 0) break;   // pending: poll, don't churn
-                        c.pa = partials(c, false); c.paFloor = fl; c.paMin = ml;
-                    }
-                    Partials pa = c.pa;
-                    if (pa == null) break;                 // still analyzing: silent until ready
-                    float[][] smp = pa.res;
-                    int n = smp[0].length;
-                    boolean loop = p[NCOMMON + PA_LOOP] >= 0.5;
-                    double base = p[NCOMMON + PA_START] * n, ratio = f0 / 110.0, speed = p[NCOMMON + PA_SPEED];
-                    double gS = p[NCOMMON + PA_SINES], gR = p[NCOMMON + PA_RESID];
-                    if (v.sp < 0) {
-                        v.sp = lt * SR * speed;
-                        v.gpos[0] = base + v.sp; v.gage[0] = 0;
-                        v.gpos[1] = -1; v.gage[1] = GHALF;
-                        v.gFirst = true;
-                    }
-                    double src = base + v.sp;
-                    v.sp += speed;
-                    if (!loop && src >= n - 1) break;
-                    // residual — the recording's noise, breath and crackle — is NEVER
-                    // transposed. At speed 1 it is read straight (the grain aligner finds
-                    // spurious matches in noise and would sum two grains incoherently:
-                    // -3 dB and a smear); time-stretching goes through the grains at ratio 1.
-                    if (speed == 1.0) {
-                        double pos = loop ? ((src % n) + n) % n : src;
-                        if (gR > 0 && (loop || pos < n - 1) && pos >= 0) {
-                            sL += gR * smpAt(smp[0], pos, n);
-                            sR += gR * smpAt(smp[1], pos, n);
-                        }
-                    } else {
-                    for (int g = 0; g < 2; g++)
-                        if (v.gage[g] >= GLEN) {
-                            v.gage[g] = 0;
-                            v.gpos[g] = alignGrain(smp, n, src, v.gpos[1 - g], 1.0, loop, v.gref);
-                            v.gFirst = false;
-                        }
-                    for (int g = 0; g < 2; g++) {
-                        double pos = v.gpos[g];
-                        if (pos >= 0) {
-                            double w = 0.5 - 0.5 * Math.cos(2 * Math.PI * v.gage[g] / GLEN);
-                            if (v.gFirst && v.gage[g] < GHALF) w = 1;
-                            if (loop) pos = ((pos % n) + n) % n;
-                            if (gR > 0 && (loop || pos < n - 1)) {
-                                sL += gR * w * smpAt(smp[0], pos, n);
-                                sR += gR * w * smpAt(smp[1], pos, n);
-                            }
-                            v.gpos[g] += 1.0;
-                        }
-                        v.gage[g]++;
-                    }
-                    }
-                    // partials: an oscillator bank reads the tracked sinusoids at the same
-                    // source position, transposed by the clip's pitch (and the key)
-                    if (gS > 0 && pa.nTracks > 0) {
-                        double fr = src / PA_HOP;
-                        if (loop) fr = ((fr % pa.nFrames) + pa.nFrames) % pa.nFrames;
-                        int fi = (int) fr;
-                        if (fi >= 0 && fi < pa.active.length) {
-                            int nt = pa.nTracks;
-                            if (v.pph == null || v.pph.length != nt) {
-                                v.pph = new double[nt];
-                                for (int k = 0; k < nt; k++) v.pph[k] = v.rng.nextDouble() * 2 * Math.PI;
-                            }
-                            // harmonic controls: per-track gain and frequency multipliers, invalidated when a control moves (or
-                            // the analysis changes) and recomputed per track only when that track next sounds: a dense layer has
-                            // thousands of tracks but a few hundred active, and a gliding control used to rebuild them all up to a
-                            // dozen times a block. Same values, same moment of use, so the output is unchanged (neutral = 1.0)
-                            boolean ch = harmChanged(v, p[NCOMMON + PA_ODD], p[NCOMMON + PA_TILT], p[NCOMMON + PA_PURITY],
-                                                     p[NCOMMON + PA_STRETCH], p[NCOMMON + PA_GATHER], chordIdx(p[NCOMMON + PA_CHORD]),
-                                                     p[NCOMMON + PA_ROOT], p[NCOMMON + PA_HTOL] * 0.01);
-                            if (v.hg == null || v.hg.length != nt || ch || v.hpa != pa) {
-                                if (v.hg == null || v.hg.length != nt) { v.hg = new double[nt]; v.hf = new double[nt]; v.hgen = new int[nt]; }
-                                v.hpa = pa;
-                                v.hroot = partialsRoot(pa, v.cShift);   // classification root: the estimate, shifted
-                                v.gen++;                                // every track's entry is stale now
-                            }
-                            double shim = p[NCOMMON + PA_SHIM];
-                            if (shim > 0 && (v.hsh == null || v.hsh.length != nt)) {
-                                v.hsh = new double[nt]; v.hsr = new double[nt];
-                                for (int k = 0; k < nt; k++) { v.hsh[k] = hash01(c.seed, k, 1); v.hsr[k] = 0.05 + 0.35 * hash01(c.seed, k, 2); }
-                            }
-                            double ps = 0;
-                            for (int k : pa.active[fi]) {
-                                PTrack tr = pa.tracks[k];
-                                double tp = fr - tr.start;
-                                if (tp < 0 || tp > tr.len - 1) continue;
-                                int i = Math.min((int) tp, tr.len - 2);
-                                double q = tp - i;
-                                if (v.hgen[k] != v.gen) {
-                                    double r = v.hroot > 0 ? tr.fmed / v.hroot : 0;
-                                    int h = harmNum(r, v.cTol);
-                                    v.hg[k] = harmGain(r, h, v.cOdd, v.cTilt, v.cPur);
-                                    v.hf[k] = harmFreq(r, v.cStr, v.cGat, v.cChord);
-                                    v.hgen[k] = v.gen;
-                                }
-                                double mult = ratio * v.hf[k];
-                                if (shim > 0) { v.hsh[k] += v.hsr[k] / SR; mult *= 1 + shim * 0.012 * Math.sin(2 * Math.PI * v.hsh[k]); }
-                                double f = (tr.freq[i] * (1 - q) + tr.freq[i + 1] * q) * mult;
-                                if (f >= SR * 0.5) continue;
-                                double a = (tr.amp[i] * (1 - q) + tr.amp[i + 1] * q) * v.hg[k];
-                                double ph = v.pph[k] + 2 * Math.PI * f / SR;
-                                if (ph > 2 * Math.PI) ph -= 2 * Math.PI;
-                                v.pph[k] = ph;
-                                ps += a * Math.cos(ph);
-                            }
-                            sL += gS * ps; sR += gS * ps;
-                        }
-                    }
-                }
-                case CHOIR -> {
-                    if (c.file == null) break;
-                    float[][] smp = sample(c.file);
-                    int n = smp[0].length;
-                    int nv = (int) Math.max(1, Math.min(NV, Math.round(p[NCOMMON + CH_VOICES])));
-                    double gather = Math.max(0, Math.min(1, p[NCOMMON + CH_GATHER] + p[NCOMMON + CH_GSWP] * prog));
-                    double drift = p[NCOMMON + CH_DRIFT], speed = p[NCOMMON + CH_SPEED];
-                    double R = p[NCOMMON + CH_WANDER] * Math.log(2) / 12;
-                    double base = p[NCOMMON + CH_START] * n, scat = p[NCOMMON + CH_SCATTER] * n;
-                    int chord = chordIdx(p[NCOMMON + CH_CHORD]);
-                    double[] tl = CHOIR_LOGS[chord];
-                    double ratio0 = f0 / 110.0;
-                    // the walk rate scales with the wander band so drift feels the same at any width
-                    double wr = 0.004 * drift * drift * (2 * R / (W_HI - W_LO));
-                    if (v.sp < 0) {
-                        v.sp = lt * SR * speed;   // seek landed mid-clip
-                        for (int vi = 0; vi < NV; vi++) {
-                            v.cgpos[vi][0] = base + v.coff[vi] * scat + v.sp; v.cgage[vi][0] = 0;
-                            v.cgpos[vi][1] = -1; v.cgage[vi][1] = GHALF;
-                            v.cgFirst[vi] = true;
-                        }
-                    }
-                    double sp = v.sp;
-                    v.sp += speed;
-                    double gain = 1 / Math.sqrt(nv);
-                    for (int vi = 0; vi < nv; vi++) {
-                        if (R > 1e-9) {
-                            v.wander[vi] += (v.rng.nextDouble() - 0.5) * wr;
-                            if (v.wander[vi] < -R) v.wander[vi] = -2 * R - v.wander[vi];
-                            if (v.wander[vi] > R) v.wander[vi] = 2 * R - v.wander[vi];
-                        } else v.wander[vi] = 0;
-                        double ratio = ratio0 * Math.exp(v.wander[vi] + (tl[vi] - v.wander[vi]) * gather) * (1 + v.det[vi]);
-                        double src = base + v.coff[vi] * scat + sp;
-                        double[] gpos = v.cgpos[vi]; int[] gage = v.cgage[vi];
-                        double a = 0, b = 0;
-                        for (int g = 0; g < 2; g++)
-                            if (gage[g] >= GLEN) {
-                                gage[g] = 0;
-                                gpos[g] = alignGrain(smp, n, src, gpos[1 - g], ratio, true, v.gref);
-                                v.cgFirst[vi] = false;
-                            }
-                        for (int g = 0; g < 2; g++) {
-                            double pos = gpos[g];
-                            if (pos >= 0) {
-                                double w = 0.5 - 0.5 * Math.cos(2 * Math.PI * gage[g] / GLEN);
-                                if (v.cgFirst[vi] && gage[g] < GHALF) w = 1;
-                                pos = ((pos % n) + n) % n;
-                                a += w * smpAt(smp[0], pos, n);
-                                b += w * smpAt(smp[1], pos, n);
-                                gpos[g] += ratio;
-                            }
-                            gage[g]++;
-                        }
-                        double amp = gain * (nv == 1 ? 1 : 1 - 0.55 * vi / (nv - 1.0));
-                        double pv = (v.vpan[vi] + 1) * Math.PI / 4;   // balance, like cloud's voice placement
-                        sL += a * amp * Math.cos(pv) * 1.3; sR += b * amp * Math.sin(pv) * 1.3;
-                    }
-                }
-            }
+            // the pow only when the pitch has moved (as the filter's coefficient below): the same value from the same input
+            double fa = (p[P_PITCH] + kp + p[P_PSWP] * prog + lfo * p[lb + 1]) / 12.0;
+            if (fa != v.f0a) { v.f0a = fa; v.f0v = 110 * Math.pow(2, fa); }
+            double f0 = v.f0v;
+            source(c, v, p, lt, prog, lb, f0, menv, o);   // the clip type's generator, in its own method: see source()
+            double sL = o[0], sR = o[1];
 
             // the fixed high-pass (HP_HZ): DC and infrasound out of every voice before the drive and the filter bite on them
             {
@@ -761,6 +377,410 @@ public class Engine {
             sL *= amp * gL; sR *= amp * gR;
             o[0] = sL; o[1] = sR; o[2] = sL * p[P_ECHO]; o[3] = sR * p[P_ECHO]; o[4] = sL * p[lb + 6]; o[5] = sR * p[lb + 6];
             return true;
+    }
+
+    /** Tables of what the generators used to work out every sample from inputs that never change, built with the same
+     *  expressions so the output is bit-identical: the grain window by the grain's age, and each cloud / choir voice's
+     *  place in the stereo field (Voice.vpan is a function of the voice's index alone). */
+    static final double[] HANN = new double[GLEN + 1], VPAN_L = new double[NV], VPAN_R = new double[NV];
+    static {
+        for (int i = 0; i <= GLEN; i++) HANN[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / GLEN);
+        for (int vi = 0; vi < NV; vi++) { double pv = (Math.sin(vi * 2.399963) + 1) * Math.PI / 4; VPAN_L[vi] = Math.cos(pv); VPAN_R[vi] = Math.sin(pv); }
+    }
+
+    /** The clip type's generator: one raw stereo sample into o[0..1], before the high-pass, drive, effects, filter and
+     *  level. Its own method so that clipSample and this each stay under HotSpot's 8000-bytecode limit: a method past it
+     *  is never JIT-compiled (DontCompileHugeMethods) and runs in the interpreter, which cost 6-7x (measured 2026-12-12,
+     *  when clipSample had grown to 8451). tests/run.sh checks the sizes (jit-size). */
+    void source(Clip c, Voice v, double[] p, double lt, double prog, int lb, double f0, double menv, double[] o) {
+            double sL = 0, sR = 0;
+            switch (c.type) {
+                case CLOUD -> {
+                    int n = (int) Math.max(1, Math.min(NV, Math.round(p[NCOMMON])));
+                    double gather = Math.max(0, Math.min(1, p[NCOMMON + 1] + p[NCOMMON + 6] * prog));
+                    double drift = p[NCOMMON + 2], timbre = p[NCOMMON + 3];
+                    int chord = chordIdx(p[NCOMMON + 4]);
+                    double[] tl = CHORD_LOGS[chord];
+                    double wr = 0.004 * drift * drift;
+                    for (int vi = 0; vi < n; vi++) {
+                        v.wander[vi] += (v.rng.nextDouble() - 0.5) * wr;
+                        if (v.wander[vi] < W_LO) v.wander[vi] = 2 * W_LO - v.wander[vi];
+                        if (v.wander[vi] > W_HI) v.wander[vi] = 2 * W_HI - v.wander[vi];
+                        double f = f0 * Math.exp(v.wander[vi] + (tl[vi] - v.wander[vi]) * gather) * (1 + v.det[vi]);
+                        v.ph[vi] += f / SR; if (v.ph[vi] >= 1) v.ph[vi] -= 1;
+                        double s = osc(v.ph[vi], timbre) * (n == 1 ? 1 : 1 - 0.55 * vi / (n - 1.0));
+                        sL += s * VPAN_L[vi]; sR += s * VPAN_R[vi];
+                    }
+                    sL /= n * 0.5; sR /= n * 0.5;
+                    v.phSub += f0 * 0.5 / SR; if (v.phSub >= 1) v.phSub -= 1;
+                    double sub = osc(v.phSub, 2.0) * p[NCOMMON + 5];
+                    sL += sub; sR += sub;
+                }
+                case TONE -> {
+                    double interval = p[NCOMMON], timbre = p[NCOMMON + 1],
+                           det = p[NCOMMON + 2] * 0.01, shim = p[NCOMMON + 3];
+                    v.j = v.j * 0.9995 + (v.rng.nextDouble() - 0.5) * 0.004;
+                    double wob = 1 + v.j * shim * 1.5;
+                    if (interval != v.iva) { v.iva = interval; v.ivv = Math.pow(2, interval / 12.0); }
+                    double f1 = f0 * wob, f2 = f0 * v.ivv * wob;
+                    v.ph1 += f1 / SR; if (v.ph1 >= 1) v.ph1 -= 1;
+                    v.ph2 += f2 / SR; if (v.ph2 >= 1) v.ph2 -= 1;
+                    // FM: phase-modulate the pair; depth rides the envelope so
+                    // percussive clips strike bright and mellow into the ring
+                    double efm = p[lb + 20];   // env>fm: 1 (the default) is exactly the old `depth * env`
+                    double m1 = 0, m2 = 0, fmDepth = p[NCOMMON + 5] * (efm == 1 ? menv : 1 - efm + efm * menv);
+                    if (fmDepth > 1e-4) {
+                        double fmRatio = p[NCOMMON + 4];
+                        v.phM1 += f1 * fmRatio / SR; if (v.phM1 >= 1) v.phM1 -= 1;
+                        v.phM2 += f2 * fmRatio / SR; if (v.phM2 >= 1) v.phM2 -= 1;
+                        m1 = fmDepth * Math.sin(2 * Math.PI * v.phM1) / (2 * Math.PI);
+                        m2 = fmDepth * Math.sin(2 * Math.PI * v.phM2) / (2 * Math.PI);
+                    }
+                    double a = osc(wrap01(v.ph1 + m1), timbre), b = osc(wrap01(v.ph2 + m2), timbre);
+                    if (det > 1e-5) {
+                        v.ph3 += f1 * (1 + det) / SR; if (v.ph3 >= 1) v.ph3 -= 1;
+                        v.ph4 += f2 * (1 - det) / SR; if (v.ph4 >= 1) v.ph4 -= 1;
+                        a = (a + osc(v.ph3, timbre)) * 0.7;
+                        b = (b + osc(v.ph4, timbre)) * 0.7;
+                    }
+                    // tone 1 left, tone 2 right — they draw the Lissajous
+                    sL = a * 0.6; sR = b * 0.6;
+                    // additive harmonic bank on the base pitch, centred, with the
+                    // partials clip's harmonic controls — a stand-in "bed" when a
+                    // recording has run out of range (bank 0 = exactly the old tone)
+                    double bank = p[NCOMMON + TB_BANK];
+                    if (bank > 0) {
+                        boolean ch = harmChanged(v, p[NCOMMON + TB_ODD], p[NCOMMON + TB_TILT], 1,
+                                                 p[NCOMMON + TB_STRETCH], p[NCOMMON + TB_GATHER], chordIdx(p[NCOMMON + TB_CHORD]), 0, 0.03);
+                        if (v.hg == null || v.hg.length != TB_HARM || ch) {
+                            if (v.hg == null || v.hg.length != TB_HARM) {
+                                v.hg = new double[TB_HARM]; v.hf = new double[TB_HARM]; v.bph = new double[TB_HARM];
+                                v.hsh = new double[TB_HARM]; v.hsr = new double[TB_HARM];
+                                for (int h = 0; h < TB_HARM; h++) { v.bph[h] = hash01(c.seed, h, 3); v.hsh[h] = hash01(c.seed, h, 1); v.hsr[h] = 0.05 + 0.35 * hash01(c.seed, h, 2); }
+                            }
+                            for (int h = 1; h <= TB_HARM; h++) {
+                                v.hg[h - 1] = harmGain(h, h, v.cOdd, v.cTilt, 1) / h;   // 1/h: a saw-like series before the controls
+                                v.hf[h - 1] = harmFreq(h, v.cStr, v.cGat, v.cChord) * h;
+                            }
+                        }
+                        double bshim = p[NCOMMON + TB_SHIM], sum = 0;
+                        for (int h = 0; h < TB_HARM; h++) {
+                            double fh = f0 * v.hf[h];
+                            if (bshim > 0) { v.hsh[h] += v.hsr[h] / SR; fh *= 1 + bshim * 0.012 * Math.sin(2 * Math.PI * v.hsh[h]); }
+                            if (fh >= SR * 0.5) continue;
+                            v.bph[h] += fh / SR; if (v.bph[h] >= 1) v.bph[h] -= 1;
+                            sum += v.hg[h] * Math.sin(2 * Math.PI * v.bph[h]);
+                        }
+                        double bs = bank * 0.6 * sum * 0.45;
+                        sL += bs; sR += bs;
+                    }
+                }
+                case NOISE -> {
+                    double w1 = (v.rng.nextDouble() * 2 - 1) * 0.8;
+                    double w2 = (v.rng.nextDouble() * 2 - 1) * 0.8;
+                    double color = p[NCOMMON];
+                    if (color > 0.01) {
+                        // one-pole lowpass with RMS makeup: white -> pink-ish -> brown
+                        if (color != v.nca) { v.nca = color; v.nck = Math.pow(10, -3.2 * color); v.ncm = Math.sqrt((2 - v.nck) / v.nck); }
+                        double k = v.nck, mk = v.ncm;
+                        v.nl1 += k * (w1 - v.nl1);
+                        v.nl2 += k * (w2 - v.nl2);
+                        sL = v.nl1 * mk; sR = v.nl2 * mk;
+                    } else { sL = w1; sR = w2; }
+                }
+                case SPARKLE -> {
+                    double density = p[NCOMMON], dec = p[NCOMMON + 1], spread = p[NCOMMON + 2];
+                    int range = (int) Math.max(0, Math.round(p[NCOMMON + 3]));
+                    if (lt >= v.nextPing) {
+                        v.nextPing = lt + 1.0 / density;
+                        for (int k = 0; k < v.pf.length; k++) if (v.pa[k] < 0.01) {
+                            v.pf[k] = f0 * PENTA[v.rng.nextInt(PENTA.length)] * (1 << v.rng.nextInt(range + 1));
+                            v.pp[k] = 0; v.pm[k] = 0; v.pa[k] = 0.5;
+                            v.ppan[k] = (v.rng.nextDouble() * 2 - 1) * spread;
+                            break;
+                        }
+                    }
+                    double kDec = Math.exp(-1.0 / (dec * SR));
+                    double fmRatio = p[NCOMMON + 4], fmDepth = p[NCOMMON + 5];
+                    for (int k = 0; k < v.pf.length; k++) if (v.pa[k] >= 0.01) {
+                        v.pp[k] += v.pf[k] / SR; if (v.pp[k] >= 1) v.pp[k] -= 1;
+                        v.pa[k] *= kDec;
+                        double mm = 0;
+                        if (fmDepth > 1e-4) {   // each ping's FM brightness decays with its own ring-out
+                            v.pm[k] += v.pf[k] * fmRatio / SR; if (v.pm[k] >= 1) v.pm[k] -= 1;
+                            mm = fmDepth * (v.pa[k] / 0.5) * Math.sin(2 * Math.PI * v.pm[k]);
+                        }
+                        double s = Math.sin(2 * Math.PI * v.pp[k] + mm) * v.pa[k];
+                        double sp = (v.ppan[k] + 1) * Math.PI / 4;
+                        sL += s * Math.cos(sp); sR += s * Math.sin(sp);
+                    }
+                }
+                case ARC -> {
+                    double jit = p[NCOMMON] * p[NCOMMON], color = p[NCOMMON + 2], snap = p[NCOMMON + 5], flick = p[NCOMMON + 4];
+                    double rate = f0 / (1 << (int) Math.round(p[NCOMMON + 6]));
+                    v.arcPh += rate / SR;
+                    if (v.arcPh >= v.arcTh) {   // fire; the next interval is the period, exponentially spread by jitter squared (mean kept; squared so the slider's middle still has a pitch)
+                        v.arcPh -= v.arcTh;
+                        v.arcTh = (1 - jit) + (jit > 0 ? jit * -Math.log(1 - v.rng.nextDouble()) : 0);
+                        if (v.arcTh < 0.02) v.arcTh = 0.02;
+                        if (p[NCOMMON + 3] <= 0 || v.rng.nextDouble() >= p[NCOMMON + 3]) {
+                            v.arcAmp = jit > 0 ? 1 - 0.4 * jit * v.rng.nextDouble() : 1;   // random sparks differ in strength
+                            v.arcEnv = v.arcAmp; v.arcGr = 0;   // the ring's grain restarts with the crack
+                        }
+                    }
+                    if (flick > 0) {   // a new strength every ~70 ms, eased toward
+                        if (--v.arcFlN <= 0) { v.arcFlN = SR / 14; v.arcFlTo = 1 - flick * v.rng.nextDouble(); }
+                        v.arcFl += (v.arcFlTo - v.arcFl) * 0.002;
+                    } else v.arcFl = 1;
+                    double s = v.arcEnv * (snap + (1 - snap) * 1.6 * (v.rng.nextDouble() * 2 - 1));
+                    double ring = p[NCOMMON + 7];
+                    if (ring > 0) {   // each crack as a damped sine at the formant: the pulse train becomes a voice (FOF synthesis)
+                        v.arcGr += f0 * Math.pow(2, p[NCOMMON + 8] / 12.0) / SR;
+                        s = s * (1 - ring) + ring * 0.5 * v.arcEnv * Math.sin(2 * Math.PI * v.arcGr);
+                    }
+                    v.arcEnv *= Math.exp(-1000.0 / (p[NCOMMON + 1] * SR));
+                    v.arcDc += 0.02 * (s - v.arcDc);   // the clicks are one-sided: a ~140 Hz high-pass takes their DC and the rumble of random firing (the bass stays free)
+                    s -= v.arcDc;
+                    if (color > 0.01) { double k = Math.pow(10, -2.2 * color); v.arcLp += k * (s - v.arcLp); s = v.arcLp * (1 + 2 * color); }
+                    sL = s * 0.8 * v.arcFl; sR = sL;
+                }
+                case PLUCK -> {
+                    double damp = p[NCOMMON], sus = p[NCOMMON + 1], pick = p[NCOMMON + 2],
+                           itv = p[NCOMMON + 3];
+                    double k = 0.05 + 0.95 * damp;      // per-cycle high-freq loss
+                    double fb = 0.9 + 0.099 * sus;      // overall ring length
+                    double s = ksString(v, v.ks, f0, lt, k, fb, pick);
+                    if (itv != 0)   // second string: summed BEFORE drive, so a
+                                    // power chord distorts as one (intermodulation)
+                        s += 0.9 * ksString(v, v.ks2, f0 * Math.pow(2, itv / 12.0) * 1.0012, lt, k, fb, pick);
+                    v.kp = (v.kp + 1) % KSN;
+                    // DC blocker (~7 Hz): the excitation burst's random DC
+                    // component would otherwise circulate and bias the drive
+                    v.dcp += 0.001 * (s - v.dcp);
+                    sL = (s - v.dcp) * 0.9; sR = sL;
+                }
+                case SAMPLE -> {
+                    if (c.file == null) break;
+                    float[][] smp = sample(c.file);
+                    int n = smp[0].length;
+                    boolean loop = p[NCOMMON] >= 0.5;
+                    double base = p[NCOMMON + 1] * n, ratio = f0 / 110.0, speed = p[NCOMMON + 3];
+                    if (p[NCOMMON + 2] < 0.5) {
+                        // tape: pitch IS playback speed, like a classic sampler
+                        double rate = ratio * speed;
+                        if (v.sp < 0) v.sp = lt * SR * rate;   // seek landed mid-clip
+                        double pos = base + v.sp;
+                        v.sp += rate;
+                        if (loop) pos = pos % n;
+                        else if (pos >= n - 1) break;          // one-shot: silent after the end
+                        sL = smpAt(smp[0], pos, n); sR = smpAt(smp[1], pos, n);
+                    } else {
+                        // keep len: the source position advances at `speed` no matter
+                        // the pitch; two overlapping grains read from around it at
+                        // the pitch ratio (see alignGrain for why it doesn't flutter)
+                        if (v.sp < 0) {
+                            v.sp = lt * SR * speed;
+                            v.gpos[0] = base + v.sp; v.gage[0] = 0;
+                            v.gpos[1] = -1; v.gage[1] = GHALF;   // idle until grain 0 is half-way
+                            v.gFirst = true;
+                        }
+                        double src = base + v.sp;
+                        v.sp += speed;
+                        if (!loop && src >= n - 1) break;
+                        for (int g = 0; g < 2; g++)   // spawn first, so the alignment sees
+                            if (v.gage[g] >= GLEN) {  // the other grain's NEXT read position
+                                v.gage[g] = 0;
+                                v.gpos[g] = alignGrain(smp, n, src, v.gpos[1 - g], ratio, loop, v.gref);
+                                v.gFirst = false;
+                            }
+                        for (int g = 0; g < 2; g++) {
+                            double pos = v.gpos[g];
+                            if (pos >= 0) {
+                                double w = HANN[v.gage[g]];
+                                if (v.gFirst && v.gage[g] < GHALF) w = 1;   // the very first grain doesn't fade in
+                                if (loop) pos = ((pos % n) + n) % n;
+                                if (loop || pos < n - 1) {
+                                    sL += w * smpAt(smp[0], pos, n);
+                                    sR += w * smpAt(smp[1], pos, n);
+                                }
+                                v.gpos[g] += ratio;
+                            }
+                            v.gage[g]++;
+                        }
+                    }
+                }
+                case PARTIALS -> {
+                    if (c.file == null) break;
+                    long fl = Math.round(p[NCOMMON + PA_FLOOR]), ml = Math.round(p[NCOMMON + PA_MINLEN]);
+                    if (c.pa == null || fl != c.paFloor || ml != c.paMin) {
+                        if (c.pa == null && fl == c.paFloor && ml == c.paMin && (c.paRetry++ & 2047) != 0) break;   // pending: poll, don't churn
+                        c.pa = partials(c, false); c.paFloor = fl; c.paMin = ml;
+                    }
+                    Partials pa = c.pa;
+                    if (pa == null) break;                 // still analyzing: silent until ready
+                    float[][] smp = pa.res;
+                    int n = smp[0].length;
+                    boolean loop = p[NCOMMON + PA_LOOP] >= 0.5;
+                    double base = p[NCOMMON + PA_START] * n, ratio = f0 / 110.0, speed = p[NCOMMON + PA_SPEED];
+                    double gS = p[NCOMMON + PA_SINES], gR = p[NCOMMON + PA_RESID];
+                    if (v.sp < 0) {
+                        v.sp = lt * SR * speed;
+                        v.gpos[0] = base + v.sp; v.gage[0] = 0;
+                        v.gpos[1] = -1; v.gage[1] = GHALF;
+                        v.gFirst = true;
+                    }
+                    double src = base + v.sp;
+                    v.sp += speed;
+                    if (!loop && src >= n - 1) break;
+                    // residual — the recording's noise, breath and crackle — is NEVER
+                    // transposed. At speed 1 it is read straight (the grain aligner finds
+                    // spurious matches in noise and would sum two grains incoherently:
+                    // -3 dB and a smear); time-stretching goes through the grains at ratio 1.
+                    if (speed == 1.0) {
+                        double pos = loop ? ((src % n) + n) % n : src;
+                        if (gR > 0 && (loop || pos < n - 1) && pos >= 0) {
+                            sL += gR * smpAt(smp[0], pos, n);
+                            sR += gR * smpAt(smp[1], pos, n);
+                        }
+                    } else {
+                    for (int g = 0; g < 2; g++)
+                        if (v.gage[g] >= GLEN) {
+                            v.gage[g] = 0;
+                            v.gpos[g] = alignGrain(smp, n, src, v.gpos[1 - g], 1.0, loop, v.gref);
+                            v.gFirst = false;
+                        }
+                    for (int g = 0; g < 2; g++) {
+                        double pos = v.gpos[g];
+                        if (pos >= 0) {
+                            double w = HANN[v.gage[g]];
+                            if (v.gFirst && v.gage[g] < GHALF) w = 1;
+                            if (loop) pos = ((pos % n) + n) % n;
+                            if (gR > 0 && (loop || pos < n - 1)) {
+                                sL += gR * w * smpAt(smp[0], pos, n);
+                                sR += gR * w * smpAt(smp[1], pos, n);
+                            }
+                            v.gpos[g] += 1.0;
+                        }
+                        v.gage[g]++;
+                    }
+                    }
+                    // partials: an oscillator bank reads the tracked sinusoids at the same
+                    // source position, transposed by the clip's pitch (and the key)
+                    if (gS > 0 && pa.nTracks > 0) {
+                        double fr = src / PA_HOP;
+                        if (loop) fr = ((fr % pa.nFrames) + pa.nFrames) % pa.nFrames;
+                        int fi = (int) fr;
+                        if (fi >= 0 && fi < pa.active.length) {
+                            int nt = pa.nTracks;
+                            if (v.pph == null || v.pph.length != nt) {
+                                v.pph = new double[nt];
+                                for (int k = 0; k < nt; k++) v.pph[k] = v.rng.nextDouble() * 2 * Math.PI;
+                            }
+                            // harmonic controls: per-track gain and frequency multipliers, invalidated when a control moves (or
+                            // the analysis changes) and recomputed per track only when that track next sounds: a dense layer has
+                            // thousands of tracks but a few hundred active, and a gliding control used to rebuild them all up to a
+                            // dozen times a block. Same values, same moment of use, so the output is unchanged (neutral = 1.0)
+                            boolean ch = harmChanged(v, p[NCOMMON + PA_ODD], p[NCOMMON + PA_TILT], p[NCOMMON + PA_PURITY],
+                                                     p[NCOMMON + PA_STRETCH], p[NCOMMON + PA_GATHER], chordIdx(p[NCOMMON + PA_CHORD]),
+                                                     p[NCOMMON + PA_ROOT], p[NCOMMON + PA_HTOL] * 0.01);
+                            if (v.hg == null || v.hg.length != nt || ch || v.hpa != pa) {
+                                if (v.hg == null || v.hg.length != nt) { v.hg = new double[nt]; v.hf = new double[nt]; v.hgen = new int[nt]; }
+                                v.hpa = pa;
+                                v.hroot = partialsRoot(pa, v.cShift);   // classification root: the estimate, shifted
+                                v.gen++;                                // every track's entry is stale now
+                            }
+                            double shim = p[NCOMMON + PA_SHIM];
+                            if (shim > 0 && (v.hsh == null || v.hsh.length != nt)) {
+                                v.hsh = new double[nt]; v.hsr = new double[nt];
+                                for (int k = 0; k < nt; k++) { v.hsh[k] = hash01(c.seed, k, 1); v.hsr[k] = 0.05 + 0.35 * hash01(c.seed, k, 2); }
+                            }
+                            double ps = 0;
+                            for (int k : pa.active[fi]) {
+                                PTrack tr = pa.tracks[k];
+                                double tp = fr - tr.start;
+                                if (tp < 0 || tp > tr.len - 1) continue;
+                                int i = Math.min((int) tp, tr.len - 2);
+                                double q = tp - i;
+                                if (v.hgen[k] != v.gen) {
+                                    double r = v.hroot > 0 ? tr.fmed / v.hroot : 0;
+                                    int h = harmNum(r, v.cTol);
+                                    v.hg[k] = harmGain(r, h, v.cOdd, v.cTilt, v.cPur);
+                                    v.hf[k] = harmFreq(r, v.cStr, v.cGat, v.cChord);
+                                    v.hgen[k] = v.gen;
+                                }
+                                double mult = ratio * v.hf[k];
+                                if (shim > 0) { v.hsh[k] += v.hsr[k] / SR; mult *= 1 + shim * 0.012 * Math.sin(2 * Math.PI * v.hsh[k]); }
+                                double f = (tr.freq[i] * (1 - q) + tr.freq[i + 1] * q) * mult;
+                                if (f >= SR * 0.5) continue;
+                                double a = (tr.amp[i] * (1 - q) + tr.amp[i + 1] * q) * v.hg[k];
+                                double ph = v.pph[k] + 2 * Math.PI * f / SR;
+                                if (ph > 2 * Math.PI) ph -= 2 * Math.PI;
+                                v.pph[k] = ph;
+                                ps += a * Math.cos(ph);
+                            }
+                            sL += gS * ps; sR += gS * ps;
+                        }
+                    }
+                }
+                case CHOIR -> {
+                    if (c.file == null) break;
+                    float[][] smp = sample(c.file);
+                    int n = smp[0].length;
+                    int nv = (int) Math.max(1, Math.min(NV, Math.round(p[NCOMMON + CH_VOICES])));
+                    double gather = Math.max(0, Math.min(1, p[NCOMMON + CH_GATHER] + p[NCOMMON + CH_GSWP] * prog));
+                    double drift = p[NCOMMON + CH_DRIFT], speed = p[NCOMMON + CH_SPEED];
+                    double R = p[NCOMMON + CH_WANDER] * Math.log(2) / 12;
+                    double base = p[NCOMMON + CH_START] * n, scat = p[NCOMMON + CH_SCATTER] * n;
+                    int chord = chordIdx(p[NCOMMON + CH_CHORD]);
+                    double[] tl = CHOIR_LOGS[chord];
+                    double ratio0 = f0 / 110.0;
+                    // the walk rate scales with the wander band so drift feels the same at any width
+                    double wr = 0.004 * drift * drift * (2 * R / (W_HI - W_LO));
+                    if (v.sp < 0) {
+                        v.sp = lt * SR * speed;   // seek landed mid-clip
+                        for (int vi = 0; vi < NV; vi++) {
+                            v.cgpos[vi][0] = base + v.coff[vi] * scat + v.sp; v.cgage[vi][0] = 0;
+                            v.cgpos[vi][1] = -1; v.cgage[vi][1] = GHALF;
+                            v.cgFirst[vi] = true;
+                        }
+                    }
+                    double sp = v.sp;
+                    v.sp += speed;
+                    double gain = 1 / Math.sqrt(nv);
+                    for (int vi = 0; vi < nv; vi++) {
+                        if (R > 1e-9) {
+                            v.wander[vi] += (v.rng.nextDouble() - 0.5) * wr;
+                            if (v.wander[vi] < -R) v.wander[vi] = -2 * R - v.wander[vi];
+                            if (v.wander[vi] > R) v.wander[vi] = 2 * R - v.wander[vi];
+                        } else v.wander[vi] = 0;
+                        double ratio = ratio0 * Math.exp(v.wander[vi] + (tl[vi] - v.wander[vi]) * gather) * (1 + v.det[vi]);
+                        double src = base + v.coff[vi] * scat + sp;
+                        double[] gpos = v.cgpos[vi]; int[] gage = v.cgage[vi];
+                        double a = 0, b = 0;
+                        for (int g = 0; g < 2; g++)
+                            if (gage[g] >= GLEN) {
+                                gage[g] = 0;
+                                gpos[g] = alignGrain(smp, n, src, gpos[1 - g], ratio, true, v.gref);
+                                v.cgFirst[vi] = false;
+                            }
+                        for (int g = 0; g < 2; g++) {
+                            double pos = gpos[g];
+                            if (pos >= 0) {
+                                double w = HANN[gage[g]];
+                                if (v.cgFirst[vi] && gage[g] < GHALF) w = 1;
+                                pos = ((pos % n) + n) % n;
+                                a += w * smpAt(smp[0], pos, n);
+                                b += w * smpAt(smp[1], pos, n);
+                                gpos[g] += ratio;
+                            }
+                            gage[g]++;
+                        }
+                        double amp = gain * (nv == 1 ? 1 : 1 - 0.55 * vi / (nv - 1.0));
+                        sL += a * amp * VPAN_L[vi] * 1.3; sR += b * amp * VPAN_R[vi] * 1.3;   // balance, like cloud's voice placement
+                    }
+                }
+            }
+            o[0] = sL; o[1] = sR;
     }
 
     /** The shared tail of a sample: sidechain envelopes, the ping-pong delay, the room, the limiter; advances time. */
