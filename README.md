@@ -132,7 +132,15 @@ The timeline began as a one-shot editor; these make it work for a piece (details
 - **double-click an empty track** places a note of the current instrument in that grid cell; **ctrl+↑/↓** transposes
   it (shift: an octave); notes show their note name
 - the panel warns when a clip's attack + release outlast it, the reason a short hit can peak 20 dB under its level
+- **big songs**: **Z** shows the whole song (again: back; **shift+Z**: the loop region or the selection); **`** makes
+  the lanes short enough to show all twelve tracks (again: full height), **alt+wheel** over the lanes sets their height
+- **sections**: the loop region is a stretch of the song on every track, made of the clips that start in it.
+  **ctrl+shift+A** selects them, **ctrl+shift+C** copies the section, **ctrl+shift+X** cuts it and closes the gap,
+  **ctrl+shift+V** inserts it at the playhead with the rest of the song moving later, **ctrl+shift+D** repeats it
+  after itself. Markers move along. Right-click the ruler for the same as a menu
 - **selections**: drag on empty track space for a box (shift adds), shift-click for one more, **ctrl+A** / **ESC**.
+  With a tempo the box snaps to the grid, takes the clips that start in it (alt: whatever it touches), reaches the
+  tracks it spans even when they are scrolled out of view, and scrolls the view at the edges.
   Drag moves the group; **D** repeats it a bar on; **ctrl+C / X / V** copy, cut and paste at the playhead; **ctrl+Q**
   quantizes; sliders and **ctrl+↑/↓** act on every selected clip. Right-click a clip for humanize, scale level,
   transpose and the rest

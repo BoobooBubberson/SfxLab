@@ -112,8 +112,9 @@ import static sfxlab.runtime.BenchMixer.*;
  *   a -54 st sweep, woosh = noise through a swept bandpass with a pan sweep —
  *   so every one of them is editable after you drop it.
  *
- * TIMELINE: 12 tracks (six lanes show in the default window, more in a taller one; the wheel over the track
- * numbers or PgUp / PgDn scrolls them), drag clips to move (vertically to change track), drag
+ * TIMELINE: 12 tracks (six full-height lanes show in the default window, more in a taller one; the wheel over the
+ * track numbers or PgUp / PgDn scrolls them; ` makes the lanes just short enough to show every track, and back;
+ * alt+wheel over the lanes sets their height), drag clips to move (vertically to change track), drag
  * the right edge to resize. Click a track number to mute it; drag the little
  * bar under the number for that track's volume (saved with the project,
  * honored by export). The playhead is the seeker: click/drag in the ruler or
@@ -234,6 +235,22 @@ import static sfxlab.runtime.BenchMixer.*;
  *          instrument in that grid cell, its typical length; ctrl+up / ctrl+down transpose a semitone (shift: an
  *          octave). Notes show their note name and a pitch tick.
  *   The panel warns when a clip's attack + release outlast it (it never reaches its level).
+ *   BIG SONGS (2026-12-13)  Z shows the whole song in the window (Z again: the zoom before; shift+Z: the loop region
+ *          or the selection), and the zoom goes out to 2 px a second. ` fits every track in the lanes' room (slim
+ *          lanes: one line of number and name, no volume bar; ` again for full height), alt+wheel or ctrl+shift+wheel
+ *          over the lanes sets the height (lab.cfg lane_h).
+ *   SECTIONS (2026-12-13)  the loop region is also a stretch of the song on every track: a clip belongs to the
+ *          section it STARTS in and moves with it whole (a crash rings on over what follows; one ringing in from the
+ *          bar before is not part of it), as tools/music/arrange.py cuts. ctrl+shift+A selects the region's clips;
+ *          ctrl+shift+C copies it as a section; ctrl+shift+X cuts it and closes the gap; ctrl+shift+V inserts the
+ *          clipboard at the playhead, everything from there on moving later (a section of whole bars lands on a bar
+ *          line; ctrl+V lays it over instead); ctrl+shift+D repeats the region after itself, the rest moving later.
+ *          Markers and lanes move with the song, and a cut section's markers come back where it is inserted.
+ *          Right-click the ruler (off a marker) for all of these, and to open a gap the region's length.
+ *   THE BOX  with a tempo and snap on, a box's sides sit on the grid (the beat or the bar when the grid is too fine
+ *          to aim at at this zoom) and it takes the clips that START in it; alt on release, or no tempo: whatever it
+ *          touches. It covers the tracks it spans whether or not they are shown, the view scrolls when the drag
+ *          reaches an edge, and a label reads its bars and tracks while it is drawn.
  *   SELECTING  a drag on empty track space draws a box (shift adds to the selection), shift-click adds or removes
  *          one clip, ctrl+A takes everything, ESC lets go. Dragging any selected clip moves the group (time and
  *          track); arrows, DEL, ctrl+↑↓ and sliders act on all of it (a slider sets every selected clip of the panel's
@@ -336,7 +353,9 @@ import static sfxlab.runtime.BenchMixer.*;
  *   ctrl+P      piano roll                 shift+SPACE  render, then play the render
  *   ctrl+J      jam mode (the letters play) ctrl+G step grid
  *   , / .       browse combos.txt entries   I  insert combo as clips
- *   ctrl+wheel  zoom            wheel scroll
+ *   ctrl+wheel  zoom            wheel scroll              Z  the whole song (shift+Z: the region)
+ *   `           every track / full-height lanes        alt+wheel  lane height
+ *   ctrl+shift+A / C / X / V / D   the loop region as a section: select, copy, cut and close, insert, repeat
  *
  * Run:  ./sfxlab                from the checkout (it compiles runtime/ into .build/runtime.jar when a source
  *       there changed, then runs this file against it). The folder holding SfxLab.java
@@ -2152,7 +2171,9 @@ public class SfxLab extends JPanel {
      *  the selection), ctrl+A takes everything, ESC lets go. */
     final LinkedHashSet<Clip> multi = new LinkedHashSet<>();
     int boxX0 = -1, boxY0, boxX1, boxY1;
-    boolean boxAdd;
+    boolean boxAdd, boxTouch;        // shift on the press adds to the selection; alt on the release takes whatever the box touches
+    double boxT0, boxLane0;          // where the box began, as a time and a lane, so it holds its corner while the view scrolls under it
+    int boxTick;
     HashMap<Clip, double[]> groupFrom = null;   // a group drag: each clip's start and track when it began
     Clip groupLead;
     final ArrayList<Clip> clipboard = new ArrayList<>();
@@ -2175,16 +2196,58 @@ public class SfxLab extends JPanel {
         toast(selection().size() + " clips selected");
     }
     void clearSelection() { sel = null; multi.clear(); }
-    /** Releasing a selection box: every clip it touches on the tracks it covers. */
-    void selectBox() {
+    /** The step a box's sides snap to: the grid, or the beat or the bar when the grid's cells are too fine to aim at
+     *  at this zoom. 0: no snapping (no tempo, or snap off). */
+    double boxGrid() {
+        if (!hasTempo() || !snapOn) return 0;
+        double g = gridS(gridIdx);
+        if (g <= 0) return 0;
+        if (g * pps < 8) g = Math.max(g, beatS());
+        if (g * pps < 8) g = barS();
+        return g;
+    }
+    /** The box as times and tracks: {t0, t1, first track, last track}. With a tempo its sides sit on the grid. */
+    double[] boxSpan() {
         int xa = Math.min(boxX0, boxX1), xb = Math.max(boxX0, boxX1), ya = Math.min(boxY0, boxY1), yb = Math.max(boxY0, boxY1);
-        double t0 = tOfRaw(xa), t1 = tOfRaw(xb);
-        int tr0 = Math.max(trackScroll, trackAt(ya)), tr1 = Math.min(trackScroll + visTracks() - 1, trackAt(yb));
+        double t0 = tOfRaw(xa), t1 = tOfRaw(xb), g = boxGrid();
+        if (g > 0) { t0 = Math.round(t0 / g) * g; t1 = Math.round(t1 / g) * g; if (t1 <= t0) t1 = t0 + g; }
+        return new double[]{t0, t1, Math.max(0, trackAt(ya)), Math.min(TRACKS - 1, trackAt(yb))};
+    }
+    /** With a tempo a box takes the clips that START inside it, so a crash ringing in from the bar before stays out
+     *  and a section comes away whole (the rule tools/music/arrange.py cuts by); alt, or no tempo: whatever it touches. */
+    boolean boxByStart() { return hasTempo() && !boxTouch; }
+    /** The box's fixed corner, back into pixels at the view's scroll now. */
+    void boxSync() {
+        boxX0 = xOf(boxT0);
+        boxY0 = tracksY() + (int) Math.round((boxLane0 - trackScroll) * trackH());
+    }
+    /** While a box is being drawn with the pointer at (or past) an edge of the lanes, the view scrolls under it:
+     *  called by the frame timer, since a pointer held still sends no events. */
+    void boxAutoScroll() {
+        if (dragMode != DR_BOX) return;
+        int right = getWidth() - 12, top = tracksY(), bot = tracksY() + tracksH();
+        boolean moved = false;
+        if (boxX1 > right - 16) { scroll += Math.min(60, 8 + (boxX1 - right + 16) / 2) / pps; moved = true; }
+        else if (boxX1 < tlX() + 16 && scroll > 0) { scroll = Math.max(0, scroll - Math.min(60, 8 + (tlX() + 16 - boxX1) / 2) / pps); moved = true; }
+        if (++boxTick % 4 == 0) {   // a lane at a time, a few a second
+            int before = trackScroll;
+            if (boxY1 > bot - 6) scrollTracks(1); else if (boxY1 < top + 6) scrollTracks(-1);
+            moved |= before != trackScroll;
+        }
+        if (boxY1 > bot - 6 || boxY1 < top + 6) wake(200);
+        if (moved) { boxSync(); wake(200); }
+    }
+    /** Releasing a selection box: the clips in it (see boxByStart) on the tracks it covers, shown or not. */
+    void selectBox() {
+        double[] b = boxSpan();
+        double t0 = b[0], t1 = b[1];
+        int tr0 = (int) b[2], tr1 = (int) b[3];
+        boolean byStart = boxByStart();
         if (boxAdd) adoptSel(); else multi.clear();
         Clip first = null;
         synchronized (lock) {
             for (Clip c : clips)
-                if (c.track >= tr0 && c.track <= tr1 && c.start < t1 && c.end() > t0) { multi.add(c); if (first == null) first = c; }
+                if (c.track >= tr0 && c.track <= tr1 && (byStart ? c.start >= t0 - 1e-6 && c.start < t1 - 1e-6 : c.start < t1 && c.end() > t0)) { multi.add(c); if (first == null) first = c; }
         }
         if (sel == null || !multi.contains(sel)) sel = first;
         if (sel != null) selTrack = sel.track;
@@ -2247,9 +2310,142 @@ public class SfxLab extends JPanel {
         markEdit();
         toast(g.size() + " clips deleted");
     }
+    // ---- sections: the loop region (shift-drag the ruler) as a stretch of the song on every track. A clip belongs to
+    // the section it STARTS in and moves with it whole, ringing on over whatever follows, as tools/music/arrange.py cuts.
+    boolean clipRegion;              // the clipboard holds a section: it pastes by the region's start, and knows its length
+    double clipT0, clipLen;
+    final ArrayList<Marker> clipMarkers = new ArrayList<>();   // the section's markers, their times from its start
+    boolean needRegion() {
+        if (!loopRegion()) toast("no region — shift-drag the ruler (or double-click a bar) to mark one");
+        return loopRegion();
+    }
+    List<Clip> regionClips() {
+        synchronized (lock) { return clips.stream().filter(c -> c.start >= loopA - 1e-6 && c.start < loopB - 1e-6).toList(); }
+    }
+    String spanName(double a, double b) {
+        return hasTempo() ? barBeat(a) + " – " + barBeat(b) + " (" + beatsLen(b - a) + ")" : String.format(Locale.ROOT, "%.2fs – %.2fs", a, b);
+    }
+    /** ctrl+shift+A: every clip that starts in the region, on every track, shown or not. */
+    void selectRegion() {
+        if (!needRegion()) return;
+        List<Clip> g = regionClips();
+        multi.clear(); multi.addAll(g);
+        sel = g.isEmpty() ? null : g.get(0);
+        if (sel != null) selTrack = sel.track;
+        toast(g.isEmpty() ? "no clip starts in the region" : g.size() + " clips in " + spanName(loopA, loopB) + " · every track · drag moves them · ctrl+shift+C / X: the section");
+    }
+    /** Everything from a time on moves by dt: the clips starting there or later, the markers, the lanes. */
+    void ripple(double from, double dt) {
+        synchronized (lock) { for (Clip c : clips) if (c.start >= from - 1e-6) c.start += dt; }
+        for (Marker m : markers) if (m.t >= from - 1e-6) m.t += dt;
+        for (int i = 0; i < lanes.size(); i++) {
+            Curve.Lane l = lanes.get(i);
+            if (l.start >= from - 1e-6) lanes.set(i, new Curve.Lane(l.track, l.start + dt, l.dur, l.curve));
+        }
+    }
+    /** ctrl+shift+C: the region to the clipboard as a section. ctrl+shift+X: and out of the song, everything after
+     *  it moving up to close the gap (its markers go with it, and come back where it is inserted). */
+    void copyRegion(boolean cut) {
+        if (!needRegion()) return;
+        List<Clip> g = regionClips();
+        double a = loopA, b = loopB;
+        clipboard.clear();
+        for (Clip c : g) clipboard.add(twin(c));
+        clipRegion = true; clipT0 = a; clipLen = b - a;
+        clipMarkers.clear();
+        for (Marker m : markers) if (m.t >= a - 1e-6 && m.t < b - 1e-6) clipMarkers.add(new Marker(m.t - a, m.name));
+        if (cut) {
+            pushUndo("");
+            synchronized (lock) { clips.removeAll(new HashSet<>(g)); }
+            markers.removeIf(m -> m.t >= a - 1e-6 && m.t < b - 1e-6);
+            ripple(b, a - b);
+            clearSelection();
+            loopA = loopB = 0;
+            seekTo = a;
+            markEdit();
+        }
+        toast((cut ? "cut " : "copied ") + spanName(a, b) + ", " + g.size() + " clips" + (cut ? " · the rest moved up" : "")
+                + " — ctrl+shift+V inserts it at the playhead (ctrl+V lays it over)");
+    }
+    /** Where a paste lands: a section of whole bars on a bar line, anything else on the grid. */
+    double pasteSnap(double t) {
+        double g = hasTempo() ? (snapOn && gridIdx != 0 ? gridS(gridIdx) : beatS() / 4) : snapOn ? 0.05 : 0;
+        if (clipRegion && hasTempo() && Math.abs(clipLen / barS() - Math.rint(clipLen / barS())) < 1e-6) g = barS();
+        return g > 0 ? Math.round(t / g) * g : t;
+    }
+    /** ctrl+shift+V: the clipboard goes in at t and everything from there on moves later by its length (a section's
+     *  own; a plain copy's whole bars). The region then sits on what was inserted. */
+    void insertPaste(double t) {
+        if (clipboard.isEmpty()) { toast("the clipboard is empty — ctrl+shift+C copies the region, ctrl+C the selection"); return; }
+        double a = clipRegion ? clipT0 : clipboard.stream().mapToDouble(c -> c.start).min().orElse(0);
+        double len = clipRegion ? clipLen : repeatOffset(clipboard);
+        t = pasteSnap(t);
+        pushUndo("");
+        ripple(t, len);
+        List<Clip> out = addCopies(clipboard, t - a);
+        if (clipRegion) for (Marker m : clipMarkers) {
+            if (markers.stream().noneMatch(x -> x.name.equals(m.name))) markers.add(new Marker(t + m.t, m.name));   // a second copy doesn't double a section's name
+        }
+        markers.sort(Comparator.comparingDouble(m -> m.t));
+        loopA = t; loopB = t + len;
+        markEdit();
+        toast("inserted " + out.size() + " clips at " + (hasTempo() ? barBeat(t) : String.format(Locale.ROOT, "%.2fs", t)) + " · the rest moved "
+                + (hasTempo() ? beatsLen(len) : String.format(Locale.ROOT, "%.2fs", len)) + " later");
+    }
+    /** ctrl+shift+D: a copy of the region inserted right after it, the rest of the song moving later. The region
+     *  moves onto the copy, so the keys again make a third. */
+    void repeatRegion() {
+        if (!needRegion()) return;
+        List<Clip> g = regionClips();
+        double a = loopA, b = loopB;
+        pushUndo("");
+        ripple(b, b - a);
+        addCopies(g, b - a);
+        loopA = b; loopB = b + (b - a);
+        markEdit();
+        toast(spanName(a, b) + " repeated after itself · the rest moved later · ctrl+shift+D again for another");
+    }
+    /** Empty bars the region's length, opened at its start: everything from there on moves later. */
+    void openGap() {
+        if (!needRegion()) return;
+        pushUndo("");
+        ripple(loopA, loopB - loopA);
+        clearSelection();
+        markEdit();
+        toast("a gap of " + (hasTempo() ? beatsLen(loopB - loopA) : String.format(Locale.ROOT, "%.2fs", loopB - loopA)) + " opened at " + (hasTempo() ? barBeat(loopA) : String.format(Locale.ROOT, "%.2fs", loopA)));
+    }
+    /** Right-click the ruler (off a marker): the region as a section, and what the clipboard can do here. */
+    void regionMenu(int x, int y) {
+        JPopupMenu m = new JPopupMenu();
+        double at = pasteSnap(tOf(x));
+        String here = hasTempo() ? barBeat(at) : String.format(Locale.ROOT, "%.2fs", at);
+        if (loopRegion()) {
+            String rn = spanName(loopA, loopB);
+            m.add(item("select the clips in " + rn + ", every track  (ctrl+shift+A)", this::selectRegion));
+            m.add(item("copy it as a section  (ctrl+shift+C)", () -> copyRegion(false)));
+            m.add(item("cut it and close the gap  (ctrl+shift+X)", () -> copyRegion(true)));
+            m.add(item("repeat it: a copy inserted after it  (ctrl+shift+D)", this::repeatRegion));
+            m.add(item("open a gap its length at its start", this::openGap));
+            m.add(item("zoom to it  (shift+Z)", () -> zoomFit(true)));
+            m.add(item("clear the region  (ctrl+L)", () -> { loopA = loopB = 0; markQuietEdit(); }));
+        } else {
+            JMenuItem hint = new JMenuItem("shift-drag the ruler to mark a region: then select, copy, cut or repeat it as a section");
+            hint.setEnabled(false);
+            m.add(hint);
+        }
+        if (!clipboard.isEmpty()) {
+            m.addSeparator();
+            m.add(item("insert the " + (clipRegion ? "copied section" : "copied clips") + " at " + here + ", the rest moving later  (ctrl+shift+V at the playhead)", () -> insertPaste(at)));
+            m.add(item("paste over at " + here + "  (ctrl+V at the playhead)", () -> paste(at)));
+        }
+        m.addSeparator();
+        m.add(item("the whole song in the window  (Z)", () -> zoomFit(false)));
+        m.show(this, x, y);
+    }
     void copySel(boolean cut) {
         List<Clip> g = selection();
         if (g.isEmpty()) { toast("nothing selected"); return; }
+        clipRegion = false; clipMarkers.clear();
         clipboard.clear();
         for (Clip c : g) clipboard.add(twin(c));
         if (cut) { pushUndo(""); synchronized (lock) { clips.removeAll(new HashSet<>(g)); } clearSelection(); markEdit(); }
@@ -2258,9 +2454,8 @@ public class SfxLab extends JPanel {
     /** Pastes the clipboard so its first clip lands on t (on the grid), each clip on its own track. */
     void paste(double t) {
         if (clipboard.isEmpty()) { toast("the clipboard is empty — ctrl+C copies the selection"); return; }
-        double a = clipboard.stream().mapToDouble(c -> c.start).min().orElse(0);
-        double g = hasTempo() ? (snapOn && gridIdx != 0 ? gridS(gridIdx) : beatS() / 4) : snapOn ? 0.05 : 0;
-        if (g > 0) t = Math.round(t / g) * g;
+        double a = clipRegion ? clipT0 : clipboard.stream().mapToDouble(c -> c.start).min().orElse(0);   // a section keeps its place against its own start
+        t = pasteSnap(t);
         pushUndo("");
         List<Clip> out = addCopies(clipboard, t - a);
         markEdit();
@@ -2314,6 +2509,8 @@ public class SfxLab extends JPanel {
         double at = tOf(x);
         if (clip == null) {
             m.add(item("paste here  (ctrl+V pastes at the playhead)", () -> paste(at)));
+            if (!clipboard.isEmpty()) m.add(item("insert here, the rest of the song moving later  (ctrl+shift+V at the playhead)", () -> insertPaste(at)));
+            if (loopRegion()) m.add(item("select the region's clips, every track  (ctrl+shift+A)", this::selectRegion));
             m.add(item("select all  (ctrl+A)", this::selectAll));
             int trk = Math.max(0, Math.min(TRACKS - 1, trackAt(y)));
             if (curInst != null) m.add(item("place a " + curInst + " note here  (double-click)", () -> placeNote(trk, at)));
@@ -4422,9 +4619,12 @@ public class SfxLab extends JPanel {
         }
         double bs = beatS();
         boolean beats = bs * pps >= 8;
+        int everyBar = 1;
+        while (everyBar * barS() * pps < 9) everyBar *= 2;   // zoomed far out: every 2nd, 4th ... bar line, as the ruler numbers them
         for (long b = (long) Math.floor(scroll / bs); ; b++) {
             boolean down = Math.floorMod(b, meterNum) == 0;
             if (!down && !beats) continue;
+            if (down && Math.floorMod(Math.floorDiv(b, meterNum), everyBar) != 0) continue;
             int x = xOf(b * bs);
             if (x > w - 12) break;
             if (x < tlX()) continue;
@@ -7336,6 +7536,7 @@ public class SfxLab extends JPanel {
                     case "export_trim" -> expTrim = v.equals("1");
                     case "mono_out" -> monoOut = v.equals("1");
                     case "roll_row_h" -> { try { rowH = Math.max(ROW_MIN, Math.min(ROW_MAX, Integer.parseInt(v))); } catch (NumberFormatException ignored) {} }
+                    case "lane_h" -> { try { laneH = Math.max(LANE_MIN, Math.min(LANE_MAX, Integer.parseInt(v))); } catch (NumberFormatException ignored) {} }
                     case "roll_place" -> rollDbl = v.equals("2");
                     case "roll_tall" -> rollTall = v.equals("1");
                     case "roll_fold" -> rollFold = v.equals("1");
@@ -7348,9 +7549,9 @@ public class SfxLab extends JPanel {
     void saveCfg() {
         try {
             Files.createDirectories(DIR);
-            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%nshapes=%d%nroll_row_h=%d%nroll_place=%d%nroll_tall=%d%nroll_fold=%d%n",
+            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%nshapes=%d%nroll_row_h=%d%nroll_place=%d%nroll_tall=%d%nroll_fold=%d%nlane_h=%d%n",
                     exportDir, expOgg ? 1 : 0, expMono ? 1 : 0, expNorm ? 1 : 0, expTrim ? 1 : 0, forgeMirror, browserOn ? 1 : 0,
-                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs, shapesOn ? 1 : 0, rowH, rollDbl ? 2 : 1, rollTall ? 1 : 0, rollFold ? 1 : 0));
+                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs, shapesOn ? 1 : 0, rowH, rollDbl ? 2 : 1, rollTall ? 1 : 0, rollFold ? 1 : 0, laneH));
         } catch (IOException e) { toast("cfg save failed: " + e); }
     }
 
@@ -7832,14 +8033,31 @@ public class SfxLab extends JPanel {
     int videoY() { return rulerY() + rulerH(); }
     int videoH() { return video != null ? VIDEO_H : 0; }
     int tracksY() { return videoY() + videoH(); }
-    int trackH() { return 44; }
+    static final int LANE_MIN = 14, LANE_FULL = 44, LANE_MAX = 88;
+    int laneH = LANE_FULL;                // a lane's height: alt+wheel (or ctrl+shift+wheel) over the lanes, ` fits them all; lab.cfg lane_h
+    int trackH() { return laneH; }
+    boolean slimLanes() { return laneH < 34; }   // too short for the number, the name and the volume bar: one line, no bar
     int panelY() { return tracksY() + tracksH() + 10; }
     // ---- the lanes: TRACKS tracks, visTracks() of them shown from trackScroll (wheel over the numbers, PgUp / PgDn)
     int trackScroll = 0;
-    /** Six lanes in the default window; a taller window shows more, up to all of them. */
-    int visTracks() { return Math.max(1, Math.min(TRACKS, 6 + Math.max(0, (getHeight() - 918) / trackH()))); }
+    /** The room the lanes have: six full lanes in the default window, more in a taller one. */
+    int lanesRoom() { return 6 * LANE_FULL + Math.max(0, getHeight() - 918); }
+    /** As many lanes as fit that room at the lane height, up to all of them. */
+    int visTracks() { return Math.max(1, Math.min(TRACKS, lanesRoom() / trackH())); }
+    void setLaneH(int h) {
+        h = Math.max(LANE_MIN, Math.min(LANE_MAX, h));
+        if (h == laneH) return;
+        laneH = h; clampTrackScroll(); saveCfg();
+        toast("lanes " + laneH + " px · " + (visTracks() >= TRACKS ? "all " + TRACKS + " tracks shown" : visTracks() + " of " + TRACKS + " tracks shown") + " · ` fits them all / full height");
+    }
+    /** ` in the timeline: the tallest lanes that show every track, or back to full height. */
+    void toggleFitLanes() {
+        int fit = Math.max(LANE_MIN, Math.min(LANE_FULL, lanesRoom() / TRACKS));
+        setLaneH(laneH != fit ? fit : LANE_FULL);
+    }
     int tracksH() {   // a tall roll runs down to the panel's title line
-        int th = visTracks() * trackH();
+        boolean lanesView = !benchOn && rollTrack < 0 && !stepsOn;   // the roll, the step grid and the bench keep the full-height area
+        int th = lanesView ? visTracks() * trackH() : Math.max(1, Math.min(TRACKS, lanesRoom() / LANE_FULL)) * LANE_FULL;
         return rollTallOn() ? Math.max(th, getHeight() - tracksY() - 34) : th;
     }
     int laneY(int tr) { return tracksY() + (tr - trackScroll) * trackH(); }
@@ -7867,7 +8085,8 @@ public class SfxLab extends JPanel {
     }
     Rectangle clipRect(Clip c) {
         int x = xOf(c.start), x2 = xOf(c.end());
-        return new Rectangle(x, laneY(c.track) + 3, Math.max(6, x2 - x), trackH() - 6);
+        int pad = slimLanes() ? 1 : 3;
+        return new Rectangle(x, laneY(c.track) + pad, Math.max(pps < 20 ? 2 : 6, x2 - x), trackH() - 2 * pad);
     }
     static final Color[] TYPE_COLORS = {
         new Color(90, 255, 190), new Color(255, 215, 120), new Color(150, 170, 255),
@@ -7927,6 +8146,7 @@ public class SfxLab extends JPanel {
             if (dirty && System.currentTimeMillis() - lastEditAt > 1200 && !Boolean.getBoolean("sfxlab.noautosave")) { saveProject(true); wake(100); }   // -Dsfxlab.noautosave=true: headless tests must not touch project.sfx
             if (benchDirty && System.currentTimeMillis() - lastEditAt > 1200 && !Boolean.getBoolean("sfxlab.noautosave")) { saveBench(true); wake(100); }
             if (!recOn) flushPending();
+            boxAutoScroll();
             // Repaint only while something is moving. Nothing here calls repaint() after a change (the frame timer
             // always did it), so rather than track every change: any input wakes the window for a second, lively()
             // names what moves on its own, and an idle window still repaints at 2 Hz.
@@ -7992,8 +8212,8 @@ public class SfxLab extends JPanel {
             case KeyEvent.VK_O -> openProject();
             case KeyEvent.VK_N -> clearWorkspace();
             case KeyEvent.VK_DELETE, KeyEvent.VK_BACK_SPACE -> deleteGroup();
-            case KeyEvent.VK_D -> repeatSel();
-            case KeyEvent.VK_X -> { if (e.isControlDown()) copySel(true); else splitSel(); }
+            case KeyEvent.VK_D -> { if (e.isControlDown() && e.isShiftDown()) repeatRegion(); else repeatSel(); }
+            case KeyEvent.VK_X -> { if (e.isControlDown() && e.isShiftDown()) copyRegion(true); else if (e.isControlDown()) copySel(true); else splitSel(); }
             case KeyEvent.VK_PAGE_UP -> scrollTracks(-visTracks() / 2 - 1);
             case KeyEvent.VK_PAGE_DOWN -> scrollTracks(visTracks() / 2 + 1);
             case KeyEvent.VK_ESCAPE -> {
@@ -8005,13 +8225,13 @@ public class SfxLab extends JPanel {
             case KeyEvent.VK_RIGHT -> nudge(nudgeStep(e.isShiftDown()));
             case KeyEvent.VK_UP -> { if (inRoll() && folded() && !e.isShiftDown()) rollStepSel(1); else if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? 12 : 1); else moveTrack(-1); }
             case KeyEvent.VK_DOWN -> { if (inRoll() && folded() && !e.isShiftDown()) rollStepSel(-1); else if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? -12 : -1); else moveTrack(1); }
-            case KeyEvent.VK_BACK_QUOTE -> { if (inRoll()) setRollTall(!rollTall); }
+            case KeyEvent.VK_BACK_QUOTE -> { if (inRoll()) setRollTall(!rollTall); else if (!inSteps()) toggleFitLanes(); }
             case KeyEvent.VK_COMMA -> { if (e.isShiftDown()) setKey(keyOff - 1); else cycleCombo(-1); }
             case KeyEvent.VK_PERIOD -> { if (e.isShiftDown()) setKey(keyOff + 1); else cycleCombo(1); }
             case KeyEvent.VK_SLASH -> { if (e.isShiftDown()) setKey(0); }
             case KeyEvent.VK_T -> { if (e.isControlDown()) tempoDialog(); else cycleKeyed(); }
             case KeyEvent.VK_F -> showForge();
-            case KeyEvent.VK_A -> { if (e.isControlDown()) selectAll(); else toggleBrowser(); }
+            case KeyEvent.VK_A -> { if (e.isControlDown() && e.isShiftDown()) selectRegion(); else if (e.isControlDown()) selectAll(); else toggleBrowser(); }
             case KeyEvent.VK_R -> { if (e.isControlDown()) rootDialog(); else if (e.isShiftDown()) tuneDialog(); else tuneSel(0); }
             case KeyEvent.VK_I -> {
                 if (e.isControlDown()) showInstrumentMenu(this, 14, panelY() + 20);
@@ -8022,12 +8242,12 @@ public class SfxLab extends JPanel {
             case KeyEvent.VK_B -> saveToLibrary();
             case KeyEvent.VK_Q -> { if (e.isControlDown()) quantizeSel(); else showLibraryMenu(); }
             case KeyEvent.VK_W -> importSample();
-            case KeyEvent.VK_C -> { if (e.isControlDown()) copySel(false); else toggleChoir(); }
-            case KeyEvent.VK_Z -> { if (e.isControlDown()) { if (e.isShiftDown()) doRedo(); else doUndo(); } }
+            case KeyEvent.VK_C -> { if (e.isControlDown() && e.isShiftDown()) copyRegion(false); else if (e.isControlDown()) copySel(false); else toggleChoir(); }
+            case KeyEvent.VK_Z -> { if (e.isControlDown()) { if (e.isShiftDown()) doRedo(); else doUndo(); } else zoomFit(e.isShiftDown()); }
             case KeyEvent.VK_Y -> { if (e.isControlDown()) doRedo(); }
             case KeyEvent.VK_EQUALS -> zoom(1.25, getWidth() / 2);
             case KeyEvent.VK_MINUS -> zoom(0.8, getWidth() / 2);
-            case KeyEvent.VK_V -> { if (e.isControlDown()) paste(playPos); else attachVideoDialog(); }
+            case KeyEvent.VK_V -> { if (e.isControlDown() && e.isShiftDown()) insertPaste(playPos); else if (e.isControlDown()) paste(playPos); else attachVideoDialog(); }
             case KeyEvent.VK_M -> {
                 if (e.isControlDown()) {
                     if (!hasTempo()) toast("the metronome needs a tempo — ctrl+T");
@@ -8092,7 +8312,11 @@ public class SfxLab extends JPanel {
                 }
                 if (benchOn) { if (my >= rulerY()) benchClick(e); return; }
                 if (my >= rulerY() && my < videoY()) {
-                    if (SwingUtilities.isRightMouseButton(e)) { removeMarker(nearestMarker(tOf(mx), 6 / pps)); return; }
+                    if (SwingUtilities.isRightMouseButton(e)) {
+                        Marker nm = nearestMarker(tOf(mx), 6 / pps);
+                        if (nm != null) removeMarker(nm); else regionMenu(mx, my);
+                        return;
+                    }
                     if (e.isShiftDown()) { dragMode = DR_LOOP; loopAnchor = loopSnap(tOf(mx)); return; }
                     if (e.getClickCount() == 2 && hasTempo()) {   // loop the bar under the click
                         double b0 = Math.floor(tOf(mx) / barS()) * barS();
@@ -8113,7 +8337,7 @@ public class SfxLab extends JPanel {
                     if (mx < tlX()) {
                         if (SwingUtilities.isRightMouseButton(e)) { trackMenu(tr, mx, my); return; }
                         // track header: volume bar at the bottom, number = mute toggle
-                        if (my - laneY(tr) > trackH() - 16) {
+                        if (!slimLanes() && my - laneY(tr) > trackH() - 16) {
                             pendingSnap = snapshot();
                             dragMode = DR_TVOL; dragTrack = tr; setTrackVol(mx);
                         } else {
@@ -8137,7 +8361,8 @@ public class SfxLab extends JPanel {
                         if (SwingUtilities.isRightMouseButton(e)) { clipMenu(hit, mx, my); return; }
                         pendingSnap = snapshot();
                         Rectangle r = clipRect(hit);
-                        if (mx > r.x + r.width - 8) dragMode = DR_SIZE;
+                        int edge = r.width >= 16 ? 8 : r.width >= 12 ? 3 : 0;   // a sliver (zoomed out) only moves
+                        if (edge > 0 && mx > r.x + r.width - edge) dragMode = DR_SIZE;
                         else if (r.width > 20 && r.x >= tlX() && mx < r.x + 8) dragMode = DR_TRIM;
                         else { dragMode = DR_MOVE; grabOff = tOfRaw(mx) - hit.start; grabGroup(hit); }
                     } else if (e.getClickCount() == 2 && SwingUtilities.isLeftMouseButton(e)) {
@@ -8148,7 +8373,8 @@ public class SfxLab extends JPanel {
                         if (!e.isShiftDown()) { sel = null; multi.clear(); }
                         selTrack = tr;
                         dragMode = DR_SEEK; seekTo = tOf(mx);
-                        boxX0 = mx; boxY0 = my; boxX1 = mx; boxY1 = my; boxAdd = e.isShiftDown();
+                        boxX0 = mx; boxY0 = my; boxX1 = mx; boxY1 = my; boxAdd = e.isShiftDown(); boxTouch = false;
+                        boxT0 = tOfRaw(mx); boxLane0 = trackScroll + (my - tracksY()) / (double) trackH();
                     }
                 }
             }
@@ -8160,10 +8386,10 @@ public class SfxLab extends JPanel {
                 switch (dragMode) {
                     case DR_SEEK -> {
                         if (boxX0 >= 0 && my >= tracksY() && (Math.abs(mx - boxX0) > 5 || Math.abs(my - boxY0) > 5)) {   // a drag on empty track space: a selection box
-                            seekTo = tOf(boxX0); dragMode = DR_BOX; boxX1 = mx; boxY1 = my;
+                            seekTo = Math.max(0, boxT0); dragMode = DR_BOX; boxX1 = mx; boxY1 = my; boxTouch = e.isAltDown();
                         } else seekTo = tOf(mx);
                     }
-                    case DR_BOX -> { boxX1 = mx; boxY1 = my; }
+                    case DR_BOX -> { boxSync(); boxX1 = mx; boxY1 = my; boxTouch = e.isAltDown(); }
                     case DR_LOOP -> { double b = loopSnap(tOf(mx)); loopA = Math.min(loopAnchor, b); loopB = Math.max(loopAnchor, b); }
                     case DR_MOVE -> {
                         if (sel == null) return;
@@ -8204,7 +8430,7 @@ public class SfxLab extends JPanel {
             }
             @Override public void mouseReleased(MouseEvent e) {
                 if (dragMode == DR_LOOP) setLoopRegion(loopA, loopB);
-                if (dragMode == DR_BOX) selectBox();
+                if (dragMode == DR_BOX) { boxSync(); boxTouch = e.isAltDown(); selectBox(); }
                 if (dragMode == DR_DRUM) releaseDrum();
                 if (dragMode >= DR_RMOVE) rollRelease();
                 boxX0 = -1; groupFrom = null;
@@ -8231,6 +8457,8 @@ public class SfxLab extends JPanel {
                 if (inRoll() && e.getY() >= tracksY() && (e.isAltDown() || (e.isControlDown() && e.isShiftDown()))) {   // taller / shorter rows
                     setRowH(rowH + (e.getWheelRotation() < 0 ? 1 : -1) * (rowH >= 16 ? 2 : 1), e.getY()); rollHover(e.getX(), e.getY());
                 }
+                else if (!inRoll() && !inSteps() && e.getY() >= tracksY() && (e.isAltDown() || (e.isControlDown() && e.isShiftDown())))   // taller / shorter lanes
+                    setLaneH(laneH + (e.getWheelRotation() < 0 ? 1 : -1) * (laneH >= 30 ? 4 : 2));
                 else if (e.isControlDown()) zoom(e.getWheelRotation() < 0 ? 1.15 : 0.87, e.getX());
                 else if (inRoll() && !e.isShiftDown() && e.getY() >= tracksY()) { foldRows(); rollTop = Math.max(-30, Math.min(84, stepRows((int) rollTop, -e.getWheelRotation() * 2))); }
                 else scroll = Math.max(0, scroll + e.getWheelRotation() * 30 / pps);
@@ -8545,8 +8773,39 @@ public class SfxLab extends JPanel {
 
     void zoom(double factor, int anchorX) {
         double tA = tOf(anchorX);
-        pps = Math.max(20, Math.min(800, pps * factor));
+        pps = Math.max(PPS_MIN, Math.min(800, pps * factor));
         scroll = Math.max(0, tA - (anchorX - tlX()) / pps);
+        fitBack = null;
+    }
+    static final double PPS_MIN = 2;   // 2 px a second: ten minutes across the default window
+    double[] fitBack = null;           // the zoom and scroll Z left, for Z to go back to
+    /** Shows a stretch of the timeline across the whole width (a little air either side). */
+    void showSpan(double a, double b) {
+        int wpx = Math.max(100, getWidth() - 12 - tlX());
+        double len = Math.max(0.25, b - a);
+        pps = Math.max(PPS_MIN, Math.min(800, wpx / (len * 1.04)));
+        scroll = Math.max(0, a - len * 0.02);
+    }
+    /** Z: the whole song in the window, and Z again back to where the view was. shift+Z: the loop region (or the
+     *  selection) fills the window. */
+    void zoomFit(boolean toRegion) {
+        if (toRegion) {
+            List<Clip> g = selection();
+            double a, b;
+            if (loopRegion()) { a = loopA; b = loopB; }
+            else if (!g.isEmpty()) { a = g.stream().mapToDouble(c -> c.start).min().orElse(0); b = g.stream().mapToDouble(Clip::end).max().orElse(1); }
+            else { toast("shift+Z zooms to the loop region or the selection — there is neither"); return; }
+            double[] back = fitBack != null ? fitBack : new double[]{pps, scroll};
+            showSpan(a, b); fitBack = back;
+            toast("zoomed to the " + (loopRegion() ? "region" : "selection") + " · Z: the whole song");
+            return;
+        }
+        if (fitBack != null) { pps = fitBack[0]; scroll = fitBack[1]; fitBack = null; toast("back to the zoom before · Z: the whole song"); return; }
+        double end;
+        synchronized (lock) { end = timelineEnd(clips); }
+        double[] back = {pps, scroll};
+        showSpan(0, Math.max(1, end)); fitBack = back;
+        toast("the whole song · Z again goes back · shift+Z: the region or the selection");
     }
 
     /** Right-click / double-click a slider: type an exact value. Accepts a
@@ -8859,6 +9118,13 @@ public class SfxLab extends JPanel {
             g.setColor(tr % 2 == 0 ? new Color(16, 16, 16) : new Color(23, 23, 23));
             g.fillRect(tlX(), y, w - 12 - tlX(), trackH());
             g.setColor(mute[tr] ? new Color(180, 60, 60) : Color.GRAY);
+            if (slimLanes()) {   // one small line: the number and the name; the volume bar comes back with taller lanes
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, Math.max(8, Math.min(10, laneH - 5))));
+                String tn = (tr + 1) + (mute[tr] ? "×" : " ") + (trackName[tr] != null ? trackName[tr] : "");
+                g.drawString(tn.length() > 8 ? tn.substring(0, 8) : tn, 4, y + (laneH + g.getFont().getSize()) / 2 - 1);
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+                continue;
+            }
             g.drawString((tr + 1) + (mute[tr] ? "×" : ""), 20, y + 18);
             if (trackName[tr] != null) {
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
@@ -8896,10 +9162,11 @@ public class SfxLab extends JPanel {
             Color tc = TYPE_COLORS[c.type];
             boolean isSel = selSet.contains(c);
             g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), mute[c.track] ? 40 : isSel ? 120 : 70));
-            g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
-            if (sampled(c) && r.width > 12) drawWave(g, c, r, tc, w);
+            int arc = Math.min(8, Math.min(r.width, r.height) / 2);
+            g.fillRoundRect(r.x, r.y, r.width, r.height, arc, arc);
+            if (sampled(c) && r.width > 12 && r.height > 12) drawWave(g, c, r, tc, w);
             g.setColor(isSel ? Color.WHITE : new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 200));
-            g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+            g.drawRoundRect(r.x, r.y, r.width, r.height, arc, arc);
             if (c.vlink) {   // linked to the video: a lane-blue left edge
                 g.setColor(new Color(170, 190, 255, 220));
                 g.fillRect(r.x + 1, r.y + 1, 3, r.height - 1);
@@ -8910,7 +9177,9 @@ public class SfxLab extends JPanel {
                 g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 230));
                 g.fillRect(r.x + 2, yy, Math.max(2, Math.min(r.width - 4, 14)), 2);
             }
-            if (r.x + r.width - Math.max(r.x, tlX()) > 34) {
+            if (r.x + r.width - Math.max(r.x, tlX()) > 34 && r.height >= 11) {
+                boolean slim = r.height < 20;
+                if (slim) g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, Math.max(8, Math.min(11, r.height - 3))));
                 g.setColor(isSel ? Color.WHITE : Color.LIGHT_GRAY);
                 Shape clip0 = g.getClip();
                 g.clipRect(r.x + 2, r.y, r.width - 4, r.height);
@@ -8919,8 +9188,9 @@ public class SfxLab extends JPanel {
                 String lb = dh == null ? (note ? c.name + " " + noteLabel(c) : c.name)
                         : hitLabel.get(dh + "@" + c.track + "@" + Math.round(c.start * 1e4)) != c ? ""
                         : shortDrum(dh.equals(c.name) || insts.get(dh) == null ? c.name : dh) + (c.type == NOISE || c.type == ARC ? "" : " " + noteLabel(c));
-                g.drawString(lb, Math.max(r.x + 6, tlX() + 4), r.y + 16);
+                g.drawString(lb, Math.max(r.x + (slim ? 3 : 6), tlX() + 4), slim ? r.y + (r.height + g.getFont().getSize()) / 2 - 1 : r.y + 16);
                 g.setClip(clip0);
+                if (slim) g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
             }
         }
         for (int li = 0; li < lanes.size(); li++) {   // lanes: each one's shape over its stretch of its track (every shown track for an `all` lane)
@@ -8948,17 +9218,30 @@ public class SfxLab extends JPanel {
             Rectangle r = clipRect(c);
             Color tc = TYPE_COLORS[c.type];
             g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), 150));
-            g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+            g.drawRoundRect(r.x, r.y, r.width, r.height, Math.min(8, r.height / 2), Math.min(8, r.height / 2));
         }
         g.setClip(clipArea);
         }   // end of the tracks (the piano roll draws its own)
 
-        if (dragMode == DR_BOX) {   // the selection box
-            int xa = Math.min(boxX0, boxX1), ya = Math.min(boxY0, boxY1);
-            g.setColor(new Color(255, 255, 255, 25));
-            g.fillRect(xa, ya, Math.abs(boxX1 - boxX0), Math.abs(boxY1 - boxY0));
-            g.setColor(new Color(255, 255, 255, 140));
-            g.drawRect(xa, ya, Math.abs(boxX1 - boxX0), Math.abs(boxY1 - boxY0));
+        if (dragMode == DR_BOX) {   // the selection box, drawn as what it will take: whole lanes, its sides on the grid
+            double[] b = boxSpan();
+            int xa = Math.max(tlX(), xOf(b[0])), xb = Math.min(w - 12, xOf(b[1]));
+            int ya = Math.max(tracksY(), laneY((int) b[2])), yb = Math.min(tracksY() + tracksH(), laneY((int) b[3]) + trackH());
+            if (xb > xa && yb > ya) {
+                g.setColor(new Color(255, 255, 255, 25));
+                g.fillRect(xa, ya, xb - xa, yb - ya);
+                g.setColor(new Color(255, 255, 255, 140));
+                g.drawRect(xa, ya, xb - xa, yb - ya);
+                String lb = (hasTempo() ? barBeat(Math.max(0, b[0])) + " – " + barBeat(Math.max(0, b[1])) + " (" + beatsLen(b[1] - Math.max(0, b[0])) + ")"
+                                        : String.format(Locale.ROOT, "%.2fs – %.2fs", Math.max(0, b[0]), b[1]))
+                        + " · track" + (b[2] == b[3] ? " " + ((int) b[2] + 1) : "s " + ((int) b[2] + 1) + "–" + ((int) b[3] + 1))
+                        + (boxByStart() ? " · clips starting in it (alt: touching it)" : " · clips touching it");
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
+                int lw = g.getFontMetrics().stringWidth(lb), lx = Math.max(tlX() + 2, Math.min(w - 14 - lw, xa + 4)), ly = tracksY() - 3;
+                g.setColor(new Color(0, 0, 0, 215)); g.fillRect(lx - 3, ly - 11, lw + 6, 14);
+                g.setColor(Color.WHITE); g.drawString(lb, lx, ly);
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            }
         }
 
         // ---- markers: flags on the ruler's second row, guide lines down the tracks
@@ -9120,6 +9403,7 @@ public class SfxLab extends JPanel {
             return;
         }
         if (inSteps()) g.drawString("steps  click a cell: hit / clear · drag paints · r-click drag erases · shift-click: ghost → accent → normal · row name: hear · r-click: pick · G step · ctrl+G leaves", 14, h - 113);
+        if (!inSteps() && !inRoll()) g.drawString("song   Z: whole song · `: every track · alt+wheel: lane height · region: ctrl+shift+A select, +C copy, +X cut & close, +V insert, +D repeat · r-click ruler: menu", 14, h - 113);
         g.drawString("music  ctrl+T tempo · G grid · shift-drag ruler: loop (ctrl+L clears) · ctrl+M click · ctrl+I instruments, kits · dbl-click track: a note (a drum: all its layers) · shift+SPACE: render", 14, h - 100);
         g.drawString("select drag empty: box (shift adds) · shift-click · a drum hit comes whole (alt-click: one layer) · r-click: swap, choke, own track · ctrl+A · ESC · D · ctrl+C/X/V · ctrl+Q · ctrl+J · ctrl+G", 14, h - 87);
         g.drawString("mouse  drag clip: move (up/down = track) · left edge: trim · right edge: resize · shift-drag: invert snap · track #: mute · bar under #: volume · ruler: scrub", 14, h - 74);

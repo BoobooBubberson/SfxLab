@@ -208,6 +208,80 @@ public class MusicCheck {
     }
 
     /** Selections, repeat, clipboard, quantize, humanize, group edits; the piano roll; audition; rendered playback; names. */
+    /** Sections and the big-song view: the region as a section on every track (select, cut and close, insert, repeat,
+     *  the markers going along), the box (snapped, by start, past the lanes shown), lane height and zoom to fit. */
+    static void sections(SfxLab lab, Path out) throws Exception {
+        lab.clearWorkspace();
+        lab.setSize(1400, 931);
+        lab.laneH = SfxLab.LANE_FULL; lab.trackScroll = 0;
+        lab.pps = 100; lab.scroll = 0;
+        lab.setTempo(120, 4, 4, false);   // a bar is 2 s
+        lab.gridIdx = 5; lab.snapOn = true;
+        // four bars; every bar a hit on tracks 0 and 11 at its downbeat, and a long one on track 5 at its third beat ringing into the next
+        synchronized (lab.lock) {
+            for (int b = 0; b < 4; b++) {
+                lab.clips.add(hit(0, b * 2.0, b)); lab.clips.add(hit(11, b * 2.0, b));
+                Clip ring = hit(5, b * 2.0 + 1.0, b); ring.dur = 1.6; lab.clips.add(ring);
+            }
+        }
+        lab.markers.add(new SfxLab.Marker(2.0, "B")); lab.markers.add(new SfxLab.Marker(4.0, "C"));
+        java.util.function.Function<Integer, String> order = tr -> { StringBuilder sb = new StringBuilder(); lab.clips.stream().filter(c -> c.track == tr).sorted(Comparator.comparingDouble(c -> c.start)).forEach(c -> sb.append((int) c.p[Sfx.P_PITCH])); return sb.toString(); };
+
+        check("six full lanes show of twelve; ` fits all twelve in the same room", lab.visTracks() == 6);
+        lab.toggleFitLanes();
+        check("fitted: every track shown, lanes " + lab.laneH + " px, within the lanes' room", lab.visTracks() == Sfx.TRACKS && lab.tracksH() <= lab.lanesRoom() && lab.slimLanes());
+        shot(lab, out, "sections_fit.png");
+        lab.toggleFitLanes();
+        check("` again: full-height lanes", lab.laneH == SfxLab.LANE_FULL && lab.visTracks() == 6);
+
+        // the box: over bar 2 (2 s .. 4 s), drawn a little loose, from lane 1 down past the last lane shown
+        lab.boxX0 = lab.xOf(1.97); lab.boxX1 = lab.xOf(4.04); lab.boxY0 = lab.tracksY() + 5; lab.boxY1 = lab.laneY(11) + 5; lab.boxAdd = false; lab.boxTouch = false;
+        lab.selectBox();
+        check("a loose box over bar 2 snaps to it and takes the clips starting there on every track, hidden ones too; bar 1's ringing clip stays out: " + lab.selection().size(),
+              lab.selection().size() == 3 && lab.selection().stream().allMatch(c -> c.start >= 2 && c.start < 4) && lab.selection().stream().anyMatch(c -> c.track == 11));
+        lab.boxTouch = true; lab.selectBox();
+        check("alt: whatever the box touches (bar 1's ring comes too)", lab.selection().size() == 4);
+        lab.pps = 10;
+        check("zoomed out, the box snaps to the bar rather than a 1.25 px sixteenth", Math.abs(lab.boxGrid() - 2.0) < 1e-9);
+        lab.pps = 100;
+
+        lab.setLoopRegion(2.0, 4.0);
+        lab.selectRegion();
+        check("ctrl+shift+A: the region's clips on every track", lab.selection().size() == 3 && lab.selection().stream().allMatch(c -> (int) c.p[Sfx.P_PITCH] == 1));
+        lab.copyRegion(true);
+        check("ctrl+shift+X: bar 2 out and the gap closed (tracks read 0 2 3), its marker gone, the next one moved up",
+              order.apply(0).equals("023") && order.apply(11).equals("023") && order.apply(5).equals("023") && lab.clips.size() == 9
+              && lab.markers.size() == 1 && lab.markers.get(0).name.equals("C") && Math.abs(lab.markers.get(0).t - 2.0) < 1e-9 && !lab.loopRegion());
+        Clip ring3 = lab.clips.stream().filter(c -> c.track == 5 && (int) c.p[Sfx.P_PITCH] == 3).findFirst().orElseThrow();
+        check("a clip keeps its place in its bar when the song closes up (the third beat)", Math.abs(ring3.start - 5.0) < 1e-9);
+        lab.insertPaste(5.9);   // near bar 4's line (6 s), now the end of the song
+        check("ctrl+shift+V near a bar line: the section goes in on the line (0 2 3 1), its marker back, the region on it",
+              order.apply(0).equals("0231") && order.apply(5).equals("0231") && lab.markers.stream().anyMatch(m -> m.name.equals("B") && Math.abs(m.t - 6.0) < 1e-9)
+              && Math.abs(lab.loopA - 6.0) < 1e-9 && Math.abs(lab.loopB - 8.0) < 1e-9);
+        lab.insertPaste(0.1);
+        check("inserted at the top: everything moves a bar later (1 0 2 3 1), a section's name is not doubled",
+              order.apply(0).equals("10231") && order.apply(11).equals("10231") && lab.markers.stream().filter(m -> m.name.equals("B")).count() == 1
+              && lab.clips.stream().filter(c -> c.track == 5).mapToDouble(c -> c.start).min().orElse(-1) == 1.0);
+        lab.setLoopRegion(2.0, 4.0);
+        lab.repeatRegion();
+        check("ctrl+shift+D: the region repeated after itself, the rest later (1 0 0 2 3 1), the region on the copy",
+              order.apply(0).equals("100231") && lab.clips.size() == 18 && Math.abs(lab.loopA - 4.0) < 1e-9 && Math.abs(lab.loopB - 6.0) < 1e-9);
+        lab.openGap();
+        check("a gap the region's length opens at its start", lab.regionClips().isEmpty() && order.apply(0).equals("100231") && lab.clips.stream().filter(c -> c.track == 0).mapToDouble(c -> c.start).max().orElse(0) == 12.0);
+        for (int k = 0; k < 5; k++) lab.doUndo();
+        check("each of those is one undo: five back, the four bars as they were", order.apply(0).equals("0123") && lab.clips.size() == 12 && lab.markers.size() == 2);
+
+        lab.zoomFit(false);
+        double end = lab.clips.stream().mapToDouble(Clip::end).max().orElse(0);
+        check("Z: the whole song in the window", lab.xOf(0) >= lab.tlX() && lab.xOf(end) <= lab.getWidth() - 12 && lab.xOf(end) > lab.getWidth() * 0.8);
+        lab.zoomFit(false);
+        check("Z again: the zoom before", lab.pps == 100 && lab.scroll == 0);
+        lab.pps = 2; lab.toggleFitLanes();
+        shot(lab, out, "sections_far.png");   // painting at the zoom floor with slim lanes must not throw
+        lab.toggleFitLanes(); lab.pps = 100;
+        lab.loopA = lab.loopB = 0; lab.loopOn = false;
+    }
+
     static void arrangement(SfxLab lab, Path music) throws Exception {
         lab.clearWorkspace();
         lab.setSize(1400, 931);
@@ -821,6 +895,7 @@ public class MusicCheck {
         Files.deleteIfExists(SfxLab.INST_BANK);
 
         arrangement(lab, music);
+        sections(lab, out);
         jam(lab, music, out);
         drums(lab, music);
         swaps(lab, music);
