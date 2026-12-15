@@ -9,6 +9,7 @@
 #   MusicCheck the timeline's tempo, grid, loop region and instruments, headless (never saves; tests/fixtures/music)
 #   ShapeCheck control curves, lanes, the notch and the second filter (runtime), the shapes panel headless (never saves)
 #   GuitarCheck the guitarist: voicing chords on strings, strums, cuts, ring, scratches, the lab
+#   UiCheck    the hotbar, the instrument browser, the key table (hint line, F1, ctrl+K), menu shortcut columns
 #   AmpCheck   the track amp and the pluck's feedback / pick pos: format, bit-identity when off, both render paths, the lab
 #   jit-size   no runtime method near HotSpot's 8000-bytecode compile limit (past it a method only ever runs interpreted)
 #   golden.sh  the reference renders, bit-identical to tests/golden.md5 (--bless accepts new ones)
@@ -35,6 +36,7 @@ echo "== FormatTest"; java -cp "$CLS" FormatTest tests/fixtures/regulator | grep
 echo "== GuiCheck";  java -Djava.awt.headless=true -cp "$CLS" GuiCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== MusicCheck"; java -Djava.awt.headless=true -cp "$CLS" MusicCheck "$PWD/tests/fixtures/music" "$PWD/.build/test/music" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== ShapeCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" ShapeCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+echo "== UiCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" UiCheck "$PWD/tests/fixtures/music/kit_tr.sfx" "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== AmpCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" AmpCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== GuitarCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" GuitarCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 # HotSpot never JIT-compiles a method past 8000 bytecodes (it stays in the interpreter, 6-7x slower: Engine.clipSample

@@ -227,12 +227,12 @@ public class MusicCheck {
         lab.markers.add(new SfxLab.Marker(2.0, "B")); lab.markers.add(new SfxLab.Marker(4.0, "C"));
         java.util.function.Function<Integer, String> order = tr -> { StringBuilder sb = new StringBuilder(); lab.clips.stream().filter(c -> c.track == tr).sorted(Comparator.comparingDouble(c -> c.start)).forEach(c -> sb.append((int) c.p[Sfx.P_PITCH])); return sb.toString(); };
 
-        check("six full lanes show of twelve; ` fits all twelve in the same room", lab.visTracks() == 6);
+        check("eight full lanes show of twelve; ` fits all twelve in the same room", lab.visTracks() == 8);
         lab.toggleFitLanes();
         check("fitted: every track shown, lanes " + lab.laneH + " px, within the lanes' room", lab.visTracks() == Sfx.TRACKS && lab.tracksH() <= lab.lanesRoom() && lab.slimLanes());
         shot(lab, out, "sections_fit.png");
         lab.toggleFitLanes();
-        check("` again: full-height lanes", lab.laneH == SfxLab.LANE_FULL && lab.visTracks() == 6);
+        check("` again: full-height lanes", lab.laneH == SfxLab.LANE_FULL && lab.visTracks() == 8);
 
         // the box: over bar 2 (2 s .. 4 s), drawn a little loose, from lane 1 down past the last lane shown
         lab.boxX0 = lab.xOf(1.97); lab.boxX1 = lab.xOf(4.04); lab.boxY0 = lab.tracksY() + 5; lab.boxY1 = lab.laneY(11) + 5; lab.boxAdd = false; lab.boxTouch = false;
@@ -486,10 +486,10 @@ public class MusicCheck {
         check("a loop region keeps the render; an edit drops it", v1 && !lab.cacheValid());
 
         // ---- twelve tracks, six lanes shown in the default window, scrolled
-        check("12 tracks; the default window shows 6 lanes", Sfx.TRACKS == 12 && lab.visTracks() == 6);
+        check("12 tracks; the default window shows 8 lanes", Sfx.TRACKS == 12 && lab.visTracks() == 8);
         lab.trackScroll = 0;
         lab.showTrack(10);
-        check("showing track 11 scrolls the lanes so it is the bottom one", lab.trackScroll == 5 && lab.laneShown(10) && !lab.laneShown(4));
+        check("showing track 11 scrolls the lanes so it is the bottom one", lab.trackScroll == 3 && lab.laneShown(10) && !lab.laneShown(2));
         Clip deep = hit(10, 0.5, 0);
         synchronized (lab.lock) { lab.clips.add(deep); }
         Rectangle dr = lab.clipRect(deep);

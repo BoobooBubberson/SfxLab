@@ -68,9 +68,7 @@ residual). `tools/bench/BenchRender --baked forge/baked` renders a family from a
 | `regulator/` | one file per regulator family, `<family>.sfx`: the palette that plays through the tuning, then a `spell <id>` section per spell (recipe, lock values, binds) |
 | `docs/` | the Harmonic Regulator design handover and its web prototype (the spec for the machine) |
 | `samples/` | recordings; the sets the regulator families play are tracked (`pyretic/`, `gravitic/`, `luminal/`, `aqueous/`, `cryic/`, `resonant/`), see `samples/README.md` |
-| `library.sfx` | the clip library (B banks a clip, Q browses) |
-| `instrument-bank.sfx` | instruments shared between projects (ctrl+I adds and banks them; `./sfxlab --bank piece.sfx` banks a piece's). Seeded with the instrument sheet, the noise kit and the meows |
-| `combos.txt` | SynthLab-era parameter combos (, and . browse them, I inserts) |
+| `instrument-bank.sfx` | instruments shared between projects (**Q** browses and adds them, ctrl+I banks them; `./sfxlab --bank piece.sfx` banks a piece's). Seeded with the instrument sheet, the noise kit and the meows; it also holds the old clip library's sounds (glint, boom, sheen…) |
 | `tools/` | `padloop.py` (a struck or bowed recording into a level, seamless loop), `bench/` (headless bench renders with measurements; `approach.py` writes an approach script from any recipe), the `partials.py` prototype and the `sfx_batch.sh` batch cleaner for raw recordings |
 | `legacy/` | `SynthLab.java`, the original spellcasting playground, and its presets |
 | `lab.cfg.example` | template for the git-ignored `lab.cfg` |
@@ -80,14 +78,23 @@ residual). `tools/bench/BenchRender --baked forge/baked` renders a family from a
 ## Working in the lab
 
 The header comment in `SfxLab.java` documents every generator, parameter and
-key. The short version:
+key. In the lab, the line at the foot of the window says what the thing under the mouse does, **F1** shows every
+key and gesture (type to filter it), and **ctrl+K** finds and runs any command or instrument by name. The short version:
 
-- **1..9, 0** drop a palette clip at the playhead; **W** imports a recording; **A** docks the sample browser
+- the top bar's **hotbar**: nine of the project's instruments. **1..9** place one at the playhead on the selected
+  track, **shift+1..9** pin the current instrument to a slot, click a slot to make it current and hear it,
+  right-click to change it. Without a `hotbar` line (lab-only; the runtime skips it) the slots show the project's
+  first nine instruments
+- **Q** docks the instrument browser on the left: the song's instruments, then the bank's by kind (keys, strings,
+  winds, voices, cats, synths, fx, drums, kits). Type to filter, click to hear, double-click / ENTER to use one
+  (bank instruments come into the song), drag one onto a lane to place a note, a number key pins it to the hotbar
+- the primitives (tones, noise, pluck, arc, cloud, sparkle) add a fresh clip at the playhead; right-click tones and
+  noise for the old presets (sub, riser, downer, zap, woosh). The **file ▾** menu holds open, save, export and the
+  other windows; **W** imports a recording; **A** docks the sample browser
 - **SPACE** play, **ENTER** rewind, **L** loop, **P** solo-preview the selected clip
 - drag clips to move or retrack, drag the right edge to resize, the left edge to trim, **X** splits at the playhead
 - **C** cycles a sample clip through choir and partials; **R** pins a recording's pitch to the root, **< >** transpose the whole project
 - **K** drops a marker; **V** attaches a reference video, **M** opens its monitor
-- **B / Q** bank a clip to the library and browse it; **, .** browse combos
 - **S** stamps the timeline into `projects/<name>.sfx` (the workspace itself autosaves to `project.sfx`); **O** opens one; **N** clears
 - **E** exports the mix (wav or ogg, mono, normalize, trim); **F** opens the forge
 - **ctrl+Z / ctrl+Y** undo and redo; **G** toggles snap
@@ -123,7 +130,7 @@ The timeline began as a one-shot editor; these make it work for a piece (details
   grid (bar, beat, 1/8, 1/8T, 1/16 ...), the arrows nudge a grid cell (shift: a bar), and changing the tempo can
   carry the clips with it. Projects written by `tools/music/sfxsong.py` carry their tempo
 - **shift-drag the ruler** for a loop region (double-click it: loop that bar; **ctrl+L** clears); **ctrl+M** a metronome
-- **instruments** (**ctrl+I**): a named patch whose notes are the clips that share its name. Edit a note's sliders and
+- **instruments** (**Q** browses them, **ctrl+I** for their menu): a named patch whose notes are the clips that share its name. Edit a note's sliders and
   the whole instrument follows, except notes that override that param (orange dot); **shift+I** sends edits to the
   one note instead, and right-click an override to reset it or push it into the instrument. "instruments from every
   clip name" turns a scripted piece into instruments without changing a sample of it. The file keeps a
@@ -255,7 +262,7 @@ install a `Samples.loader` and optionally a `Partials.source`), so the mod build
 same sources. The web prototype in `docs/` is the core's test oracle.
 
 `.sfx` files are plain text, one clip per line, so they diff and merge like
-code and clip lines can be copied between projects and the library by hand.
+code and clip lines can be copied between projects by hand.
 
 ## Tests
 
@@ -272,6 +279,8 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
 - `ShapeCheck`: control curves, lanes, the notch and the second filter in the engine and the file format, then the
   shapes panel headless (dragging the envelope handles, the filter dots and curve points, undo, an instrument's notes
   sharing its curves); prints what curves and the second filter cost.
+- `UiCheck`: the hotbar (automatic, pinned, keys, saved and re-read), the instrument browser (kinds, filter, adding
+  from the bank, a drop on a lane), the key table behind the hint line, F1 and ctrl+K, and the menus' shortcut column.
 - `MusicCheck`: the timeline's music features headless: tempo, grid and loop region; plain projects loading exactly as the
   runtime parses them; three pieces in `tests/fixtures/music/` turned into instruments and expanded back clip for clip
   (one rendered both ways, bit-identical); instrument edits reaching followers and sparing overrides; undo; the bank;
