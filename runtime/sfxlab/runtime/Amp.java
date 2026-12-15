@@ -18,6 +18,9 @@ import static sfxlab.runtime.Sfx.*;
  *    cab      the speaker box: 0 off (the raw amp, fizzy), 1 a closed 4x12, 2 an open 1x12, 3 a tiny speaker. The
  *             cab's steep cut above ~5 kHz is what stops distortion sounding like a chiptune
  *    level    output
+ *    double   (2026-12-15) 0 off; else the track is double-tracked: every clip plays twice, the second take with its own
+ *             seed, 3..12 ms late and a few cents off, through a second amp, the two panned apart this far (1 hard
+ *             left / right). Metal rhythm guitar is two takes panned apart; this is most of that sound
  *
  *  Off by default (a track has no amp until one is set), and a project without any renders exactly as before. The
  *  amp's output before the tone stack and cab is kept for FB_D samples, for pluck clips' `feedback`: their string
@@ -35,8 +38,9 @@ public final class Amp {
         new PSpec("cab", 0, 3, 1),
         new PSpec("gate", 0, 1, 0.4),
         new PSpec("level", 0, 2, 1),
+        new PSpec("double", 0, 1, 0),   // 2026-12-15: 0 off; else a second take of every clip, through its own amp, panned apart this far
     };
-    public static final int GAIN = 0, TIGHT = 1, BOOST = 2, BASS = 3, MID = 4, TREBLE = 5, PRES = 6, CAB = 7, GATE = 8, LEVEL = 9;
+    public static final int GAIN = 0, TIGHT = 1, BOOST = 2, BASS = 3, MID = 4, TREBLE = 5, PRES = 6, CAB = 7, GATE = 8, LEVEL = 9, DOUBLE = 10;
     public static final String[] CAB_NAMES = {"off", "4x12", "1x12", "tiny"};
     public static boolean discrete(int i) { return i == CAB; }
 

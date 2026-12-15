@@ -242,7 +242,10 @@ public final class Sfx {
                 // the higher. pick pos: where it is picked (0 off; 0.1 by the bridge, twangy; 0.5 mid-string, hollow)
                 new PSpec("feedback", 0, 1, 0), new PSpec("pick pos", 0, 0.5, 0),
                 // palm mute: the string loses more each pass and more of its top (1: a low E is gone in ~0.15 s), 0 off
-                new PSpec("mute", 0, 1, 0)),
+                new PSpec("mute", 0, 1, 0),
+                // 2026-12-15, 0 off: carry on the string of the pluck before it on the track (hammer-on below 0.4, a
+                // slide above: the pitch moves from the old note's over 0.25 * legato^2 s). See Engine.legatoStart
+                new PSpec("legato", 0, 1, 0)),
         withLfo(new PSpec("loop", 0, 1, 0), new PSpec("start", 0, 1, 0),
                 new PSpec("pitch mode", 0, 1, 0),   // 0 tape (pitch = speed), 1 keep len (granular)
                 new PSpec("speed", 0, 3, 1)),        // keep len: time-stretch (0 freezes); tape: extra rate

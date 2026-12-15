@@ -281,7 +281,7 @@ class Song:
                 for k in common:
                     del c[6][k]
 
-    AMP_KEYS = ("gain", "tight", "boost", "bass", "mid", "treble", "presence", "cab", "gate", "level")
+    AMP_KEYS = ("gain", "tight", "boost", "bass", "mid", "treble", "presence", "cab", "gate", "level", "double")
 
     def amp(self, track, **kw):
         """A guitar amp on a track (Amp.java): every clip on it is summed into one amp and cab. Keys default to Amp's

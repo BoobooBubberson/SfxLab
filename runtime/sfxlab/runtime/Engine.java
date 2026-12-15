@@ -61,7 +61,7 @@ public class Engine {
         double ex = 0;
         if (lt * f < 1.0) {
             v.ex += (0.05 + 0.95 * pick) * ((v.rng.nextDouble() * 2 - 1) - v.ex);
-            ex = v.ex;
+            ex = v.ex * v.burst;
         }
         if (beta > 0 && exh != null) {
             exh[v.kp] = (float) ex;
@@ -79,6 +79,112 @@ public class Engine {
         if (inj != 0) s += inj;
         buf[v.kp] = (float) s;
         return s;
+    }
+
+    /** One sample of a pluck clip: its string (or two, `interval`), picked, palm-muted, hearing its amp, or carrying
+     *  on the string of the note before it (`legato`). Its own method: source() is near the JIT's size limit. */
+    double pluck(Clip c, Voice v, double[] p, double lt, double f0) {
+        double damp = p[NCOMMON], sus = p[NCOMMON + 1], pick = p[NCOMMON + 2],
+               itv = p[NCOMMON + 3], fbk = p[NCOMMON + 4], beta = p[NCOMMON + 5];
+        if (v.legFrom > 0) {   // legato: from the note before's pitch, at once (a hammer-on) or gliding (a slide)
+            double gl = 0.25 * p[NCOMMON + 7] * p[NCOMMON + 7];
+            if (lt < gl) f0 *= Math.pow(v.legFrom / f0, 1 - lt / gl);
+        }
+        v.lastF0 = f0;
+        double k = 0.05 + 0.95 * damp;      // per-cycle high-freq loss
+        double fb = 0.9 + 0.099 * sus;      // overall ring length
+        double pm = p[NCOMMON + 6];
+        if (pm > 0) { fb *= 1 - 0.3 * pm; k += (1 - k) * 0.5 * pm; }   // palm mute: shorter and darker
+        double inj = 0;
+        if (fbk > 0.001) {   // the string hears its track's amp (none: nothing), in phase with itself: up to 0.5
+                             // the held note sustains as it is; past 0.5 the string hears its octave louder
+                             // (to +12 dB at 1) and the note blooms into it, sooner the higher
+            double h = ampHeard(c.track, v.take, c.start + lt, SR / f0);
+            if (h != 0) inj = 0.02 * Math.min(1, 2 * fbk) * v.fbPeak(2 * f0, 24 * Math.max(0, fbk - 0.5), h);
+        }
+        if (beta > 0 && v.exh == null) { v.exh = new float[KSN]; v.exh2 = new float[KSN]; }
+        double s = ksString(v, v.ks, v.exh, f0, lt, k, fb, pick, beta, inj);
+        if (itv != 0)   // second string: summed BEFORE drive, so a
+                        // power chord distorts as one (intermodulation)
+            s += 0.9 * ksString(v, v.ks2, v.exh2, f0 * Math.pow(2, itv / 12.0) * 1.0012, lt, k, fb, pick, beta, inj * 0.5);
+        v.kp = (v.kp + 1) % KSN;
+        // DC blocker (~7 Hz): the excitation burst's random DC
+        // component would otherwise circulate and bias the drive
+        v.dcp += 0.001 * (s - v.dcp);
+        return (s - v.dcp) * 0.9;
+    }
+
+    // ---- legato (2026-12-15): a pluck clip with `legato` takes over the string of the pluck before it on its track
+    // (the latest-starting one sounding, if this one starts before it ends or within 50 ms after): the string's state
+    // is copied over, the new note isn't picked (a hammer-on is a light tap, a slide no tap at all), its pitch moves
+    // there from the old note's (at once, or over 0.25 * legato^2 s), and the old note is cut in 6 ms. Its handover
+    // happens on its first sample, so a block holding one renders sample by sample (renderBlock), and both paths agree.
+    static final int P_LEGATO_OFF = 7;   // NCOMMON + 7: the pluck's `legato`
+    final Clip[][] lastPluck = new Clip[2][TRACKS];
+    final Voice[][] lastPluckV = new Voice[2][TRACKS];
+    /** Keeps each track's (and take's) latest-starting sounding pluck, for a legato note after it to find. */
+    void notePluck(Clip c, Voice v) {
+        int tk = v.take, tr = c.track;
+        Clip q = lastPluck[tk][tr];
+        if (q == null || q == c || c.start >= q.start) { lastPluck[tk][tr] = c; lastPluckV[tk][tr] = v; }
+    }
+    static boolean legatoNote(Clip c) { return c.type == PLUCK && c.p[NCOMMON + P_LEGATO_OFF] > 0; }
+    /** A legato note's first sample: take over the string before it, if there is one. */
+    void legatoStart(Clip c, Voice v) {
+        v.legChecked = true;
+        if (!legatoNote(c)) return;
+        int tk = v.take, tr = c.track;
+        Clip q = lastPluck[tk][tr]; Voice qv = lastPluckV[tk][tr];
+        if (q == null || q == c || qv == null || qv.ks == null || q.start >= c.start || c.start > q.end() + 0.05) return;
+        v.ks = qv.ks.clone(); v.ks2 = qv.ks2.clone(); v.kp = qv.kp; v.dcp = qv.dcp;
+        v.ex = 0;
+        v.burst = c.p[NCOMMON + P_LEGATO_OFF] < 0.4 ? 0.12 : 0;
+        v.legFrom = qv.lastF0;
+        qv.cutT = c.start;
+    }
+
+    // ---- double-tracking (2026-12-15): an amp's `double` plays every clip on its track twice, as a second take: its
+    // own seed (its own pick noise), 3..12 ms late (legato notes: 3 ms, so a phrase stays glued), detuned a few cents,
+    // through a second amp, the two panned apart by `double`. The second take of clip c is its twin, a clip sharing
+    // c's params (edits reach it) whose voice lives here (voices2), as the lab's voice pruning never sees it.
+    final HashMap<Clip, Clip> twins = new HashMap<>();
+    final HashMap<Clip, Voice> voices2 = new HashMap<>();
+    public final Amp.State[] ampSt2 = new Amp.State[TRACKS];
+    final double[] bus2 = new double[6 * TRACKS];
+    boolean anyDouble(double[][] a) {
+        if (a == null) return false;
+        for (double[] p : a) if (p != null && p[Amp.DOUBLE] > 0) return true;
+        return false;
+    }
+    static double twinHash(long seed, int salt) {
+        long z = seed * 0x9E3779B97F4A7C15L + salt * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L; z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL; z ^= z >>> 31;
+        return (z >>> 11) / (double) (1L << 53);
+    }
+    /** Clip c's second take, kept in step with c. */
+    Clip twin(Clip c) {
+        Clip s = twins.get(c);
+        if (s == null) { s = new Clip(c.name, c.type, c.track, c.start, c.dur, c.seed ^ 0x5DEECE66DL); twins.put(c, s); }
+        double off = legatoNote(c) ? 0.003 : 0.003 + 0.009 * twinHash(c.seed, 1);
+        s.start = c.start + off; s.dur = c.dur; s.track = c.track; s.type = c.type; s.p = c.p; s.mod = c.mod;
+        s.curves = c.curves; s.lanes = c.lanes; s.file = c.file; s.keyed = c.keyed; s.pa = c.pa;
+        s.paFloor = c.paFloor; s.paMin = c.paMin;
+        return s;
+    }
+    Voice twinVoice(Clip s, Clip c) {
+        Voice v = voices2.get(s);
+        if (v == null) { v = new Voice(s); v.take = 1; v.tune = (twinHash(c.seed, 2) * 2 - 1) * 0.06; voices2.put(s, v); }
+        return v;
+    }
+    /** Forgets the twins the engine is past or before (a seek), as the lab forgets voices. */
+    void pruneTwins(double time) {
+        if (twins.isEmpty()) return;
+        twins.entrySet().removeIf(en -> {
+            Clip s = en.getValue();
+            boolean gone = time < s.start - 0.05 || time >= s.end() + 0.05;
+            if (gone) voices2.remove(s);
+            return gone;
+        });
     }
 
     // ---- track amps (2026-12-14, see Amp): null = none anywhere, and then nothing below runs
@@ -105,24 +211,36 @@ public class Engine {
             int b = 6 * tr;
             st.process(p, bus[b], bus[b + 1], n, ampO);
             st.sends(bus[b], bus[b + 1], bus[b + 2], bus[b + 3], bus[b + 4], bus[b + 5], ampR);
-            double oL = ampO[0], oR = ampO[1];
+            double oL = ampO[0], oR = ampO[1], rE = ampR[0], rV = ampR[1];
+            double w = p[Amp.DOUBLE];
+            if (w > 0) {   // doubled: take 1 to the left, take 2 to the right, `double` apart; as loud as one take whatever the width
+                Amp.State s2 = ampSt2[tr];
+                if (s2 == null) s2 = ampSt2[tr] = new Amp.State();
+                s2.process(p, bus2[b], bus2[b + 1], n, ampO);
+                s2.sends(bus2[b], bus2[b + 1], bus2[b + 2], bus2[b + 3], bus2[b + 4], bus2[b + 5], ampR);
+                double y1 = 0.5 * (oL + oR), y2 = 0.5 * (ampO[0] + ampO[1]), g = 1 / Math.sqrt(1 + (1 - w) * (1 - w));
+                oL = g * (y1 + y2 * (1 - w)); oR = g * (y1 * (1 - w) + y2);
+                rE = 0.5 * (rE + ampR[0]); rV = 0.5 * (rV + ampR[1]);
+                for (int i = 0; i < 6; i++) bus2[b + i] = 0;
+            }
             acc[0] += oL; acc[1] += oR;
-            acc[2] += oL * ampR[0]; acc[3] += oR * ampR[0];
-            acc[4] += oL * ampR[1]; acc[5] += oR * ampR[1];
+            acc[2] += oL * rE; acc[3] += oR * rE;
+            acc[4] += oL * rV; acc[5] += oR * rV;
             trackAbs[tr] = Math.max(trackAbs[tr], Math.max(Math.abs(oL), Math.abs(oR)));
             for (int i = 0; i < 6; i++) bus[b + i] = 0;
         }
     }
     final double[] acc = new double[6];
+    int pruneN;
     /** What a string of the given period (samples) on track tr hears of its amp at global time t; 0 with no amp there.
      *  It hears it a whole number of its periods back, counting the amp's own latency (Amp.LAT), at least FB_D
      *  samples: every partial of the note arrives in phase, so the note itself sustains. (A fixed distance picks one
      *  partial to grow instead, the one whose phase it happens to suit, as standing at one spot from a real amp does:
      *  a note held at 12 ms bloomed to its octave and sixth harmonic in half a second, whatever it was.) */
-    double ampHeard(int tr, double t, double period) {
+    double ampHeard(int tr, int take, double t, double period) {
         double[][] a = amps;
         if (a == null || a[tr] == null) return 0;
-        Amp.State st = ampSt[tr];
+        Amp.State st = take == 1 ? ampSt2[tr] : ampSt[tr];
         if (st == null) return 0;
         double d = Math.ceil((Amp.FB_D + Amp.LAT) / period) * period - Amp.LAT;
         double pos = Math.round(t * SR) - d;
@@ -144,10 +262,28 @@ public class Engine {
             if (lt < 0 || lt >= c.dur) continue;
             Voice v = voices.computeIfAbsent(c, Voice::new);
             if (!clipSample(c, v, lt, tvol, o1)) continue;
+            if (c.type == PLUCK) notePluck(c, v);
             double sL = o1[0], sR = o1[1];
             if (am != null && am[c.track] != null) { int b = 6 * c.track; for (int i = 0; i < 6; i++) bus[b + i] += o1[i]; continue; }
             trackAbs[c.track] = Math.max(trackAbs[c.track], Math.max(Math.abs(sL), Math.abs(sR)));
             mixL += sL; mixR += sR; sendL += o1[2]; sendR += o1[3]; rvInL += o1[4]; rvInR += o1[5];
+        }
+        if (am != null && anyDouble(am)) {   // the second takes, after every first take (as renderBlock orders them)
+            if ((++pruneN & 255) == 0) pruneTwins(t);
+            for (int ci = 0; ci < cs.size(); ci++) {
+                Clip c = cs.get(ci);
+                if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
+                double[] ap = am[c.track];
+                if (ap == null || ap[Amp.DOUBLE] <= 0) continue;
+                if (t < c.start || t >= c.end() + 0.013) continue;
+                Clip tw = twin(c);
+                double lt = t - tw.start;
+                if (lt < 0 || lt >= tw.dur) continue;
+                Voice v = twinVoice(tw, c);
+                if (!clipSample(tw, v, lt, tvol, o1)) continue;
+                if (tw.type == PLUCK) notePluck(tw, v);
+                int b = 6 * c.track; for (int i = 0; i < 6; i++) bus2[b + i] += o1[i];
+            }
         }
         if (am != null) {
             java.util.Arrays.fill(acc, 0);
@@ -171,6 +307,18 @@ public class Engine {
         }
         double[][] am = anyAmp() ? amps : null;
         if (am != null && n > Amp.FB_D) duck = true;   // a string hearing its amp must not read ahead of what is written
+        double tEnd = t + n / (double) SR;
+        boolean dbl = am != null && anyDouble(am);
+        if (!duck) for (Clip c : cs) {   // a legato note starting here takes over another's string on its first sample
+            if (!legatoNote(c) || c.start >= tEnd + 0.013 || c.end() <= t) continue;
+            if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
+            Voice v = voices.get(c);
+            if (v == null || !v.legChecked) { duck = true; break; }
+            if (dbl && am[c.track] != null && am[c.track][Amp.DOUBLE] > 0) {
+                Clip tw = twins.get(c); Voice v2 = tw != null ? voices2.get(tw) : null;
+                if (v2 == null || !v2.legChecked) { duck = true; break; }
+            }
+        }
         if (duck || live < 2 || POOL_N < 2) {
             for (int i = 0; i < n; i++) { render(cs, solo, mute, tvol, o1); outL[i] = o1[0]; outR[i] = o1[1]; }
             return;
@@ -179,18 +327,31 @@ public class Engine {
         ts[0] = t;
         for (int i = 0; i < n; i++) ts[i + 1] = ts[i] + 1.0 / SR;   // the same accumulation post() does
         final ArrayList<Clip> act = new ArrayList<>();
+        final ArrayList<Voice> actV = new ArrayList<>();
         for (Clip c : cs) {
             if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
             if (c.start >= ts[n] || c.end() <= ts[0]) continue;
-            voices.computeIfAbsent(c, Voice::new);
-            act.add(c);
+            act.add(c); actV.add(voices.computeIfAbsent(c, Voice::new));
+        }
+        int firstTwin = act.size();
+        if (dbl) {   // second takes after every first take, as render() orders them
+            pruneTwins(t);
+            for (Clip c : cs) {
+                if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
+                double[] ap = am[c.track];
+                if (ap == null || ap[Amp.DOUBLE] <= 0) continue;
+                if (c.start >= ts[n] || c.end() + 0.013 <= ts[0]) continue;
+                Clip tw = twin(c);
+                if (tw.start >= ts[n] || tw.end() <= ts[0]) continue;
+                act.add(tw); actV.add(twinVoice(tw, c));
+            }
         }
         int m = act.size();
         if (cbuf == null || cbuf.length < m || cbuf[0].length < 6 * n) { cbuf = new double[Math.max(m, 8)][6 * n]; cact = new boolean[Math.max(m, 8)][n]; }
         ArrayList<java.util.concurrent.Callable<Void>> tasks = new ArrayList<>(m);
         final int nn = n;
         for (int ci = 0; ci < m; ci++) {
-            final int k = ci; final Clip c = act.get(ci); final Voice v = voices.get(c);
+            final int k = ci; final Clip c = act.get(ci); final Voice v = actV.get(ci);
             final double[] buf = cbuf[k]; final boolean[] on = cact[k];
             tasks.add(() -> {
                 double[] o = new double[6];
@@ -212,7 +373,10 @@ public class Engine {
                 if (!cact[ci][i]) continue;
                 double[] b = cbuf[ci]; int j = 6 * i;
                 double sL = b[j], sR = b[j + 1];
-                int tr = act.get(ci).track;
+                Clip ac = act.get(ci);
+                int tr = ac.track;
+                if (ac.type == PLUCK) notePluck(ac, actV.get(ci));
+                if (ci >= firstTwin) { int q = 6 * tr; for (int x = 0; x < 6; x++) bus2[q + x] += b[j + x]; continue; }
                 if (am != null && am[tr] != null) { int q = 6 * tr; for (int x = 0; x < 6; x++) bus[q + x] += b[j + x]; continue; }
                 trackAbs[tr] = Math.max(trackAbs[tr], Math.max(Math.abs(sL), Math.abs(sR)));
                 mixL += sL; mixR += sR; sendL += b[j + 2]; sendR += b[j + 3]; rvInL += b[j + 4]; rvInR += b[j + 5];
@@ -261,6 +425,7 @@ public class Engine {
 
     /** One sample of one clip: its stereo output and its echo / reverb sends into o[0..5]. False when it is silent. */
     public boolean clipSample(Clip c, Voice v, double lt, double[] tvol, double[] o) {
+            if (!v.legChecked && c.type == PLUCK) legatoStart(c, v);
             double[] p = c.mod != null ? v.effective(c) : c.p;
             double cvol = 1;
             Curve[] cv = c.curves; Curve.Lane[] ln = c.lanes;
@@ -311,7 +476,7 @@ public class Engine {
                 };
             }
             // the pow only when the pitch has moved (as the filter's coefficient below): the same value from the same input
-            double fa = (p[P_PITCH] + kp + p[P_PSWP] * prog + lfo * p[lb + 1]) / 12.0;
+            double fa = (p[P_PITCH] + kp + p[P_PSWP] * prog + lfo * p[lb + 1] + v.tune) / 12.0;
             if (fa != v.f0a) { v.f0a = fa; v.f0v = 110 * Math.pow(2, fa); }
             double f0 = v.f0v;
             source(c, v, p, lt, prog, lb, f0, menv, o);   // the clip type's generator, in its own method: see source()
@@ -453,6 +618,11 @@ public class Engine {
                 amp *= 1 - p[lb + 9] * Math.min(1, trackEnv[duckFrom - 1] * 4);
             if (cvol != 1) amp *= cvol;   // a `volume` curve or lane
             sL *= amp * gL; sR *= amp * gR;
+            if (v.cutT >= 0) {   // a legato note took this one's string: out in 6 ms
+                double g = 1 - (c.start + lt - v.cutT) / 0.006;
+                if (g <= 0) return false;
+                if (g < 1) { sL *= g; sR *= g; }
+            }
             o[0] = sL; o[1] = sR; o[2] = sL * p[P_ECHO]; o[3] = sR * p[P_ECHO]; o[4] = sL * p[lb + 6]; o[5] = sR * p[lb + 6];
             return true;
     }
@@ -626,31 +796,7 @@ public class Engine {
                     if (color > 0.01) { double k = Math.pow(10, -2.2 * color); v.arcLp += k * (s - v.arcLp); s = v.arcLp * (1 + 2 * color); }
                     sL = s * 0.8 * v.arcFl; sR = sL;
                 }
-                case PLUCK -> {
-                    double damp = p[NCOMMON], sus = p[NCOMMON + 1], pick = p[NCOMMON + 2],
-                           itv = p[NCOMMON + 3], fbk = p[NCOMMON + 4], beta = p[NCOMMON + 5];
-                    double k = 0.05 + 0.95 * damp;      // per-cycle high-freq loss
-                    double fb = 0.9 + 0.099 * sus;      // overall ring length
-                    double pm = p[NCOMMON + 6];
-                    if (pm > 0) { fb *= 1 - 0.3 * pm; k += (1 - k) * 0.5 * pm; }   // palm mute: shorter and darker
-                    double inj = 0;
-                    if (fbk > 0.001) {   // the string hears its track's amp (none: nothing), in phase with itself: up to 0.5
-                                         // the held note sustains as it is; past 0.5 the string hears its octave louder
-                                         // (to +12 dB at 1) and the note blooms into it, sooner the higher
-                        double h = ampHeard(c.track, c.start + lt, SR / f0);
-                        if (h != 0) inj = 0.02 * Math.min(1, 2 * fbk) * v.fbPeak(2 * f0, 24 * Math.max(0, fbk - 0.5), h);
-                    }
-                    if (beta > 0 && v.exh == null) { v.exh = new float[KSN]; v.exh2 = new float[KSN]; }
-                    double s = ksString(v, v.ks, v.exh, f0, lt, k, fb, pick, beta, inj);
-                    if (itv != 0)   // second string: summed BEFORE drive, so a
-                                    // power chord distorts as one (intermodulation)
-                        s += 0.9 * ksString(v, v.ks2, v.exh2, f0 * Math.pow(2, itv / 12.0) * 1.0012, lt, k, fb, pick, beta, inj * 0.5);
-                    v.kp = (v.kp + 1) % KSN;
-                    // DC blocker (~7 Hz): the excitation burst's random DC
-                    // component would otherwise circulate and bias the drive
-                    v.dcp += 0.001 * (s - v.dcp);
-                    sL = (s - v.dcp) * 0.9; sR = sL;
-                }
+                case PLUCK -> { sL = pluck(c, v, p, lt, f0); sR = sL; }
                 case SAMPLE -> {
                     if (c.file == null) break;
                     float[][] smp = sample(c.file);

@@ -1444,6 +1444,137 @@ public class SfxLab extends JPanel {
         lastEditAt = System.currentTimeMillis();
     }
 
+    // ---- the amp column (2026-12-15): a selected clip on a track with an amp shows that amp in the panel beside its own
+    // sliders, so the note's P preview and the amp are in one window. A pluck clip on a track without one offers to
+    // add one there. The header's menu has the presets, the full window, and removing the amp.
+    static final int DR_AMP = 13;
+    static final Color AMP_C = new Color(235, 150, 70);
+    int ampParam = -1;
+    /** The panel column the amp shows in for the selection, or -1 (none, or no room left of the scope). */
+    int ampCol() {
+        if (benchOn || sel == null || drumView() != null) return -1;
+        if (trackAmp[sel.track] == null && sel.type != PLUCK) return -1;
+        int col = (sel.p.length + SLIDER_ROWS - 1) / SLIDER_ROWS;
+        Rectangle r = sliderRect(col * SLIDER_ROWS);
+        return r.x + r.width + 8 <= getWidth() - 110 ? col : -1;
+    }
+    Rectangle ampRect(int col, int k) { return sliderRect(col * SLIDER_ROWS + 1 + k); }
+    Rectangle ampHeadRect(int col) { Rectangle r = sliderRect(col * SLIDER_ROWS); return new Rectangle(r.x - 92, r.y - 3, r.width + 92, r.height + 6); }
+    String ampVal(int k, double v) {
+        if (k == Amp.CAB) return Amp.CAB_NAMES[(int) Math.round(v)];
+        if (k == Amp.DOUBLE && v <= 0) return "off";
+        return fmtNum(Math.round(v * 100) / 100.0);
+    }
+    void paintAmpColumn(Graphics2D g) {
+        int col = ampCol();
+        if (col < 0) return;
+        double[] a = trackAmp[sel.track];
+        Rectangle h = ampHeadRect(col);
+        g.setColor(AMP_C);
+        if (a == null) { g.drawString("+ add a guitar amp to track " + (sel.track + 1), h.x, h.y + 13); return; }
+        g.drawString("amp · track " + (sel.track + 1) + "  ▾", h.x, h.y + 13);
+        for (int k = 0; k < Amp.SPECS.length; k++) {
+            PSpec sp = Amp.SPECS[k];
+            Rectangle r = ampRect(col, k);
+            g.setColor(Color.GRAY);
+            g.drawString(Amp.key(k), r.x - 92, r.y + 11);
+            g.drawRect(r.x, r.y, r.width, r.height);
+            double u = (a[k] - sp.min()) / (sp.max() - sp.min());
+            g.setColor(new Color(AMP_C.getRed(), AMP_C.getGreen(), AMP_C.getBlue(), 170));
+            g.fillRect(r.x + 1, r.y + 1, (int) (u * (r.width - 2)), r.height - 1);
+            double d = sp.def();
+            if (a[k] != d) {   // where the default sits: right-click goes back to it
+                int xd = r.x + 1 + (int) ((d - sp.min()) / (sp.max() - sp.min()) * (r.width - 2));
+                g.setColor(new Color(120, 120, 120));
+                g.drawLine(xd, r.y + r.height + 1, xd, r.y + r.height + 3);
+            }
+            String vs = ampVal(k, a[k]);
+            int vx = r.x + r.width - g.getFontMetrics().stringWidth(vs) - 4, fx = r.x + 1 + (int) (u * (r.width - 2));
+            Shape sc = g.getClip();
+            g.clipRect(r.x, r.y - 2, fx - r.x, r.height + 4);
+            g.setColor(Color.BLACK);
+            g.drawString(vs, vx, r.y + 11);
+            g.setClip(sc);
+            g.clipRect(fx, r.y - 2, r.x + r.width - fx + 4, r.height + 4);
+            g.setColor(Color.LIGHT_GRAY);
+            g.drawString(vs, vx, r.y + 11);
+            g.setClip(sc);
+        }
+        Rectangle last = ampRect(col, Amp.SPECS.length);
+        g.setColor(new Color(110, 110, 110));
+        g.drawString("right-click: default · wheel: fine", last.x - 92, last.y + 11);
+    }
+    boolean ampPress(MouseEvent e, int mx, int my) {
+        int col = ampCol();
+        if (col < 0) return false;
+        int tr = sel.track;
+        if (ampHeadRect(col).contains(mx, my)) {
+            if (trackAmp[tr] == null) { setAmp(tr, Amp.defaults()); return true; }
+            JPopupMenu m = new JPopupMenu();
+            for (Object[] pr : Amp.PRESETS)
+                m.add(item("preset: " + pr[0], () -> {
+                    pushUndo("");
+                    double[] v = (double[]) pr[1];
+                    System.arraycopy(v, 0, trackAmp[tr], 0, v.length);
+                    markEdit(); repaint();
+                }));
+            m.addSeparator();
+            m.add(item("open as a window…", () -> ampDialog(tr)));
+            m.add(item("remove the amp from track " + (tr + 1), () -> setAmp(tr, null)));
+            m.show(this, mx, my);
+            return true;
+        }
+        double[] a = trackAmp[tr];
+        if (a == null) return false;
+        for (int k = 0; k < Amp.SPECS.length; k++) {
+            if (!grow(ampRect(col, k)).contains(mx, my)) continue;
+            if (SwingUtilities.isRightMouseButton(e)) {
+                if (a[k] != Amp.SPECS[k].def()) { pushUndo(""); a[k] = Amp.SPECS[k].def(); markEdit(); repaint(); }
+                return true;
+            }
+            grabUndo();
+            dragMode = DR_AMP; ampParam = k; setAmpParam(mx);
+            return true;
+        }
+        return false;
+    }
+    void setAmp(int tr, double[] p) {
+        pushUndo("");
+        double[][] a = copyAmps(trackAmp);
+        a[tr] = p;
+        trackAmp = a;
+        markEdit(); repaint();
+    }
+    void setAmpParam(int mx) {
+        int col = ampCol();
+        if (col < 0 || ampParam < 0 || trackAmp[sel.track] == null) return;
+        PSpec sp = Amp.SPECS[ampParam];
+        Rectangle r = ampRect(col, ampParam);
+        double u = Math.max(0, Math.min(1, (mx - r.x) / (double) r.width));
+        double v = sp.min() + u * (sp.max() - sp.min());
+        if (Amp.discrete(ampParam)) v = Math.round(v);
+        double[] a = trackAmp[sel.track];
+        if (a[ampParam] == v) return;
+        commitPending();
+        a[ampParam] = v;
+        markEdit(); repaint();
+    }
+    boolean ampWheel(MouseWheelEvent e) {
+        int col = ampCol();
+        if (col < 0 || trackAmp[sel.track] == null) return false;
+        for (int k = 0; k < Amp.SPECS.length; k++) {
+            Rectangle r = ampRect(col, k);
+            if (!new Rectangle(r.x - 96, r.y - 4, r.width + 104, r.height + 8).contains(e.getX(), e.getY())) continue;
+            PSpec sp = Amp.SPECS[k];
+            double rot = e.getPreciseWheelRotation(), a = trackAmp[sel.track][k];
+            double v = Amp.discrete(k) ? a - Math.signum(rot) : a - rot * (sp.max() - sp.min()) / (e.isShiftDown() ? 5000.0 : 500.0);
+            v = Math.max(sp.min(), Math.min(sp.max(), v));
+            if (v != a) { pushUndo("ampwheel:" + k); trackAmp[sel.track][k] = v; markEdit(); repaint(); }
+            return true;
+        }
+        return false;
+    }
+
     // ---- the guitar amp on a track (Amp, in the runtime). The dialog edits trackAmp[tr] in place: the engines read it
     // every sample, so a slider is heard as it moves. One undo step per dialog session that changes anything.
     final HashMap<Integer, JDialog> ampDialogs = new HashMap<>();
@@ -1485,7 +1616,7 @@ public class SfxLab extends JPanel {
         gc.gridy = 1; p.add(preset, gc);
         gc.gridwidth = 1;
         String[] help = {"how hard the amp clips", "low cut before the clipping: tighter chugs", "a 900 Hz push into the amp",
-                "", "below 0: the metal scoop", "", "upper mids after the clipping", "the speaker box", "silences the string ring between hits", "output"};
+                "", "below 0: the metal scoop", "", "upper mids after the clipping", "the speaker box", "silences the string ring between hits", "output", "0 off; a second take of every clip through its own amp, panned apart this far"};
         for (int i = 0; i < n; i++) {
             final int k = i;
             gc.gridy = i + 2; gc.gridx = 0; gc.weightx = 0;
@@ -1548,6 +1679,7 @@ public class SfxLab extends JPanel {
         dlg.setLocationRelativeTo(this);
         dlg.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { ampDialogs.remove(tr); } });
         dlg.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dlg.setFocusableWindowState(false);   // it never takes the keyboard: P, SPACE and every key stay with the main window
         dlg.setVisible(true);
     }
 
@@ -8426,6 +8558,7 @@ public class SfxLab extends JPanel {
                     List<Clip> dv = drumView();
                     if (dv != null) { drumPress(e, mx, my, dv); return; }
                     if (editTgtRect != null && editTgtRect.contains(mx, my) && instOf(sel) != null) { toggleEditTarget(); return; }
+                    if (ampPress(e, mx, my)) return;
                     if (sel != null)
                         for (int i = 0; i < sel.p.length; i++) {
                             Rectangle r = sliderRect(i);
@@ -8550,6 +8683,7 @@ public class SfxLab extends JPanel {
                         markEdit();
                     }
                     case DR_SLIDER -> setParam(mx);
+                    case DR_AMP -> setAmpParam(mx);
                     case DR_LEVEL -> setLevel(mx);
                     case DR_TVOL -> setTrackVol(mx);
                     case DR_VIDEO -> {
@@ -8577,6 +8711,7 @@ public class SfxLab extends JPanel {
                 if (e.getY() >= panelY()) {
                     // wheel over a slider row fine-feeds that param
                     if (sel == null || drumView() != null) return;
+                    if (ampWheel(e)) return;
                     for (int i = 0; i < sel.p.length; i++) {
                         Rectangle r = sliderRect(i);
                         if (new Rectangle(r.x - 96, r.y - 4, r.width + 160, r.height + 8).contains(e.getX(), e.getY())) {
@@ -9509,6 +9644,7 @@ public class SfxLab extends JPanel {
                 g.drawString(vs, vx, r.y + 11);
                 g.setClip(sc);
             }
+            paintAmpColumn(g);
         } else {
             g.setColor(Color.GRAY);
             g.drawString(benchOn ? "no layer selected — click a row, or add with the palette / keys 1-9, W import, A browser"

@@ -20,7 +20,12 @@ public class Voice {
     public double phM1, phM2;                                // tones FM modulator phases
     public double nl1, nl2;                                  // noise color filter state
     public float[] ks, ks2; public int kp; public double ex, dcp;          // Karplus-Strong string state
-    public float[] exh, exh2;                                // the pick's burst, kept for `pick pos` (made when first used)
+    public float[] exh, exh2;
+    public int take;                    // 0, or 1 for a doubled track's second take (Engine.twin)
+    public double tune;                 // semitones added to the pitch (a second take's few cents)
+    public double burst = 1;            // the pick burst's gain (a legato note: a light tap, or none)
+    public boolean legChecked;          // a pluck's legato handover is done (or not wanted)
+    public double legFrom = -1, lastF0 = -1, cutT = -1;   // legato: the pitch it came from; the last pitch; cut from (s)                                // the pick's burst, kept for `pick pos` (made when first used)
     double fbF = -1, fbDb, fb0, fb1, fb2, fa1, fa2, fx1, fx2, fy1, fy2;   // `feedback`: the peak the string hears its amp through
     /** The amp a string hears, through a peak of db (Q 2) at f: the partial a held note blooms to. 0 dB: as it is. */
     public double fbPeak(double f, double db, double x) {
