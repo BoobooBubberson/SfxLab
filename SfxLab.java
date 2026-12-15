@@ -1273,6 +1273,12 @@ public class SfxLab extends JPanel {
     /** Each track's guitar amp (Amp's settings), null where a track has none. Every engine the lab makes plays them;
      *  the sliders edit these arrays in place, so a change is heard on the next sample. */
     volatile double[][] trackAmp = new double[TRACKS][];
+    /** Each track's guitarist (Guitarist's settings), null where a track has none: the notes as written stay on the
+     *  timeline; what plays is what the guitarist makes of them (livePerf on the audio thread; a fresh one per render). */
+    volatile double[][] trackGuitar = new double[TRACKS][];
+    final Guitarist.Performer livePerf = new Guitarist.Performer();
+    /** The clips as the tracks' guitarists play them (a fresh performer: renders and exports). */
+    List<Clip> performed(List<Clip> cs) { return new Guitarist.Performer().perform(cs, copyAmps(trackGuitar), bpm, 0); }
     { Arrays.fill(trackVol, 1.0); }
     static final double TVOL_MAX = 1.25;
     final Random uiRng = new Random();
@@ -1340,7 +1346,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1353,6 +1359,7 @@ public class SfxLab extends JPanel {
         synchronized (lock) { for (Clip c : clips) s.clips.add(copyClip(c)); }
         s.tvol = trackVol.clone(); s.mute = mute.clone();
         s.amps = copyAmps(trackAmp);
+        s.guitars = copyAmps(trackGuitar);
         s.markers = new ArrayList<>();
         for (Marker m : markers) s.markers.add(new Marker(m.t, m.name));
         s.video = video; s.vstart = video != null ? video.start : 0;
@@ -1394,6 +1401,7 @@ public class SfxLab extends JPanel {
         System.arraycopy(s.tvol, 0, trackVol, 0, TRACKS);
         System.arraycopy(s.mute, 0, mute, 0, TRACKS);
         if (s.amps != null) trackAmp = copyAmps(s.amps);
+        if (s.guitars != null) trackGuitar = copyAmps(s.guitars);
         markers.clear();
         for (Marker m : s.markers) markers.add(new Marker(m.t, m.name));
         video = s.video;
@@ -1520,6 +1528,7 @@ public class SfxLab extends JPanel {
                 }));
             m.addSeparator();
             m.add(item("open as a window…", () -> ampDialog(tr)));
+            m.add(item((trackGuitar[tr] != null ? "guitarist on track " : "add a guitarist to track ") + (tr + 1) + "…", () -> guitarDialog(tr)));
             m.add(item("remove the amp from track " + (tr + 1), () -> setAmp(tr, null)));
             m.show(this, mx, my);
             return true;
@@ -1683,6 +1692,104 @@ public class SfxLab extends JPanel {
         dlg.setVisible(true);
     }
 
+    // ---- the guitarist on a track (Guitarist, in the runtime): a small window like the amp's, never taking the keyboard
+    final HashMap<Integer, JDialog> guitarDialogs = new HashMap<>();
+    void guitarDialog(int tr) {
+        JDialog open = guitarDialogs.get(tr);
+        if (open != null && open.isDisplayable()) { open.toFront(); return; }
+        JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(this), "Guitarist — track " + (tr + 1) + (trackName[tr] != null ? " " + trackName[tr] : ""));
+        guitarDialogs.put(tr, dlg);
+        JPanel p = new JPanel(new GridBagLayout());
+        p.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(2, 4, 2, 4); gc.anchor = GridBagConstraints.WEST; gc.fill = GridBagConstraints.HORIZONTAL;
+        JCheckBox on = new JCheckBox("guitarist on (plays the track's notes as a guitarist would)", trackGuitar[tr] != null);
+        int n = Guitarist.SPECS.length;
+        JSlider[] sl = new JSlider[n];
+        JLabel[] val = new JLabel[n];
+        JComboBox<String> pattern = new JComboBox<>(Guitarist.PATTERN_NAMES), tuning = new JComboBox<>(Guitarist.TUNING_NAMES);
+        final boolean[] undone = {false}, sync = {false};
+        Runnable before = () -> { if (!undone[0]) { pushUndo(""); undone[0] = true; } };
+        Runnable edited = () -> { markEdit(); repaint(); };
+        String[] units = {" ms", "", "", "", "", ""};
+        Runnable fromModel = () -> {
+            sync[0] = true;
+            double[] a = trackGuitar[tr] != null ? trackGuitar[tr] : Guitarist.defaults();
+            for (int i = 0; i < n; i++) {
+                if (i == Guitarist.PATTERN) { pattern.setSelectedIndex((int) Math.round(a[i])); continue; }
+                if (i == Guitarist.TUNING) { tuning.setSelectedIndex((int) Math.round(a[i])); continue; }
+                PSpec sp = Guitarist.SPECS[i];
+                sl[i].setValue((int) Math.round((a[i] - sp.min()) / (sp.max() - sp.min()) * 1000));
+                val[i].setText(fmtNum(Math.round(a[i] * 100) / 100.0) + units[i]);
+            }
+            boolean live = trackGuitar[tr] != null;
+            for (int i = 0; i < n; i++) if (sl[i] != null) sl[i].setEnabled(live);
+            pattern.setEnabled(live); tuning.setEnabled(live);
+            sync[0] = false;
+        };
+        gc.gridx = 0; gc.gridy = 0; gc.gridwidth = 3; p.add(on, gc);
+        gc.gridwidth = 1;
+        String[] help = {"time between strings in a strummed chord", "pendulum: down on the beat, up between; downs: every chord a down-stroke",
+                "how much quieter each string of a strum is than the one before", "0: as written; 1: notes ring until their string plays again",
+                "a muted strum (chk) where a chord lets go before the next", "the open strings the notes are fitted to"};
+        for (int i = 0; i < n; i++) {
+            final int k = i;
+            gc.gridy = i + 1; gc.gridx = 0; gc.weightx = 0;
+            JLabel lb = new JLabel(Guitarist.key(i));
+            lb.setToolTipText(help[i]);
+            p.add(lb, gc);
+            gc.gridx = 1; gc.weightx = 1;
+            if (Guitarist.discrete(i)) {
+                JComboBox<String> cb = i == Guitarist.PATTERN ? pattern : tuning;
+                cb.setToolTipText(help[i]);
+                cb.addActionListener(e -> {
+                    if (sync[0] || trackGuitar[tr] == null) return;
+                    before.run(); trackGuitar[tr][k] = cb.getSelectedIndex(); edited.run();
+                });
+                p.add(cb, gc);
+                continue;
+            }
+            sl[i] = new JSlider(0, 1000, 0);
+            sl[i].setPreferredSize(new Dimension(220, sl[i].getPreferredSize().height));
+            sl[i].setToolTipText(help[i]);
+            val[i] = new JLabel("0");
+            val[i].setPreferredSize(new Dimension(54, 16));
+            sl[i].addChangeListener(e -> {
+                if (sync[0] || trackGuitar[tr] == null) return;
+                PSpec sp = Guitarist.SPECS[k];
+                double v = sp.min() + (sp.max() - sp.min()) * sl[k].getValue() / 1000.0;
+                before.run();
+                trackGuitar[tr][k] = v;
+                val[k].setText(fmtNum(Math.round(v * 100) / 100.0) + units[k]);
+                edited.run();
+            });
+            p.add(sl[i], gc);
+            gc.gridx = 2; gc.weightx = 0;
+            p.add(val[i], gc);
+        }
+        gc.gridy = n + 1; gc.gridx = 0; gc.gridwidth = 3;
+        p.add(new JLabel("<html><body style='width:300px;color:#888'>Write chords as stacked notes in the piano roll: the "
+                + "guitarist fits them to strings, strums them, and lets a new note on a string cut the old one. The timeline "
+                + "keeps the notes as you wrote them.</body></html>"), gc);
+        on.addActionListener(e -> {
+            if (sync[0]) return;
+            before.run();
+            double[][] a = copyAmps(trackGuitar);
+            a[tr] = on.isSelected() ? Guitarist.defaults() : null;
+            trackGuitar = a;
+            edited.run();
+            fromModel.run();
+        });
+        fromModel.run();
+        dlg.setContentPane(p);
+        dlg.pack();
+        dlg.setLocationRelativeTo(this);
+        dlg.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { guitarDialogs.remove(tr); } });
+        dlg.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dlg.setFocusableWindowState(false);
+        dlg.setVisible(true);
+    }
+
     static double[][] copyAmps(double[][] a) {
         double[][] o = new double[TRACKS][];
         if (a != null) for (int i = 0; i < Math.min(TRACKS, a.length); i++) if (a[i] != null) o[i] = a[i].clone();
@@ -1699,6 +1806,8 @@ public class SfxLab extends JPanel {
                     trackName[i] != null ? " name=" + trackName[i] : ""));   // the runtime reads the first three fields only
         double[][] amps = trackAmp;
         for (int i = 0; i < TRACKS; i++) if (amps[i] != null) sb.append(Amp.line(i, amps[i]));
+        double[][] gts = trackGuitar;
+        for (int i = 0; i < TRACKS; i++) if (gts[i] != null) sb.append(Guitarist.line(i, gts[i]));
         for (Marker m : markers) sb.append(String.format(Locale.ROOT, "marker %.4f %s%n", m.t, m.name));
         VideoRef v = video;
         if (v != null) sb.append(String.format(Locale.ROOT, "video %.4f %s%n", v.start, v.path));
@@ -1794,6 +1903,7 @@ public class SfxLab extends JPanel {
     /** The project's tempo and loop region lines (absent from projects that have neither, which save as before). */
     void loadMusic(List<String> lines) {
         trackAmp = Amp.parse(lines);
+        trackGuitar = Guitarist.parse(lines);
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0; scaleIdx = 0; scaleTonic = 9;
         Arrays.fill(trackName, null);
         Arrays.fill(pads, null); jamKeys = null; jamC = 3;
@@ -2367,6 +2477,7 @@ public class SfxLab extends JPanel {
         Engine e = new Engine();
         e.key = key;
         e.amps = copyAmps(trackAmp);
+        cs = performed(cs);
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
         for (int i = 0; i < total; i += BLOCK) {
@@ -2770,6 +2881,7 @@ public class SfxLab extends JPanel {
             if (curInst != null) m.add(item("place a " + curInst + " note here  (double-click)", () -> placeNote(trk, at)));
             m.add(item("open track " + (trk + 1) + " as a piano roll  (ctrl+P)", () -> { sel = null; selTrack = trk; toggleRoll(); }));
             m.add(item((trackAmp[trk] != null ? "amp on track " : "add a guitar amp to track ") + (trk + 1) + "…", () -> ampDialog(trk)));
+            m.add(item((trackGuitar[trk] != null ? "guitarist on track " : "add a guitarist to track ") + (trk + 1) + "…", () -> guitarDialog(trk)));
             m.show(this, x, y);
             return;
         }
@@ -2782,6 +2894,7 @@ public class SfxLab extends JPanel {
         m.add(item(g.size() > 1 ? "repeat after itself  (D)" : "duplicate  (D)", this::repeatSel));
         m.add(item("delete  (DEL)", this::deleteGroup));
         m.add(item((trackAmp[clip.track] != null ? "amp on track " : "add a guitar amp to track ") + (clip.track + 1) + "…", () -> ampDialog(clip.track)));
+        m.add(item((trackGuitar[clip.track] != null ? "guitarist on track " : "add a guitarist to track ") + (clip.track + 1) + "…", () -> guitarDialog(clip.track)));
         m.addSeparator();
         m.add(item("quantize to the grid  (ctrl+Q)", this::quantizeSel));
         m.add(item("humanize…", this::humanizeSel));
@@ -7925,6 +8038,7 @@ public class SfxLab extends JPanel {
         Arrays.fill(trackVol, 1.0);
         Arrays.fill(mute, false);
         trackAmp = new double[TRACKS][];
+        trackGuitar = new double[TRACKS][];
         markers.clear(); video = null;
         loopOn = false; sel = null; seekTo = 0;
         rootHz = ROOT_DEFAULT;
@@ -8094,7 +8208,9 @@ public class SfxLab extends JPanel {
                 end = so != null ? so.end() + 1.0 : timelineEnd(snap) + (loopOn ? 0 : 1.0);
                 if (so == null && loopOn && loopRegion() && eng.t < loopB) end = loopB;   // a region holds the playhead in it
             }
-            eng.voices.keySet().removeIf(c -> !snap.contains(c) || eng.t < c.start || eng.t >= c.end());
+            final List<Clip> play = bm ? snap : livePerf.perform(snap, trackGuitar, bpm, editSeq);   // as the guitarists play it
+            if (so != null && play != snap) so = livePerf.performed(so);
+            eng.voices.keySet().removeIf(c -> !play.contains(c) || eng.t < c.start || eng.t >= c.end());
             eng.key = keyOff;
             eng.amps = bm ? null : trackAmp; jamEng.amps = trackAmp;
 
@@ -8112,7 +8228,7 @@ public class SfxLab extends JPanel {
                 wasCache = true;
             } else if (render) {
                 if (wasCache) { eng.voices.clear(); wasCache = false; }   // back to live: voices start afresh at the playhead
-                eng.renderBlock(snap, so, bm ? null : mute, bm ? null : trackVol, bufL, bufR, BLOCK);
+                eng.renderBlock(play, so, bm ? null : mute, bm ? null : trackVol, bufL, bufR, BLOCK);
             }
             if (render && pl && !bm && so == null && metronome && bpm > 0) addClick(t0, bufL, bufR, BLOCK);
             Clip ac = audClip;
@@ -8211,7 +8327,7 @@ public class SfxLab extends JPanel {
         if (Files.exists(outFile) && JOptionPane.showConfirmDialog(this, outFile.getFileName() + " exists — overwrite?",
                 "Export", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
         List<Clip> snap;
-        synchronized (lock) { snap = new ArrayList<>(clips); }
+        synchronized (lock) { snap = performed(new ArrayList<>(clips)); }
         double[] tv = trackVol.clone();
         boolean[] mu = mute.clone();
         double[][] am = copyAmps(trackAmp);
@@ -9405,6 +9521,12 @@ public class SfxLab extends JPanel {
             g.drawRect(vr.x, vr.y, vr.width, vr.height);
             g.setColor(mute[tr] ? new Color(120, 60, 60) : new Color(90, 200, 160));
             g.fillRect(vr.x + 1, vr.y + 1, (int) (trackVol[tr] / TVOL_MAX * (vr.width - 1)), vr.height - 1);
+            if (trackGuitar[tr] != null) {   // a guitarist plays the track: a small tag over the amp's
+                g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
+                g.setColor(new Color(150, 210, 120));
+                g.drawString("GTR", 34, y + 9);
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            }
             if (trackAmp[tr] != null) {   // the track plays through a guitar amp: a small tag beside the number
                 g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
                 g.setColor(new Color(230, 150, 70));
@@ -10473,6 +10595,7 @@ public class SfxLab extends JPanel {
             boolean[] mu = new boolean[TRACKS];
             List<Clip> cs = parseProject(proj, new boolean[1], tv, mu);
             double[][] amps = Amp.parse(Files.readAllLines(proj));
+            cs = Guitarist.performProject(Files.readAllLines(proj), cs);
             double peak = renderFile(cs, tv, mu, amps, outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
             System.out.printf(Locale.ROOT, "rendered %d clips, %.2fs -> %s (peak %.3f%s)%n",
                     cs.size(), timelineEnd(cs) + 1.5, outw, peak, key != 0 ? String.format(Locale.ROOT, ", key %+.2f st", key) : "");

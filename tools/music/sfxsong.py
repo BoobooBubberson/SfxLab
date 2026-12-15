@@ -293,6 +293,18 @@ class Song:
             self.amps = {}
         self.amps[track] = kw
 
+    GUITAR_KEYS = ("strum", "pattern", "accent", "ring", "scratch", "tuning")
+
+    def guitar(self, track, **kw):
+        """A guitarist on a track (Guitarist.java): chords written as stacked notes are fitted to strings, strummed
+        (down on the beat, up between, `strum` ms per string), and a new note on a string cuts the old one."""
+        bad = [k for k in kw if k not in self.GUITAR_KEYS]
+        if bad:
+            raise ValueError(f"guitar: unknown key(s) {bad}; known: {self.GUITAR_KEYS}")
+        if not hasattr(self, "guitars"):
+            self.guitars = {}
+        self.guitars[track] = kw
+
     def write(self, out=None):
         out = out or sys.stdout
         out.write("# SfxLab project v2: clip name type track start dur seed key=value...\n")
@@ -308,6 +320,8 @@ class Song:
             out.write(f"track {i} {vol:.3f} {mute}" + (f" name={name.replace(' ', '_')}" if name else "") + "\n")
         for tr, kw in sorted(getattr(self, "amps", {}).items()):
             out.write(f"amp {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
+        for tr, kw in sorted(getattr(self, "guitars", {}).items()):
+            out.write(f"guitar {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
         for tr, start, dur, crv in self.lanes:
             out.write(f"lane {tr} {start:.4f} {dur:.4f} {crv}\n")
         for name, (typ, kw) in self.insts.items():

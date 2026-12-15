@@ -29,6 +29,7 @@ choir grown from any recording, partials resynthesis, a bendable tuning) make un
 | `layer_kit.py` | layered drum kits (2026-12-08): every drum a stack of short layers (body, drop, click, wires, metal ...), velocity that darkens and shortens as well as quietens, open hats choked by closed ones. Three kits: `studio`, `tr` (the 808's circuits), `foundry` (a machine hall: anvil snare, pipe toms, valve hats, steam vent, ratchet). Layer names fill the jam pads with whole drums |
 | `layer_kit_audition.py` | `--ab`: one eight-bar groove five ways (noise kit, studio at full velocity, studio as written, TR, Foundry), loudness-matched; `--kits` writes `projects/kit_<name>.sfx` (the kit's instruments named `<kit>_<drum>[_<layer>]`, a `kit` line, one track per drum, the groove); `./sfxlab --bank projects/kit_<name>.sfx` puts a kit in the bank |
 | `guitar_demo.py` | the track amp (2026-12-14/15): palm-muted E minor chugs, every hit a strummed three-string power chord, double-tracked by the amp's `double`; then a legato lick (picked notes, hammer-ons, a slide) into a held lead bent D to E that sustains on `feedback` (0.5 holds, 0.85 blooms into the octave) |
+| `guitarist_demo.py` | the guitarist (2026-12-15): Em C G D written as plain stacked notes in a strum rhythm, played by a guitarist on the track (strings, down/up strums, ring, chks); `--plain` writes the same notes without one, to compare |
 | `sfxsong.py` | the helper the three above use: `Song.clip()` in beats, keys checked per clip type against `Sfx.java`, slider ranges and short envelopes reported |
 | `arrange.py` | rearrange a song by its bars (2026-12-12): sections as bar ranges (`--sections groove=3-11 ...`, or the source's own markers) played in any order (`--play "intro groove tense*3 build release"`, `name:-toms` / `name:+kick,sub` to thin a turn), written as a new project with a marker per section. For hearing a dynamic score (loops, fills, a tense section held, a release) before the mod is taught to play it |
 | `probe.py` | measure recordings before using them: pitch, envelope, a timeline, section levels of a render |
@@ -221,6 +222,24 @@ clipping (a 4x12's steep cut above 5 kHz, the mid scoop) rather than the clippin
 the string is already smooth); two takes panned apart; three strings strummed 4-8 ms apart; palm mutes short enough to
 leave real rests (the gate cleans what rings on). Defaults are a high-gain rhythm amp; the lab's presets add lead,
 crunch, fuzz and radio.
+
+## Guitarist (2026-12-15)
+
+`guitar <track> key=value ...` (`Song.guitar(track, **kw)`; in the lab, right-click a track or a clip, or the amp
+column's header menu > guitarist) puts a guitarist on a track. The notes stay on the timeline as written; what plays
+is the guitarist's performance (runtime `Guitarist`, so the mod's score player can do the same with one call,
+`Guitarist.performProject(lines, clips)`):
+
+- every note goes on a string at a reachable fret; a chord is voiced across the strings in the shape with the least
+  stretch near the hand's last position (C E G C E becomes the open C, x32010). A new note on a string cuts the old one
+- `strum` (ms between strings, 5): down-strokes low string first, up-strokes high first; `pattern` 0 swings the hand
+  on the track's grid (eighths, or sixteenths when chords come that close: down on the beat, up between), 1 is all
+  down-strokes; `accent` how much quieter each later string is
+- `ring` 0 as written, 1 every note rings until its string is played again (palm-muted notes never ring on)
+- `scratch` a muted strum ("chk") where a chord lets go at least a sixteenth before the next; it mutes the chord
+- `tuning` 0 standard, 1 drop D, 2 D standard, 3 drop C
+
+Chords count as one when their notes start within 30 ms. Seven-note stacks and notes no string reaches play as written.
 
 ## Recordings measured so far
 
