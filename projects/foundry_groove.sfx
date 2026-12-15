@@ -1,0 +1,653 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+loop 0
+root 110.0000
+tempo 100 4/4
+pads foundry_kick+foundry_kick_thump+foundry_kick_hiss foundry_snare+foundry_snare_grit+foundry_snare_body foundry_clap foundry_rim foundry_hat+foundry_hat_air foundry_open_hat foundry_tom+foundry_tom_stick tr_tom foundry_crash+foundry_crash_splash -
+kit foundry foundry_
+choke foundry_hat foundry_open_hat
+track 0 1.000 0 name=kick
+track 1 1.000 0 name=snare
+track 2 0.982 0 name=hat
+track 3 1.000 0 name=open_hat
+track 4 1.250 0 name=clap
+track 5 1.000 0 name=tom
+track 6 0.893 0 name=rim
+track 7 1.000 0 name=crash
+track 8 1.000 0
+track 9 1.000 0
+track 10 1.000 0
+track 11 1.000 0
+inst foundry_kick 1 level=0.48000 attack=0.00100 release=0.06000 pitch=-12.00000 pitch_swp=-3.00000 cutoff=0.65640 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.35000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=2.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.14000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.01500 keyed=0 len=0.5000
+inst foundry_kick_thump 2 level=0.33000 attack=0.00100 release=0.05400 pitch=0.00000 pitch_swp=0.00000 cutoff=0.18000 cutoff_swp=0.00000 resonance=0.85000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.30000 color=0.40000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.05000 sus_level=0.00000 env>cut=0.50000 env>fm=1.00000 mod_decay=0.01800 keyed=0 len=0.1800
+inst foundry_kick_hiss 2 level=0.07200 attack=0.00400 release=0.03600 pitch=0.00000 pitch_swp=0.00000 cutoff=0.87450 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.03000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 keyed=0 len=0.1200
+inst foundry_snare 1 level=0.46200 attack=0.00100 release=0.06000 pitch=22.98730 pitch_swp=-0.30000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.41000 fm_depth=1.60000 bank=1.00000 odd/even=0.00000 tilt=-0.20000 stretch=0.22000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.12000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.07000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.02000 keyed=0 len=0.4000
+inst foundry_snare_grit 2 level=0.55000 attack=0.00100 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.76950 cutoff_swp=0.00000 resonance=0.35000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.40000 color=0.20000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.25000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.06000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 keyed=0 len=0.2500
+inst foundry_snare_body 1 level=0.55000 attack=0.00100 release=0.04500 pitch=6.48680 pitch_swp=-2.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.03500 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 keyed=0 len=0.1500
+inst foundry_hat 1 level=0.33543 attack=0.00100 release=0.01500 pitch=51.86310 pitch_swp=0.00000 cutoff=0.78190 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=-0.30000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.41000 fm_depth=3.50000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01200 sus_level=0.00000 env>cut=0.00000 env>fm=0.60000 mod_decay=0.00600 keyed=0 len=0.0500
+inst foundry_hat_air 2 level=0.26089 attack=0.00100 release=0.01500 pitch=0.00000 pitch_swp=0.00000 cutoff=0.95960 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=-0.30000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 keyed=0 len=0.0500
+inst foundry_open_hat 2 level=0.24000 attack=0.01000 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.85540 cutoff_swp=0.00000 resonance=0.30000 filter=2.00000 pan=-0.20000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=19.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.35000 lfo_shape=2.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.20000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 keyed=0 len=0.5000
+inst foundry_clap 8 level=0.99800 attack=0.00100 release=0.03600 pitch=-7.82490 pitch_swp=0.00000 cutoff=0.68940 cutoff_swp=0.00000 resonance=0.30000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 jitter=0.35000 burst=3.50000 color=0.30000 misfire=0.00000 flicker=0.00000 snap=0.60000 divide=0.00000 ring=0.00000 formant=12.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.20000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.06000 sus_level=0.20000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 keyed=0 len=0.1200
+inst foundry_tom 1 level=0.50000 attack=0.00100 release=0.06000 pitch=3.02480 pitch_swp=-0.40000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.41000 fm_depth=1.00000 bank=0.90000 odd/even=0.00000 tilt=-0.60000 stretch=0.14000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.30000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.35000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.01000 keyed=0 len=1.0000
+inst foundry_tom_stick 2 level=0.25000 attack=0.00100 release=0.00900 pitch=0.00000 pitch_swp=0.00000 cutoff=0.80990 cutoff_swp=0.00000 resonance=0.30000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00500 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 keyed=0 len=0.0300
+inst foundry_rim 1 level=0.35000 attack=0.00100 release=0.03600 pitch=42.07620 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.15000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.80000 odd/even=0.00000 tilt=-0.40000 stretch=0.25000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.03000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 keyed=0 len=0.1200
+inst foundry_crash 1 level=0.24000 attack=0.00100 release=0.06000 pitch=8.52590 pitch_swp=0.00000 cutoff=0.65640 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=13.30000 timbre=1.00000 detune=0.80000 shimmer=0.70000 fm_ratio=1.27000 fm_depth=7.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 lfo_rate=5.50000 lfo>pitch=0.00000 lfo>cut=0.06000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.40000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.80000 sus_level=0.00000 env>cut=0.00000 env>fm=0.40000 mod_decay=0.50000 keyed=0 len=3.0000
+inst foundry_crash_splash 2 level=0.16000 attack=0.00100 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.83400 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.10000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.40000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.35000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 keyed=0 len=1.5000
+inst tr_tom 1 level=0.80000 attack=0.00100 release=0.06000 pitch=3.02480 pitch_swp=-3.50000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=0.60000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.20000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00800 keyed=0 len=0.6000
+clip foundry_kick 1 0 0.0000 0.4963 5112725672364520172 level=0.45530 pitch=-12.03160 fm_depth=1.96300
+clip foundry_kick_thump 2 0 0.0000 0.1800 3130676203080707876 level=0.31300 env>cut=0.49440
+clip foundry_kick_hiss 2 0 0.0000 0.1200 2697883999173477554 level=0.06830
+clip foundry_hat 1 2 0.0000 0.0500 3969977458834197770 level=0.26200 pitch=51.83340 fm_depth=3.25750
+clip foundry_hat_air 2 2 0.0000 0.0500 636674447562646585 level=0.20388
+clip foundry_hat 1 2 0.1500 0.0500 892579298752557146 level=0.07192 pitch=51.83950 fm_depth=2.49900
+clip foundry_hat_air 2 2 0.1500 0.0500 2353942260749702993 level=0.05591
+clip foundry_hat 1 2 0.3000 0.0500 3579437944377624087 level=0.15957 pitch=51.82680 fm_depth=2.88220
+clip foundry_hat_air 2 2 0.3000 0.0500 2406399553860295738 level=0.12410
+clip foundry_hat 1 2 0.4500 0.0500 6413586566565423430 level=0.08144 pitch=51.89280 fm_depth=2.54590
+clip foundry_hat_air 2 2 0.4500 0.0500 8086097862663408555 level=0.06336
+clip foundry_snare 1 1 0.6000 0.4000 6857416872929084394 level=0.49310 pitch=22.96710
+clip foundry_snare_grit 2 1 0.6000 0.2500 776616765515107932 level=0.58700
+clip foundry_snare_body 1 1 0.6000 0.1500 5618806550862880897 level=0.58700 pitch=6.50440
+clip foundry_hat 1 2 0.6000 0.0500 3365217173920512564 level=0.25275 pitch=51.90200 fm_depth=3.22560
+clip foundry_hat_air 2 2 0.6000 0.0500 4977484020180028883 level=0.19657
+clip foundry_hat 1 2 0.7500 0.0500 6818958276617561806 level=0.08020 pitch=51.84480 fm_depth=2.53970
+clip foundry_hat_air 2 2 0.7500 0.0500 7451229025138463560 level=0.06239
+clip foundry_snare 1 1 0.9000 0.4000 4776859735150154271 level=0.08390 pitch=22.97490 fm_depth=0.89580 bank=0.71830
+clip foundry_snare_grit 2 1 0.9000 0.1972 8276623648141585377 level=0.09990 release=0.05920 cutoff=0.80470
+clip foundry_snare_body 1 1 0.9000 0.1500 5750728081670515732 level=0.09990 pitch=6.49080
+clip foundry_hat 1 2 0.9000 0.0500 1201360615665494321 level=0.15681 pitch=51.89460 fm_depth=2.87150
+clip foundry_hat_air 2 2 0.9000 0.0500 2140399291010593666 level=0.12203
+clip foundry_kick 1 0 1.0500 0.4617 6397943937191929797 level=0.24400 pitch=-11.98420 fm_depth=1.61670
+clip foundry_kick_thump 2 0 1.0500 0.1800 2372975708765513676 level=0.16770 env>cut=0.44250
+clip foundry_kick_hiss 2 0 1.0500 0.1200 492943017820164540 level=0.03660
+clip foundry_hat 1 2 1.0500 0.0500 2473918318549218585 level=0.09111 pitch=51.85230 fm_depth=2.59130
+clip foundry_hat_air 2 2 1.0500 0.0500 5672889383366878322 level=0.07081
+clip foundry_kick 1 0 1.2000 0.4832 8580068311985610354 level=0.37090 pitch=-12.01740 fm_depth=1.83180
+clip foundry_kick_thump 2 0 1.2000 0.1800 2390199182157601432 level=0.25500 env>cut=0.47480
+clip foundry_kick_hiss 2 0 1.2000 0.1200 3600372975892593459 level=0.05560
+clip foundry_hat 1 2 1.2000 0.0500 6839819900018184072 level=0.25316 pitch=51.89230 fm_depth=3.22690
+clip foundry_hat_air 2 2 1.2000 0.0500 6480709062403625532 level=0.19684
+clip foundry_hat 1 2 1.3500 0.0500 5088056976061587928 level=0.07081 pitch=51.87010 fm_depth=2.49400
+clip foundry_hat_air 2 2 1.3500 0.0500 2728253039213676151 level=0.05508
+clip foundry_kick 1 0 1.5000 0.4923 1556947176290750723 level=0.42900 pitch=-11.99540 fm_depth=1.92290
+clip foundry_kick_thump 2 0 1.5000 0.1800 3606860980339076770 level=0.29490 env>cut=0.48840
+clip foundry_kick_hiss 2 0 1.5000 0.1200 4793805019254598305 level=0.06430
+clip foundry_hat 1 2 1.5000 0.0500 6789199492668891213 level=0.15115 pitch=51.83400 fm_depth=2.84870
+clip foundry_hat_air 2 2 1.5000 0.0500 7847436686799677152 level=0.11761
+clip foundry_snare 1 1 1.6500 0.4000 8911587312719659999 level=0.07710 pitch=22.95180 fm_depth=0.87840 bank=0.71140
+clip foundry_snare_grit 2 1 1.6500 0.1959 378360232871971893 level=0.09180 release=0.05880 cutoff=0.80550
+clip foundry_snare_body 1 1 1.6500 0.1500 6122202898438865602 level=0.09180 pitch=6.48490
+clip foundry_hat 1 2 1.6500 0.0500 4297168299075085139 level=0.08434 pitch=51.89520 fm_depth=2.55950
+clip foundry_hat_air 2 2 1.6500 0.0500 6625867634304005128 level=0.06557
+clip foundry_snare 1 1 1.8000 0.4000 8882160512351814138 level=0.43680 pitch=23.01510 fm_depth=1.56070 bank=0.98430
+clip foundry_snare_grit 2 1 1.8000 0.2470 3960716451621770226 level=0.51990 cutoff=0.77140
+clip foundry_snare_body 1 1 1.8000 0.1500 4918765136845224865 level=0.51990 pitch=6.51820
+clip foundry_hat 1 2 1.8000 0.0500 3511061235815324835 level=0.28560 pitch=51.90090 fm_depth=3.33740
+clip foundry_hat_air 2 2 1.8000 0.0500 3742142193534851249 level=0.22210
+clip foundry_hat 1 2 1.9500 0.0500 1178928812537271239 level=0.07827 pitch=51.84640 fm_depth=2.53020
+clip foundry_hat_air 2 2 1.9500 0.0500 4420558475415652672 level=0.06087
+clip foundry_hat 1 2 2.1000 0.0500 6171749000655610795 level=0.16178 pitch=51.88310 fm_depth=2.89130
+clip foundry_hat_air 2 2 2.1000 0.0500 6890468185445181977 level=0.12589
+clip foundry_hat 1 2 2.2500 0.0500 4043362818356629004 level=0.07965 pitch=51.85700 fm_depth=2.53680
+clip foundry_hat_air 2 2 2.2500 0.0500 4162560777299444106 level=0.06184
+clip foundry_kick 1 0 2.4000 0.4962 2076433097822765927 level=0.45480 pitch=-11.96060 fm_depth=1.96210
+clip foundry_kick_thump 2 0 2.4000 0.1800 5226988683592515497 level=0.31260 env>cut=0.49430
+clip foundry_kick_hiss 2 0 2.4000 0.1200 2233086548055034138 level=0.06820
+clip foundry_hat 1 2 2.4000 0.0500 5403958963902453970 level=0.26807 pitch=51.82490 fm_depth=3.27810
+clip foundry_hat_air 2 2 2.4000 0.0500 1956608881959772859 level=0.20844
+clip foundry_hat 1 2 2.5500 0.0500 1311967466201498973 level=0.07081 pitch=51.83270 fm_depth=2.49400
+clip foundry_hat_air 2 2 2.5500 0.0500 231312569093295798 level=0.05508
+clip foundry_hat 1 2 2.7000 0.0500 50492187179868509 level=0.15474 pitch=51.89820 fm_depth=2.86300
+clip foundry_hat_air 2 2 2.7000 0.0500 3689011188518957370 level=0.12037
+clip foundry_hat 1 2 2.8500 0.0500 667341638740575831 level=0.08407 pitch=51.87700 fm_depth=2.55810
+clip foundry_hat_air 2 2 2.8500 0.0500 5754177245986047722 level=0.06543
+clip foundry_snare 1 1 3.0000 0.4000 3505408638072512000 level=0.49990 pitch=22.95910
+clip foundry_snare_grit 2 1 3.0000 0.2500 6924956183254142959 level=0.59510
+clip foundry_snare_body 1 1 3.0000 0.1500 751432020461067713 level=0.59510 pitch=6.45440
+clip foundry_hat 1 2 3.0000 0.0500 1888388965875957358 level=0.28836 pitch=51.88520 fm_depth=3.34640
+clip foundry_hat_air 2 2 3.0000 0.0500 7948388921605514212 level=0.22431
+clip foundry_hat 1 2 3.1500 0.0500 7640104266891335816 level=0.07785 pitch=51.86700 fm_depth=2.52860
+clip foundry_hat_air 2 2 3.1500 0.0500 3811586425189841740 level=0.06060
+clip foundry_hat 1 2 3.3000 0.0500 6201979339038382061 level=0.15902 pitch=51.86470 fm_depth=2.88040
+clip foundry_hat_air 2 2 3.3000 0.0500 6622405239058535156 level=0.12368
+clip foundry_hat 1 2 3.4500 0.0500 1131960996702029662 level=0.09138 pitch=51.86670 fm_depth=2.59280
+clip foundry_hat_air 2 2 3.4500 0.0500 8404042399933425526 level=0.07109
+clip foundry_kick 1 0 3.6000 0.4915 5667381671677400578 level=0.42390 pitch=-12.03330 fm_depth=1.91500
+clip foundry_kick_thump 2 0 3.6000 0.1800 1629383218682762930 level=0.29140 env>cut=0.48730
+clip foundry_kick_hiss 2 0 3.6000 0.1200 7723461110585517170 level=0.06360
+clip foundry_hat 1 2 3.6000 0.0500 3297572689313743288 level=0.27497 pitch=51.82570 fm_depth=3.30150
+clip foundry_hat_air 2 2 3.6000 0.0500 2627334175321799788 level=0.21382
+clip foundry_snare 1 1 3.7500 0.4000 8422992429120789407 level=0.07360 pitch=23.00290 fm_depth=0.86930 bank=0.70770
+clip foundry_snare_grit 2 1 3.7500 0.1952 8446880220107164472 level=0.08760 release=0.05860 cutoff=0.80600
+clip foundry_snare_body 1 1 3.7500 0.1500 8071792227541555236 level=0.08760 pitch=6.52120
+clip foundry_hat 1 2 3.7500 0.0500 6736576988156904855 level=0.07454 pitch=51.86580 fm_depth=2.51240
+clip foundry_hat_air 2 2 3.7500 0.0500 8799073881206792743 level=0.05798
+clip foundry_kick 1 0 3.9000 0.4832 3473716651193081575 level=0.37110 pitch=-12.00500 fm_depth=1.83210
+clip foundry_kick_thump 2 0 3.9000 0.1800 8938633062263085628 level=0.25510 env>cut=0.47480
+clip foundry_kick_hiss 2 0 3.9000 0.1200 7063545515608830457 level=0.05570
+clip foundry_hat 1 2 3.9000 0.0500 5995387108817803925 level=0.17048 pitch=51.89960 fm_depth=2.92490
+clip foundry_hat_air 2 2 3.9000 0.0500 1421194526615157790 level=0.13252
+clip foundry_hat 1 2 4.0500 0.0500 7454532868871546793 level=0.08462 pitch=51.87310 fm_depth=2.56110
+clip foundry_hat_air 2 2 4.0500 0.0500 5160159498307434088 level=0.06584
+clip foundry_snare 1 1 4.2000 0.4000 5866752690115193890 level=0.45640 pitch=22.98020 fm_depth=1.59130 bank=0.99650
+clip foundry_snare_grit 2 1 4.2000 0.2493 1406056484945372757 level=0.54330 cutoff=0.76990
+clip foundry_snare_body 1 1 4.2000 0.1500 6066305126488777766 level=0.54330 pitch=6.52330
+clip foundry_hat 1 2 4.2000 0.0500 1283617922360341083 level=0.27525 pitch=51.83370 fm_depth=3.30250
+clip foundry_hat_air 2 2 4.2000 0.0500 4865358368425174246 level=0.21410
+clip foundry_kick 1 0 4.3500 0.4583 5177489158525172611 level=0.22580 pitch=-12.02690 fm_depth=1.58340
+clip foundry_kick_thump 2 0 4.3500 0.1800 4103056742954873494 level=0.15520 env>cut=0.43750
+clip foundry_kick_hiss 2 0 4.3500 0.1200 3282295403918166804 level=0.03390
+clip foundry_hat 1 2 4.3500 0.0500 4117047905460396162 level=0.07730 pitch=51.85990 fm_depth=2.52560
+clip foundry_hat_air 2 2 4.3500 0.0500 7970187380157688980 level=0.06005
+clip foundry_open_hat 2 3 4.5000 0.3000 2771596243467359628 level=0.15390 release=0.01500
+clip foundry_snare 1 1 4.6500 0.4000 4518571666197929405 level=0.08090 pitch=22.96150 fm_depth=0.88820 bank=0.71530
+clip foundry_snare_grit 2 1 4.6500 0.1966 2313036285272236918 level=0.09630 release=0.05900 cutoff=0.80500
+clip foundry_snare_body 1 1 4.6500 0.1500 8908463358089112221 level=0.09630 pitch=6.51310
+clip foundry_kick 1 0 4.8000 0.5000 7297501673907060631 level=0.50060 pitch=-12.03900
+clip foundry_kick_thump 2 0 4.8000 0.1800 5371992517226870029 level=0.34420
+clip foundry_kick_hiss 2 0 4.8000 0.1200 6651094408711686591 level=0.07510
+clip foundry_hat 1 2 4.8000 0.0500 1511483383927057226 level=0.27815 pitch=51.88430 fm_depth=3.31200
+clip foundry_hat_air 2 2 4.8000 0.0500 7887469708833587598 level=0.21631
+clip foundry_hat 1 2 4.9500 0.0500 8376805486812662999 level=0.07192 pitch=51.85890 fm_depth=2.49930
+clip foundry_hat_air 2 2 4.9500 0.0500 3757411758353611983 level=0.05591
+clip foundry_hat 1 2 5.1000 0.0500 4919296976428606086 level=0.16854 pitch=51.85410 fm_depth=2.91750
+clip foundry_hat_air 2 2 5.1000 0.0500 6333406567327297518 level=0.13114
+clip foundry_hat 1 2 5.2500 0.0500 2296093170872618749 level=0.08876 pitch=51.85190 fm_depth=2.58010
+clip foundry_hat_air 2 2 5.2500 0.0500 2459143764029259914 level=0.06902
+clip foundry_snare 1 1 5.4000 0.4000 8110585441803499441 level=0.43060 pitch=22.96060 fm_depth=1.55100 bank=0.98040
+clip foundry_snare_grit 2 1 5.4000 0.2463 7823802634279002866 level=0.51260 cutoff=0.77190
+clip foundry_snare_body 1 1 5.4000 0.1500 1267641278349688118 level=0.51260 pitch=6.48810
+clip foundry_hat 1 2 5.4000 0.0500 4145610989371197624 level=0.25620 pitch=51.87490 fm_depth=3.23720
+clip foundry_hat_air 2 2 5.4000 0.0500 7809243523931072639 level=0.19919
+clip foundry_hat 1 2 5.5500 0.0500 3353092135296133260 level=0.07841 pitch=51.84430 fm_depth=2.53110
+clip foundry_hat_air 2 2 5.5500 0.0500 8593780834701204375 level=0.06101
+clip foundry_snare 1 1 5.7000 0.4000 6910148797516449871 level=0.07710 pitch=22.99910 fm_depth=0.87830 bank=0.71130
+clip foundry_snare_grit 2 1 5.7000 0.1959 6908284906854602976 level=0.09180 release=0.05880 cutoff=0.80550
+clip foundry_snare_body 1 1 5.7000 0.1500 8659187051755231670 level=0.09180 pitch=6.51450
+clip foundry_hat 1 2 5.7000 0.0500 7880389229074150153 level=0.15488 pitch=51.86680 fm_depth=2.86400
+clip foundry_hat_air 2 2 5.7000 0.0500 2584381281332205520 level=0.12051
+clip foundry_kick 1 0 5.8500 0.4588 8541185910558188462 level=0.22810 pitch=-11.99370 fm_depth=1.58770
+clip foundry_kick_thump 2 0 5.8500 0.1800 9198349228007025934 level=0.15680 env>cut=0.43820
+clip foundry_kick_hiss 2 0 5.8500 0.1200 4757666092041542534 level=0.03420
+clip foundry_hat 1 2 5.8500 0.0500 3896180066855249720 level=0.08034 pitch=51.85020 fm_depth=2.54080
+clip foundry_hat_air 2 2 5.8500 0.0500 3468820969530933072 level=0.06253
+clip foundry_kick 1 0 6.0000 0.4866 6754832445017859884 level=0.39260 pitch=-12.00700 fm_depth=1.86630
+clip foundry_kick_thump 2 0 6.0000 0.1800 398616254784880493 level=0.26990 env>cut=0.47990
+clip foundry_kick_hiss 2 0 6.0000 0.1200 5520549010997305395 level=0.05890
+clip foundry_hat 1 2 6.0000 0.0500 9175226349731063755 level=0.25648 pitch=51.89410 fm_depth=3.23810
+clip foundry_hat_air 2 2 6.0000 0.0500 8113182260662928061 level=0.19947
+clip foundry_hat 1 2 6.1500 0.0500 2938943265872276011 level=0.08130 pitch=51.83280 fm_depth=2.54520
+clip foundry_hat_air 2 2 6.1500 0.0500 4367944560712953377 level=0.06322
+clip foundry_kick 1 0 6.3000 0.4865 6495147006111127755 level=0.39170 pitch=-12.03310 fm_depth=1.86480
+clip foundry_kick_thump 2 0 6.3000 0.1800 8538726815157905099 level=0.26930 env>cut=0.47970
+clip foundry_kick_hiss 2 0 6.3000 0.1200 8752867828278697520 level=0.05870
+clip foundry_hat 1 2 6.3000 0.0500 2287371528550866435 level=0.15226 pitch=51.83680 fm_depth=2.85310
+clip foundry_hat_air 2 2 6.3000 0.0500 652162004672684873 level=0.11844
+clip foundry_snare 1 1 6.4500 0.4000 5545838756377938276 level=0.08130 pitch=22.97720 fm_depth=0.88910 bank=0.71560
+clip foundry_snare_grit 2 1 6.4500 0.1967 3936840835654954051 level=0.09680 release=0.05900 cutoff=0.80500
+clip foundry_snare_body 1 1 6.4500 0.1500 1890188369317825858 level=0.09680 pitch=6.52660
+clip foundry_hat 1 2 6.4500 0.0500 730811470263454566 level=0.08945 pitch=51.88040 fm_depth=2.58370
+clip foundry_hat_air 2 2 6.4500 0.0500 1146742706031267584 level=0.06957
+clip foundry_snare 1 1 6.6000 0.4000 1993117869701998105 level=0.43510 pitch=23.02280 fm_depth=1.55810 bank=0.98320
+clip foundry_snare_grit 2 1 6.6000 0.2469 7685374795217700233 level=0.51800 cutoff=0.77150
+clip foundry_snare_body 1 1 6.6000 0.1500 9215784002129536842 level=0.51800 pitch=6.52040
+clip foundry_hat 1 2 6.6000 0.0500 4255069509646238495 level=0.26227 pitch=51.90240 fm_depth=3.25830
+clip foundry_hat_air 2 2 6.6000 0.0500 7244439980197551460 level=0.20402
+clip foundry_hat 1 2 6.7500 0.0500 1601697128061913768 level=0.07951 pitch=51.83290 fm_depth=2.53670
+clip foundry_hat_air 2 2 6.7500 0.0500 6923201569363447550 level=0.06184
+clip foundry_open_hat 2 3 6.9000 0.3000 6608973376701372075 level=0.15730 release=0.01500
+clip foundry_kick 1 0 7.2000 0.4963 2108152971310993604 level=0.45520 pitch=-11.97550 fm_depth=1.96280
+clip foundry_kick_thump 2 0 7.2000 0.1800 7538359534026825900 level=0.31300 env>cut=0.49440
+clip foundry_kick_hiss 2 0 7.2000 0.1200 3570178602375951483 level=0.06830
+clip foundry_hat 1 2 7.2000 0.0500 6173852264501840206 level=0.25634 pitch=51.88220 fm_depth=3.23790
+clip foundry_hat_air 2 2 7.2000 0.0500 8654473648459761251 level=0.19933
+clip foundry_hat 1 2 7.3500 0.0500 128389140131653630 level=0.07509 pitch=51.90000 fm_depth=2.51510
+clip foundry_hat_air 2 2 7.3500 0.0500 7018567650656909550 level=0.05839
+clip foundry_hat 1 2 7.5000 0.0500 4353803210798708266 level=0.16385 pitch=51.87120 fm_depth=2.89890
+clip foundry_hat_air 2 2 7.5000 0.0500 7346978944399039829 level=0.12741
+clip foundry_hat 1 2 7.6500 0.0500 5681755318059688083 level=0.08793 pitch=51.82420 fm_depth=2.57650
+clip foundry_hat_air 2 2 7.6500 0.0500 4912366211152320449 level=0.06847
+clip foundry_snare 1 1 7.8000 0.4000 1958479754544845995 level=0.43920 pitch=23.01110 fm_depth=1.56450 bank=0.98580
+clip foundry_snare_grit 2 1 7.8000 0.2473 3831432070136400884 level=0.52290 cutoff=0.77120
+clip foundry_snare_body 1 1 7.8000 0.1500 7869217477881012490 level=0.52290 pitch=6.51770
+clip foundry_hat 1 2 7.8000 0.0500 8887239444510136960 level=0.28160 pitch=51.88920 fm_depth=3.32380
+clip foundry_hat_air 2 2 7.8000 0.0500 4209970947518757527 level=0.21907
+clip foundry_hat 1 2 7.9500 0.0500 7678021010983406170 level=0.07164 pitch=51.89780 fm_depth=2.49770
+clip foundry_hat_air 2 2 7.9500 0.0500 4589066387624085440 level=0.05563
+clip foundry_kick 1 0 8.1000 0.4829 3264694114144844430 level=0.36920 pitch=-11.98060 fm_depth=1.82910
+clip foundry_kick_thump 2 0 8.1000 0.1800 4504220062274643568 level=0.25380 env>cut=0.47440
+clip foundry_kick_hiss 2 0 8.1000 0.1200 7933673911907034570 level=0.05540
+clip foundry_hat 1 2 8.1000 0.0500 303137840736767457 level=0.16496 pitch=51.83990 fm_depth=2.90330
+clip foundry_hat_air 2 2 8.1000 0.0500 6140317665033710628 level=0.12824
+clip foundry_hat 1 2 8.2500 0.0500 6207078221438929562 level=0.09249 pitch=51.89360 fm_depth=2.59770
+clip foundry_hat_air 2 2 8.2500 0.0500 4258420695464688936 level=0.07192
+clip foundry_kick 1 0 8.4000 0.4877 9020510862339990094 level=0.39910 pitch=-12.00390 fm_depth=1.87650
+clip foundry_kick_thump 2 0 8.4000 0.1800 2424008648095840669 level=0.27440 env>cut=0.48150
+clip foundry_kick_hiss 2 0 8.4000 0.1200 5448590357934965584 level=0.05990
+clip foundry_tom 1 5 8.4000 0.8593 8140456463279732720 level=0.20610 pitch=10.03610 pan=0.35000 bank=0.75930
+clip foundry_tom_stick 2 5 8.4000 0.0300 8174129919130143423 level=0.10300 cutoff=0.88280 pan=0.35000
+clip foundry_tom 1 5 8.5500 0.8869 1765088507182855081 level=0.25780 pitch=9.99110 pan=0.35000 bank=0.78690
+clip foundry_tom_stick 2 5 8.5500 0.0300 6850936295190962585 level=0.12890 cutoff=0.88280 pan=0.35000
+clip foundry_tom 1 5 8.7000 0.9065 141654583721617077 level=0.29630 pitch=7.05860 pan=0.21000 bank=0.80650
+clip foundry_tom_stick 2 5 8.7000 0.0300 2072348388812624701 level=0.14820 cutoff=0.85170 pan=0.21000
+clip foundry_tom 1 5 8.8500 0.9122 1021844992708625414 level=0.30790 pitch=3.01100 pan=0.07000 bank=0.81220
+clip foundry_tom_stick 2 5 8.8500 0.0300 4073379509902345651 level=0.15400 pan=0.07000
+clip foundry_snare 1 1 9.0000 0.4000 1383454998277007851 level=0.45200 pitch=22.99670 fm_depth=1.58450 bank=0.99380
+clip foundry_snare_grit 2 1 9.0000 0.2488 2676866071239342712 level=0.53810 cutoff=0.77020
+clip foundry_snare_body 1 1 9.0000 0.1500 2491191835507368111 level=0.53810 pitch=6.49000
+clip foundry_tom 1 5 9.0000 0.9373 6792253799968419824 level=0.36000 pitch=-0.03730 pan=-0.07000 bank=0.83730
+clip foundry_tom_stick 2 5 9.0000 0.0300 6240320901564190289 level=0.18000 cutoff=0.77820 pan=-0.07000
+clip foundry_tom 1 5 9.1500 0.9581 5027596419620222081 level=0.40510 pitch=0.01700 pan=-0.07000 bank=0.85810
+clip foundry_tom_stick 2 5 9.1500 0.0300 6190842327565014817 level=0.20260 cutoff=0.77820 pan=-0.07000
+clip foundry_tom 1 5 9.3000 0.9874 5287977275949243268 level=0.47090 pitch=-4.03860 pan=-0.21000 bank=0.88740
+clip foundry_tom_stick 2 5 9.3000 0.0300 1704633976719154474 level=0.23550 cutoff=0.73570 pan=-0.21000
+clip foundry_tom 1 5 9.4500 0.9993 3350293954573825586 level=0.49840 pitch=-7.10920 pan=-0.35000 bank=0.89930
+clip foundry_tom_stick 2 5 9.4500 0.0300 6628834995450839719 level=0.24920 cutoff=0.70400 pan=-0.35000
+clip foundry_kick 1 0 9.6000 0.4981 1658135050363805538 level=0.46720 pitch=-11.96380 fm_depth=1.98090
+clip foundry_kick_thump 2 0 9.6000 0.1800 3207720437473141198 level=0.32120 env>cut=0.49710
+clip foundry_kick_hiss 2 0 9.6000 0.1200 6723790936415099732 level=0.07010
+clip foundry_crash 1 7 9.6000 3.0000 322210349447565538 level=0.19790 pitch=8.49440
+clip foundry_crash_splash 2 7 9.6000 1.5000 2399506114594863815 level=0.13200
+clip foundry_snare 1 1 10.2000 0.4000 2888701236459845171 level=0.38970 pitch=22.96330 fm_depth=1.48550 bank=0.95420
+clip foundry_snare_grit 2 1 10.2000 0.2414 7870772273452240785 level=0.46390 cutoff=0.77520
+clip foundry_snare_body 1 1 10.2000 0.1500 781261782932516454 level=0.46390 pitch=6.45540
+clip foundry_clap 8 4 10.2000 0.1200 7031403117162569638 level=0.69770
+clip foundry_kick 1 0 10.5000 0.4833 5099924254949039300 level=0.37160 pitch=-12.01740 fm_depth=1.83290
+clip foundry_kick_thump 2 0 10.5000 0.1800 2245904906934317385 level=0.25550 env>cut=0.47490
+clip foundry_kick_hiss 2 0 10.5000 0.1200 5540924889907138561 level=0.05570
+clip foundry_rim 1 6 10.6500 0.1200 5071066186352967574 level=0.18050 pitch=42.10460
+clip foundry_kick 1 0 11.1000 0.4787 1879510410902582869 level=0.34330 pitch=-12.02820 fm_depth=1.78710
+clip foundry_kick_thump 2 0 11.1000 0.1800 3667356999813449610 level=0.23600 env>cut=0.46810
+clip foundry_kick_hiss 2 0 11.1000 0.1200 3850184413931333855 level=0.05150
+clip foundry_snare 1 1 11.4000 0.4000 3573948043626211807 level=0.41330 pitch=22.95780 fm_depth=1.52360 bank=0.96940
+clip foundry_snare_grit 2 1 11.4000 0.2443 1333854297498343506 level=0.49210 cutoff=0.77330
+clip foundry_snare_body 1 1 11.4000 0.1500 7514871087265982296 level=0.49210 pitch=6.50710
+clip foundry_clap 8 4 11.4000 0.1200 424681009682860649 level=0.78380
+clip foundry_rim 1 6 11.5500 0.1200 3021725094954089760 level=0.16900 pitch=42.11000
+clip foundry_kick 1 0 12.0000 0.4971 1408965143925433309 level=0.46080 pitch=-11.98090 fm_depth=1.97130
+clip foundry_kick_thump 2 0 12.0000 0.1800 7266688891194562891 level=0.31680 env>cut=0.49570
+clip foundry_kick_hiss 2 0 12.0000 0.1200 7724849137702905121 level=0.06910
+clip foundry_rim 1 6 12.4500 0.1200 8740518169368356529 level=0.16400 pitch=42.08120
+clip foundry_snare 1 1 12.6000 0.4000 678061197215668872 level=0.42470 pitch=23.00100 fm_depth=1.54160 bank=0.97660
+clip foundry_snare_grit 2 1 12.6000 0.2456 1620889889594318503 level=0.50560 cutoff=0.77240
+clip foundry_snare_body 1 1 12.6000 0.1500 8316398043210131656 level=0.50560 pitch=6.51220
+clip foundry_clap 8 4 12.6000 0.1200 9165262686721600718 level=0.78040
+clip foundry_kick 1 0 12.9000 0.4775 9175787564306919166 level=0.33620 pitch=-12.01420 fm_depth=1.77540
+clip foundry_kick_thump 2 0 12.9000 0.1800 3846734755469913054 level=0.23110 env>cut=0.46630
+clip foundry_kick_hiss 2 0 12.9000 0.1200 53122005516760282 level=0.05040
+clip foundry_rim 1 6 13.5000 0.1200 342188797443718089 level=0.15720 pitch=42.07080
+clip foundry_snare 1 1 13.8000 0.4000 8340129599901306456 level=0.38730 pitch=22.97040 fm_depth=1.48170 bank=0.95270
+clip foundry_snare_grit 2 1 13.8000 0.2411 2057425210269742030 level=0.46110 cutoff=0.77540
+clip foundry_snare_body 1 1 13.8000 0.1500 4570409679886978265 level=0.46110 pitch=6.46240
+clip foundry_clap 8 4 13.8000 0.1200 1240094084669927069 level=0.74670
+clip foundry_kick 1 0 14.4000 0.4932 8508855465228317700 level=0.43500 pitch=-11.97000 fm_depth=1.93200
+clip foundry_kick_thump 2 0 14.4000 0.1800 7249050860526556685 level=0.29900 env>cut=0.48980
+clip foundry_kick_hiss 2 0 14.4000 0.1200 3670528992373884618 level=0.06520
+clip foundry_snare 1 1 15.0000 0.4000 1805422860876152272 level=0.37340 pitch=22.97870 fm_depth=1.45890 bank=0.94360
+clip foundry_snare_grit 2 1 15.0000 0.2394 6077710706099106014 level=0.44450 cutoff=0.77650
+clip foundry_snare_body 1 1 15.0000 0.1500 8516735790034508599 level=0.44450 pitch=6.49000
+clip foundry_clap 8 4 15.0000 0.1200 4363838075400424033 level=0.78520
+clip foundry_kick 1 0 15.3000 0.4782 7440150712281163309 level=0.34000 pitch=-11.96170 fm_depth=1.78170
+clip foundry_kick_thump 2 0 15.3000 0.1800 530848740654132962 level=0.23380 env>cut=0.46730
+clip foundry_kick_hiss 2 0 15.3000 0.1200 4749831384132175118 level=0.05100
+clip foundry_rim 1 6 15.4500 0.1200 6579333600196682035 level=0.17420 pitch=42.10970
+clip foundry_kick 1 0 15.9000 0.4777 896753530967821520 level=0.33740 pitch=-11.99800 fm_depth=1.77750
+clip foundry_kick_thump 2 0 15.9000 0.1800 145890070892763446 level=0.23200 env>cut=0.46660
+clip foundry_kick_hiss 2 0 15.9000 0.1200 8218824243087780813 level=0.05060
+clip foundry_snare 1 1 16.2000 0.4000 1811551502600242364 level=0.39540 pitch=22.96870 fm_depth=1.49480 bank=0.95790
+clip foundry_snare_grit 2 1 16.2000 0.2421 1216827727554085401 level=0.47080 cutoff=0.77470
+clip foundry_snare_body 1 1 16.2000 0.1500 3426167606630946852 level=0.47080 pitch=6.46300
+clip foundry_clap 8 4 16.2000 0.1200 5169557694741419067 level=0.85120
+clip foundry_rim 1 6 16.3500 0.1200 5337811886241491308 level=0.18290 pitch=42.04250
+clip foundry_kick 1 0 16.5000 0.4832 2825555487051793289 level=0.37120 pitch=-11.97370 fm_depth=1.83220
+clip foundry_kick_thump 2 0 16.5000 0.1800 4221370532128828102 level=0.25520 env>cut=0.47480
+clip foundry_kick_hiss 2 0 16.5000 0.1200 3325403142372874106 level=0.05570
+clip foundry_kick 1 0 16.8000 0.4956 304108465857430314 level=0.45050 pitch=-11.96310 fm_depth=1.95580
+clip foundry_kick_thump 2 0 16.8000 0.1800 6369087992616622909 level=0.30970 env>cut=0.49340
+clip foundry_kick_hiss 2 0 16.8000 0.1200 4875028678705096308 level=0.06760
+clip foundry_kick 1 0 17.1000 0.4794 140918631035539399 level=0.34750 pitch=-12.00440 fm_depth=1.79390
+clip foundry_kick_thump 2 0 17.1000 0.1800 4228617928521007974 level=0.23890 env>cut=0.46910
+clip foundry_kick_hiss 2 0 17.1000 0.1200 3709991483198268211 level=0.05210
+clip foundry_rim 1 6 17.2500 0.1200 3647112197561473384 level=0.16540 pitch=42.09240
+clip foundry_snare 1 1 17.4000 0.4000 7298523423412618373 level=0.38070 pitch=22.97540 fm_depth=1.47090 bank=0.94840
+clip foundry_snare_grit 2 1 17.4000 0.2403 2298335489887884844 level=0.45320 cutoff=0.77590
+clip foundry_snare_body 1 1 17.4000 0.1500 8320468907127512982 level=0.45320 pitch=6.46340
+clip foundry_clap 8 4 17.4000 0.1200 6853305956865603108 level=0.76190
+clip foundry_kick 1 0 17.7000 0.4780 5603122376031953346 level=0.33870 pitch=-12.02730 fm_depth=1.77960
+clip foundry_kick_thump 2 0 17.7000 0.1800 8834423764539300908 level=0.23290 env>cut=0.46690
+clip foundry_kick_hiss 2 0 17.7000 0.1200 1808168551542588236 level=0.05080
+clip foundry_kick 1 0 18.3000 0.4815 8018212912852698543 level=0.36070 pitch=-11.99520 fm_depth=1.81540
+clip foundry_kick_thump 2 0 18.3000 0.1800 3967155503026080637 level=0.24800 env>cut=0.47230
+clip foundry_kick_hiss 2 0 18.3000 0.1200 7943685280451429870 level=0.05410
+clip foundry_rim 1 6 18.3000 0.1200 4942576222613509947 level=0.16570 pitch=42.06110
+clip foundry_snare 1 1 18.6000 0.4000 6608616307722065234 level=0.37080 pitch=23.01800 fm_depth=1.45460 bank=0.94180
+clip foundry_snare_grit 2 1 18.6000 0.2391 4362006914446133084 level=0.44140 cutoff=0.77670
+clip foundry_snare_body 1 1 18.6000 0.1500 6948995953795028950 level=0.44140 pitch=6.47040
+clip foundry_clap 8 4 18.6000 0.1200 2984291785466783937 level=0.76820
+clip foundry_crash 1 7 19.2000 3.0000 6109967778391140773 level=0.22340 pitch=8.54580
+clip foundry_crash_splash 2 7 19.2000 1.5000 653995714809376272 level=0.14890
+clip machines/air_release 5 8 9.4500 5.9820 3159880421221905046 level=0.80000 attack=0.00200 release=0.02000 pitch=-0.21975 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.19867 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/air_release.wav keyed=2
+clip machines/vintage_machine 5 8 0.0000 9.7959 -5158286264770520430 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/vintage_machine.wav keyed=2
+clip machines/air_release 5 8 19.2000 5.9820 -3074404790172718083 level=0.80000 attack=0.00200 release=0.02000 pitch=-0.21975 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.19867 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/air_release.wav keyed=2
+clip machines/vintage_machine 5 8 9.7959 9.7959 8419767559478476316 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/vintage_machine.wav keyed=2
+clip machines/vintage_machine 5 8 19.5918 9.7959 -1326250244196247373 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/vintage_machine.wav keyed=2
+clip foundry_hat 1 2 19.2000 0.0500 3969977458834197770 level=0.26200 pitch=51.83340 fm_depth=3.25750
+clip foundry_hat_air 2 2 19.2000 0.0500 636674447562646585 level=0.20388
+clip foundry_hat 1 2 19.3500 0.0500 892579298752557146 level=0.07192 pitch=51.83950 fm_depth=2.49900
+clip foundry_hat_air 2 2 19.3500 0.0500 2353942260749702993 level=0.05591
+clip foundry_hat 1 2 19.5000 0.0500 3579437944377624087 level=0.15957 pitch=51.82680 fm_depth=2.88220
+clip foundry_hat_air 2 2 19.5000 0.0500 2406399553860295738 level=0.12410
+clip foundry_hat 1 2 19.6500 0.0500 6413586566565423430 level=0.08144 pitch=51.89280 fm_depth=2.54590
+clip foundry_hat_air 2 2 19.6500 0.0500 8086097862663408555 level=0.06336
+clip foundry_hat 1 2 19.8000 0.0500 3365217173920512564 level=0.25275 pitch=51.90200 fm_depth=3.22560
+clip foundry_hat_air 2 2 19.8000 0.0500 4977484020180028883 level=0.19657
+clip foundry_hat 1 2 19.9500 0.0500 6818958276617561806 level=0.08020 pitch=51.84480 fm_depth=2.53970
+clip foundry_hat_air 2 2 19.9500 0.0500 7451229025138463560 level=0.06239
+clip foundry_snare 1 1 20.1000 0.4000 4776859735150154271 level=0.08390 pitch=22.97490 fm_depth=0.89580 bank=0.71830
+clip foundry_snare_grit 2 1 20.1000 0.1972 8276623648141585377 level=0.09990 release=0.05920 cutoff=0.80470
+clip foundry_snare_body 1 1 20.1000 0.1500 5750728081670515732 level=0.09990 pitch=6.49080
+clip foundry_hat 1 2 20.1000 0.0500 1201360615665494321 level=0.15681 pitch=51.89460 fm_depth=2.87150
+clip foundry_hat_air 2 2 20.1000 0.0500 2140399291010593666 level=0.12203
+clip foundry_kick 1 0 20.2500 0.4617 6397943937191929797 level=0.24400 pitch=-11.98420 fm_depth=1.61670
+clip foundry_kick_thump 2 0 20.2500 0.1800 2372975708765513676 level=0.16770 env>cut=0.44250
+clip foundry_kick_hiss 2 0 20.2500 0.1200 492943017820164540 level=0.03660
+clip foundry_hat 1 2 20.2500 0.0500 2473918318549218585 level=0.09111 pitch=51.85230 fm_depth=2.59130
+clip foundry_hat_air 2 2 20.2500 0.0500 5672889383366878322 level=0.07081
+clip foundry_kick 1 0 20.4000 0.4832 8580068311985610354 level=0.37090 pitch=-12.01740 fm_depth=1.83180
+clip foundry_kick_thump 2 0 20.4000 0.1800 2390199182157601432 level=0.25500 env>cut=0.47480
+clip foundry_kick_hiss 2 0 20.4000 0.1200 3600372975892593459 level=0.05560
+clip foundry_hat 1 2 20.4000 0.0500 6839819900018184072 level=0.25316 pitch=51.89230 fm_depth=3.22690
+clip foundry_hat_air 2 2 20.4000 0.0500 6480709062403625532 level=0.19684
+clip foundry_hat 1 2 20.5500 0.0500 5088056976061587928 level=0.07081 pitch=51.87010 fm_depth=2.49400
+clip foundry_hat_air 2 2 20.5500 0.0500 2728253039213676151 level=0.05508
+clip foundry_kick 1 0 20.7000 0.4923 1556947176290750723 level=0.42900 pitch=-11.99540 fm_depth=1.92290
+clip foundry_kick_thump 2 0 20.7000 0.1800 3606860980339076770 level=0.29490 env>cut=0.48840
+clip foundry_kick_hiss 2 0 20.7000 0.1200 4793805019254598305 level=0.06430
+clip foundry_hat 1 2 20.7000 0.0500 6789199492668891213 level=0.15115 pitch=51.83400 fm_depth=2.84870
+clip foundry_hat_air 2 2 20.7000 0.0500 7847436686799677152 level=0.11761
+clip foundry_snare 1 1 20.8500 0.4000 8911587312719659999 level=0.07710 pitch=22.95180 fm_depth=0.87840 bank=0.71140
+clip foundry_snare_grit 2 1 20.8500 0.1959 378360232871971893 level=0.09180 release=0.05880 cutoff=0.80550
+clip foundry_snare_body 1 1 20.8500 0.1500 6122202898438865602 level=0.09180 pitch=6.48490
+clip foundry_hat 1 2 20.8500 0.0500 4297168299075085139 level=0.08434 pitch=51.89520 fm_depth=2.55950
+clip foundry_hat_air 2 2 20.8500 0.0500 6625867634304005128 level=0.06557
+clip foundry_snare 1 1 21.0000 0.4000 8882160512351814138 level=0.43680 pitch=23.01510 fm_depth=1.56070 bank=0.98430
+clip foundry_snare_grit 2 1 21.0000 0.2470 3960716451621770226 level=0.51990 cutoff=0.77140
+clip foundry_snare_body 1 1 21.0000 0.1500 4918765136845224865 level=0.51990 pitch=6.51820
+clip foundry_hat 1 2 21.0000 0.0500 3511061235815324835 level=0.28560 pitch=51.90090 fm_depth=3.33740
+clip foundry_hat_air 2 2 21.0000 0.0500 3742142193534851249 level=0.22210
+clip foundry_hat 1 2 21.1500 0.0500 1178928812537271239 level=0.07827 pitch=51.84640 fm_depth=2.53020
+clip foundry_hat_air 2 2 21.1500 0.0500 4420558475415652672 level=0.06087
+clip foundry_hat 1 2 21.3000 0.0500 6171749000655610795 level=0.16178 pitch=51.88310 fm_depth=2.89130
+clip foundry_hat_air 2 2 21.3000 0.0500 6890468185445181977 level=0.12589
+clip foundry_hat 1 2 21.4500 0.0500 4043362818356629004 level=0.07965 pitch=51.85700 fm_depth=2.53680
+clip foundry_hat_air 2 2 21.4500 0.0500 4162560777299444106 level=0.06184
+clip foundry_kick 1 0 21.6000 0.4962 2076433097822765927 level=0.45480 pitch=-11.96060 fm_depth=1.96210
+clip foundry_kick_thump 2 0 21.6000 0.1800 5226988683592515497 level=0.31260 env>cut=0.49430
+clip foundry_kick_hiss 2 0 21.6000 0.1200 2233086548055034138 level=0.06820
+clip foundry_hat 1 2 21.6000 0.0500 5403958963902453970 level=0.26807 pitch=51.82490 fm_depth=3.27810
+clip foundry_hat_air 2 2 21.6000 0.0500 1956608881959772859 level=0.20844
+clip foundry_hat 1 2 21.7500 0.0500 1311967466201498973 level=0.07081 pitch=51.83270 fm_depth=2.49400
+clip foundry_hat_air 2 2 21.7500 0.0500 231312569093295798 level=0.05508
+clip foundry_hat 1 2 21.9000 0.0500 50492187179868509 level=0.15474 pitch=51.89820 fm_depth=2.86300
+clip foundry_hat_air 2 2 21.9000 0.0500 3689011188518957370 level=0.12037
+clip foundry_hat 1 2 22.0500 0.0500 667341638740575831 level=0.08407 pitch=51.87700 fm_depth=2.55810
+clip foundry_hat_air 2 2 22.0500 0.0500 5754177245986047722 level=0.06543
+clip foundry_snare 1 1 22.2000 0.4000 3505408638072512000 level=0.49990 pitch=22.95910
+clip foundry_snare_grit 2 1 22.2000 0.2500 6924956183254142959 level=0.59510
+clip foundry_snare_body 1 1 22.2000 0.1500 751432020461067713 level=0.59510 pitch=6.45440
+clip foundry_hat 1 2 22.2000 0.0500 1888388965875957358 level=0.28836 pitch=51.88520 fm_depth=3.34640
+clip foundry_hat_air 2 2 22.2000 0.0500 7948388921605514212 level=0.22431
+clip foundry_hat 1 2 22.3500 0.0500 7640104266891335816 level=0.07785 pitch=51.86700 fm_depth=2.52860
+clip foundry_hat_air 2 2 22.3500 0.0500 3811586425189841740 level=0.06060
+clip foundry_hat 1 2 22.5000 0.0500 6201979339038382061 level=0.15902 pitch=51.86470 fm_depth=2.88040
+clip foundry_hat_air 2 2 22.5000 0.0500 6622405239058535156 level=0.12368
+clip foundry_hat 1 2 22.6500 0.0500 1131960996702029662 level=0.09138 pitch=51.86670 fm_depth=2.59280
+clip foundry_hat_air 2 2 22.6500 0.0500 8404042399933425526 level=0.07109
+clip foundry_kick 1 0 22.8000 0.4915 5667381671677400578 level=0.42390 pitch=-12.03330 fm_depth=1.91500
+clip foundry_kick_thump 2 0 22.8000 0.1800 1629383218682762930 level=0.29140 env>cut=0.48730
+clip foundry_kick_hiss 2 0 22.8000 0.1200 7723461110585517170 level=0.06360
+clip foundry_hat 1 2 22.8000 0.0500 3297572689313743288 level=0.27497 pitch=51.82570 fm_depth=3.30150
+clip foundry_hat_air 2 2 22.8000 0.0500 2627334175321799788 level=0.21382
+clip foundry_snare 1 1 22.9500 0.4000 8422992429120789407 level=0.07360 pitch=23.00290 fm_depth=0.86930 bank=0.70770
+clip foundry_snare_grit 2 1 22.9500 0.1952 8446880220107164472 level=0.08760 release=0.05860 cutoff=0.80600
+clip foundry_snare_body 1 1 22.9500 0.1500 8071792227541555236 level=0.08760 pitch=6.52120
+clip foundry_hat 1 2 22.9500 0.0500 6736576988156904855 level=0.07454 pitch=51.86580 fm_depth=2.51240
+clip foundry_hat_air 2 2 22.9500 0.0500 8799073881206792743 level=0.05798
+clip foundry_kick 1 0 23.1000 0.4832 3473716651193081575 level=0.37110 pitch=-12.00500 fm_depth=1.83210
+clip foundry_kick_thump 2 0 23.1000 0.1800 8938633062263085628 level=0.25510 env>cut=0.47480
+clip foundry_kick_hiss 2 0 23.1000 0.1200 7063545515608830457 level=0.05570
+clip foundry_hat 1 2 23.1000 0.0500 5995387108817803925 level=0.17048 pitch=51.89960 fm_depth=2.92490
+clip foundry_hat_air 2 2 23.1000 0.0500 1421194526615157790 level=0.13252
+clip foundry_hat 1 2 23.2500 0.0500 7454532868871546793 level=0.08462 pitch=51.87310 fm_depth=2.56110
+clip foundry_hat_air 2 2 23.2500 0.0500 5160159498307434088 level=0.06584
+clip foundry_snare 1 1 23.4000 0.4000 5866752690115193890 level=0.45640 pitch=22.98020 fm_depth=1.59130 bank=0.99650
+clip foundry_snare_grit 2 1 23.4000 0.2493 1406056484945372757 level=0.54330 cutoff=0.76990
+clip foundry_snare_body 1 1 23.4000 0.1500 6066305126488777766 level=0.54330 pitch=6.52330
+clip foundry_hat 1 2 23.4000 0.0500 1283617922360341083 level=0.27525 pitch=51.83370 fm_depth=3.30250
+clip foundry_hat_air 2 2 23.4000 0.0500 4865358368425174246 level=0.21410
+clip foundry_kick 1 0 23.5500 0.4583 5177489158525172611 level=0.22580 pitch=-12.02690 fm_depth=1.58340
+clip foundry_kick_thump 2 0 23.5500 0.1800 4103056742954873494 level=0.15520 env>cut=0.43750
+clip foundry_kick_hiss 2 0 23.5500 0.1200 3282295403918166804 level=0.03390
+clip foundry_hat 1 2 23.5500 0.0500 4117047905460396162 level=0.07730 pitch=51.85990 fm_depth=2.52560
+clip foundry_hat_air 2 2 23.5500 0.0500 7970187380157688980 level=0.06005
+clip foundry_open_hat 2 3 23.7000 0.3000 2771596243467359628 level=0.15390 release=0.01500
+clip foundry_snare 1 1 23.8500 0.4000 4518571666197929405 level=0.08090 pitch=22.96150 fm_depth=0.88820 bank=0.71530
+clip foundry_snare_grit 2 1 23.8500 0.1966 2313036285272236918 level=0.09630 release=0.05900 cutoff=0.80500
+clip foundry_snare_body 1 1 23.8500 0.1500 8908463358089112221 level=0.09630 pitch=6.51310
+clip foundry_kick 1 0 24.0000 0.5000 7297501673907060631 level=0.50060 pitch=-12.03900
+clip foundry_kick_thump 2 0 24.0000 0.1800 5371992517226870029 level=0.34420
+clip foundry_kick_hiss 2 0 24.0000 0.1200 6651094408711686591 level=0.07510
+clip foundry_hat 1 2 24.0000 0.0500 1511483383927057226 level=0.27815 pitch=51.88430 fm_depth=3.31200
+clip foundry_hat_air 2 2 24.0000 0.0500 7887469708833587598 level=0.21631
+clip foundry_hat 1 2 24.1500 0.0500 8376805486812662999 level=0.07192 pitch=51.85890 fm_depth=2.49930
+clip foundry_hat_air 2 2 24.1500 0.0500 3757411758353611983 level=0.05591
+clip foundry_hat 1 2 24.3000 0.0500 4919296976428606086 level=0.16854 pitch=51.85410 fm_depth=2.91750
+clip foundry_hat_air 2 2 24.3000 0.0500 6333406567327297518 level=0.13114
+clip foundry_hat 1 2 24.4500 0.0500 2296093170872618749 level=0.08876 pitch=51.85190 fm_depth=2.58010
+clip foundry_hat_air 2 2 24.4500 0.0500 2459143764029259914 level=0.06902
+clip foundry_snare 1 1 24.6000 0.4000 8110585441803499441 level=0.43060 pitch=22.96060 fm_depth=1.55100 bank=0.98040
+clip foundry_snare_grit 2 1 24.6000 0.2463 7823802634279002866 level=0.51260 cutoff=0.77190
+clip foundry_snare_body 1 1 24.6000 0.1500 1267641278349688118 level=0.51260 pitch=6.48810
+clip foundry_hat 1 2 24.6000 0.0500 4145610989371197624 level=0.25620 pitch=51.87490 fm_depth=3.23720
+clip foundry_hat_air 2 2 24.6000 0.0500 7809243523931072639 level=0.19919
+clip foundry_hat 1 2 24.7500 0.0500 3353092135296133260 level=0.07841 pitch=51.84430 fm_depth=2.53110
+clip foundry_hat_air 2 2 24.7500 0.0500 8593780834701204375 level=0.06101
+clip foundry_snare 1 1 24.9000 0.4000 6910148797516449871 level=0.07710 pitch=22.99910 fm_depth=0.87830 bank=0.71130
+clip foundry_snare_grit 2 1 24.9000 0.1959 6908284906854602976 level=0.09180 release=0.05880 cutoff=0.80550
+clip foundry_snare_body 1 1 24.9000 0.1500 8659187051755231670 level=0.09180 pitch=6.51450
+clip foundry_hat 1 2 24.9000 0.0500 7880389229074150153 level=0.15488 pitch=51.86680 fm_depth=2.86400
+clip foundry_hat_air 2 2 24.9000 0.0500 2584381281332205520 level=0.12051
+clip foundry_kick 1 0 25.0500 0.4588 8541185910558188462 level=0.22810 pitch=-11.99370 fm_depth=1.58770
+clip foundry_kick_thump 2 0 25.0500 0.1800 9198349228007025934 level=0.15680 env>cut=0.43820
+clip foundry_kick_hiss 2 0 25.0500 0.1200 4757666092041542534 level=0.03420
+clip foundry_hat 1 2 25.0500 0.0500 3896180066855249720 level=0.08034 pitch=51.85020 fm_depth=2.54080
+clip foundry_hat_air 2 2 25.0500 0.0500 3468820969530933072 level=0.06253
+clip foundry_kick 1 0 25.2000 0.4866 6754832445017859884 level=0.39260 pitch=-12.00700 fm_depth=1.86630
+clip foundry_kick_thump 2 0 25.2000 0.1800 398616254784880493 level=0.26990 env>cut=0.47990
+clip foundry_kick_hiss 2 0 25.2000 0.1200 5520549010997305395 level=0.05890
+clip foundry_hat 1 2 25.2000 0.0500 9175226349731063755 level=0.25648 pitch=51.89410 fm_depth=3.23810
+clip foundry_hat_air 2 2 25.2000 0.0500 8113182260662928061 level=0.19947
+clip foundry_hat 1 2 25.3500 0.0500 2938943265872276011 level=0.08130 pitch=51.83280 fm_depth=2.54520
+clip foundry_hat_air 2 2 25.3500 0.0500 4367944560712953377 level=0.06322
+clip foundry_kick 1 0 25.5000 0.4865 6495147006111127755 level=0.39170 pitch=-12.03310 fm_depth=1.86480
+clip foundry_kick_thump 2 0 25.5000 0.1800 8538726815157905099 level=0.26930 env>cut=0.47970
+clip foundry_kick_hiss 2 0 25.5000 0.1200 8752867828278697520 level=0.05870
+clip foundry_hat 1 2 25.5000 0.0500 2287371528550866435 level=0.15226 pitch=51.83680 fm_depth=2.85310
+clip foundry_hat_air 2 2 25.5000 0.0500 652162004672684873 level=0.11844
+clip foundry_snare 1 1 25.6500 0.4000 5545838756377938276 level=0.08130 pitch=22.97720 fm_depth=0.88910 bank=0.71560
+clip foundry_snare_grit 2 1 25.6500 0.1967 3936840835654954051 level=0.09680 release=0.05900 cutoff=0.80500
+clip foundry_snare_body 1 1 25.6500 0.1500 1890188369317825858 level=0.09680 pitch=6.52660
+clip foundry_hat 1 2 25.6500 0.0500 730811470263454566 level=0.08945 pitch=51.88040 fm_depth=2.58370
+clip foundry_hat_air 2 2 25.6500 0.0500 1146742706031267584 level=0.06957
+clip foundry_snare 1 1 25.8000 0.4000 1993117869701998105 level=0.43510 pitch=23.02280 fm_depth=1.55810 bank=0.98320
+clip foundry_snare_grit 2 1 25.8000 0.2469 7685374795217700233 level=0.51800 cutoff=0.77150
+clip foundry_snare_body 1 1 25.8000 0.1500 9215784002129536842 level=0.51800 pitch=6.52040
+clip foundry_hat 1 2 25.8000 0.0500 4255069509646238495 level=0.26227 pitch=51.90240 fm_depth=3.25830
+clip foundry_hat_air 2 2 25.8000 0.0500 7244439980197551460 level=0.20402
+clip foundry_hat 1 2 25.9500 0.0500 1601697128061913768 level=0.07951 pitch=51.83290 fm_depth=2.53670
+clip foundry_hat_air 2 2 25.9500 0.0500 6923201569363447550 level=0.06184
+clip foundry_open_hat 2 3 26.1000 0.3000 6608973376701372075 level=0.15730 release=0.01500
+clip foundry_kick 1 0 26.4000 0.4963 2108152971310993604 level=0.45520 pitch=-11.97550 fm_depth=1.96280
+clip foundry_kick_thump 2 0 26.4000 0.1800 7538359534026825900 level=0.31300 env>cut=0.49440
+clip foundry_kick_hiss 2 0 26.4000 0.1200 3570178602375951483 level=0.06830
+clip foundry_hat 1 2 26.4000 0.0500 6173852264501840206 level=0.25634 pitch=51.88220 fm_depth=3.23790
+clip foundry_hat_air 2 2 26.4000 0.0500 8654473648459761251 level=0.19933
+clip foundry_hat 1 2 26.5500 0.0500 128389140131653630 level=0.07509 pitch=51.90000 fm_depth=2.51510
+clip foundry_hat_air 2 2 26.5500 0.0500 7018567650656909550 level=0.05839
+clip foundry_hat 1 2 26.7000 0.0500 4353803210798708266 level=0.16385 pitch=51.87120 fm_depth=2.89890
+clip foundry_hat_air 2 2 26.7000 0.0500 7346978944399039829 level=0.12741
+clip foundry_hat 1 2 26.8500 0.0500 5681755318059688083 level=0.08793 pitch=51.82420 fm_depth=2.57650
+clip foundry_hat_air 2 2 26.8500 0.0500 4912366211152320449 level=0.06847
+clip foundry_snare 1 1 27.0000 0.4000 1958479754544845995 level=0.43920 pitch=23.01110 fm_depth=1.56450 bank=0.98580
+clip foundry_snare_grit 2 1 27.0000 0.2473 3831432070136400884 level=0.52290 cutoff=0.77120
+clip foundry_snare_body 1 1 27.0000 0.1500 7869217477881012490 level=0.52290 pitch=6.51770
+clip foundry_hat 1 2 27.0000 0.0500 8887239444510136960 level=0.28160 pitch=51.88920 fm_depth=3.32380
+clip foundry_hat_air 2 2 27.0000 0.0500 4209970947518757527 level=0.21907
+clip foundry_hat 1 2 27.1500 0.0500 7678021010983406170 level=0.07164 pitch=51.89780 fm_depth=2.49770
+clip foundry_hat_air 2 2 27.1500 0.0500 4589066387624085440 level=0.05563
+clip foundry_kick 1 0 27.3000 0.4829 3264694114144844430 level=0.36920 pitch=-11.98060 fm_depth=1.82910
+clip foundry_kick_thump 2 0 27.3000 0.1800 4504220062274643568 level=0.25380 env>cut=0.47440
+clip foundry_kick_hiss 2 0 27.3000 0.1200 7933673911907034570 level=0.05540
+clip foundry_hat 1 2 27.3000 0.0500 303137840736767457 level=0.16496 pitch=51.83990 fm_depth=2.90330
+clip foundry_hat_air 2 2 27.3000 0.0500 6140317665033710628 level=0.12824
+clip foundry_hat 1 2 27.4500 0.0500 6207078221438929562 level=0.09249 pitch=51.89360 fm_depth=2.59770
+clip foundry_hat_air 2 2 27.4500 0.0500 4258420695464688936 level=0.07192
+clip foundry_kick 1 0 27.6000 0.4877 9020510862339990094 level=0.39910 pitch=-12.00390 fm_depth=1.87650
+clip foundry_kick_thump 2 0 27.6000 0.1800 2424008648095840669 level=0.27440 env>cut=0.48150
+clip foundry_kick_hiss 2 0 27.6000 0.1200 5448590357934965584 level=0.05990
+clip foundry_tom 1 5 27.6000 0.8593 8140456463279732720 level=0.20610 pitch=10.03610 pan=0.35000 bank=0.75930
+clip foundry_tom_stick 2 5 27.6000 0.0300 8174129919130143423 level=0.10300 cutoff=0.88280 pan=0.35000
+clip foundry_tom 1 5 27.7500 0.8869 1765088507182855081 level=0.25780 pitch=9.99110 pan=0.35000 bank=0.78690
+clip foundry_tom_stick 2 5 27.7500 0.0300 6850936295190962585 level=0.12890 cutoff=0.88280 pan=0.35000
+clip foundry_tom 1 5 27.9000 0.9065 141654583721617077 level=0.29630 pitch=7.05860 pan=0.21000 bank=0.80650
+clip foundry_tom_stick 2 5 27.9000 0.0300 2072348388812624701 level=0.14820 cutoff=0.85170 pan=0.21000
+clip foundry_tom 1 5 28.0500 0.9122 1021844992708625414 level=0.30790 pitch=3.01100 pan=0.07000 bank=0.81220
+clip foundry_tom_stick 2 5 28.0500 0.0300 4073379509902345651 level=0.15400 pan=0.07000
+clip foundry_snare 1 1 28.2000 0.4000 1383454998277007851 level=0.45200 pitch=22.99670 fm_depth=1.58450 bank=0.99380
+clip foundry_snare_grit 2 1 28.2000 0.2488 2676866071239342712 level=0.53810 cutoff=0.77020
+clip foundry_snare_body 1 1 28.2000 0.1500 2491191835507368111 level=0.53810 pitch=6.49000
+clip foundry_tom 1 5 28.2000 0.9373 6792253799968419824 level=0.36000 pitch=-0.03730 pan=-0.07000 bank=0.83730
+clip foundry_tom_stick 2 5 28.2000 0.0300 6240320901564190289 level=0.18000 cutoff=0.77820 pan=-0.07000
+clip foundry_tom 1 5 28.3500 0.9581 5027596419620222081 level=0.40510 pitch=0.01700 pan=-0.07000 bank=0.85810
+clip foundry_tom_stick 2 5 28.3500 0.0300 6190842327565014817 level=0.20260 cutoff=0.77820 pan=-0.07000
+clip foundry_tom 1 5 28.5000 0.9874 5287977275949243268 level=0.47090 pitch=-4.03860 pan=-0.21000 bank=0.88740
+clip foundry_tom_stick 2 5 28.5000 0.0300 1704633976719154474 level=0.23550 cutoff=0.73570 pan=-0.21000
+clip foundry_tom 1 5 28.6500 0.9993 3350293954573825586 level=0.49840 pitch=-7.10920 pan=-0.35000 bank=0.89930
+clip foundry_tom_stick 2 5 28.6500 0.0300 6628834995450839719 level=0.24920 cutoff=0.70400 pan=-0.35000
+clip foundry_kick 1 0 28.8000 0.4981 1658135050363805538 level=0.46720 pitch=-11.96380 fm_depth=1.98090
+clip foundry_kick_thump 2 0 28.8000 0.1800 3207720437473141198 level=0.32120 env>cut=0.49710
+clip foundry_kick_hiss 2 0 28.8000 0.1200 6723790936415099732 level=0.07010
+clip foundry_snare 1 1 29.4000 0.4000 2888701236459845171 level=0.38970 pitch=22.96330 fm_depth=1.48550 bank=0.95420
+clip foundry_snare_grit 2 1 29.4000 0.2414 7870772273452240785 level=0.46390 cutoff=0.77520
+clip foundry_snare_body 1 1 29.4000 0.1500 781261782932516454 level=0.46390 pitch=6.45540
+clip foundry_clap 8 4 29.4000 0.1200 7031403117162569638 level=0.69770
+clip foundry_kick 1 0 29.7000 0.4833 5099924254949039300 level=0.37160 pitch=-12.01740 fm_depth=1.83290
+clip foundry_kick_thump 2 0 29.7000 0.1800 2245904906934317385 level=0.25550 env>cut=0.47490
+clip foundry_kick_hiss 2 0 29.7000 0.1200 5540924889907138561 level=0.05570
+clip foundry_rim 1 6 29.8500 0.1200 5071066186352967574 level=0.18050 pitch=42.10460
+clip foundry_kick 1 0 30.3000 0.4787 1879510410902582869 level=0.34330 pitch=-12.02820 fm_depth=1.78710
+clip foundry_kick_thump 2 0 30.3000 0.1800 3667356999813449610 level=0.23600 env>cut=0.46810
+clip foundry_kick_hiss 2 0 30.3000 0.1200 3850184413931333855 level=0.05150
+clip foundry_snare 1 1 30.6000 0.4000 3573948043626211807 level=0.41330 pitch=22.95780 fm_depth=1.52360 bank=0.96940
+clip foundry_snare_grit 2 1 30.6000 0.2443 1333854297498343506 level=0.49210 cutoff=0.77330
+clip foundry_snare_body 1 1 30.6000 0.1500 7514871087265982296 level=0.49210 pitch=6.50710
+clip foundry_clap 8 4 30.6000 0.1200 424681009682860649 level=0.78380
+clip foundry_rim 1 6 30.7500 0.1200 3021725094954089760 level=0.16900 pitch=42.11000
+clip foundry_kick 1 0 31.2000 0.4971 1408965143925433309 level=0.46080 pitch=-11.98090 fm_depth=1.97130
+clip foundry_kick_thump 2 0 31.2000 0.1800 7266688891194562891 level=0.31680 env>cut=0.49570
+clip foundry_kick_hiss 2 0 31.2000 0.1200 7724849137702905121 level=0.06910
+clip foundry_rim 1 6 31.6500 0.1200 8740518169368356529 level=0.16400 pitch=42.08120
+clip foundry_snare 1 1 31.8000 0.4000 678061197215668872 level=0.42470 pitch=23.00100 fm_depth=1.54160 bank=0.97660
+clip foundry_snare_grit 2 1 31.8000 0.2456 1620889889594318503 level=0.50560 cutoff=0.77240
+clip foundry_snare_body 1 1 31.8000 0.1500 8316398043210131656 level=0.50560 pitch=6.51220
+clip foundry_clap 8 4 31.8000 0.1200 9165262686721600718 level=0.78040
+clip foundry_kick 1 0 32.1000 0.4775 9175787564306919166 level=0.33620 pitch=-12.01420 fm_depth=1.77540
+clip foundry_kick_thump 2 0 32.1000 0.1800 3846734755469913054 level=0.23110 env>cut=0.46630
+clip foundry_kick_hiss 2 0 32.1000 0.1200 53122005516760282 level=0.05040
+clip foundry_rim 1 6 32.7000 0.1200 342188797443718089 level=0.15720 pitch=42.07080
+clip foundry_snare 1 1 33.0000 0.4000 8340129599901306456 level=0.38730 pitch=22.97040 fm_depth=1.48170 bank=0.95270
+clip foundry_snare_grit 2 1 33.0000 0.2411 2057425210269742030 level=0.46110 cutoff=0.77540
+clip foundry_snare_body 1 1 33.0000 0.1500 4570409679886978265 level=0.46110 pitch=6.46240
+clip foundry_clap 8 4 33.0000 0.1200 1240094084669927069 level=0.74670
+clip foundry_kick 1 0 33.6000 0.4932 8508855465228317700 level=0.43500 pitch=-11.97000 fm_depth=1.93200
+clip foundry_kick_thump 2 0 33.6000 0.1800 7249050860526556685 level=0.29900 env>cut=0.48980
+clip foundry_kick_hiss 2 0 33.6000 0.1200 3670528992373884618 level=0.06520
+clip foundry_snare 1 1 34.2000 0.4000 1805422860876152272 level=0.37340 pitch=22.97870 fm_depth=1.45890 bank=0.94360
+clip foundry_snare_grit 2 1 34.2000 0.2394 6077710706099106014 level=0.44450 cutoff=0.77650
+clip foundry_snare_body 1 1 34.2000 0.1500 8516735790034508599 level=0.44450 pitch=6.49000
+clip foundry_clap 8 4 34.2000 0.1200 4363838075400424033 level=0.78520
+clip foundry_kick 1 0 34.5000 0.4782 7440150712281163309 level=0.34000 pitch=-11.96170 fm_depth=1.78170
+clip foundry_kick_thump 2 0 34.5000 0.1800 530848740654132962 level=0.23380 env>cut=0.46730
+clip foundry_kick_hiss 2 0 34.5000 0.1200 4749831384132175118 level=0.05100
+clip foundry_rim 1 6 34.6500 0.1200 6579333600196682035 level=0.17420 pitch=42.10970
+clip foundry_kick 1 0 35.1000 0.4777 896753530967821520 level=0.33740 pitch=-11.99800 fm_depth=1.77750
+clip foundry_kick_thump 2 0 35.1000 0.1800 145890070892763446 level=0.23200 env>cut=0.46660
+clip foundry_kick_hiss 2 0 35.1000 0.1200 8218824243087780813 level=0.05060
+clip foundry_snare 1 1 35.4000 0.4000 1811551502600242364 level=0.39540 pitch=22.96870 fm_depth=1.49480 bank=0.95790
+clip foundry_snare_grit 2 1 35.4000 0.2421 1216827727554085401 level=0.47080 cutoff=0.77470
+clip foundry_snare_body 1 1 35.4000 0.1500 3426167606630946852 level=0.47080 pitch=6.46300
+clip foundry_clap 8 4 35.4000 0.1200 5169557694741419067 level=0.85120
+clip foundry_rim 1 6 35.5500 0.1200 5337811886241491308 level=0.18290 pitch=42.04250
+clip foundry_kick 1 0 35.7000 0.4832 2825555487051793289 level=0.37120 pitch=-11.97370 fm_depth=1.83220
+clip foundry_kick_thump 2 0 35.7000 0.1800 4221370532128828102 level=0.25520 env>cut=0.47480
+clip foundry_kick_hiss 2 0 35.7000 0.1200 3325403142372874106 level=0.05570
+clip foundry_kick 1 0 36.0000 0.4956 304108465857430314 level=0.45050 pitch=-11.96310 fm_depth=1.95580
+clip foundry_kick_thump 2 0 36.0000 0.1800 6369087992616622909 level=0.30970 env>cut=0.49340
+clip foundry_kick_hiss 2 0 36.0000 0.1200 4875028678705096308 level=0.06760
+clip foundry_kick 1 0 36.3000 0.4794 140918631035539399 level=0.34750 pitch=-12.00440 fm_depth=1.79390
+clip foundry_kick_thump 2 0 36.3000 0.1800 4228617928521007974 level=0.23890 env>cut=0.46910
+clip foundry_kick_hiss 2 0 36.3000 0.1200 3709991483198268211 level=0.05210
+clip foundry_rim 1 6 36.4500 0.1200 3647112197561473384 level=0.16540 pitch=42.09240
+clip foundry_snare 1 1 36.6000 0.4000 7298523423412618373 level=0.38070 pitch=22.97540 fm_depth=1.47090 bank=0.94840
+clip foundry_snare_grit 2 1 36.6000 0.2403 2298335489887884844 level=0.45320 cutoff=0.77590
+clip foundry_snare_body 1 1 36.6000 0.1500 8320468907127512982 level=0.45320 pitch=6.46340
+clip foundry_clap 8 4 36.6000 0.1200 6853305956865603108 level=0.76190
+clip foundry_kick 1 0 36.9000 0.4780 5603122376031953346 level=0.33870 pitch=-12.02730 fm_depth=1.77960
+clip foundry_kick_thump 2 0 36.9000 0.1800 8834423764539300908 level=0.23290 env>cut=0.46690
+clip foundry_kick_hiss 2 0 36.9000 0.1200 1808168551542588236 level=0.05080
+clip foundry_kick 1 0 37.5000 0.4815 8018212912852698543 level=0.36070 pitch=-11.99520 fm_depth=1.81540
+clip foundry_kick_thump 2 0 37.5000 0.1800 3967155503026080637 level=0.24800 env>cut=0.47230
+clip foundry_kick_hiss 2 0 37.5000 0.1200 7943685280451429870 level=0.05410
+clip foundry_rim 1 6 37.5000 0.1200 4942576222613509947 level=0.16570 pitch=42.06110
+clip foundry_snare 1 1 37.8000 0.4000 6608616307722065234 level=0.37080 pitch=23.01800 fm_depth=1.45460 bank=0.94180
+clip foundry_snare_grit 2 1 37.8000 0.2391 4362006914446133084 level=0.44140 cutoff=0.77670
+clip foundry_snare_body 1 1 37.8000 0.1500 6948995953795028950 level=0.44140 pitch=6.47040
+clip foundry_clap 8 4 37.8000 0.1200 2984291785466783937 level=0.76820
+clip foundry_kick 1 0 38.4000 0.5000 8291472144161102883 level=0.50970 pitch=-12.02080
+clip foundry_kick_thump 2 0 38.4000 0.1800 4091217327521419856 level=0.35040
+clip foundry_kick_hiss 2 0 38.4000 0.1200 1767851662370170280 level=0.07650
+clip foundry_kick 1 0 19.2000 0.4815 8018212912852698543 level=0.36070 pitch=-11.99520 fm_depth=1.81540
+clip foundry_kick_thump 2 0 19.2000 0.1800 3967155503026080637 level=0.24800 env>cut=0.47230
+clip foundry_kick_hiss 2 0 19.2000 0.1200 7943685280451429870 level=0.05410
+clip machines/steam_valve_throw_3 5 4 26.4000 0.9000 -1049062648735686171 level=0.80000 attack=0.00200 release=0.02000 pitch=0.90000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/steam_valve_throw_3.ogg keyed=2
+clip machines/steam_valve_throw_3 5 5 21.6000 0.9000 -6253531359713335262 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/steam_valve_throw_3.ogg keyed=2
+clip machines/steam_valve_throw_3 5 4 24.1500 0.7940 -9133987689832292566 level=0.80000 attack=0.00200 release=0.02000 pitch=-1.44000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/steam_valve_throw_3.ogg keyed=2
+clip machines/steam_engine_stroke_2 5 3 28.8000 0.6613 -5756542468921647209 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/steam_engine_stroke_2.ogg keyed=2
+clip foundry_open_hat 2 3 28.5000 0.5000 -5167559691610436957 level=0.15730
+clip machines/steam_engine_stroke_4 5 3 30.1760 0.6613 -5922053773944803330 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/steam_engine_stroke_4.ogg keyed=2
+clip machines/steam_valve_throw_3 5 3 31.6500 0.9000 5362877406319135207 level=0.80000 attack=0.00200 release=0.02000 pitch=0.90000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/steam_valve_throw_3.ogg keyed=2
+clip foundry_open_hat 2 3 30.0000 0.5000 -3901013688496973041 level=0.15730
+clip foundry_open_hat 2 3 31.5000 0.5000 1925156198453209583 level=0.15730
+clip machines/vintage_machine 5 8 29.3878 9.7959 7107935005438292634 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/vintage_machine.wav keyed=2
+clip machines/air_release 5 8 33.6000 5.9820 -2892720953262719248 level=0.80000 attack=0.00200 release=0.02000 pitch=-0.21975 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.19867 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/air_release.wav keyed=2
+clip foundry_crash 1 7 33.6000 3.0000 6109967778391140773 level=0.22340 pitch=8.54580
+clip foundry_crash_splash 2 7 33.6000 1.5000 653995714809376272 level=0.14890
+clip machines/steam_engine_stroke_2 5 3 33.6000 0.6613 -5756542468921647209 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/steam_engine_stroke_2.ogg keyed=2
+clip foundry_open_hat 2 3 33.3000 0.5000 -5167559691610436957 level=0.15730
+clip machines/steam_engine_stroke_4 5 3 34.9760 0.6613 -5922053773944803330 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/steam_engine_stroke_4.ogg keyed=2
+clip machines/steam_valve_throw_3 5 3 36.4500 0.9000 5362877406319135207 level=0.80000 attack=0.00200 release=0.02000 pitch=0.90000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/steam_valve_throw_3.ogg keyed=2
+clip foundry_open_hat 2 3 34.8000 0.5000 -3901013688496973041 level=0.15730
+clip foundry_open_hat 2 3 36.3000 0.5000 1925156198453209583 level=0.15730
+clip random/metal_sliding_door 5 2 30.1500 1.7057 1096019803399343918 level=0.80000 attack=0.00200 release=0.00500 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=random/metal_sliding_door.wav keyed=2
+clip random/metal_sliding_door 5 5 24.4500 1.9500 1096019803399343918 level=0.80000 attack=0.00500 release=0.00500 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.11660 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=random/metal_sliding_door.wav keyed=2
+clip random/metal_sliding_door 5 2 34.8000 2.7000 1096019803399343918 level=0.80000 attack=0.00500 release=0.02000 pitch=0.00000 pitch_swp=-21.60000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.24998 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=random/metal_sliding_door.wav keyed=2
+clip random/steel_container_ships 5 6 -0.3000 10.6057 3156860901987591649 level=0.22667 attack=0.00200 release=0.02000 pitch=-9.60000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=random/steel_container_ships.wav keyed=2
+clip foundry_snare 1 1 19.8000 0.4000 8954278488047246070
+clip foundry_snare_grit 2 1 19.8000 0.2500 -4674489889295960507
+clip foundry_snare_body 1 1 19.8000 0.1500 -3710229677456620985
+clip _originals/machines/steam_burst 5 9 14.4000 1.3304 27621542609263439 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=-0.80000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.12000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=_originals/machines/steam_burst.wav keyed=2
+clip _originals/machines/lathe_running_loop 5 9 3.9000 4.5000 8833802575735299247 level=0.33333 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.50000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=_originals/machines/lathe_running_loop.ogg keyed=2
+clip machines/lathe_turn_on 5 9 2.4000 2.3436 5578111615166867629 level=0.80000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/lathe_turn_on.ogg keyed=2
+clip _originals/machines/lathe_running_loop 5 9 8.4000 4.5000 2309740179157836651 level=0.33333 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=1.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.88000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=_originals/machines/lathe_running_loop.ogg keyed=2
+clip machines/lathe_turn_on 5 9 12.6000 2.3436 8426945144041982495 level=0.70000 attack=0.00200 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/lathe_turn_on.ogg keyed=2
+clip machines/vcr_kit 5 9 15.7500 10.1742 -266940604944464761 level=0.80000 attack=0.00200 release=0.00500 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.00000 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/vcr_kit.wav keyed=2
+clip machines/vcr_kit 5 9 25.9500 11.1000 -266940604944464761 level=0.80000 attack=0.00500 release=0.02000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 loop=0.00000 start=0.42931 pitch_mode=0.00000 speed=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 file=machines/vcr_kit.wav keyed=2

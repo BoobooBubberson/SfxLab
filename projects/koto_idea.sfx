@@ -1,0 +1,537 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+loop 1
+root 65.4064
+tempo 120 4/4
+pads tr_kick+tr_kick_thump tr_snare+tr_snare_snappy tr_clap+tr_clap_tail tr_rim tr_hat+tr_hat_b+tr_hat_c tr_open_hat+tr_open_hat_b+tr_open_hat_c tr_tom tr_crash+tr_crash_b+tr_crash_c+tr_crash_splash tr_shaker tr_cowbell
+track 0 0.565 0
+track 1 0.804 0
+track 2 0.655 0
+track 3 1.000 0
+track 4 0.804 0 name=koto
+track 5 1.000 0
+track 6 1.000 0
+track 7 1.000 0
+track 8 1.000 0
+track 9 1.000 0
+track 10 1.000 0
+track 11 1.000 0
+inst ocarina 8 level=0.16000 attack=0.05000 release=0.58000 pitch=31.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.29533 jitter=0.00000 burst=0.20000 color=0.20000 misfire=0.00000 flicker=0.10667 snap=0.18000 divide=0.00000 ring=1.00000 formant=24.00000 lfo_rate=5.00867 lfo>pitch=0.07200 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=-0.37333 reverb=0.39333 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.58000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=0.6667
+inst koto 4 level=0.52667 attack=0.02800 release=1.33230 pitch=19.00000 pitch_swp=0.00000 cutoff=0.10667 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.10000 damp=0.50000 sustain=0.97733 pick=0.12000 interval=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.35000 flange=0.45333 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=0.48000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=1.6667
+inst foundry_kick 1 level=0.35583 attack=0.00100 release=0.06000 pitch=-12.00000 pitch_swp=-3.00000 cutoff=0.65640 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.35000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=2.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.14000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.01500 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.5000
+inst foundry_kick_thump 2 level=0.24463 attack=0.00100 release=0.05400 pitch=0.00000 pitch_swp=0.00000 cutoff=0.18000 cutoff_swp=0.00000 resonance=0.85000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.30000 color=0.40000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.05000 sus_level=0.00000 env>cut=0.50000 env>fm=1.00000 mod_decay=0.01800 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.1800
+inst foundry_kick_hiss 2 level=0.05337 attack=0.00400 release=0.03600 pitch=0.00000 pitch_swp=0.00000 cutoff=0.87450 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.03000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.1200
+inst foundry_snare 1 level=0.29829 attack=0.00100 release=0.06000 pitch=22.98730 pitch_swp=-0.30000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.41000 fm_depth=1.60000 bank=1.00000 odd/even=0.00000 tilt=-0.20000 stretch=0.22000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.12000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.07000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.02000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.4000
+inst foundry_snare_grit 2 level=0.35511 attack=0.00100 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.76950 cutoff_swp=0.00000 resonance=0.35000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.40000 color=0.20000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.25000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.06000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.2500
+inst foundry_snare_body 1 level=0.35511 attack=0.00100 release=0.04500 pitch=6.48680 pitch_swp=-2.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.03500 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.1500
+inst foundry_hat 1 level=0.24300 attack=0.00100 release=0.01500 pitch=51.86310 pitch_swp=0.00000 cutoff=0.78190 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=-0.30000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.41000 fm_depth=3.50000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01200 sus_level=0.00000 env>cut=0.00000 env>fm=0.60000 mod_decay=0.00600 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.0500
+inst foundry_hat_air 2 level=0.18900 attack=0.00100 release=0.01500 pitch=0.00000 pitch_swp=0.00000 cutoff=0.95960 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=-0.30000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.0500
+inst foundry_open_hat 2 level=0.24000 attack=0.01000 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.85540 cutoff_swp=0.00000 resonance=0.30000 filter=2.00000 pan=-0.20000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=19.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.35000 lfo_shape=2.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.20000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.5000
+inst foundry_clap 8 level=0.99800 attack=0.00100 release=0.03600 pitch=-7.82490 pitch_swp=0.00000 cutoff=0.68940 cutoff_swp=0.00000 resonance=0.30000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 jitter=0.35000 burst=3.50000 color=0.30000 misfire=0.00000 flicker=0.00000 snap=0.60000 divide=0.00000 ring=0.00000 formant=12.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.20000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.06000 sus_level=0.20000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.1200
+inst foundry_tom 1 level=0.50000 attack=0.00100 release=0.06000 pitch=3.02480 pitch_swp=-0.40000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.41000 fm_depth=1.00000 bank=0.90000 odd/even=0.00000 tilt=-0.60000 stretch=0.14000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.30000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.35000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.01000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=1.0000
+inst foundry_tom_stick 2 level=0.25000 attack=0.00100 release=0.00900 pitch=0.00000 pitch_swp=0.00000 cutoff=0.80990 cutoff_swp=0.00000 resonance=0.30000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00500 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.0300
+inst foundry_rim 1 level=0.35000 attack=0.00100 release=0.03600 pitch=42.07620 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.15000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.80000 odd/even=0.00000 tilt=-0.40000 stretch=0.25000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.03000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.1200
+inst foundry_crash 1 level=0.24000 attack=0.00100 release=0.06000 pitch=8.52590 pitch_swp=0.00000 cutoff=0.65640 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=13.30000 timbre=1.00000 detune=0.80000 shimmer=0.70000 fm_ratio=1.27000 fm_depth=7.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=5.50000 lfo>pitch=0.00000 lfo>cut=0.06000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.40000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.80000 sus_level=0.00000 env>cut=0.00000 env>fm=0.40000 mod_decay=0.50000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=3.0000
+inst foundry_crash_splash 2 level=0.16000 attack=0.00100 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.83400 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.10000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.40000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.35000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=1.5000
+inst tr_clap 8 level=1.00000 attack=0.00100 release=0.00200 pitch=-1.65000 pitch_swp=0.00000 cutoff=0.60020 cutoff_swp=0.00000 resonance=0.30000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 jitter=0.15000 burst=3.00000 color=0.00000 misfire=0.00000 flicker=0.00000 snap=0.00000 divide=0.00000 ring=0.00000 formant=12.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.0440
+inst tr_clap_tail 2 level=1.00000 attack=0.03600 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.60020 cutoff_swp=0.00000 resonance=0.30000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.05000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.25000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.11000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.4500
+inst tr_kick 1 level=0.50000 attack=0.00100 release=0.06000 pitch=-13.65000 pitch_swp=-1.50000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.08000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=0.80000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.32000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00800 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.9000
+inst tr_kick_thump 2 level=0.16000 attack=0.00100 release=0.04500 pitch=0.00000 pitch_swp=0.00000 cutoff=0.12000 cutoff_swp=0.00000 resonance=0.60000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.60000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.05000 sus_level=0.00000 env>cut=0.40000 env>fm=1.00000 mod_decay=0.03000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.1500
+inst tr_snare 1 level=0.59292 attack=0.00100 release=0.06000 pitch=8.52590 pitch_swp=-1.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=1.00000 odd/even=0.00000 tilt=-1.00000 stretch=-0.12600 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.06000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.2500
+inst tr_snare_snappy 2 level=0.59292 attack=0.00100 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.68940 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.07500 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.3000
+inst tr_hat 1 level=0.60000 attack=0.00100 release=0.02400 pitch=10.80280 pitch_swp=0.00000 cutoff=0.85540 cutoff_swp=0.00000 resonance=0.30000 filter=2.00000 pan=-0.20000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.81880 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01800 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.0800
+inst tr_hat_b 1 level=0.60000 attack=0.00100 release=0.02400 pitch=20.98150 pitch_swp=0.00000 cutoff=0.85540 cutoff_swp=0.00000 resonance=0.30000 filter=2.00000 pan=-0.20000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.00020 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01800 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.0800
+inst tr_hat_c 1 level=0.60000 attack=0.00100 release=0.02400 pitch=27.54550 pitch_swp=0.00000 cutoff=0.85540 cutoff_swp=0.00000 resonance=0.30000 filter=2.00000 pan=-0.20000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.80450 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01800 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.0800
+inst tr_open_hat 1 level=0.44000 attack=0.00100 release=0.06000 pitch=10.80280 pitch_swp=0.00000 cutoff=0.84290 cutoff_swp=0.00000 resonance=0.30000 filter=2.00000 pan=-0.15000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.81880 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.18000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.6000
+inst tr_open_hat_b 1 level=0.44000 attack=0.00100 release=0.06000 pitch=20.98150 pitch_swp=0.00000 cutoff=0.84290 cutoff_swp=0.00000 resonance=0.30000 filter=2.00000 pan=-0.15000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.00020 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.18000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.6000
+inst tr_open_hat_c 1 level=0.44000 attack=0.00100 release=0.06000 pitch=27.54550 pitch_swp=0.00000 cutoff=0.84290 cutoff_swp=0.00000 resonance=0.30000 filter=2.00000 pan=-0.15000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.80450 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.18000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.6000
+inst tr_tom 1 level=0.80000 attack=0.00100 release=0.06000 pitch=3.02480 pitch_swp=-3.50000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=0.60000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.20000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00800 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.6000
+inst tr_rim 1 level=0.64000 attack=0.00100 release=0.01500 pitch=24.58040 pitch_swp=0.00000 cutoff=0.36490 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=3.66000 fm_depth=2.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01200 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00500 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.0500
+inst tr_crash 1 level=0.15400 attack=0.00100 release=0.06000 pitch=10.80280 pitch_swp=0.00000 cutoff=0.80990 cutoff_swp=0.00000 resonance=0.15000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.81880 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.80000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=3.0000
+inst tr_crash_b 1 level=0.15400 attack=0.00100 release=0.06000 pitch=20.98150 pitch_swp=0.00000 cutoff=0.80990 cutoff_swp=0.00000 resonance=0.15000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.00020 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.80000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=3.0000
+inst tr_crash_c 1 level=0.15400 attack=0.00100 release=0.06000 pitch=27.54550 pitch_swp=0.00000 cutoff=0.80990 cutoff_swp=0.00000 resonance=0.15000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.80450 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.80000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=3.0000
+inst tr_crash_splash 2 level=0.25200 attack=0.00100 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.90750 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.30000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.50000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=2.0000
+inst tr_shaker 2 level=1.00000 attack=0.00100 release=0.01200 pitch=0.00000 pitch_swp=0.00000 cutoff=0.89170 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.35000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01200 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.0400
+inst tr_cowbell 1 level=0.33800 attack=0.00100 release=0.25000 pitch=27.54550 pitch_swp=0.00000 cutoff=0.75600 cutoff_swp=0.00000 resonance=0.25000 filter=1.00000 pan=0.15000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.80000 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.02000 sus_level=0.25000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.4000
+clip koto 4 4 20.0011 1.6667 8733753161088478515 level=0.51973 pitch=21.00000
+clip koto 4 4 21.9951 1.6667 5816924022791225192 level=0.56177 pitch=31.00000
+clip koto 4 4 18.5000 2.5000 1252270930109903616 level=0.51239 pitch=31.00000
+clip koto 4 4 34.5040 1.6667 7768100858914358773 level=0.52928 pitch=22.00000
+clip koto 4 4 34.9963 1.6667 -1318044667328952493 level=0.56366 pitch=24.00000
+clip koto 4 4 35.5054 1.6667 -488319571578850818 level=0.52278 pitch=31.00000
+clip koto 4 4 36.0020 1.6667 6943184482013008349 level=0.54103 pitch=31.00000
+clip koto 4 4 21.5030 1.6667 453058935934827877 level=0.53901 pitch=24.00000
+clip koto 4 4 35.9962 1.6667 928877908045678074 level=0.55295 pitch=20.00000
+clip koto 4 4 36.0037 1.6667 4067233071302742113 level=0.55502 pitch=24.00000
+clip koto 4 4 36.3772 0.7500 -4053524878150124427 level=0.50866 pitch=29.00000
+clip koto 4 4 36.4926 1.6667 -4027168347770947700 level=0.51686 pitch=28.00000
+clip koto 4 4 36.9989 1.6667 479704254293209953 level=0.53794 pitch=31.00000
+clip koto 4 4 37.0025 1.6667 -6585893267911943308 level=0.52067 pitch=26.00000
+clip koto 4 4 38.0012 0.6250 -4708222917250045704 level=0.56273 pitch=36.00000
+clip koto 4 4 37.9968 1.6667 2575717028593035580 level=0.55380 pitch=33.00000
+clip koto 4 4 38.5005 0.7500 -495376682807417942 level=0.56796 pitch=34.00000
+clip koto 4 4 38.9961 2.0000 -8811183513247172776 level=0.52079 pitch=24.00000
+clip koto 4 4 40.4966 2.0000 -3492882158179903938 level=0.52098 pitch=31.00000
+clip koto 4 4 40.5040 2.0000 -7713418546577127368 level=0.50858 pitch=26.00000
+clip koto 4 4 40.4930 2.0000 8698127413939752954 level=0.54491 pitch=22.00000
+clip koto 4 4 41.9969 2.0000 -4609412062722901347 level=0.54938 pitch=21.00000
+clip koto 4 4 42.0078 2.0000 -1104490368184298848 level=0.53987 pitch=24.00000
+clip koto 4 4 42.0039 2.0000 4498558410294888190 level=0.52787 pitch=31.00000
+clip koto 4 4 39.4960 2.0000 3617738544120605325 level=0.51132
+clip koto 4 4 40.0000 2.0000 549220780941340666 level=0.52730 pitch=28.00000
+clip koto 4 4 39.4987 0.5000 -4561145171235118814 level=0.56595 pitch=34.00000
+clip koto 4 4 39.7435 0.3750 -8293663820036303716 level=0.53160 pitch=31.00000
+clip koto 4 4 39.0024 0.3750 -8111294606257544538 level=0.51990 pitch=29.00000
+clip koto 4 4 39.2444 0.3750 -5439473141124013345 level=0.53111 pitch=28.00000
+clip koto 4 4 39.4979 0.3750 1422654157486775915 level=0.54386 pitch=21.00000
+clip koto 4 4 39.7505 0.3750 8968939735984090740 level=0.52750 pitch=21.00000
+clip koto 4 4 23.9943 1.5000 415607364612994458 level=0.54347 pitch=21.00000
+clip koto 4 4 23.4995 1.5000 5346333623212684083 level=0.52959 pitch=25.00000
+clip koto 4 4 24.0058 1.5000 3548158438623937055 level=0.51963 pitch=31.00000
+clip koto 4 4 24.4996 2.0000 -8101198268763387088 level=0.52517 pitch=24.00000
+clip koto 4 4 24.9975 2.0000 4026839581531359908 level=0.51169 pitch=28.00000
+clip koto 4 4 24.9948 2.0000 -1053493491104223261 level=0.51207 pitch=35.00000
+clip koto 4 4 26.5059 2.0000 5349630474841049121 level=0.57166 pitch=22.00000
+clip koto 4 4 26.5010 2.0000 910375027853841516 level=0.52058 pitch=25.00000
+clip koto 4 4 25.5041 2.0000 -6231491684005652879 level=0.51221 pitch=29.00000
+clip koto 4 4 32.0030 2.0000 -1510737616856031180 level=0.54812 pitch=36.00000
+clip koto 4 4 31.9976 2.0000 6354913428986583249 level=0.51794 pitch=31.00000
+clip koto 4 4 34.0045 2.0000 5892353428924232834 level=0.51996 pitch=26.00000
+clip koto 4 4 33.9962 2.0000 5432468395208567477 level=0.56223 pitch=29.00000
+clip koto 4 4 33.9944 2.0000 5142340301551710339 level=0.52885 pitch=33.00000
+clip koto 4 4 34.0048 2.0000 -6189689456644244233 level=0.53081 pitch=36.00000
+clip koto 4 4 21.9932 1.1250 6106616474908217511 level=0.52322 pitch=28.00000
+clip koto 4 4 22.0020 2.0000 6461736372904239075 level=0.53891 pitch=21.00000
+clip koto 4 4 21.0071 1.0000 6873279826590087928 level=0.52252 pitch=21.00000
+clip koto 4 4 22.0048 2.5000 -9163286225988468194 level=0.56663 pitch=17.00000 lfo>pitch=0.09600
+clip koto 4 4 22.7536 1.5000 -7311513600754086143 level=0.53320 pitch=29.00000
+clip koto 4 4 25.9954 0.5000 -5785399601690083979 level=0.54936 pitch=26.00000
+clip koto 4 4 26.0010 2.5000 -835009845369084472 level=0.55498
+clip koto 4 4 28.5000 1.7500 -4069983516089783211 level=0.55160 pitch=17.00000
+clip koto 4 4 28.2421 2.5000 -8643902536897860521 level=0.54306 pitch=21.00000
+clip koto 4 4 27.9937 1.0063 3046198732776540296 level=0.54686 pitch=24.00000
+clip koto 4 4 27.7573 1.0000 -1477202127111115158 level=0.52106 pitch=26.00000
+clip koto 4 4 28.7500 1.0000 -1911028936941677386 level=0.55951 pitch=20.00000
+clip koto 4 4 29.0000 1.0000 -936712826509342276 level=0.53593 pitch=24.00000
+clip koto 4 4 29.5000 1.0000 8200175371508599022 pitch=31.00000
+clip koto 4 4 27.0029 1.0000 3953058401804551912 level=0.56011 pitch=33.00000
+clip koto 4 4 27.2569 1.0000 -5832629656208329289 level=0.55746 pitch=31.00000
+clip koto 4 4 42.9947 1.0000 -2046721239789617364 level=0.54618 pitch=21.00000
+clip koto 4 4 43.4977 1.0000 3777569733253540216 level=0.51389 pitch=24.00000
+clip koto 4 4 24.0003 1.1250 3942117841762207770 level=0.56054 pitch=28.00000
+clip koto 4 4 27.5069 1.1250 -3903033703295538812 pitch=33.00000
+clip koto 4 4 29.2500 1.1250 -7907129287395925840 level=0.52483 pitch=28.00000
+clip koto 4 4 29.7500 2.2500 -810174327415865927 level=0.54085 pitch=16.00000
+clip koto 4 4 29.7500 2.2500 -1348991985007359425 level=0.51991
+clip koto 4 4 29.7500 2.2500 -9184207424892039880 level=0.55132 pitch=23.00000
+clip koto 4 4 30.5035 2.2500 6455522480774305084 level=0.54469 pitch=21.00000
+clip koto 4 4 30.5075 2.2500 8291839094883429391 level=0.50946 pitch=28.00000
+clip koto 4 4 30.5017 2.2500 -7728879024705564995 level=0.52256 pitch=31.00000
+clip koto 4 4 31.9954 2.2500 1368643191254768458 level=0.54641 pitch=17.00000
+clip ocarina 8 0 7.5000 0.7500 2417479314121785671 level=0.10667 pitch=25.00000
+clip ocarina 8 0 0.0000 2.6250 467623245767094351 pitch=16.00000 lfo_rate=1.82467 lfo>pitch=0.10800
+clip ocarina 8 0 13.2500 1.8750 -8808758869012961235 pitch=35.00000 cutoff=0.28000 lfo>cut=0.50000
+clip ocarina 8 0 7.7500 0.6250 1691669852549325009 pitch=21.00000
+clip ocarina 8 0 2.0000 2.5000 -6702336122959892626 pitch=13.00000
+clip ocarina 8 0 4.0000 3.5000 -1458525705102967566 pitch=21.00000
+clip koto 4 4 17.0000 1.6667 6187606291629733294 pitch=17.00000
+clip koto 4 4 18.0000 1.6667 1589362739857390600 pitch=21.00000
+clip koto 4 4 20.0000 1.6667 -344965770021836657 pitch=24.00000
+clip koto 4 4 20.0000 1.6667 8517279224371473636 pitch=31.00000
+clip koto 4 4 19.2500 0.7500 -4312526230974885150 pitch=28.00000
+clip ocarina 8 0 15.2500 2.7500 2296920785460630493 level=0.10667 pitch=22.00000
+clip ocarina 8 0 14.5000 2.5000 -3960566209751073669 level=0.10667 pitch=14.00000
+clip ocarina 8 0 15.1250 2.8750 -4216147601599861500 level=0.10667 pitch=17.00000
+clip ocarina 8 0 15.5000 2.5000 -538944490158009585 level=0.10667 pitch=33.00000
+clip koto 4 4 32.7500 0.7500 6094252846678055270 pitch=21.00000
+clip koto 4 4 32.7500 0.7500 2361276069490901345 pitch=24.00000
+clip koto 4 4 32.7500 0.7500 1442196016579818286 pitch=28.00000
+clip koto 4 4 32.7500 0.7500 6596484570333763764 pitch=31.00000
+clip tr_kick 1 1 6.0000 0.9000 -384277973839289322 pitch=-12.00000
+clip tr_kick_thump 2 1 6.0000 0.1500 7096195531975597801
+clip tr_snare 1 2 8.0000 0.2500 -588346869855819557
+clip tr_snare_snappy 2 2 8.0000 0.3000 7501962752797534834
+clip tr_kick 1 1 10.0000 0.9000 1415895195311667495 pitch=-12.00000
+clip tr_kick_thump 2 1 10.0000 0.1500 7697277846052556256
+clip tr_snare 1 2 12.0000 0.2500 5499608332673293582
+clip tr_snare_snappy 2 2 12.0000 0.3000 -984555429136541914
+clip tr_kick 1 1 14.0000 0.9000 7994589207728692301 pitch=-12.00000
+clip tr_kick_thump 2 1 14.0000 0.1500 -8758178760251315103
+clip tr_kick 1 1 16.0000 0.9000 -7584779601314978603 pitch=-12.00000
+clip tr_kick_thump 2 1 16.0000 0.1500 -6895845248402391050
+clip tr_snare 1 2 16.5000 0.2500 -9143099028201351798
+clip tr_snare_snappy 2 2 16.5000 0.3000 3752031224177844983
+clip tr_kick 1 1 17.0000 0.9000 3645052396638138695 pitch=-12.00000
+clip tr_kick_thump 2 1 17.0000 0.1500 3091536208888027594
+clip tr_snare 1 2 17.5000 0.2500 3154699568015135997
+clip tr_snare_snappy 2 2 17.5000 0.3000 -2388295876326063950
+clip tr_kick 1 1 18.0000 0.9000 -6710910295993457366 pitch=-12.00000
+clip tr_kick_thump 2 1 18.0000 0.1500 -2619171491912490127
+clip tr_snare 1 2 18.5000 0.2500 -4427009184930844525
+clip tr_snare_snappy 2 2 18.5000 0.3000 993259445183608927
+clip tr_kick 1 1 19.0000 0.9000 2296686730806346728 pitch=-12.00000
+clip tr_kick_thump 2 1 19.0000 0.1500 8233345945074917594
+clip tr_snare 1 2 19.5000 0.2500 -6240861568149295318
+clip tr_snare_snappy 2 2 19.5000 0.3000 -1454012218527122264
+clip tr_hat 1 3 20.0000 0.0800 5083182879669731953
+clip tr_hat_b 1 3 20.0000 0.0800 2024826291560889951
+clip tr_hat_c 1 3 20.0000 0.0800 -2597049592050281751
+clip tr_hat 1 3 20.2500 0.0800 6870092007404331527
+clip tr_hat_b 1 3 20.2500 0.0800 5751692488069794845
+clip tr_hat_c 1 3 20.2500 0.0800 -6603393007343638019
+clip tr_hat 1 3 20.5000 0.0800 -599200002395369097
+clip tr_hat_b 1 3 20.5000 0.0800 -7799590207559924198
+clip tr_hat_c 1 3 20.5000 0.0800 8080855567593337863
+clip tr_hat 1 3 20.7500 0.0800 -6537693265995708141
+clip tr_hat_b 1 3 20.7500 0.0800 -1206290708057440125
+clip tr_hat_c 1 3 20.7500 0.0800 -7814508075567689694
+clip tr_hat 1 3 21.0000 0.0800 -3968380705461223033
+clip tr_hat_b 1 3 21.0000 0.0800 -3489553208210293546
+clip tr_hat_c 1 3 21.0000 0.0800 -6977098262910284003
+clip tr_hat 1 3 21.2500 0.0800 -1013040698382720550
+clip tr_hat_b 1 3 21.2500 0.0800 561309260995335762
+clip tr_hat_c 1 3 21.2500 0.0800 -1731795493766073531
+clip tr_hat 1 3 21.5000 0.0800 6977132875351175749
+clip tr_hat_b 1 3 21.5000 0.0800 107921720423026707
+clip tr_hat_c 1 3 21.5000 0.0800 -5842119836539947599
+clip tr_hat 1 3 21.7500 0.0800 -1748221694280176634
+clip tr_hat_b 1 3 21.7500 0.0800 -3855171769921330610
+clip tr_hat_c 1 3 21.7500 0.0800 684890979386535846
+clip tr_hat 1 3 22.0000 0.0800 -9110366944801148298
+clip tr_hat_b 1 3 22.0000 0.0800 -2002950172972870519
+clip tr_hat_c 1 3 22.0000 0.0800 8146961261993564428
+clip tr_hat 1 3 22.2500 0.0800 3262809953422639572
+clip tr_hat_b 1 3 22.2500 0.0800 1568949203440671641
+clip tr_hat_c 1 3 22.2500 0.0800 8376482131820932353
+clip tr_hat 1 3 22.5000 0.0800 1431074986383977143
+clip tr_hat_b 1 3 22.5000 0.0800 5356545589793784546
+clip tr_hat_c 1 3 22.5000 0.0800 1674014718714830002
+clip tr_hat 1 3 22.7500 0.0800 5160860259542293732
+clip tr_hat_b 1 3 22.7500 0.0800 1051279588631506539
+clip tr_hat_c 1 3 22.7500 0.0800 8016311499524851352
+clip tr_hat 1 3 23.0000 0.0800 2988391785987141247
+clip tr_hat_b 1 3 23.0000 0.0800 -2690403829427775633
+clip tr_hat_c 1 3 23.0000 0.0800 -5856201993438136663
+clip tr_hat 1 3 23.2500 0.0800 2839232240369198277
+clip tr_hat_b 1 3 23.2500 0.0800 -1758157549215279260
+clip tr_hat_c 1 3 23.2500 0.0800 -6221303560867246048
+clip tr_hat 1 3 23.5000 0.0800 7156199251685988820
+clip tr_hat_b 1 3 23.5000 0.0800 -5153744424906885704
+clip tr_hat_c 1 3 23.5000 0.0800 6556295904128072678
+clip tr_hat 1 3 23.7500 0.0800 -5450823258670907590
+clip tr_hat_b 1 3 23.7500 0.0800 942284219353975477
+clip tr_hat_c 1 3 23.7500 0.0800 8053226685303267016
+clip tr_kick 1 1 21.2500 0.9000 5240136220006134189 pitch=-12.00000
+clip tr_kick_thump 2 1 21.2500 0.1500 -654530708059043162
+clip tr_kick 1 1 23.2500 0.9000 4371680164609497844 pitch=-12.00000
+clip tr_kick_thump 2 1 23.2500 0.1500 6195780438349769627
+clip tr_snare 1 2 20.5000 0.2500 4018058573491328967
+clip tr_snare_snappy 2 2 20.5000 0.3000 5813062592370616754
+clip tr_snare 1 2 22.5000 0.2500 -6605312661677836425
+clip tr_snare_snappy 2 2 22.5000 0.3000 -5105002495970155575
+clip ocarina 8 0 10.0000 2.6250 -3215637307549872992 pitch=26.00000
+clip ocarina 8 0 18.0000 4.1250 -7814668775094883374 level=0.10667 pitch=30.00000
+clip ocarina 8 0 18.0000 2.5000 5513885872000086131 level=0.10667 pitch=33.00000
+clip ocarina 8 0 8.5000 1.6250 341672203539019809 pitch=28.00000
+clip ocarina 8 0 12.0000 3.2500 2838142643349067279 pitch=24.00000
+clip cloud 0 6 22.0000 4.0000 -5684109814612667181 level=0.18000 attack=1.62667 release=0.25000 pitch=21.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=10.00000 gather=1.00000 drift=0.25000 timbre=0.60000 chord=5.00000 sub=0.30000 gather_swp=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
+clip cloud 0 6 29.8750 4.1250 -207266218573945520 level=0.18000 attack=1.21333 release=0.84000 pitch=19.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=10.00000 gather=1.00000 drift=0.25000 timbre=0.60000 chord=1.00000 sub=0.30000 gather_swp=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
+clip ocarina 8 0 29.5000 0.7500 2417479314121785671 level=0.10667 pitch=25.00000
+clip ocarina 8 0 22.0000 2.6250 467623245767094351 pitch=16.00000 lfo_rate=1.82467 lfo>pitch=0.10800
+clip ocarina 8 0 35.2500 1.8750 -8808758869012961235 pitch=35.00000 cutoff=0.28000 lfo>cut=0.50000
+clip ocarina 8 0 30.0000 0.6250 1691669852549325009 pitch=21.00000
+clip ocarina 8 0 24.5000 2.5000 -6702336122959892626 pitch=13.00000
+clip ocarina 8 0 26.0000 3.5000 -1458525705102967566 pitch=21.00000
+clip ocarina 8 0 37.2500 2.7500 2296920785460630493 level=0.10667 pitch=22.00000
+clip ocarina 8 0 36.5000 2.5000 -3960566209751073669 level=0.10667 pitch=14.00000
+clip ocarina 8 0 37.1250 2.8750 -4216147601599861500 level=0.10667 pitch=17.00000
+clip ocarina 8 0 37.5000 2.5000 -538944490158009585 level=0.10667 pitch=33.00000
+clip ocarina 8 0 32.0000 2.3750 -3215637307549872992 pitch=26.00000
+clip ocarina 8 0 40.0000 2.6250 -7814668775094883374 level=0.10667 pitch=30.00000
+clip ocarina 8 0 40.0000 2.5000 5513885872000086131 level=0.10667 pitch=33.00000
+clip ocarina 8 0 30.5000 2.0000 341672203539019809 pitch=28.00000
+clip ocarina 8 0 34.0000 3.2500 2838142643349067279 pitch=24.00000
+clip tr_hat 1 3 24.0000 0.0800 5083182879669731953
+clip tr_hat_b 1 3 24.0000 0.0800 2024826291560889951
+clip tr_hat_c 1 3 24.0000 0.0800 -2597049592050281751
+clip tr_hat 1 3 24.2500 0.0800 6870092007404331527
+clip tr_hat_b 1 3 24.2500 0.0800 5751692488069794845
+clip tr_hat_c 1 3 24.2500 0.0800 -6603393007343638019
+clip tr_hat 1 3 24.5000 0.0800 -599200002395369097
+clip tr_hat_b 1 3 24.5000 0.0800 -7799590207559924198
+clip tr_hat_c 1 3 24.5000 0.0800 8080855567593337863
+clip tr_hat 1 3 24.7500 0.0800 -6537693265995708141
+clip tr_hat_b 1 3 24.7500 0.0800 -1206290708057440125
+clip tr_hat_c 1 3 24.7500 0.0800 -7814508075567689694
+clip tr_hat 1 3 25.0000 0.0800 -3968380705461223033
+clip tr_hat_b 1 3 25.0000 0.0800 -3489553208210293546
+clip tr_hat_c 1 3 25.0000 0.0800 -6977098262910284003
+clip tr_hat 1 3 25.2500 0.0800 -1013040698382720550
+clip tr_hat_b 1 3 25.2500 0.0800 561309260995335762
+clip tr_hat_c 1 3 25.2500 0.0800 -1731795493766073531
+clip tr_hat 1 3 25.5000 0.0800 6977132875351175749
+clip tr_hat_b 1 3 25.5000 0.0800 107921720423026707
+clip tr_hat_c 1 3 25.5000 0.0800 -5842119836539947599
+clip tr_hat 1 3 25.7500 0.0800 -1748221694280176634
+clip tr_hat_b 1 3 25.7500 0.0800 -3855171769921330610
+clip tr_hat_c 1 3 25.7500 0.0800 684890979386535846
+clip tr_hat 1 3 26.0000 0.0800 -9110366944801148298
+clip tr_hat_b 1 3 26.0000 0.0800 -2002950172972870519
+clip tr_hat_c 1 3 26.0000 0.0800 8146961261993564428
+clip tr_hat 1 3 26.2500 0.0800 3262809953422639572
+clip tr_hat_b 1 3 26.2500 0.0800 1568949203440671641
+clip tr_hat_c 1 3 26.2500 0.0800 8376482131820932353
+clip tr_hat 1 3 26.5000 0.0800 1431074986383977143
+clip tr_hat_b 1 3 26.5000 0.0800 5356545589793784546
+clip tr_hat_c 1 3 26.5000 0.0800 1674014718714830002
+clip tr_hat 1 3 26.7500 0.0800 5160860259542293732
+clip tr_hat_b 1 3 26.7500 0.0800 1051279588631506539
+clip tr_hat_c 1 3 26.7500 0.0800 8016311499524851352
+clip tr_hat 1 3 27.0000 0.0800 2988391785987141247
+clip tr_hat_b 1 3 27.0000 0.0800 -2690403829427775633
+clip tr_hat_c 1 3 27.0000 0.0800 -5856201993438136663
+clip tr_hat 1 3 27.2500 0.0800 2839232240369198277
+clip tr_hat_b 1 3 27.2500 0.0800 -1758157549215279260
+clip tr_hat_c 1 3 27.2500 0.0800 -6221303560867246048
+clip tr_hat 1 3 27.5000 0.0800 7156199251685988820
+clip tr_hat_b 1 3 27.5000 0.0800 -5153744424906885704
+clip tr_hat_c 1 3 27.5000 0.0800 6556295904128072678
+clip tr_hat 1 3 27.7500 0.0800 -5450823258670907590
+clip tr_hat_b 1 3 27.7500 0.0800 942284219353975477
+clip tr_hat_c 1 3 27.7500 0.0800 8053226685303267016
+clip tr_kick 1 1 25.2500 0.9000 5240136220006134189 pitch=-12.00000
+clip tr_kick_thump 2 1 25.2500 0.1500 -654530708059043162
+clip tr_kick 1 1 27.2500 0.9000 4371680164609497844 pitch=-12.00000
+clip tr_kick_thump 2 1 27.2500 0.1500 6195780438349769627
+clip tr_snare 1 2 24.5000 0.2500 4018058573491328967
+clip tr_snare_snappy 2 2 24.5000 0.3000 5813062592370616754
+clip tr_snare 1 2 26.5000 0.2500 -6605312661677836425
+clip tr_snare_snappy 2 2 26.5000 0.3000 -5105002495970155575
+clip tr_hat 1 3 28.0000 0.0800 5083182879669731953
+clip tr_hat_b 1 3 28.0000 0.0800 2024826291560889951
+clip tr_hat_c 1 3 28.0000 0.0800 -2597049592050281751
+clip tr_hat 1 3 28.2500 0.0800 6870092007404331527
+clip tr_hat_b 1 3 28.2500 0.0800 5751692488069794845
+clip tr_hat_c 1 3 28.2500 0.0800 -6603393007343638019
+clip tr_hat 1 3 28.5000 0.0800 -599200002395369097
+clip tr_hat_b 1 3 28.5000 0.0800 -7799590207559924198
+clip tr_hat_c 1 3 28.5000 0.0800 8080855567593337863
+clip tr_hat 1 3 28.7500 0.0800 -6537693265995708141
+clip tr_hat_b 1 3 28.7500 0.0800 -1206290708057440125
+clip tr_hat_c 1 3 28.7500 0.0800 -7814508075567689694
+clip tr_hat 1 3 29.0000 0.0800 -3968380705461223033
+clip tr_hat_b 1 3 29.0000 0.0800 -3489553208210293546
+clip tr_hat_c 1 3 29.0000 0.0800 -6977098262910284003
+clip tr_hat 1 3 29.2500 0.0800 -1013040698382720550
+clip tr_hat_b 1 3 29.2500 0.0800 561309260995335762
+clip tr_hat_c 1 3 29.2500 0.0800 -1731795493766073531
+clip tr_hat 1 3 29.5000 0.0800 6977132875351175749
+clip tr_hat_b 1 3 29.5000 0.0800 107921720423026707
+clip tr_hat_c 1 3 29.5000 0.0800 -5842119836539947599
+clip tr_hat 1 3 29.7500 0.0800 -1748221694280176634
+clip tr_hat_b 1 3 29.7500 0.0800 -3855171769921330610
+clip tr_hat_c 1 3 29.7500 0.0800 684890979386535846
+clip tr_hat 1 3 30.0000 0.0800 -9110366944801148298
+clip tr_hat_b 1 3 30.0000 0.0800 -2002950172972870519
+clip tr_hat_c 1 3 30.0000 0.0800 8146961261993564428
+clip tr_hat 1 3 30.2500 0.0800 3262809953422639572
+clip tr_hat_b 1 3 30.2500 0.0800 1568949203440671641
+clip tr_hat_c 1 3 30.2500 0.0800 8376482131820932353
+clip tr_hat 1 3 30.5000 0.0800 1431074986383977143
+clip tr_hat_b 1 3 30.5000 0.0800 5356545589793784546
+clip tr_hat_c 1 3 30.5000 0.0800 1674014718714830002
+clip tr_hat 1 3 30.7500 0.0800 5160860259542293732
+clip tr_hat_b 1 3 30.7500 0.0800 1051279588631506539
+clip tr_hat_c 1 3 30.7500 0.0800 8016311499524851352
+clip tr_hat 1 3 31.0000 0.0800 2988391785987141247
+clip tr_hat_b 1 3 31.0000 0.0800 -2690403829427775633
+clip tr_hat_c 1 3 31.0000 0.0800 -5856201993438136663
+clip tr_hat 1 3 31.2500 0.0800 2839232240369198277
+clip tr_hat_b 1 3 31.2500 0.0800 -1758157549215279260
+clip tr_hat_c 1 3 31.2500 0.0800 -6221303560867246048
+clip tr_hat 1 3 31.5000 0.0800 7156199251685988820
+clip tr_hat_b 1 3 31.5000 0.0800 -5153744424906885704
+clip tr_hat_c 1 3 31.5000 0.0800 6556295904128072678
+clip tr_hat 1 3 31.7500 0.0800 -5450823258670907590
+clip tr_hat_b 1 3 31.7500 0.0800 942284219353975477
+clip tr_hat_c 1 3 31.7500 0.0800 8053226685303267016
+clip tr_kick 1 1 29.2500 0.9000 5240136220006134189 pitch=-12.00000
+clip tr_kick_thump 2 1 29.2500 0.1500 -654530708059043162
+clip tr_kick 1 1 31.2500 0.9000 4371680164609497844 pitch=-12.00000
+clip tr_kick_thump 2 1 31.2500 0.1500 6195780438349769627
+clip tr_snare 1 2 28.5000 0.2500 4018058573491328967
+clip tr_snare_snappy 2 2 28.5000 0.3000 5813062592370616754
+clip tr_snare 1 2 30.5000 0.2500 -6605312661677836425
+clip tr_snare_snappy 2 2 30.5000 0.3000 -5105002495970155575
+clip ocarina 8 0 8.0000 0.6250 1150530862239203894 pitch=19.00000
+clip cloud 0 6 25.8750 4.1250 550669008626895261 level=0.18000 attack=0.13333 release=0.25000 pitch=24.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=10.00000 gather=1.00000 drift=0.25000 timbre=0.60000 chord=8.00000 sub=0.30000 gather_swp=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
+clip koto 4 4 32.0000 1.6667 8517279224371473636 pitch=31.00000
+clip tr_hat 1 3 32.0000 0.0800 5083182879669731953
+clip tr_hat_b 1 3 32.0000 0.0800 2024826291560889951
+clip tr_hat_c 1 3 32.0000 0.0800 -2597049592050281751
+clip tr_hat 1 3 32.2500 0.0800 6870092007404331527
+clip tr_hat_b 1 3 32.2500 0.0800 5751692488069794845
+clip tr_hat_c 1 3 32.2500 0.0800 -6603393007343638019
+clip tr_hat 1 3 32.5000 0.0800 -599200002395369097
+clip tr_hat_b 1 3 32.5000 0.0800 -7799590207559924198
+clip tr_hat_c 1 3 32.5000 0.0800 8080855567593337863
+clip tr_hat 1 3 32.7500 0.0800 -6537693265995708141
+clip tr_hat_b 1 3 32.7500 0.0800 -1206290708057440125
+clip tr_hat_c 1 3 32.7500 0.0800 -7814508075567689694
+clip tr_hat 1 3 33.0000 0.0800 -3968380705461223033
+clip tr_hat_b 1 3 33.0000 0.0800 -3489553208210293546
+clip tr_hat_c 1 3 33.0000 0.0800 -6977098262910284003
+clip tr_hat 1 3 33.2500 0.0800 -1013040698382720550
+clip tr_hat_b 1 3 33.2500 0.0800 561309260995335762
+clip tr_hat_c 1 3 33.2500 0.0800 -1731795493766073531
+clip tr_hat 1 3 33.5000 0.0800 6977132875351175749
+clip tr_hat_b 1 3 33.5000 0.0800 107921720423026707
+clip tr_hat_c 1 3 33.5000 0.0800 -5842119836539947599
+clip tr_hat 1 3 33.7500 0.0800 -1748221694280176634
+clip tr_hat_b 1 3 33.7500 0.0800 -3855171769921330610
+clip tr_hat_c 1 3 33.7500 0.0800 684890979386535846
+clip tr_hat 1 3 34.0000 0.0800 -9110366944801148298
+clip tr_hat_b 1 3 34.0000 0.0800 -2002950172972870519
+clip tr_hat_c 1 3 34.0000 0.0800 8146961261993564428
+clip tr_hat 1 3 34.2500 0.0800 3262809953422639572
+clip tr_hat_b 1 3 34.2500 0.0800 1568949203440671641
+clip tr_hat_c 1 3 34.2500 0.0800 8376482131820932353
+clip tr_hat 1 3 34.5000 0.0800 1431074986383977143
+clip tr_hat_b 1 3 34.5000 0.0800 5356545589793784546
+clip tr_hat_c 1 3 34.5000 0.0800 1674014718714830002
+clip tr_hat 1 3 34.7500 0.0800 5160860259542293732
+clip tr_hat_b 1 3 34.7500 0.0800 1051279588631506539
+clip tr_hat_c 1 3 34.7500 0.0800 8016311499524851352
+clip tr_hat 1 3 35.0000 0.0800 2988391785987141247
+clip tr_hat_b 1 3 35.0000 0.0800 -2690403829427775633
+clip tr_hat_c 1 3 35.0000 0.0800 -5856201993438136663
+clip tr_hat 1 3 35.2500 0.0800 2839232240369198277
+clip tr_hat_b 1 3 35.2500 0.0800 -1758157549215279260
+clip tr_hat_c 1 3 35.2500 0.0800 -6221303560867246048
+clip tr_hat 1 3 35.5000 0.0800 7156199251685988820
+clip tr_hat_b 1 3 35.5000 0.0800 -5153744424906885704
+clip tr_hat_c 1 3 35.5000 0.0800 6556295904128072678
+clip tr_hat 1 3 35.7500 0.0800 -5450823258670907590
+clip tr_hat_b 1 3 35.7500 0.0800 942284219353975477
+clip tr_hat_c 1 3 35.7500 0.0800 8053226685303267016
+clip tr_kick 1 1 33.2500 0.9000 5240136220006134189 pitch=-12.00000
+clip tr_kick_thump 2 1 33.2500 0.1500 -654530708059043162
+clip tr_kick 1 1 35.2500 0.9000 4371680164609497844 pitch=-12.00000
+clip tr_kick_thump 2 1 35.2500 0.1500 6195780438349769627
+clip tr_snare 1 2 32.5000 0.2500 4018058573491328967
+clip tr_snare_snappy 2 2 32.5000 0.3000 5813062592370616754
+clip tr_snare 1 2 34.5000 0.2500 -6605312661677836425
+clip tr_snare_snappy 2 2 34.5000 0.3000 -5105002495970155575
+clip cloud 0 6 34.0000 4.0000 -5684109814612667181 level=0.18000 attack=1.62667 release=0.25000 pitch=21.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=10.00000 gather=1.00000 drift=0.25000 timbre=0.60000 chord=5.00000 sub=0.30000 gather_swp=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
+clip tr_hat 1 3 36.0000 0.0800 5083182879669731953
+clip tr_hat_b 1 3 36.0000 0.0800 2024826291560889951
+clip tr_hat_c 1 3 36.0000 0.0800 -2597049592050281751
+clip tr_hat 1 3 36.2500 0.0800 6870092007404331527
+clip tr_hat_b 1 3 36.2500 0.0800 5751692488069794845
+clip tr_hat_c 1 3 36.2500 0.0800 -6603393007343638019
+clip tr_hat 1 3 36.5000 0.0800 -599200002395369097
+clip tr_hat_b 1 3 36.5000 0.0800 -7799590207559924198
+clip tr_hat_c 1 3 36.5000 0.0800 8080855567593337863
+clip tr_hat 1 3 36.7500 0.0800 -6537693265995708141
+clip tr_hat_b 1 3 36.7500 0.0800 -1206290708057440125
+clip tr_hat_c 1 3 36.7500 0.0800 -7814508075567689694
+clip tr_hat 1 3 37.0000 0.0800 -3968380705461223033
+clip tr_hat_b 1 3 37.0000 0.0800 -3489553208210293546
+clip tr_hat_c 1 3 37.0000 0.0800 -6977098262910284003
+clip tr_hat 1 3 37.2500 0.0800 -1013040698382720550
+clip tr_hat_b 1 3 37.2500 0.0800 561309260995335762
+clip tr_hat_c 1 3 37.2500 0.0800 -1731795493766073531
+clip tr_hat 1 3 37.5000 0.0800 6977132875351175749
+clip tr_hat_b 1 3 37.5000 0.0800 107921720423026707
+clip tr_hat_c 1 3 37.5000 0.0800 -5842119836539947599
+clip tr_hat 1 3 37.7500 0.0800 -1748221694280176634
+clip tr_hat_b 1 3 37.7500 0.0800 -3855171769921330610
+clip tr_hat_c 1 3 37.7500 0.0800 684890979386535846
+clip tr_hat 1 3 38.0000 0.0800 -9110366944801148298
+clip tr_hat_b 1 3 38.0000 0.0800 -2002950172972870519
+clip tr_hat_c 1 3 38.0000 0.0800 8146961261993564428
+clip tr_hat 1 3 38.2500 0.0800 3262809953422639572
+clip tr_hat_b 1 3 38.2500 0.0800 1568949203440671641
+clip tr_hat_c 1 3 38.2500 0.0800 8376482131820932353
+clip tr_hat 1 3 38.5000 0.0800 1431074986383977143
+clip tr_hat_b 1 3 38.5000 0.0800 5356545589793784546
+clip tr_hat_c 1 3 38.5000 0.0800 1674014718714830002
+clip tr_hat 1 3 38.7500 0.0800 5160860259542293732
+clip tr_hat_b 1 3 38.7500 0.0800 1051279588631506539
+clip tr_hat_c 1 3 38.7500 0.0800 8016311499524851352
+clip tr_hat 1 3 39.0000 0.0800 2988391785987141247
+clip tr_hat_b 1 3 39.0000 0.0800 -2690403829427775633
+clip tr_hat_c 1 3 39.0000 0.0800 -5856201993438136663
+clip tr_hat 1 3 39.2500 0.0800 2839232240369198277
+clip tr_hat_b 1 3 39.2500 0.0800 -1758157549215279260
+clip tr_hat_c 1 3 39.2500 0.0800 -6221303560867246048
+clip tr_hat 1 3 39.5000 0.0800 7156199251685988820
+clip tr_hat_b 1 3 39.5000 0.0800 -5153744424906885704
+clip tr_hat_c 1 3 39.5000 0.0800 6556295904128072678
+clip tr_hat 1 3 39.7500 0.0800 -5450823258670907590
+clip tr_hat_b 1 3 39.7500 0.0800 942284219353975477
+clip tr_hat_c 1 3 39.7500 0.0800 8053226685303267016
+clip tr_kick 1 1 37.2500 0.9000 5240136220006134189 pitch=-12.00000
+clip tr_kick_thump 2 1 37.2500 0.1500 -654530708059043162
+clip tr_kick 1 1 39.2500 0.9000 4371680164609497844 pitch=-12.00000
+clip tr_kick_thump 2 1 39.2500 0.1500 6195780438349769627
+clip tr_snare 1 2 36.5000 0.2500 4018058573491328967
+clip tr_snare_snappy 2 2 36.5000 0.3000 5813062592370616754
+clip tr_snare 1 2 38.5000 0.2500 -6605312661677836425
+clip tr_snare_snappy 2 2 38.5000 0.3000 -5105002495970155575
+clip tr_hat 1 3 40.0000 0.0800 5083182879669731953
+clip tr_hat_b 1 3 40.0000 0.0800 2024826291560889951
+clip tr_hat_c 1 3 40.0000 0.0800 -2597049592050281751
+clip tr_hat 1 3 40.2500 0.0800 6870092007404331527
+clip tr_hat_b 1 3 40.2500 0.0800 5751692488069794845
+clip tr_hat_c 1 3 40.2500 0.0800 -6603393007343638019
+clip tr_hat 1 3 40.5000 0.0800 -599200002395369097
+clip tr_hat_b 1 3 40.5000 0.0800 -7799590207559924198
+clip tr_hat_c 1 3 40.5000 0.0800 8080855567593337863
+clip tr_hat 1 3 40.7500 0.0800 -6537693265995708141
+clip tr_hat_b 1 3 40.7500 0.0800 -1206290708057440125
+clip tr_hat_c 1 3 40.7500 0.0800 -7814508075567689694
+clip tr_hat 1 3 41.0000 0.0800 -3968380705461223033
+clip tr_hat_b 1 3 41.0000 0.0800 -3489553208210293546
+clip tr_hat_c 1 3 41.0000 0.0800 -6977098262910284003
+clip tr_hat 1 3 41.2500 0.0800 -1013040698382720550
+clip tr_hat_b 1 3 41.2500 0.0800 561309260995335762
+clip tr_hat_c 1 3 41.2500 0.0800 -1731795493766073531
+clip tr_hat 1 3 41.5000 0.0800 6977132875351175749
+clip tr_hat_b 1 3 41.5000 0.0800 107921720423026707
+clip tr_hat_c 1 3 41.5000 0.0800 -5842119836539947599
+clip tr_hat 1 3 41.7500 0.0800 -1748221694280176634
+clip tr_hat_b 1 3 41.7500 0.0800 -3855171769921330610
+clip tr_hat_c 1 3 41.7500 0.0800 684890979386535846
+clip tr_hat 1 3 42.0000 0.0800 -9110366944801148298
+clip tr_hat_b 1 3 42.0000 0.0800 -2002950172972870519
+clip tr_hat_c 1 3 42.0000 0.0800 8146961261993564428
+clip tr_hat 1 3 42.2500 0.0800 3262809953422639572
+clip tr_hat_b 1 3 42.2500 0.0800 1568949203440671641
+clip tr_hat_c 1 3 42.2500 0.0800 8376482131820932353
+clip tr_hat 1 3 42.5000 0.0800 1431074986383977143
+clip tr_hat_b 1 3 42.5000 0.0800 5356545589793784546
+clip tr_hat_c 1 3 42.5000 0.0800 1674014718714830002
+clip tr_hat 1 3 42.7500 0.0800 5160860259542293732
+clip tr_hat_b 1 3 42.7500 0.0800 1051279588631506539
+clip tr_hat_c 1 3 42.7500 0.0800 8016311499524851352
+clip tr_hat 1 3 43.0000 0.0800 2988391785987141247
+clip tr_hat_b 1 3 43.0000 0.0800 -2690403829427775633
+clip tr_hat_c 1 3 43.0000 0.0800 -5856201993438136663
+clip tr_hat 1 3 43.2500 0.0800 2839232240369198277
+clip tr_hat_b 1 3 43.2500 0.0800 -1758157549215279260
+clip tr_hat_c 1 3 43.2500 0.0800 -6221303560867246048
+clip tr_hat 1 3 43.5000 0.0800 7156199251685988820
+clip tr_hat_b 1 3 43.5000 0.0800 -5153744424906885704
+clip tr_hat_c 1 3 43.5000 0.0800 6556295904128072678
+clip tr_hat 1 3 43.7500 0.0800 -5450823258670907590
+clip tr_hat_b 1 3 43.7500 0.0800 942284219353975477
+clip tr_hat_c 1 3 43.7500 0.0800 8053226685303267016
+clip tr_kick 1 1 41.2500 0.9000 5240136220006134189 pitch=-12.00000
+clip tr_kick_thump 2 1 41.2500 0.1500 -654530708059043162
+clip tr_kick 1 1 43.2500 0.9000 4371680164609497844 pitch=-12.00000
+clip tr_kick_thump 2 1 43.2500 0.1500 6195780438349769627
+clip tr_snare 1 2 40.5000 0.2500 4018058573491328967
+clip tr_snare_snappy 2 2 40.5000 0.3000 5813062592370616754
+clip tr_snare 1 2 42.5000 0.2500 -6605312661677836425
+clip tr_snare_snappy 2 2 42.5000 0.3000 -5105002495970155575
+clip cloud 0 6 37.8750 4.1250 550669008626895261 level=0.18000 attack=0.13333 release=0.25000 pitch=24.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=10.00000 gather=1.00000 drift=0.25000 timbre=0.60000 chord=8.00000 sub=0.30000 gather_swp=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
