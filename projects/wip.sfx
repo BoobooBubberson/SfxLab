@@ -1,0 +1,42 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+loop 1
+root 65.4064
+tempo 132 4/4
+loopr 9.0909 15.0000
+track 0 1.000 0
+track 1 1.000 0
+track 2 1.000 0
+track 3 1.000 0
+track 4 1.000 0
+track 5 1.000 0
+track 6 1.000 0
+track 7 1.000 0
+track 8 1.000 0
+track 9 1.000 0
+track 10 1.000 0
+track 11 1.000 0
+amp 0 gain=0.2867 tight=0.45 boost=0.7 bass=0 mid=0.4 treble=0 presence=0.2533 cab=1 gate=0.4 level=1 double=1
+guitar 0 strum=10.23 pattern=0 accent=0.5 ring=0 scratch=0 tuning=0
+inst fretless 4 level=0.69020 attack=0.00300 release=0.39877 pitch=-5.30000 pitch_swp=0.30000 cutoff=0.88000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.33333 sustain=0.93800 pick=0.29333 interval=0.00000 feedback=0.00000 pick_pos=0.16000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=0.44000 decay=0.42513 sus_level=0.70909 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=1.0000
+inst fretless_body 1 level=0.32667 attack=0.01000 release=0.65670 pitch=-5.30000 pitch_swp=0.30000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.08667 interval=0.00000 timbre=1.73333 detune=0.00000 shimmer=0.00000 fm_ratio=2.00667 fm_depth=0.90667 bank=0.00000 odd/even=0.21333 tilt=0.42667 stretch=0.08800 gather=0.00000 chord=3.00000 bank_shimmer=0.00000 harmonics=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.30000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.39825 sus_level=0.53636 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=1.0000
+clip fretless 4 0 0.2000 2.5273 -3811120489593035760 pitch=-3.00000
+clip fretless 4 0 1.8182 2.5273 -1746476188166491515 pitch=-2.00000
+clip fretless 4 0 2.7841 2.5273 7613449207861288652 pitch=0.00000
+clip fretless 4 0 3.6364 2.5273 -1398809943508355772 pitch=2.00000
+clip fretless 4 0 4.5455 2.5273 -541254704468545908 pitch=4.00000
+clip fretless 4 0 5.4545 2.5273 -5424525549269729842 pitch=5.00000
+clip fretless 4 0 5.9091 2.5273 2298169726286129856 pitch=7.00000
+clip fretless 4 0 9.0909 2.2727 -2923873416444345204 pitch=5.00000
+clip fretless 4 0 9.6591 2.7273 -4684924146275206916 pitch=9.00000
+clip fretless 4 0 10.1136 2.0455 3211826997722226689 pitch=19.00000
+clip fretless 4 0 12.7273 1.3636 4394109411197347398 pitch=12.00000
+clip fretless 4 0 0.2000 2.5273 -3811120489593035760 pitch=9.00000
+clip fretless 4 0 1.8182 2.5273 -1746476188166491515 pitch=10.00000
+clip fretless 4 0 2.7841 2.5273 7613449207861288652 pitch=12.00000
+clip fretless 4 0 3.6364 2.5273 -1398809943508355772 pitch=14.00000
+clip fretless 4 0 4.5455 2.5273 -541254704468545908 pitch=16.00000
+clip fretless 4 0 5.4545 2.5273 -5424525549269729842 pitch=17.00000
+clip fretless 4 0 5.9091 2.5273 2298169726286129856 pitch=19.00000
+clip fretless 4 0 13.2955 2.7273 1916514966284504466 pitch=16.00000
+clip fretless 4 0 10.7955 2.2727 -5431961822982722534 pitch=17.00000
+clip fretless 4 0 10.1136 0.4545 -7465470385805093609 pitch=12.00000

@@ -2,7 +2,7 @@
 double-tracking them (`double`: a second take of every clip, panned apart), then a lead on track 2: a legato lick (picked
 notes, hammer-ons, a slide) into a held E bent up from D, vibrato fading in, sustaining on `feedback`.
 Every rhythm hit is two pluck clips, root + fifth (`interval=7`) and the octave 8 ms later: a strummed power chord.
-Chugs are palm-muted with `mute`. Args: feedback, held seconds.
+Chugs are palm-muted with `palm_mute`. Args: feedback, held seconds.
 
     python3 tools/music/guitar_demo.py 0.5 4 > projects/guitar_demo.sfx         # the note holds
     python3 tools/music/guitar_demo.py 0.85 6 > projects/guitar_demo_bloom.sfx  # it blooms into its octave
@@ -25,7 +25,7 @@ s = Song("guitar demo", bpm=BPM, seed=3, comment="the track amp: doubled chugs, 
 s.amp(0, double=0.85)                    # the default high-gain rhythm amp, 4x12, double-tracked
 s.amp(1, gain=0.75, tight=0.35, mid=-0.2, gate=0.3)
 for t, d, r, m in ev:
-    kw = dict(damp=0.4 if m else 0.3, sustain=0.9 if m else 0.97, mute=0.75 if m else 0, pick=0.6 if m else 0.9,
+    kw = dict(damp=0.4 if m else 0.3, sustain=0.9 if m else 0.97, palm_mute=0.75 if m else 0, pick=0.6 if m else 0.9,
               pick_pos=0.13, release=0.02 if m else 0.08, level=0.8)
     beats = (d + (0 if m else 0.02)) / B + 0.05
     s.clip("gtr", "pluck", 0, beat=t / B, beats=beats, pitch=r, interval=7, **kw)

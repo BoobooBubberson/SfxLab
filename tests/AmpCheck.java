@@ -127,7 +127,7 @@ public class AmpCheck {
 
         // ---- the gate: after a palm-muted hit, the rest is quiet
         ArrayList<Clip> chug = new ArrayList<>();
-        Clip ch = pluck(0, 0, 0.45, -5, 0.8); set(ch, "damp", 0.5); set(ch, "sustain", 0.6); set(ch, "mute", 1); chug.add(ch);   // the clip lasts into the rest: its string rings down there
+        Clip ch = pluck(0, 0, 0.45, -5, 0.8); set(ch, "damp", 0.5); set(ch, "sustain", 0.6); set(ch, "palm_mute", 1); chug.add(ch);   // the clip lasts into the rest: its string rings down there
         double[] gOn = Amp.defaults(), gOff = Amp.defaults(); gOff[Amp.GATE] = 0;
         double[][] ga = new double[Sfx.TRACKS][], gb = new double[Sfx.TRACKS][]; ga[0] = gOn; gb[0] = gOff;
         double[][] gated = render(chug, ga, 0.6, true), open = render(chug, gb, 0.6, true);
@@ -163,10 +163,24 @@ public class AmpCheck {
         double[][] p0 = render(pp, null, 1, true);
         ArrayList<Clip> pm = new ArrayList<>(); Clip pmc = pluck(0, 0, 1, -5, 0.8); pm.add(pmc);
         double[][] open0 = render(pm, null, 1, true);
-        set(pmc, "mute", 1);
+        set(pmc, "palm_mute", 1);
         double[][] muted = render(pm, null, 1, true);
         double dOpen = db(rms(open0[0], 0.15, 0.2)) - db(rms(open0[0], 0.0, 0.05)), dMute = db(rms(muted[0], 0.15, 0.2)) - db(rms(muted[0], 0.0, 0.05));
         check(String.format(Locale.ROOT, "mute 1: a low E is %.0f dB down at 0.15 s (%.0f dB unmuted)", dMute, dOpen), dMute < -30 && dOpen > -15);
+        // the palm mute's key: `mute` on a clip line is the bench's layer mute, so the param is palm_mute
+        List<Clip> pmr = SfxFormat.parseProject(List.of("clip gtr 4 0 0.0000 1.0000 1 palm_mute=0.75", "clip gtr 4 0 0.0000 1.0000 1 mute=0.75"), null, null, null);
+        int pmi = Sfx.idxOf(Sfx.PLUCK, "palm_mute");
+        check("palm_mute loads from a clip line (an old `mute=` is still the layer mute: 0)", pmi >= 0 && pmr.get(0).p[pmi] == 0.75 && !pmr.get(0).lmute && pmr.get(1).p[pmi] == 0);
+        // ---- even ring: off, a note two octaves up rings a quarter as long; at 1 as long as the low E
+        double[] fall = new double[4];
+        for (int i = 0; i < 4; i++) {
+            ArrayList<Clip> er = new ArrayList<>(); Clip e = pluck(0, 0, 1.2, i % 2 == 0 ? -5 : 19, 0.8); er.add(e);
+            set(e, "interval", 0); set(e, "sustain", 0.9); set(e, "even_ring", i / 2);
+            double[][] o = render(er, null, 1.2, true);
+            fall[i] = (db(rms(o[0], 0.1, 0.2)) - db(rms(o[0], 0.6, 0.7))) * 2;
+        }
+        check(String.format(Locale.ROOT, "even ring off: a low E falls %.0f dB/s, the E two octaves up %.0f; at 1: %.0f and %.0f", fall[0], fall[1], fall[2], fall[3]),
+              fall[1] > 3 * fall[0] && Math.abs(fall[2] - fall[0]) < 0.5 && Math.abs(fall[3] - fall[0]) < 0.25 * fall[0] + 1);
         set(pa, "pick_pos", 0.1);
         double[][] p1 = render(pp, null, 1, true);
         check("pick pos changes the string's tone", !same(p0, p1));

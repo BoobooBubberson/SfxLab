@@ -81,6 +81,7 @@ public class Engine {
         return s;
     }
 
+    static final double EVEN_HZ = 82.4069;   // `even ring`'s reference string: the low E
     /** One sample of a pluck clip: its string (or two, `interval`), picked, palm-muted, hearing its amp, or carrying
      *  on the string of the note before it (`legato`). Its own method: source() is near the JIT's size limit. */
     double pluck(Clip c, Voice v, double[] p, double lt, double f0) {
@@ -95,6 +96,17 @@ public class Engine {
         double fb = 0.9 + 0.099 * sus;      // overall ring length
         double pm = p[NCOMMON + 6];
         if (pm > 0) { fb *= 1 - 0.3 * pm; k += (1 - k) * 0.5 * pm; }   // palm mute: shorter and darker
+        double ev = p[NCOMMON + 8];
+        if (ev > 0) {   // even ring: the losses per second of a string at EVEN_HZ, not per pass (see the PSpec)
+            if (f0 != v.evF || fb != v.evFbIn || k != v.evKIn || ev != v.evAmt) {
+                v.evF = f0; v.evFbIn = fb; v.evKIn = k; v.evAmt = ev;
+                double r = Math.pow(EVEN_HZ / f0, ev), a = 0.5 * k;
+                v.evFb = Math.pow(fb, r);
+                // the loop filter (1 - a) + a z^-1 loses 2a(1 - a)(1 - cos w) of a partial's power each pass: r times that
+                v.evK = 1 - Math.sqrt(1 - 4 * Math.min(0.25, r * a * (1 - a)));
+            }
+            fb = v.evFb; k = v.evK;
+        }
         double inj = 0;
         if (fbk > 0.001) {   // the string hears its track's amp (none: nothing), in phase with itself: up to 0.5
                              // the held note sustains as it is; past 0.5 the string hears its octave louder

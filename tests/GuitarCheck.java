@@ -92,7 +92,7 @@ public class GuitarCheck {
         Guitarist.Performer pr = new Guitarist.Performer(); pr.perform(rg, on(0, ringy), 120, 0);
         check(String.format(Locale.ROOT, "ring 1: the C's high E rings on (to %.2f s), its B-string C stops for the D (at %.3f s)", pr.performed(r1.get(4)).end(), pr.performed(r1.get(3)).end()),
               Math.abs(pr.performed(r1.get(4)).end() - 3.2) < 0.01 && Math.abs(pr.performed(r1.get(3)).end() - 1.005) < 1e-6);
-        Clip mutedN = note(0, 2, 0.1, -5); mutedN.p[Sfx.idxOf(Sfx.PLUCK, "mute")] = 1;
+        Clip mutedN = note(0, 2, 0.1, -5); mutedN.p[Sfx.idxOf(Sfx.PLUCK, "palm_mute")] = 1;
         ArrayList<Clip> mm = new ArrayList<>(List.of(mutedN));
         Guitarist.Performer pm = new Guitarist.Performer(); pm.perform(mm, on(0, ringy), 120, 0);
         check("palm-muted notes don't ring on", Math.abs(pm.performed(mutedN).dur - 0.1) < 1e-9);
@@ -105,7 +105,7 @@ public class GuitarCheck {
         long nScr = so.stream().filter(x -> x.name.equals("scratch")).count();
         Clip first = so.stream().filter(x -> x.name.equals("scratch")).findFirst().orElse(null);
         check("scratch: five muted strings after the first chord (none after the last)", nScr == 5 && first != null && first.start >= 0.25 && first.start < 0.3
-              && first.p[Sfx.idxOf(Sfx.PLUCK, "mute")] == 1);
+              && first.p[Sfx.idxOf(Sfx.PLUCK, "palm_mute")] == 1);
 
         double[] scrRing = scr.clone(); scrRing[Guitarist.RING] = 1;
         Guitarist.Performer psr = new Guitarist.Performer(); psr.perform(sc, on(0, scrRing), 120, 0);
