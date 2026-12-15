@@ -1270,6 +1270,9 @@ public class SfxLab extends JPanel {
     final Object lock = new Object();
     final boolean[] mute = new boolean[TRACKS];
     final double[] trackVol = new double[TRACKS];
+    /** Each track's guitar amp (Amp's settings), null where a track has none. Every engine the lab makes plays them;
+     *  the sliders edit these arrays in place, so a change is heard on the next sample. */
+    volatile double[][] trackAmp = new double[TRACKS][];
     { Arrays.fill(trackVol, 1.0); }
     static final double TVOL_MAX = 1.25;
     final Random uiRng = new Random();
@@ -1337,7 +1340,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1349,6 +1352,7 @@ public class SfxLab extends JPanel {
         s.clips = new ArrayList<>();
         synchronized (lock) { for (Clip c : clips) s.clips.add(copyClip(c)); }
         s.tvol = trackVol.clone(); s.mute = mute.clone();
+        s.amps = copyAmps(trackAmp);
         s.markers = new ArrayList<>();
         for (Marker m : markers) s.markers.add(new Marker(m.t, m.name));
         s.video = video; s.vstart = video != null ? video.start : 0;
@@ -1389,6 +1393,7 @@ public class SfxLab extends JPanel {
         }
         System.arraycopy(s.tvol, 0, trackVol, 0, TRACKS);
         System.arraycopy(s.mute, 0, mute, 0, TRACKS);
+        if (s.amps != null) trackAmp = copyAmps(s.amps);
         markers.clear();
         for (Marker m : s.markers) markers.add(new Marker(m.t, m.name));
         video = s.video;
@@ -1439,6 +1444,119 @@ public class SfxLab extends JPanel {
         lastEditAt = System.currentTimeMillis();
     }
 
+    // ---- the guitar amp on a track (Amp, in the runtime). The dialog edits trackAmp[tr] in place: the engines read it
+    // every sample, so a slider is heard as it moves. One undo step per dialog session that changes anything.
+    final HashMap<Integer, JDialog> ampDialogs = new HashMap<>();
+    void ampDialog(int tr) {
+        JDialog open = ampDialogs.get(tr);
+        if (open != null && open.isDisplayable()) { open.toFront(); return; }
+        JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(this), "Amp — track " + (tr + 1) + (trackName[tr] != null ? " " + trackName[tr] : ""));
+        ampDialogs.put(tr, dlg);
+        JPanel p = new JPanel(new GridBagLayout());
+        p.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(2, 4, 2, 4); gc.anchor = GridBagConstraints.WEST; gc.fill = GridBagConstraints.HORIZONTAL;
+        JCheckBox on = new JCheckBox("amp on (every clip on the track goes into one amp and cab)", trackAmp[tr] != null);
+        JComboBox<String> preset = new JComboBox<>();
+        preset.addItem("preset…");
+        for (Object[] pr : Amp.PRESETS) preset.addItem((String) pr[0]);
+        int n = Amp.SPECS.length;
+        JSlider[] sl = new JSlider[n];
+        JLabel[] val = new JLabel[n];
+        JComboBox<String> cab = new JComboBox<>(Amp.CAB_NAMES);
+        final boolean[] undone = {false}, sync = {false};
+        Runnable before = () -> { if (!undone[0]) { pushUndo(""); undone[0] = true; } };   // the state before this dialog's first change
+        Runnable edited = () -> { markEdit(); repaint(); };
+        Runnable fromModel = () -> {   // the controls show trackAmp[tr] (or the defaults while the amp is off)
+            sync[0] = true;
+            double[] a = trackAmp[tr] != null ? trackAmp[tr] : Amp.defaults();
+            for (int i = 0; i < n; i++) {
+                if (i == Amp.CAB) { cab.setSelectedIndex((int) Math.round(a[i])); continue; }
+                PSpec sp = Amp.SPECS[i];
+                sl[i].setValue((int) Math.round((a[i] - sp.min()) / (sp.max() - sp.min()) * 1000));
+                val[i].setText(fmtNum(Math.round(a[i] * 100) / 100.0));
+            }
+            boolean live = trackAmp[tr] != null;
+            for (int i = 0; i < n; i++) if (sl[i] != null) sl[i].setEnabled(live);
+            cab.setEnabled(live); preset.setEnabled(live);
+            sync[0] = false;
+        };
+        gc.gridx = 0; gc.gridy = 0; gc.gridwidth = 3; p.add(on, gc);
+        gc.gridy = 1; p.add(preset, gc);
+        gc.gridwidth = 1;
+        String[] help = {"how hard the amp clips", "low cut before the clipping: tighter chugs", "a 900 Hz push into the amp",
+                "", "below 0: the metal scoop", "", "upper mids after the clipping", "the speaker box", "silences the string ring between hits", "output"};
+        for (int i = 0; i < n; i++) {
+            final int k = i;
+            gc.gridy = i + 2; gc.gridx = 0; gc.weightx = 0;
+            JLabel lb = new JLabel(Amp.key(i));
+            if (!help[i].isEmpty()) lb.setToolTipText(help[i]);
+            p.add(lb, gc);
+            gc.gridx = 1; gc.weightx = 1;
+            if (i == Amp.CAB) {
+                cab.addActionListener(e -> {
+                    if (sync[0] || trackAmp[tr] == null) return;
+                    before.run(); trackAmp[tr][Amp.CAB] = cab.getSelectedIndex(); edited.run();
+                });
+                p.add(cab, gc);
+                continue;
+            }
+            sl[i] = new JSlider(0, 1000, 0);
+            sl[i].setPreferredSize(new Dimension(220, sl[i].getPreferredSize().height));
+            if (!help[i].isEmpty()) sl[i].setToolTipText(help[i]);
+            val[i] = new JLabel("0.00");
+            val[i].setPreferredSize(new Dimension(44, 16));
+            sl[i].addChangeListener(e -> {
+                if (sync[0] || trackAmp[tr] == null) return;
+                PSpec sp = Amp.SPECS[k];
+                double v = sp.min() + (sp.max() - sp.min()) * sl[k].getValue() / 1000.0;
+                before.run();
+                trackAmp[tr][k] = v;
+                val[k].setText(fmtNum(Math.round(v * 100) / 100.0));
+                edited.run();
+            });
+            p.add(sl[i], gc);
+            gc.gridx = 2; gc.weightx = 0;
+            p.add(val[i], gc);
+        }
+        gc.gridy = n + 2; gc.gridx = 0; gc.gridwidth = 3;
+        JLabel tip = new JLabel("<html><body style='width:300px;color:#888'>Pluck clips here can use <b>feedback</b>: up to 0.5 a held "
+                + "note sustains, past 0.5 it blooms into its octave. With high gain the clips' own level only drives the amp "
+                + "harder; set the loudness with <b>level</b>.</body></html>");
+        p.add(tip, gc);
+        on.addActionListener(e -> {
+            if (sync[0]) return;
+            before.run();
+            double[][] a = copyAmps(trackAmp);
+            a[tr] = on.isSelected() ? Amp.defaults() : null;
+            trackAmp = a;
+            edited.run();
+            fromModel.run();
+        });
+        preset.addActionListener(e -> {
+            if (sync[0] || preset.getSelectedIndex() <= 0 || trackAmp[tr] == null) return;
+            double[] v = (double[]) Amp.PRESETS[preset.getSelectedIndex() - 1][1];
+            before.run();
+            System.arraycopy(v, 0, trackAmp[tr], 0, v.length);
+            edited.run();
+            fromModel.run();
+            sync[0] = true; preset.setSelectedIndex(0); sync[0] = false;
+        });
+        fromModel.run();
+        dlg.setContentPane(p);
+        dlg.pack();
+        dlg.setLocationRelativeTo(this);
+        dlg.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { ampDialogs.remove(tr); } });
+        dlg.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dlg.setVisible(true);
+    }
+
+    static double[][] copyAmps(double[][] a) {
+        double[][] o = new double[TRACKS][];
+        if (a != null) for (int i = 0; i < Math.min(TRACKS, a.length); i++) if (a[i] != null) o[i] = a[i].clone();
+        return o;
+    }
+
     String projectText() {
         StringBuilder sb = new StringBuilder("# SfxLab project v2: clip name type track start dur seed key=value...\n");
         sb.append("loop ").append(loopOn ? 1 : 0).append('\n');
@@ -1447,6 +1565,8 @@ public class SfxLab extends JPanel {
         for (int i = 0; i < TRACKS; i++)
             sb.append(String.format(Locale.ROOT, "track %d %.3f %d%s%n", i, trackVol[i], mute[i] ? 1 : 0,
                     trackName[i] != null ? " name=" + trackName[i] : ""));   // the runtime reads the first three fields only
+        double[][] amps = trackAmp;
+        for (int i = 0; i < TRACKS; i++) if (amps[i] != null) sb.append(Amp.line(i, amps[i]));
         for (Marker m : markers) sb.append(String.format(Locale.ROOT, "marker %.4f %s%n", m.t, m.name));
         VideoRef v = video;
         if (v != null) sb.append(String.format(Locale.ROOT, "video %.4f %s%n", v.start, v.path));
@@ -1541,6 +1661,7 @@ public class SfxLab extends JPanel {
 
     /** The project's tempo and loop region lines (absent from projects that have neither, which save as before). */
     void loadMusic(List<String> lines) {
+        trackAmp = Amp.parse(lines);
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0; scaleIdx = 0; scaleTonic = 9;
         Arrays.fill(trackName, null);
         Arrays.fill(pads, null); jamKeys = null; jamC = 3;
@@ -2113,6 +2234,7 @@ public class SfxLab extends JPanel {
         float[] mix = new float[total * 2];
         Engine e = new Engine();
         e.key = key;
+        e.amps = copyAmps(trackAmp);
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
         for (int i = 0; i < total; i += BLOCK) {
@@ -2515,6 +2637,7 @@ public class SfxLab extends JPanel {
             int trk = Math.max(0, Math.min(TRACKS - 1, trackAt(y)));
             if (curInst != null) m.add(item("place a " + curInst + " note here  (double-click)", () -> placeNote(trk, at)));
             m.add(item("open track " + (trk + 1) + " as a piano roll  (ctrl+P)", () -> { sel = null; selTrack = trk; toggleRoll(); }));
+            m.add(item((trackAmp[trk] != null ? "amp on track " : "add a guitar amp to track ") + (trk + 1) + "…", () -> ampDialog(trk)));
             m.show(this, x, y);
             return;
         }
@@ -2526,6 +2649,7 @@ public class SfxLab extends JPanel {
         m.add(item("paste at the playhead  (ctrl+V)", () -> paste(playPos)));
         m.add(item(g.size() > 1 ? "repeat after itself  (D)" : "duplicate  (D)", this::repeatSel));
         m.add(item("delete  (DEL)", this::deleteGroup));
+        m.add(item((trackAmp[clip.track] != null ? "amp on track " : "add a guitar amp to track ") + (clip.track + 1) + "…", () -> ampDialog(clip.track)));
         m.addSeparator();
         m.add(item("quantize to the grid  (ctrl+Q)", this::quantizeSel));
         m.add(item("humanize…", this::humanizeSel));
@@ -7668,6 +7792,7 @@ public class SfxLab extends JPanel {
         synchronized (lock) { clips.clear(); }
         Arrays.fill(trackVol, 1.0);
         Arrays.fill(mute, false);
+        trackAmp = new double[TRACKS][];
         markers.clear(); video = null;
         loopOn = false; sel = null; seekTo = 0;
         rootHz = ROOT_DEFAULT;
@@ -7839,6 +7964,7 @@ public class SfxLab extends JPanel {
             }
             eng.voices.keySet().removeIf(c -> !snap.contains(c) || eng.t < c.start || eng.t >= c.end());
             eng.key = keyOff;
+            eng.amps = bm ? null : trackAmp; jamEng.amps = trackAmp;
 
             double gTarget = pl && !seekWait ? 1 : 0;
             boolean render = pl || gain > 0;   // a stopped transport keeps rendering only while the fade-out is audible
@@ -7858,7 +7984,7 @@ public class SfxLab extends JPanel {
             }
             if (render && pl && !bm && so == null && metronome && bpm > 0) addClick(t0, bufL, bufR, BLOCK);
             Clip ac = audClip;
-            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audList = List.of(ac); }
+            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audList = List.of(ac); }
             if (audEng != null) {
                 audEng.key = keyOff;
                 audEng.renderBlock(audList, null, null, null, audL, audR, BLOCK);
@@ -7956,11 +8082,12 @@ public class SfxLab extends JPanel {
         synchronized (lock) { snap = new ArrayList<>(clips); }
         double[] tv = trackVol.clone();
         boolean[] mu = mute.clone();
+        double[][] am = copyAmps(trackAmp);
         boolean fOgg = expOgg, fMono = expMono, fNorm = expNorm, fTrim = expTrim;
         new Thread(() -> {
             try {
                 Files.createDirectories(outFile.getParent());
-                double peak = renderFile(snap, tv, mu, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
+                double peak = renderFile(snap, tv, mu, am, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
                 toast(String.format(Locale.ROOT, "exported %s (peak %.2f) → %s", outFile.getFileName(), peak, outFile.getParent()));
             } catch (Exception e) { toast("export failed: " + e); }
         }, "export").start();
@@ -7976,12 +8103,18 @@ public class SfxLab extends JPanel {
      *  .ogg via ffmpeg/libvorbis. Returns the peak as written. */
     static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
+        return renderFile(cs, tvol, mute, null, outFile, ogg, mono, normalize, trim, key);
+    }
+    /** The same, with the tracks' amps (null: none). */
+    static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, Path outFile,
+                             boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
         double end = timelineEnd(cs) + 1.5;   // room for release + echo tail
         if (outFile.toAbsolutePath().getParent() != null) Files.createDirectories(outFile.toAbsolutePath().getParent());
         int total = (int) (end * SR);
         double[] mix = new double[total * 2];
         Engine e = new Engine();
         e.key = key;
+        e.amps = amps;
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
         double peak = 0;
@@ -9137,6 +9270,12 @@ public class SfxLab extends JPanel {
             g.drawRect(vr.x, vr.y, vr.width, vr.height);
             g.setColor(mute[tr] ? new Color(120, 60, 60) : new Color(90, 200, 160));
             g.fillRect(vr.x + 1, vr.y + 1, (int) (trackVol[tr] / TVOL_MAX * (vr.width - 1)), vr.height - 1);
+            if (trackAmp[tr] != null) {   // the track plays through a guitar amp: a small tag beside the number
+                g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
+                g.setColor(new Color(230, 150, 70));
+                g.drawString("AMP", 34, y + 18);
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            }
         }
 
         paintGridLines(g, w);
@@ -10197,7 +10336,8 @@ public class SfxLab extends JPanel {
             Arrays.fill(tv, 1.0);
             boolean[] mu = new boolean[TRACKS];
             List<Clip> cs = parseProject(proj, new boolean[1], tv, mu);
-            double peak = renderFile(cs, tv, mu, outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
+            double[][] amps = Amp.parse(Files.readAllLines(proj));
+            double peak = renderFile(cs, tv, mu, amps, outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
             System.out.printf(Locale.ROOT, "rendered %d clips, %.2fs -> %s (peak %.3f%s)%n",
                     cs.size(), timelineEnd(cs) + 1.5, outw, peak, key != 0 ? String.format(Locale.ROOT, ", key %+.2f st", key) : "");
             return;

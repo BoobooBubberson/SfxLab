@@ -1,0 +1,167 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'guitar demo' - the track amp: doubled chugs, a held lead on feedback
+loop 0
+root 110.0000
+tempo 150 4/4
+track 0 1.000 0
+track 1 1.000 0
+track 2 1.000 0
+track 3 1.000 0
+track 4 1.000 0
+track 5 1.000 0
+amp 0
+amp 1
+amp 2 gain=0.75 tight=0.35 mid=-0.2 gate=0.3
+clip gtr 4 0 0.0000 0.1200 5466147605252358141 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 0.0015 0.1200 7024838680796856559 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 0.0080 0.1200 1202937964474309450 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 0.0095 0.1200 3484633913786184761 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 0.1000 0.1200 8448099766859293092 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 0.1029 0.1200 5408355717086951180 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 0.1080 0.1200 4372372156980035837 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 0.1109 0.1200 5080707778695751996 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 0.2000 0.1200 5357414930656998566 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 0.2035 0.1200 8502863776058638996 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 0.2080 0.1200 5585669831325548505 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 0.2115 0.1200 2573998652306158051 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 0.4000 0.1200 8382370225779046949 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 0.4053 0.1200 2176268997729925839 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 0.4080 0.1200 4327904458897121193 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 0.4133 0.1200 332159847109642304 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 0.5000 0.1200 5080091673919555140 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 0.5029 0.1200 66710232235411831 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 0.5080 0.1200 1768527152493174067 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 0.5109 0.1200 997224585360595513 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 0.6000 0.1200 6614523156518573174 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 0.6051 0.1200 4939836735191911985 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 0.6080 0.1200 4989603396867797108 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 0.6131 0.1200 8752016160985735016 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 1 0.7943 0.1200 8959847945524990032 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 0.8000 0.1200 5069452754643211893 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 0.8023 0.1200 2689649655132618921 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 0.8080 0.1200 3662919915061528752 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 1 0.8996 0.1200 2429189065212924634 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 0.9000 0.1200 7941527230358353962 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 0.9076 0.1200 6361664770201659442 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 0.9080 0.1200 2139102909026978885 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 0 1.0000 0.3400 1398469537879702143 pitch=-2 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr 4 1 1.0053 0.3400 9037855649150341859 pitch=-2 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr8 4 0 1.0080 0.3400 8539325011804567428 pitch=10 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr8 4 1 1.0133 0.3400 3134229345483539547 pitch=10 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip gtr 4 0 1.3000 0.3400 3596531433242309680 pitch=0 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr 4 1 1.3018 0.3400 3322227118281536108 pitch=0 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr8 4 0 1.3080 0.3400 139703989263576729 pitch=12 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr8 4 1 1.3098 0.3400 1275832559223878734 pitch=12 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip gtr 4 0 1.6000 0.1200 7168724689662091096 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 1.6048 0.1200 7947847589373377642 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 1.6080 0.1200 1470204903839522129 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 1.6128 0.1200 3474916646197840817 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 1 1.6954 0.1200 8023333149555386334 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 1.7000 0.1200 8831351687602725010 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 1.7034 0.1200 3562001201839177924 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 1.7080 0.1200 394659157184236906 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 1 1.7996 0.1200 7995118990484956181 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 1.8000 0.1200 7194935726723555487 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 1.8076 0.1200 6280847386092538043 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 1.8080 0.1200 7596097168636666574 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 1 1.9970 0.1200 946067304983804835 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 2.0000 0.1200 2485068519269675360 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 2.0050 0.1200 8973264999971591689 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 2.0080 0.1200 5485596051400693142 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 0 2.1000 0.1200 8486946806952155168 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 2.1005 0.1200 7484877426750426595 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 2.1080 0.1200 3575058174542733368 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 2.1085 0.1200 2502306635260396133 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 2.2000 0.1200 7269021148393844873 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 2.2009 0.1200 5850296443178488274 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 2.2080 0.1200 3937779321196584798 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 2.2089 0.1200 6600442289739682174 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 1 2.3942 0.2400 8637096722659913729 pitch=1 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr 4 0 2.4000 0.2400 6715776724474024531 pitch=1 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr8 4 1 2.4022 0.2400 4034724929496942429 pitch=13 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip gtr8 4 0 2.4080 0.2400 5321052449791302513 pitch=13 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr 4 1 2.5966 0.2400 2381777880587758807 pitch=0 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr 4 0 2.6000 0.2400 8892195309662416754 pitch=0 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr8 4 1 2.6046 0.2400 2794618432994711861 pitch=12 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip gtr8 4 0 2.6080 0.2400 1237307166336130184 pitch=12 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr 4 1 2.7974 0.4400 3125875138799988839 pitch=-2 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr 4 0 2.8000 0.4400 3371323798107023325 pitch=-2 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr8 4 1 2.8054 0.4400 7271673897566527659 pitch=10 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip gtr8 4 0 2.8080 0.4400 330995808318178332 pitch=10 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr 4 0 3.2000 0.1200 4564493854665792251 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 3.2050 0.1200 9107673449409231241 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 3.2080 0.1200 2379456821158769884 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 3.2130 0.1200 2904222141760706980 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 3.3000 0.1200 6198486295948932296 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 3.3032 0.1200 3472752316151639986 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 3.3080 0.1200 7184753927507168714 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 3.3112 0.1200 5434439791769087745 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 1 3.3959 0.1200 1229184222235104620 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 3.4000 0.1200 7888063739397408161 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 3.4039 0.1200 5843309161154178996 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 3.4080 0.1200 3884409402078268815 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 0 3.6000 0.1200 7687469546182716688 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 3.6036 0.1200 3066317815487753554 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 3.6080 0.1200 5294425278566113669 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 3.6116 0.1200 3255074222931456060 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 1 3.6957 0.1200 8460955167945482940 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 3.7000 0.1200 4926231471730279685 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 3.7037 0.1200 5615778390821993527 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 3.7080 0.1200 3759223854082779828 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 0 3.8000 0.1200 2143386878774183572 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 3.8014 0.1200 2572623608760938753 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 3.8080 0.1200 3106108966392415344 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 3.8094 0.1200 4514867142233936039 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 1 3.9955 0.1200 5436042980252041233 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 4.0000 0.1200 8446125771165426067 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 4.0035 0.1200 8806854118862878220 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 4.0080 0.1200 264345242374725897 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 1 4.0940 0.1200 196020347492870874 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 4.1000 0.1200 2579645275341394256 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 4.1020 0.1200 3404944566239572430 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 4.1080 0.1200 5587696123561213780 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 0 4.2000 0.3400 6415458499061912876 pitch=-2 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr 4 1 4.2045 0.3400 5791994911356718259 pitch=-2 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr8 4 0 4.2080 0.3400 6443594088901043606 pitch=10 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr8 4 1 4.2125 0.3400 2754433692197773109 pitch=10 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip gtr 4 1 4.4965 0.3400 5547440179364059151 pitch=0 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr 4 0 4.5000 0.3400 3010419027585711562 pitch=0 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr8 4 1 4.5045 0.3400 1636420117819371285 pitch=12 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip gtr8 4 0 4.5080 0.3400 4996908824828981057 pitch=12 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr 4 1 4.7966 0.1200 1708593220896434488 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 4.8000 0.1200 5275359311082170342 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 4.8046 0.1200 6992304108959641385 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 4.8080 0.1200 959929866024716174 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 0 4.9000 0.1200 6046023588744312399 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 4.9058 0.1200 7783058986269466623 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 4.9080 0.1200 5838172264952777081 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 4.9138 0.1200 2436236105754519229 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 5.0000 0.1200 9113355976398094787 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 5.0045 0.1200 7261578483689014868 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 5.0080 0.1200 2463423459096724538 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 5.0125 0.1200 967270922086880409 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 1 5.1975 0.1200 7499125765283493331 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr 4 0 5.2000 0.1200 1147708798512855277 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr8 4 1 5.2055 0.1200 8959348418621492959 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr8 4 0 5.2080 0.1200 4445678390178935746 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr 4 0 5.3000 0.1200 5891506720623819148 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 5.3055 0.1200 6306322447624496234 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 5.3080 0.1200 4459580962776542555 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 5.3135 0.1200 1212142780289404747 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 5.4000 0.1200 3173579690768670521 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.8
+clip gtr 4 1 5.4005 0.1200 4611784889906053388 pitch=-5 interval=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.8
+clip gtr8 4 0 5.4080 0.1200 614387387139870899 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=-0.85 level=0.6
+clip gtr8 4 1 5.4085 0.1200 6029532995276782964 pitch=7 damp=0.4 sustain=0.9 mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 pan=0.85 level=0.6
+clip gtr 4 0 5.6000 0.2400 8274251667123472062 pitch=1 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr 4 1 5.6021 0.2400 2484574752384374523 pitch=1 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr8 4 0 5.6080 0.2400 185623642457542479 pitch=13 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr8 4 1 5.6101 0.2400 3023296238811029637 pitch=13 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip gtr 4 1 5.7965 0.2400 6254032971502261069 pitch=0 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr 4 0 5.8000 0.2400 3939687353429030135 pitch=0 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr8 4 1 5.8045 0.2400 5990939738623411233 pitch=12 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip gtr8 4 0 5.8080 0.2400 3829519198058417046 pitch=12 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr 4 0 6.0000 0.4400 1096817849511291105 pitch=-4 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.8
+clip gtr 4 1 6.0053 0.4400 894873627578890983 pitch=-4 interval=7 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.8
+clip gtr8 4 0 6.0080 0.4400 5580033464046979647 pitch=8 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=-0.85 level=0.6
+clip gtr8 4 1 6.0133 0.4400 5540702168137485333 pitch=8 damp=0.3 sustain=0.97 mute=0 pick=0.9 pick_pos=0.13 release=0.08 pan=0.85 level=0.6
+clip lead 4 2 6.4000 4.0000 8754354973789936837 pitch=19 damp=0.15 sustain=1 pick=0.95 pick_pos=0.12 feedback=0.5 release=0.15 level=0.8 crv=pitch/2/0/-/0:-1;0.056:-1;0.1:0;1:0 crv=c3.depth/1/0/-/0:-1;0.25:-1;0.44:0;1:0 crv=pitch/0.32/0.1786/ls/0:0;0.25:1;0.5:0;0.75:-1;1:0

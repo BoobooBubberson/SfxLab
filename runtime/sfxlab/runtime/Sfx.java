@@ -236,7 +236,13 @@ public final class Sfx {
                 new PSpec("spread", 0, 1, 0.8),  new PSpec("range", 0, 2, 1),
                 new PSpec("fm ratio", 0.25, 8, 2), new PSpec("fm depth", 0, 8, 0)),
         withLfo(new PSpec("damp", 0, 1, 0.5), new PSpec("sustain", 0, 1, 0.7),
-                new PSpec("pick", 0, 1, 0.8), new PSpec("interval", -12, 12, 0)),
+                new PSpec("pick", 0, 1, 0.8), new PSpec("interval", -12, 12, 0),
+                // 2026-12-14, both off by default. feedback: how much the string hears its track's amp (nothing without
+                // an amp on the track): up to 0.5 a held note sustains as it is, past 0.5 it blooms into its octave, sooner
+                // the higher. pick pos: where it is picked (0 off; 0.1 by the bridge, twangy; 0.5 mid-string, hollow)
+                new PSpec("feedback", 0, 1, 0), new PSpec("pick pos", 0, 0.5, 0),
+                // palm mute: the string loses more each pass and more of its top (1: a low E is gone in ~0.15 s), 0 off
+                new PSpec("mute", 0, 1, 0)),
         withLfo(new PSpec("loop", 0, 1, 0), new PSpec("start", 0, 1, 0),
                 new PSpec("pitch mode", 0, 1, 0),   // 0 tape (pitch = speed), 1 keep len (granular)
                 new PSpec("speed", 0, 3, 1)),        // keep len: time-stretch (0 freezes); tape: extra rate

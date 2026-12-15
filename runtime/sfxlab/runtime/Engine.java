@@ -51,11 +51,22 @@ public class Engine {
      *  line; each pass loses highs (damp) and level (fb). Both strings of
      *  a clip share the write clock; the caller advances v.kp. */
     public double ksString(Voice v, float[] buf, double f, double lt, double k, double fb, double pick) {
+        return ksString(v, buf, null, f, lt, k, fb, pick, 0, 0);
+    }
+    /** The same, with a pick position (beta, a fraction of the string from the bridge: the burst minus itself beta of
+     *  a period later, the comb a pick near the bridge leaves; 0 = off, needs exh, a history of the burst) and inj,
+     *  a sample fed into the string as it is written (the amp it hears, for `feedback`). Both 0: the old string. */
+    public double ksString(Voice v, float[] buf, float[] exh, double f, double lt, double k, double fb, double pick, double beta, double inj) {
         double N = Math.max(2, Math.min(KSN - 3, SR / f));
         double ex = 0;
         if (lt * f < 1.0) {
             v.ex += (0.05 + 0.95 * pick) * ((v.rng.nextDouble() * 2 - 1) - v.ex);
             ex = v.ex;
+        }
+        if (beta > 0 && exh != null) {
+            exh[v.kp] = (float) ex;
+            int d = Math.max(1, (int) (beta * N));
+            ex -= exh[(v.kp + KSN - d) % KSN];
         }
         double rp = v.kp - N;
         while (rp < 0) rp += KSN;
@@ -65,14 +76,67 @@ public class Engine {
         double a = buf[i0] * (1 - fr) + buf[i1] * fr;        // tap at N
         double b = buf[im] * (1 - fr) + buf[i0] * fr;        // tap at N+1
         double s = ex + fb * ((1 - k) * a + k * 0.5 * (a + b));
+        if (inj != 0) s += inj;
         buf[v.kp] = (float) s;
         return s;
+    }
+
+    // ---- track amps (2026-12-14, see Amp): null = none anywhere, and then nothing below runs
+    /** Each track's amp settings, null where a track has none. Shared with whoever owns the project (the lab edits
+     *  them live); this engine keeps its own amp states. */
+    public double[][] amps;
+    public final Amp.State[] ampSt = new Amp.State[TRACKS];
+    final double[] bus = new double[6 * TRACKS], ampO = new double[2], ampR = new double[2];
+    boolean anyAmp() {
+        double[][] a = amps;
+        if (a == null) return false;
+        for (double[] p : a) if (p != null) return true;
+        return false;
+    }
+    /** Runs every amped track's bus through its amp, into acc (mix L/R, echo L/R, room L/R). time: this sample's. */
+    void runAmps(double time, double[] acc) {
+        double[][] a = amps;
+        long n = Math.round(time * SR);
+        for (int tr = 0; tr < TRACKS; tr++) {
+            double[] p = a[tr];
+            if (p == null) continue;
+            Amp.State st = ampSt[tr];
+            if (st == null) st = ampSt[tr] = new Amp.State();
+            int b = 6 * tr;
+            st.process(p, bus[b], bus[b + 1], n, ampO);
+            st.sends(bus[b], bus[b + 1], bus[b + 2], bus[b + 3], bus[b + 4], bus[b + 5], ampR);
+            double oL = ampO[0], oR = ampO[1];
+            acc[0] += oL; acc[1] += oR;
+            acc[2] += oL * ampR[0]; acc[3] += oR * ampR[0];
+            acc[4] += oL * ampR[1]; acc[5] += oR * ampR[1];
+            trackAbs[tr] = Math.max(trackAbs[tr], Math.max(Math.abs(oL), Math.abs(oR)));
+            for (int i = 0; i < 6; i++) bus[b + i] = 0;
+        }
+    }
+    final double[] acc = new double[6];
+    /** What a string of the given period (samples) on track tr hears of its amp at global time t; 0 with no amp there.
+     *  It hears it a whole number of its periods back, counting the amp's own latency (Amp.LAT), at least FB_D
+     *  samples: every partial of the note arrives in phase, so the note itself sustains. (A fixed distance picks one
+     *  partial to grow instead, the one whose phase it happens to suit, as standing at one spot from a real amp does:
+     *  a note held at 12 ms bloomed to its octave and sixth harmonic in half a second, whatever it was.) */
+    double ampHeard(int tr, double t, double period) {
+        double[][] a = amps;
+        if (a == null || a[tr] == null) return 0;
+        Amp.State st = ampSt[tr];
+        if (st == null) return 0;
+        double d = Math.ceil((Amp.FB_D + Amp.LAT) / period) * period - Amp.LAT;
+        double pos = Math.round(t * SR) - d;
+        long i0 = (long) Math.floor(pos);
+        double fr = pos - i0;
+        float[] fb = st.fb;
+        return fb[(int) Math.floorMod(i0, (long) Amp.FB_N)] * (1 - fr) + fb[(int) Math.floorMod(i0 + 1, (long) Amp.FB_N)] * fr;
     }
 
     public final double[] o1 = new double[6];
     /** Render one sample of the mix into out[0..1] and advance time. */
     public void render(List<Clip> cs, Clip solo, boolean[] mute, double[] tvol, double[] out) {
         double mixL = 0, mixR = 0, sendL = 0, sendR = 0, rvInL = 0, rvInR = 0;
+        double[][] am = anyAmp() ? amps : null;
         for (int ci = 0; ci < cs.size(); ci++) {
             Clip c = cs.get(ci);
             if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
@@ -81,8 +145,14 @@ public class Engine {
             Voice v = voices.computeIfAbsent(c, Voice::new);
             if (!clipSample(c, v, lt, tvol, o1)) continue;
             double sL = o1[0], sR = o1[1];
+            if (am != null && am[c.track] != null) { int b = 6 * c.track; for (int i = 0; i < 6; i++) bus[b + i] += o1[i]; continue; }
             trackAbs[c.track] = Math.max(trackAbs[c.track], Math.max(Math.abs(sL), Math.abs(sR)));
             mixL += sL; mixR += sR; sendL += o1[2]; sendR += o1[3]; rvInL += o1[4]; rvInR += o1[5];
+        }
+        if (am != null) {
+            java.util.Arrays.fill(acc, 0);
+            runAmps(t, acc);
+            mixL += acc[0]; mixR += acc[1]; sendL += acc[2]; sendR += acc[3]; rvInL += acc[4]; rvInR += acc[5];
         }
         post(mixL, mixR, sendL, sendR, rvInL, rvInR, out);
     }
@@ -99,6 +169,8 @@ public class Engine {
             int di = c.p.length - N_TAIL + 9;
             if (c.p[di] + (c.mod != null ? c.mod[di] : 0) > 0.005) duck = true;
         }
+        double[][] am = anyAmp() ? amps : null;
+        if (am != null && n > Amp.FB_D) duck = true;   // a string hearing its amp must not read ahead of what is written
         if (duck || live < 2 || POOL_N < 2) {
             for (int i = 0; i < n; i++) { render(cs, solo, mute, tvol, o1); outL[i] = o1[0]; outR[i] = o1[1]; }
             return;
@@ -141,8 +213,14 @@ public class Engine {
                 double[] b = cbuf[ci]; int j = 6 * i;
                 double sL = b[j], sR = b[j + 1];
                 int tr = act.get(ci).track;
+                if (am != null && am[tr] != null) { int q = 6 * tr; for (int x = 0; x < 6; x++) bus[q + x] += b[j + x]; continue; }
                 trackAbs[tr] = Math.max(trackAbs[tr], Math.max(Math.abs(sL), Math.abs(sR)));
                 mixL += sL; mixR += sR; sendL += b[j + 2]; sendR += b[j + 3]; rvInL += b[j + 4]; rvInR += b[j + 5];
+            }
+            if (am != null) {
+                java.util.Arrays.fill(acc, 0);
+                runAmps(ts[i], acc);
+                mixL += acc[0]; mixR += acc[1]; sendL += acc[2]; sendR += acc[3]; rvInL += acc[4]; rvInR += acc[5];
             }
             post(mixL, mixR, sendL, sendR, rvInL, rvInR, o);
             outL[i] = o[0]; outR[i] = o[1];
@@ -550,13 +628,23 @@ public class Engine {
                 }
                 case PLUCK -> {
                     double damp = p[NCOMMON], sus = p[NCOMMON + 1], pick = p[NCOMMON + 2],
-                           itv = p[NCOMMON + 3];
+                           itv = p[NCOMMON + 3], fbk = p[NCOMMON + 4], beta = p[NCOMMON + 5];
                     double k = 0.05 + 0.95 * damp;      // per-cycle high-freq loss
                     double fb = 0.9 + 0.099 * sus;      // overall ring length
-                    double s = ksString(v, v.ks, f0, lt, k, fb, pick);
+                    double pm = p[NCOMMON + 6];
+                    if (pm > 0) { fb *= 1 - 0.3 * pm; k += (1 - k) * 0.5 * pm; }   // palm mute: shorter and darker
+                    double inj = 0;
+                    if (fbk > 0.001) {   // the string hears its track's amp (none: nothing), in phase with itself: up to 0.5
+                                         // the held note sustains as it is; past 0.5 the string hears its octave louder
+                                         // (to +12 dB at 1) and the note blooms into it, sooner the higher
+                        double h = ampHeard(c.track, c.start + lt, SR / f0);
+                        if (h != 0) inj = 0.02 * Math.min(1, 2 * fbk) * v.fbPeak(2 * f0, 24 * Math.max(0, fbk - 0.5), h);
+                    }
+                    if (beta > 0 && v.exh == null) { v.exh = new float[KSN]; v.exh2 = new float[KSN]; }
+                    double s = ksString(v, v.ks, v.exh, f0, lt, k, fb, pick, beta, inj);
                     if (itv != 0)   // second string: summed BEFORE drive, so a
                                     // power chord distorts as one (intermodulation)
-                        s += 0.9 * ksString(v, v.ks2, f0 * Math.pow(2, itv / 12.0) * 1.0012, lt, k, fb, pick);
+                        s += 0.9 * ksString(v, v.ks2, v.exh2, f0 * Math.pow(2, itv / 12.0) * 1.0012, lt, k, fb, pick, beta, inj * 0.5);
                     v.kp = (v.kp + 1) % KSN;
                     // DC blocker (~7 Hz): the excitation burst's random DC
                     // component would otherwise circulate and bias the drive

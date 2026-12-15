@@ -20,6 +20,19 @@ public class Voice {
     public double phM1, phM2;                                // tones FM modulator phases
     public double nl1, nl2;                                  // noise color filter state
     public float[] ks, ks2; public int kp; public double ex, dcp;          // Karplus-Strong string state
+    public float[] exh, exh2;                                // the pick's burst, kept for `pick pos` (made when first used)
+    double fbF = -1, fbDb, fb0, fb1, fb2, fa1, fa2, fx1, fx2, fy1, fy2;   // `feedback`: the peak the string hears its amp through
+    /** The amp a string hears, through a peak of db (Q 2) at f: the partial a held note blooms to. 0 dB: as it is. */
+    public double fbPeak(double f, double db, double x) {
+        if (db != fbDb || Math.abs(f - fbF) > fbF * 0.002) {
+            double A = Math.pow(10, db / 40), w = 2 * Math.PI * Math.min(f, SR * 0.45) / SR, c = Math.cos(w), al = Math.sin(w) / 4, a0 = 1 + al / A;
+            fb0 = (1 + al * A) / a0; fb1 = -2 * c / a0; fb2 = (1 - al * A) / a0; fa1 = -2 * c / a0; fa2 = (1 - al / A) / a0;
+            fbF = f; fbDb = db;
+        }
+        double y = fb0 * x + fb1 * fx1 + fb2 * fx2 - fa1 * fy1 - fa2 * fy2;
+        fx2 = fx1; fx1 = x; fy2 = fy1; fy1 = y;
+        return y;
+    }
     public double sp = -1;                                   // sampler source position (init on first render)
     public final double[] gpos = new double[2]; public final int[] gage = new int[2];   // keep-len grains
     public boolean gFirst; public double[] gref;                    // first-grain flag, alignment scratch
