@@ -28,6 +28,8 @@ choir grown from any recording, partials resynthesis, a bendable tuning) make un
 | `kit_audition.py` | the kit in one groove with seven kick variants, then toms and cymbals |
 | `layer_kit.py` | layered drum kits (2026-12-08): every drum a stack of short layers (body, drop, click, wires, metal ...), velocity that darkens and shortens as well as quietens, open hats choked by closed ones. Three kits: `studio`, `tr` (the 808's circuits), `foundry` (a machine hall: anvil snare, pipe toms, valve hats, steam vent, ratchet). Layer names fill the jam pads with whole drums |
 | `layer_kit_audition.py` | `--ab`: one eight-bar groove five ways (noise kit, studio at full velocity, studio as written, TR, Foundry), loudness-matched; `--kits` writes `projects/kit_<name>.sfx` (the kit's instruments named `<kit>_<drum>[_<layer>]`, a `kit` line, one track per drum, the groove); `./sfxlab --bank projects/kit_<name>.sfx` puts a kit in the bank |
+| `guitar_demo.py` | the track amp (2026-12-14/15): palm-muted E minor chugs, every hit a strummed three-string power chord, double-tracked by the amp's `double`; then a legato lick (picked notes, hammer-ons, a slide) into a held lead bent D to E that sustains on `feedback` (0.5 holds, 0.85 blooms into the octave) |
+| `guitarist_demo.py` | the guitarist (2026-12-15): Em C G D written as plain stacked notes in a strum rhythm, played by a guitarist on the track (strings, down/up strums, ring, chks); `--plain` writes the same notes without one, to compare |
 | `sfxsong.py` | the helper the three above use: `Song.clip()` in beats, keys checked per clip type against `Sfx.java`, slider ranges and short envelopes reported |
 | `arrange.py` | rearrange a song by its bars (2026-12-12): sections as bar ranges (`--sections groove=3-11 ...`, or the source's own markers) played in any order (`--play "intro groove tense*3 build release"`, `name:-toms` / `name:+kick,sub` to thin a turn), written as a new project with a marker per section. For hearing a dynamic score (loops, fills, a tense section held, a release) before the mod is taught to play it |
 | `probe.py` | measure recordings before using them: pitch, envelope, a timeline, section levels of a render |
@@ -188,7 +190,7 @@ coefficient is kept between samples).
 | 0 cloud | up to 14 oscillators; ungathered each wanders 0.35x..12x the pitch, `gather` pulls voice i onto slot i of the chord table (slots span 3-4 octaves, first voices loudest) | `voices`, `gather`/`gather_swp` (0 to 1: a Deep Note), `drift` (wander speed), `timbre` (the same three tables: 0 gritty, 1 saw, 2 sine), `chord`, `sub` (a saw an octave down). 3-4 voices on `unison` (3) are a section, each carrying its own ±0.6% detune; 14 on a chord a wide orchestral voicing; 8 on `power` with drive and an opening cutoff a braam (use `timbre=1` for a real saw). Gather reaches 1 only at the clip's end: hold the chord in a second clip |
 | 1 tones | two oscillators | `interval` (semitones to the second, continuous: 19.02 is a tritave), `timbre` blends three wavetables: **0 gritty** (16 harmonics at random phases), **1 saw** (12 harmonics), **2 sine** (not 0 sine .. 2 saw, as this line said until 2026-11-09; the pieces written before then used it that way, so their "saws" are sines and their "sines" are gritty), `detune`, `shimmer`, `fm_ratio`/`fm_depth`; an additive bank: `bank`, `odd/even` (-1 odd only: hollow), `tilt`, `stretch` (bell). Kicks: `pitch=-1 pitch_swp=-19 timbre=0` (gritty: the click is in the wave) |
 | 2 noise | coloured noise | `color`; with `filter=1 resonance=0.9` and the cutoff on a note it is a pitched drip (`tritave_signal.py drip()`) |
-| 4 pluck | Karplus-Strong string | `damp`, `sustain`, `pick`, `interval` (a second string, summed before the drive: power chords, or -3/-4 for thirds, liked). Through `drive` it sounds 8-bit; an amp stage is wanted |
+| 4 pluck | Karplus-Strong string | `damp`, `sustain`, `pick`, `interval` (a second string, summed before the drive: power chords, or -3/-4 for thirds, liked), `mute` (palm mute: 1 kills a low E in ~0.15 s), `pick_pos` (0 off, 0.1 by the bridge: twangy, 0.5 hollow), `feedback` (with an amp on the track: up to 0.5 a held note sustains, past it the note blooms into its octave), `legato` (0 off: carry on the string of the pluck before it on the track, unpicked: under 0.4 a hammer-on, above a slide from the old pitch over 0.25 * legato^2 s; the note before must still be sounding or have ended under 50 ms ago, and give the legato note a short attack). Through `drive` it sounds 8-bit: put it on a track with an amp instead (see Guitar amp below) |
 | 5 sample | a recording | `file`, `start` (0-1 of the file), `loop`, `pitch_mode` 0 tape (pitch = speed) / 1 keep length (granular), `speed` (keep length at `speed=0` freezes a grain: the glitch buzzsaw) |
 | 6 choir | up to 14 granular copies of a recording | `voices`, `gather` (0 every voice wanders, 1 all on the chord), `gather_swp` (0 to 1 over a clip: chaos resolving into a chord), `chord` (index: 0 octaves, 1 power, 2 major, 3 unison, 4 sus4, 5 minor, 6 harm 7, 7 overtones, 8 major 7, 9 penta, 10 augment, 11 harm 11, 12 tritone), `wander` (± semitones), `drift`, `scatter`, `speed`, `start`. Expensive: keep `voices` low for live playback |
 | 7 partials | sines + residual resynthesis of a recording (analysis cached in `forge/.parts/`) | `sines`, `residual`, `stretch` (h to h^(1+s)), `purity` (0 clean, 2 alien), `shimmer`, `odd/even`, `tilt`, `gather` + `chord`, `speed`, `start` |
@@ -200,6 +202,44 @@ Arc tricks used so far:
 - **self-playing hi-hats**: fire at exactly the sixteenth rate with `divide=4`, so `pitch = 12·log2(rate·16/110)`;
   `misfire` 0.2-0.8 drops ticks at random, `keyed=0`. A `pitch_swp` of -30 slows the clock to a stop
 - **riser**: `pitch_swp=24` over two bars, `jitter=0.15`
+
+## Guitar amp (2026-12-14)
+
+A track can have a guitar amp: `amp <track> key=value ...` in the project (0-based track; `Song.amp(track, **kw)`; in the
+lab, right-click a track or a clip > add a guitar amp). Every clip on the track is summed into ONE amp, so a chord
+distorts as a chord. Order: `gate` (closes once the input falls 40 dB under the last hit at 0, 12 dB at 1) > `tight`
+(low cut before the clipping) > `boost` (900 Hz push) > `gain` (two clipping stages at 4x) > `bass` `mid` `treble`
+`presence` > `cab` (0 off, 1 4x12, 2 1x12, 3 tiny) > `level`; `double` (0 off) double-tracks the track: every clip plays a
+second take (its own seed, 3..12 ms late, a few cents off) through a second amp, the two panned this far apart, as
+loud as one take. In the lab a selected clip on an amped track shows its amp as a fourth slider column (a pluck on a
+track without one offers to add one there; the header's menu has the presets), so P and the amp are in one window. One amp at level 1 sits near -18 dBFS RMS whatever the
+gain, so set loudness with `level`; a clip's own level only drives the amp harder (the guitar's volume knob). Its
+echo and reverb sends carry the amp's sound, at the share its clips send. Clips keep their pan (the amp follows the
+track's balance). A clip's `drive` still distorts it alone, before the amp: leave it at 0 on amped tracks.
+
+What made the riff in `guitar_demo.py` sound like a guitar, measured against the old pluck + drive: the EQ around the
+clipping (a 4x12's steep cut above 5 kHz, the mid scoop) rather than the clipping itself (aliasing measured negligible:
+the string is already smooth); two takes panned apart; three strings strummed 4-8 ms apart; palm mutes short enough to
+leave real rests (the gate cleans what rings on). Defaults are a high-gain rhythm amp; the lab's presets add lead,
+crunch, fuzz and radio.
+
+## Guitarist (2026-12-15)
+
+`guitar <track> key=value ...` (`Song.guitar(track, **kw)`; in the lab, right-click a track or a clip, or the amp
+column's header menu > guitarist) puts a guitarist on a track. The notes stay on the timeline as written; what plays
+is the guitarist's performance (runtime `Guitarist`, so the mod's score player can do the same with one call,
+`Guitarist.performProject(lines, clips)`):
+
+- every note goes on a string at a reachable fret; a chord is voiced across the strings in the shape with the least
+  stretch near the hand's last position (C E G C E becomes the open C, x32010). A new note on a string cuts the old one
+- `strum` (ms between strings, 5): down-strokes low string first, up-strokes high first; `pattern` 0 swings the hand
+  on the track's grid (eighths, or sixteenths when chords come that close: down on the beat, up between), 1 is all
+  down-strokes; `accent` how much quieter each later string is
+- `ring` 0 as written, 1 every note rings until its string is played again (palm-muted notes never ring on)
+- `scratch` a muted strum ("chk") where a chord lets go at least a sixteenth before the next; it mutes the chord
+- `tuning` 0 standard, 1 drop D, 2 D standard, 3 drop C
+
+Chords count as one when their notes start within 30 ms. Seven-note stacks and notes no string reaches play as written.
 
 ## Recordings measured so far
 

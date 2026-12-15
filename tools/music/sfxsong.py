@@ -36,6 +36,7 @@ color density ping_decay spread damp sustain pick start loop pitch_mode speed
 voices gather gather_swp chord wander drift scatter sines residual purity
 ring formant burst jitter misfire flicker snap divide
 decay sus_level env>cut env>fm mod_decay
+feedback pick_pos
 filter_2 cutoff_2 res_2 cut_2_follow
 """.split())
 NOT_SLIDERS = {"file", "keyed"}
@@ -65,6 +66,8 @@ def _specs(path):
     src = open(path, encoding="utf-8").read()
     consts = {"NCHORD": len(re.findall(r'"[^"]+"', re.search(r"CHORD_NAMES = \{(.*?)\};", src, re.S).group(1))),
               "TRACKS": TRACKS, "PH_MAX": 12}
+    for name, val in re.findall(r"\b(TB_HARM|PH_MAX)\s*=\s*(\d+)\b", src):   # sizes the specs use as a slider's max
+        consts[name] = int(val)
     def ev(e):
         for k, v in consts.items():
             e = e.replace(k, str(v))
@@ -278,6 +281,30 @@ class Song:
                 for k in common:
                     del c[6][k]
 
+    AMP_KEYS = ("gain", "tight", "boost", "bass", "mid", "treble", "presence", "cab", "gate", "level", "double")
+
+    def amp(self, track, **kw):
+        """A guitar amp on a track (Amp.java): every clip on it is summed into one amp and cab. Keys default to Amp's
+        own; cab 0 off, 1 4x12, 2 1x12, 3 tiny. Pluck clips on the track can then use `feedback`."""
+        bad = [k for k in kw if k not in self.AMP_KEYS]
+        if bad:
+            raise ValueError(f"amp: unknown key(s) {bad}; known: {self.AMP_KEYS}")
+        if not hasattr(self, "amps"):
+            self.amps = {}
+        self.amps[track] = kw
+
+    GUITAR_KEYS = ("strum", "pattern", "accent", "ring", "scratch", "tuning")
+
+    def guitar(self, track, **kw):
+        """A guitarist on a track (Guitarist.java): chords written as stacked notes are fitted to strings, strummed
+        (down on the beat, up between, `strum` ms per string), and a new note on a string cuts the old one."""
+        bad = [k for k in kw if k not in self.GUITAR_KEYS]
+        if bad:
+            raise ValueError(f"guitar: unknown key(s) {bad}; known: {self.GUITAR_KEYS}")
+        if not hasattr(self, "guitars"):
+            self.guitars = {}
+        self.guitars[track] = kw
+
     def write(self, out=None):
         out = out or sys.stdout
         out.write("# SfxLab project v2: clip name type track start dur seed key=value...\n")
@@ -291,6 +318,10 @@ class Song:
         for i, tr in enumerate(self.tracks):   # (volume, mute) or (volume, mute, name): the lab shows the name
             vol, mute, name = (tuple(tr) + (None,))[:3]
             out.write(f"track {i} {vol:.3f} {mute}" + (f" name={name.replace(' ', '_')}" if name else "") + "\n")
+        for tr, kw in sorted(getattr(self, "amps", {}).items()):
+            out.write(f"amp {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
+        for tr, kw in sorted(getattr(self, "guitars", {}).items()):
+            out.write(f"guitar {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
         for tr, start, dur, crv in self.lanes:
             out.write(f"lane {tr} {start:.4f} {dur:.4f} {crv}\n")
         for name, (typ, kw) in self.insts.items():
