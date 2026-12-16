@@ -136,6 +136,15 @@ The timeline began as a one-shot editor; these make it work for a piece (details
   clip name" turns a scripted piece into instruments without changing a sample of it. The file keeps a
   `inst <name> <type> ...` line per instrument and short note lines; they are filled in on load, so the engine and
   the mod never see an instrument
+- **layered instruments**: several instruments that play as one, like a drum and its layers: `fretless` with
+  `fretless_body`, `flute` with `flute_breath`. A `layers <head> <layer> ...` line (in the bank or the project; the
+  runtime skips it) declares them; a drum's layers can also come from its name (`snare_body` under `snare`). Placing
+  one places every layer, a hit moves, copies and deletes as one (alt-click: a single layer), the roll shows the head's
+  notes and edits each hit whole, and a melodic layer keeps its interval to the head as notes go up and down (a noise
+  layer moves its filter instead). To make one: stack clips at the same time (the primitives and the hotbar land at
+  the playhead), dial each in, select them, right-click > **make a layered instrument from these**. The clip you
+  clicked leads; the others become `<head>_<type>` layers. **ctrl+I** fills an older song's bare notes with their
+  layers or takes a layer off; save it to the bank from the instrument browser (**Q**)
 - **double-click an empty track** places a note of the current instrument in that grid cell; **ctrl+↑/↓** transposes
   it (shift: an octave); notes show their note name
 - the panel warns when a clip's attack + release outlast it, the reason a short hit can peak 20 dB under its level
@@ -281,6 +290,8 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
   sharing its curves); prints what curves and the second filter cost.
 - `UiCheck`: the hotbar (automatic, pinned, keys, saved and re-read), the instrument browser (kinds, filter, adding
   from the bank, a drop on a lane), the key table behind the hint line, F1 and ctrl+K, and the menus' shortcut column.
+- `LayerCheck`: layered instruments: the bank's and the project's `layers` lines, a layer following its head's
+  pitch, the roll editing a hit whole, the jam keys, making one from stacked clips, filling layers in, taking one off.
 - `MusicCheck`: the timeline's music features headless: tempo, grid and loop region; plain projects loading exactly as the
   runtime parses them; three pieces in `tests/fixtures/music/` turned into instruments and expanded back clip for clip
   (one rendered both ways, bit-identical); instrument edits reaching followers and sparing overrides; undo; the bank;
