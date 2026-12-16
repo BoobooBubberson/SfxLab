@@ -7,7 +7,8 @@ import sfxlab.runtime.*;
 
 /** Headless checks of the 2026-12-15 UI pass: the hotbar (automatic, pinned, number keys, saved and re-read, skipped by
  *  the runtime's parser), the instrument browser (sections, kinds, filter, adding from the bank, a drop on a lane),
- *  the key table behind the hint line / F1 / ctrl+K, and the menu shortcut column. Never saves. Writes a bank of its
+ *  saving to and deleting from the bank, the key table behind the hint line / F1 / ctrl+K, and the menu shortcut
+ *  column. Never saves the project; edits the bank, so it runs only with SFXLAB_DIR set (tests/run.sh's scratch workspace). Writes a bank of its
  *  own into the scratch workspace when it has none, and leaves screenshots in the folder given as the first argument. */
 public class UiCheck {
     static int fails = 0;
@@ -16,6 +17,10 @@ public class UiCheck {
     static int clipCount(SfxLab lab) { synchronized (lab.lock) { return lab.clips.size(); } }
 
     public static void main(String[] a) throws Exception {
+        if (System.getenv("SFXLAB_DIR") == null) {   // it deletes from the bank: only ever in the scratch workspace tests/run.sh sets up
+            System.out.println("FAIL UiCheck edits the instrument bank: run it through tests/run.sh (SFXLAB_DIR is unset)");
+            System.exit(1);
+        }
         System.setProperty("java.awt.headless", "true");
         System.setProperty("sfxlab.noautosave", "true");
         Path shots = Paths.get(a.length > 1 ? a[1] : ".");
@@ -97,6 +102,31 @@ public class UiCheck {
         int n3 = clipCount(lab);
         lab.dropInst(mine, 5, lab.paletteY() + 5);
         check("a drop off the lanes only makes it current", clipCount(lab) == n3);
+
+        // the bank from the browser: save / update only when it matters, delete (a drum with its layers, a kit with its drums)
+        b.refresh();
+        check("a bank instrument the song just took is the bank's patch: nothing to save", b.bankState(pick.name()) == 1);
+        Clip pin = lab.insts.get(pick.name());
+        pin.p[Sfx.P_LEVEL] = pin.p[Sfx.P_LEVEL] * 0.5 + 0.01;
+        check("edited in the song: the bank's copy differs", b.bankState(pick.name()) == 2);
+        b.saveToBank(pick.name());
+        check("...and updating it makes them the same again", b.bankState(pick.name()) == 1);
+        String drum = null; int layers = 0;
+        for (String n : b.bank.keySet()) { String h = SfxLab.drumHead(n, b.bank.keySet()); if (h != null && h.equals(n)) { int k = SfxLab.drumNames(h, b.bank.keySet()).size(); if (k > layers) { layers = k; drum = n; } } }
+        SfxLab.InstBrowser.Entry de = null, ke = null;
+        for (var sec : b.sections().values()) for (var e : sec) { if (e.fromBank() && drum != null && drum.equals(e.name())) de = e; if (e.kit() != null && ke == null) ke = e; }
+        if (de != null) {
+            List<String> gone = SfxLab.drumNames(drum, b.bank.keySet());
+            b.deleteFromBank(de);
+            check("deleting the drum " + drum + " takes its " + gone.size() + " layers out of the bank", gone.stream().noneMatch(SfxLab.loadBank()::containsKey));
+        }
+        if (ke != null) {
+            String kn = ke.kit();
+            b.deleteFromBank(ke);
+            check("deleting the " + kn + " kit takes its line and its drums out of the bank",
+                    SfxLab.bankKits().stream().noneMatch(k -> k[0].equals(kn)) && !SfxLab.bankDrumsByKit(SfxLab.loadBank(), SfxLab.bankKits()).containsKey(kn));
+        }
+        check("the song keeps its own copies", lab.insts.containsKey(pick.name()));
 
         // the key table, the hint line, menus
         long runnable = lab.keyTable().stream().filter(k -> k.run() != null).count();

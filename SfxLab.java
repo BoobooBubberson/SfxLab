@@ -595,7 +595,7 @@ public class SfxLab extends JPanel {
      *  number key pins the selected one to that hotbar slot; right-click for the rest. ESC goes back to the timeline. */
     static class InstBrowser extends JPanel {
         /** A row: a section header (name null), an instrument or drum by `name`, or a whole kit (`kit`). */
-        record Entry(String header, String name, String kit, String label, String detail, boolean inProject) {}
+        record Entry(String header, String name, String kit, String label, String detail, boolean inProject, boolean fromBank) {}
         final SfxLab lab;
         final DefaultListModel<Entry> model = new DefaultListModel<>();
         final JList<Entry> list = new JList<>(model);
@@ -727,7 +727,7 @@ public class SfxLab extends JPanel {
                 if (h != null && !h.equals(nm)) continue;
                 int layers = h != null ? drumNames(h, lab.insts.keySet()).size() : 1;
                 Clip in = lab.insts.get(nm);
-                mine.add(new Entry(null, nm, null, nm, layers > 1 ? "drum · " + layers : TYPE_NAMES[in.type], false));
+                mine.add(new Entry(null, nm, null, nm, layers > 1 ? "drum · " + layers : TYPE_NAMES[in.type], false, false));
             }
             out.put("in this song", mine);
             // the bank, by kind
@@ -739,17 +739,17 @@ public class SfxLab extends JPanel {
                 for (String h : e.getValue()) {
                     List<String> ns = drumNames(h, bank.keySet());
                     drumLayer.addAll(ns);
-                    by.get("drums").add(new Entry(null, h, null, h, (ns.size() > 1 ? ns.size() + " layers" : TYPE_NAMES[bank.get(h).type]) + (e.getKey().equals("drums") ? "" : " · " + e.getKey()), lab.insts.containsKey(h)));
+                    by.get("drums").add(new Entry(null, h, null, h, (ns.size() > 1 ? ns.size() + " layers" : TYPE_NAMES[bank.get(h).type]) + (e.getKey().equals("drums") ? "" : " · " + e.getKey()), lab.insts.containsKey(h), true));
                 }
             for (Clip b : bank.values()) {
                 if (drumLayer.contains(b.name)) continue;
                 String h = drumHead(b.name, bank.keySet());
                 if (h != null && !h.equals(b.name)) continue;
-                by.get(kindOf(b.name, b.type)).add(new Entry(null, b.name, null, b.name, TYPE_NAMES[b.type], lab.insts.containsKey(b.name)));
+                by.get(kindOf(b.name, b.type)).add(new Entry(null, b.name, null, b.name, TYPE_NAMES[b.type], lab.insts.containsKey(b.name), true));
             }
             for (var e : kits.entrySet())
                 if (!e.getValue().isEmpty())
-                    by.get("kits").add(new Entry(null, null, e.getKey(), e.getKey() + (e.getKey().equals("drums") ? "" : " kit"), e.getValue().size() + " drums", false));
+                    by.get("kits").add(new Entry(null, null, e.getKey(), e.getKey() + (e.getKey().equals("drums") ? "" : " kit"), e.getValue().size() + " drums", false, true));
             for (var e : by.entrySet()) out.put("bank · " + e.getKey(), e.getValue());
             return out;
         }
@@ -771,7 +771,7 @@ public class SfxLab extends JPanel {
             for (Entry e : es)
                 if (q.isEmpty() || e.label().toLowerCase(Locale.ROOT).contains(q) || title.contains(q) || e.detail().toLowerCase(Locale.ROOT).contains(q)) hit.add(e);
             if (hit.isEmpty()) return 0;
-            model.addElement(new Entry(title, null, null, title, "", false));
+            model.addElement(new Entry(title, null, null, title, "", false, false));
             for (Entry e : hit) model.addElement(e);
             return hit.size();
         }
@@ -862,10 +862,62 @@ public class SfxLab extends JPanel {
             rebuild();
             lab.repaint();
         }
+        /** The song's instrument (with a drum's layers) against the bank: 0 the bank lacks it, 1 the bank holds the
+         *  same patch, 2 the bank's differs. */
+        int bankState(String unit) {
+            List<String> ns = unitLayers(unit);
+            boolean any = false, same = true;
+            for (String n : ns) {
+                Clip b = bank.get(n), in = lab.insts.get(n);
+                if (b == null) { same = false; continue; }
+                any = true;
+                if (in == null || !instLine(in).equals(instLine(b))) same = false;
+            }
+            return !any ? 0 : same ? 1 : 2;
+        }
+        /** An instrument of the song and, for a drum, its layers. */
+        List<String> unitLayers(String unit) {
+            String h = lab.drumHead(unit);
+            return h != null ? drumNames(h, lab.insts.keySet()) : List.of(unit);
+        }
+        void saveToBank(String unit) {
+            ArrayList<Clip> cs = new ArrayList<>();
+            for (String n : unitLayers(unit)) if (lab.insts.get(n) != null) cs.add(lab.insts.get(n));
+            try {
+                int rep = bankWrite(cs);
+                lab.toast((rep > 0 ? "updated " : "saved ") + unit + (cs.size() > 1 ? " (" + cs.size() + " layers)" : "") + " in the bank, under " + kindOf(unit, cs.get(0).type));
+            } catch (IOException e) { lab.toast("bank save failed: " + e); }
+            refresh();
+        }
+        /** Deletes an instrument (a drum with its layers; a kit with its drums) from the bank file, after asking. Songs
+         *  that use it keep their own copy. */
+        void deleteFromBank(Entry en) {
+            LinkedHashSet<String> names = new LinkedHashSet<>();
+            String what;
+            if (en.kit() != null) {
+                for (String h : bankDrumsByKit(bank, bankKits()).getOrDefault(en.kit(), List.of())) names.addAll(drumNames(h, bank.keySet()));
+                what = "the " + en.label() + " and its " + names.size() + " instruments";
+            } else {
+                String h = drumHead(en.name(), bank.keySet());
+                names.addAll(h != null ? drumNames(h, bank.keySet()) : List.of(en.name()));
+                what = en.name() + (names.size() > 1 ? " and its " + (names.size() - 1) + " layer" + (names.size() == 2 ? "" : "s") : "");
+            }
+            if (!GraphicsEnvironment.isHeadless() && JOptionPane.showConfirmDialog(this, "Delete " + what + " from " + INST_BANK.getFileName() + "?\n"
+                    + "Songs that use " + (names.size() > 1 || en.kit() != null ? "them" : "it") + " keep their own copy. This can't be undone with ctrl+Z.",
+                    "Delete from the bank", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+            try {
+                bankDelete(names, en.kit());
+                lab.toast("deleted " + what + " from the bank");
+            } catch (IOException e) { lab.toast("bank delete failed: " + e); }
+            refresh();
+            lab.refreshKits();
+        }
         void menu(Entry en, int x, int y) {
             JPopupMenu m = new JPopupMenu();
             if (en.kit() != null) {
                 m.add(item("add the whole kit (and fill the pads)", () -> add(en)));
+                m.addSeparator();
+                m.add(item("delete the kit from the bank…", () -> deleteFromBank(en)));
                 pop(m, list, x, y);
                 return;
             }
@@ -876,11 +928,16 @@ public class SfxLab extends JPanel {
             String[] hs = lab.hotSlots();
             for (int k = 0; k < HOT; k++) { final int slot = k; pm.add(item("slot " + (k + 1) + (hs[k] != null ? " (now " + hs[k] + ")" : "") + "  (" + (k + 1) + ")", () -> pin(en, slot))); }
             m.add(pm);
-            if (mine) {
+            if (!en.fromBank()) {   // a row of the song's own: the song's copy
                 m.addSeparator();
                 m.add(item("rename…", () -> { lab.renameInstrument(en.name()); rebuild(); }));
-                m.add(item("save to the bank", () -> { lab.bankInstrument(en.name()); refresh(); }));
+                int st = bankState(en.name());
+                if (st == 0) m.add(item("save to the bank", () -> saveToBank(en.name())));
+                else if (st == 2) m.add(item("update the bank's copy (this song's has changed)", () -> saveToBank(en.name())));
                 m.add(item("remove from this song (its notes keep their sound)", () -> { lab.deleteInstrument(en.name()); rebuild(); }));
+            } else {
+                m.addSeparator();
+                m.add(item("delete from the bank…", () -> deleteFromBank(en)));
             }
             pop(m, list, x, y);
         }
@@ -3252,6 +3309,16 @@ public class SfxLab extends JPanel {
         }
         Files.writeString(INST_BANK, String.join("\n", lines) + "\n");
         return replaced;
+    }
+    /** Takes instruments (and a kit's line, when `kit` isn't null) out of the bank file. */
+    static void bankDelete(Collection<String> names, String kit) throws IOException {
+        if (!Files.exists(INST_BANK)) return;
+        List<String> lines = new ArrayList<>(Files.readAllLines(INST_BANK));
+        lines.removeIf(l -> {
+            String[] t = l.trim().split("\\s+");
+            return t.length > 1 && (t[0].equals("inst") && names.contains(t[1]) || kit != null && t[0].equals("kit") && t[1].equals(kit));
+        });
+        Files.writeString(INST_BANK, String.join("\n", lines) + "\n");
     }
     /** Puts `kit` lines in the bank (after its comment lines), replacing any of the same name. */
     static void bankKitsWrite(List<String[]> kits) throws IOException {
