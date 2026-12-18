@@ -4561,8 +4561,9 @@ public class SfxLab extends JPanel {
      *  The home row from A is a piano keyboard (A = C, W = C#, S = D ... K = the next C, on up to '), with the black
      *  keys on the row above, playing the KEYS instrument; a key sounds as long as it is held. shift plays a ghost
      *  note (quiet), - and = move the keys an octave, up / down change their instrument. Click a pad to hear it,
-     *  right-click it (or click the keys box) to pick what it plays, layer more on it, or fill the pads with the bank's
-     *  drum kit. Pads start out holding the project's drum-like instruments (an instrument named another's name plus
+     *  right-click it (or click the keys box) to pick what it plays (a drum comes whole, with its layers; a drum of
+     *  the bank joins the project), layer more on it, or fill the pads with the bank's drum kit. A pad's hit lands
+     *  on one track, every layer of it. Pads start out holding the project's drum-like instruments (an instrument named another's name plus
      *  `_something`, snare_body, layers onto that one's pad); the `pads` and `jamkeys` lines keep the choice.
      *  R RECORDS: the loop region plays round (a 2-bar region is made at the playhead if there is none, and the
      *  metronome comes on) and every hit lands on the timeline, on its instrument's track (the one already holding most
@@ -5574,7 +5575,21 @@ public class SfxLab extends JPanel {
         else { pads[pad] = spec; toast("pad " + PAD_CHARS.charAt(pad) + " plays " + specLabel(spec)); }
         markQuietEdit();
     }
-    /** A pad's menu (pad -1: the keys): what it plays, layers on top, the bank's kit. */
+    /** What a pad holds to play the whole of `unit`: its head and every layer, head first. */
+    String unitSpec(String unit) { return String.join("+", unitNames(unit, insts.keySet())); }
+    /** A pad takes a drum of the bank: its instruments join the project (those it lacks) and the pad plays them all. */
+    void padFromBank(int pad, String head, LinkedHashMap<String, Clip> bank) {
+        pushUndo("");
+        if (!ensureUnit(head, bank)) { toast(head + " is not in the bank"); return; }
+        for (String n : unitNames(head, bank.keySet())) if (!insts.containsKey(n)) insts.put(n, copyClip(bank.get(n)));   // a layer the project lacked
+        refreshKits();
+        offerHot(head);
+        pads[pad] = unitSpec(head);
+        markEdit();
+        toast("pad " + PAD_CHARS.charAt(pad) + " plays " + specLabel(pads[pad]));
+    }
+    /** A pad's menu (pad -1: the keys): the instrument it plays (a drum whole, with its layers), a drum from the bank,
+     *  a swap of the notes already written, layers on top, a single layer alone, the bank's kit. */
     void padMenu(int pad, int x, int y) {
         String cur = pad < 0 ? jamKeys : pads[pad];
         JPopupMenu m = new JPopupMenu();
@@ -5583,12 +5598,35 @@ public class SfxLab extends JPanel {
         m.add(hd);
         if (insts.isEmpty()) { JMenuItem e = new JMenuItem("no instruments in this project yet"); e.setEnabled(false); m.add(e); }
         List<String> layers = cur == null ? List.of() : Arrays.asList(cur.split("\\+"));
+        // whole instruments: a drum (or any layered instrument) is one entry and comes with every layer
+        JMenu one = new SubMenu("a single layer on its own");
         for (String n : insts.keySet()) {
-            JCheckBoxMenuItem it = new JCheckBoxMenuItem(n + "  (" + TYPE_NAMES[insts.get(n).type] + ")", n.equals(cur));
-            it.addActionListener(ev -> setSpec(pad, n));
+            if (!n.equals(swapUnit(n))) { one.add(item(n + "  (" + TYPE_NAMES[insts.get(n).type] + ")", () -> setSpec(pad, n))); continue; }
+            String sp = unitSpec(n);
+            int k = sp.split("\\+").length;
+            if (k > 1) one.add(item(n + "  (" + TYPE_NAMES[insts.get(n).type] + ", without its layers)", () -> setSpec(pad, n)));
+            JCheckBoxMenuItem it = new JCheckBoxMenuItem(n + (k > 1 ? "  (" + k + " layers)" : "  (" + TYPE_NAMES[insts.get(n).type] + ")"), sp.equals(cur));
+            it.addActionListener(ev -> setSpec(pad, sp));
             m.add(it);
         }
+        LinkedHashMap<String, Clip> bank = loadBank();
+        LinkedHashMap<String, List<String>> bkits = bankDrumsByKit(bank, bankKits());
+        if (pad >= 0 && !bkits.isEmpty()) {   // a drum straight from the bank: it joins the project, layers and all
+            JMenu bm = new SubMenu("a drum from the bank");
+            for (var e : bkits.entrySet()) {
+                JMenu km = new SubMenu(e.getKey() + (e.getKey().endsWith("drums") ? "" : " kit"));
+                for (String h : e.getValue()) {
+                    int k = drumNames(h, bank.keySet()).size();
+                    km.add(item(shortDrum(h) + (k > 1 ? "  (" + k + " layers)" : "") + (insts.containsKey(h) ? "  · in the project" : ""), () -> padFromBank(pad, h, bank)));
+                }
+                bm.add(km);
+            }
+            m.add(bm);
+        }
         if (cur != null) {
+            String from = swapUnit(layers.get(0));
+            int notes = unitNotes(from, null).size();
+            if (pad >= 0 && notes > 0) m.add(swapTargets("swap every " + from + " already written (" + notes + " notes) for", from, null, bank));
             m.addSeparator();
             JMenu lay = new SubMenu("layer on top of " + specLabel(cur));
             for (String n : insts.keySet()) if (!layers.contains(n)) lay.add(item(n, () -> setSpec(pad, cur + "+" + n)));
@@ -5600,8 +5638,8 @@ public class SfxLab extends JPanel {
             }
             if (pad >= 0) m.add(item("empty this pad", () -> setSpec(pad, null)));
         }
+        if (one.getItemCount() > 0) m.add(one);
         m.addSeparator();
-        LinkedHashMap<String, List<String>> bkits = bankDrumsByKit(loadBank(), bankKits());
         if (bkits.size() <= 1) m.add(item("fill the pads with the bank's drum kit (replaces them)", this::kitFromBank));
         else {
             JMenu fk = new SubMenu("fill the pads with a kit from the bank (replaces them)");
@@ -5649,10 +5687,11 @@ public class SfxLab extends JPanel {
         if (ls.isEmpty()) { toast("pad " + PAD_CHARS.charAt(i) + " plays nothing yet — right-click it in the bar above to pick an instrument"); return; }
         padFlash[i] = System.currentTimeMillis();
         double at = recording() ? recTime(when) : 0;
+        int tr = recording() ? padTrack(ls) : 0;
         for (Clip in : ls) {
             Clip c = jamNote(in, padPitch(in), padLen(in), ghost);
             jamQ.add(new JamHit(c, false));
-            if (recording()) record(twin(c), at);
+            if (recording()) record(twin(c), at, tr);
         }
     }
     void keyDown(int kc, int semi, boolean ghost, long when) {
@@ -5662,12 +5701,13 @@ public class SfxLab extends JPanel {
         Clip lead = ls.get(0);
         double shift = jamC + semi - (lead.p[P_PITCH] + pitchOffset(lead));   // every layer moves by the same interval
         double at = recording() ? recTime(when) : 0;
+        int tr = recording() ? padTrack(ls) : 0;
         ArrayList<Clip> live = new ArrayList<>(), rec = new ArrayList<>();
         for (Clip in : ls) {
             Clip c = jamNote(in, in.p[P_PITCH] + shift, Math.max(padLen(in), 0.3), ghost);
             jamQ.add(new JamHit(c, true));
             live.add(c);
-            if (recording()) rec.add(record(twin(c), at));
+            if (recording()) rec.add(record(twin(c), at, tr));
         }
         heldLive.put(kc, live);
         if (!rec.isEmpty()) { heldRec.put(kc, rec); heldWhen.put(kc, when); }
@@ -5715,7 +5755,9 @@ public class SfxLab extends JPanel {
     double stepS() { return !hasTempo() ? 0.125 : gridIdx >= 2 ? gridS(gridIdx) : beatS() / 4; }
     /** A hit for the timeline: onto the grid (if quantizing), onto its instrument's track, and into the pass waiting
      *  for the loop to come round. The first hit of a pass takes an undo step, so ctrl+Z takes back a pass. */
-    Clip record(Clip c, double t) {
+    Clip record(Clip c, double t) { return record(c, t, -1); }
+    /** ... onto track `tr` (a pad's or the keys' hit: every layer on one track); -1: its instrument's own. */
+    Clip record(Clip c, double t, int tr) {
         int waits = 0;
         if (recQuant && hasTempo()) {
             double q = stepS(), base = loopRegion() ? loopA : 0;
@@ -5728,7 +5770,7 @@ public class SfxLab extends JPanel {
             }
         }
         c.start = t;
-        c.track = trackFor(c.name);
+        c.track = tr >= 0 ? tr : trackFor(c.name);
         if (undoPass != passSeq) { pushUndo(""); undoPass = passSeq; }
         synchronized (lock) { pending.add(new Pending(c, waits)); }
         recCount++;
@@ -5754,6 +5796,24 @@ public class SfxLab extends JPanel {
         if (best >= 0) return best;
         for (int i = 0; i < TRACKS; i++) if (!used[i]) return i;
         return selTrack;
+    }
+    /** Where a hit of a pad (or the keys) goes, every layer of it on ONE track whatever order the pad lists them in:
+     *  the track holding most of its first instrument's notes, else most of any of its instruments', else where
+     *  trackFor sends the first (its head's track, or the first empty one). */
+    int padTrack(List<Clip> ls) {
+        Set<String> all = new HashSet<>();
+        for (Clip in : ls) all.add(in.name);
+        for (Set<String> want : List.of(Set.of(ls.get(0).name), all)) {
+            int[] n = new int[TRACKS];
+            synchronized (lock) {
+                for (Clip c : clips) if (want.contains(c.name)) n[c.track]++;
+                for (Pending p : pending) if (want.contains(p.c.name)) n[p.c.track]++;
+            }
+            int best = -1;
+            for (int i = 0; i < TRACKS; i++) if (n[i] > 0 && (best < 0 || n[i] > n[best])) best = i;
+            if (best >= 0) return best;
+        }
+        return trackFor(ls.get(0).name);
     }
     /** The audio thread, as the loop wraps (under `lock`): the waiting notes join the timeline. */
     boolean commitPass() {
@@ -5804,16 +5864,16 @@ public class SfxLab extends JPanel {
     /** The grid index the step size corresponds to (for its name). */
     int stepIdx() { return gridIdx >= 2 ? gridIdx : 5; }
     void cycleKeys(int d) {
-        ArrayList<String> ns = new ArrayList<>(insts.keySet());
+        ArrayList<String> ns = new ArrayList<>(insts.keySet().stream().filter(n -> n.equals(swapUnit(n))).toList());   // layers come with their head
         if (ns.isEmpty()) { toast("no instruments yet — ctrl+I adds some from the bank"); return; }
-        String head = jamKeys != null ? jamKeys.split("\\+")[0] : null;
+        String head = jamKeys != null ? swapUnit(jamKeys.split("\\+")[0]) : null;
         int i = head != null ? ns.indexOf(head) : -1;
         i = Math.floorMod(i + d, ns.size());
         releaseHeldKeys();
-        jamKeys = ns.get(i);
+        jamKeys = unitSpec(ns.get(i));
         centerKeys();
         markQuietEdit();
-        toast("the keys play " + jamKeys + " · A = " + midiName(jamC) + " · - = octave");
+        toast("the keys play " + specLabel(jamKeys) + " · A = " + midiName(jamC) + " · - = octave");
     }
     void shiftKeys(int d) {
         releaseHeldKeys();
@@ -5927,7 +5987,9 @@ public class SfxLab extends JPanel {
      *  on its track, at the instrument's length and pitch; click a hit: it goes. Drag paints (or erases) along a row
      *  and across rows. shift-click a hit cycles it normal → ghost → accent (when the level has room) → normal. A row's name:
      *  click to hear it, right-click to pick what it plays. A cell shows any note of the pad's first instrument that
-     *  starts in it, whatever track it is on; notes waiting to join from a recording show dim. */
+     *  starts in it, whatever track it is on; notes waiting to join from a recording show dim. A hit goes to ONE
+     *  track, all its layers (padTrack), and erasing or ghosting a cell takes the whole hit, also layers the pad
+     *  doesn't list (wholeHits). */
     boolean stepsOn = false;
     static final int DR_STEP = 31;
     int stepPaint = 0, stepRow = -1;
@@ -5952,6 +6014,14 @@ public class SfxLab extends JPanel {
         }
         return out;
     }
+    /** A cell's notes with the rest of their hits: a head's note brings the layers that start with it, also the ones
+     *  the pad doesn't list (a pad holding the head alone still erases and ghosts the whole drum). A lone layer's
+     *  note stays alone, so a pad of one layer edits just that layer. */
+    List<Clip> wholeHits(List<Clip> here) {
+        LinkedHashSet<Clip> out = new LinkedHashSet<>(here);
+        for (Clip c : here) if (c.name.equals(drumHead(c.name))) out.addAll(hitOf(c));
+        return new ArrayList<>(out);
+    }
     void stepsPress(MouseEvent e, int mx, int my) {
         int row = (my - tracksY()) / stepRowH();
         if (row < 0 || row >= NPADS) return;
@@ -5966,7 +6036,7 @@ public class SfxLab extends JPanel {
         long k = (long) Math.floor(tOf(mx) / step + 1e-9);
         List<Clip> here = cellNotes(ls, k * step, step);
         pushUndo("");
-        if (e.isShiftDown() && !here.isEmpty()) { cycleAccent(here); return; }
+        if (e.isShiftDown() && !here.isEmpty()) { cycleAccent(wholeHits(here)); return; }
         stepPaint = here.isEmpty() && !SwingUtilities.isRightMouseButton(e) ? 1 : -1;
         stepRow = row; stepCell = k;
         applyStep(row, k);
@@ -5989,15 +6059,17 @@ public class SfxLab extends JPanel {
         List<Clip> here = cellNotes(ls, t, step);
         if (stepPaint < 0) {
             if (here.isEmpty()) return;
+            here = wholeHits(here);
             synchronized (lock) { clips.removeAll(here); }
             multi.removeAll(here);
             if (here.contains(sel)) sel = null;
             markEdit();
         } else if (here.isEmpty()) {
+            int tr = padTrack(ls);
             for (Clip in : ls) {
                 Clip c = jamNote(in, padPitch(in), padLen(in), false);
                 c.start = t;
-                c.track = trackFor(in.name);
+                c.track = tr;
                 synchronized (lock) { clips.add(c); }
                 if (auditionOn && !playing) jamQ.add(new JamHit(twin(c), false));
             }
@@ -6050,7 +6122,7 @@ public class SfxLab extends JPanel {
             long dt = now - padFlash[i];
             g.setColor(dt < 160 ? new Color(90, 255, 190, (int) (40 + 100 * (1 - dt / 160.0))) : new Color(28, 28, 28));
             g.fillRect(2, y + 1, tlX() - 6, rh - 2);
-            String nm = ls.isEmpty() ? "·" : shortDrum(ls.get(0).name);
+            String nm = ls.isEmpty() ? "·" : shortDrum(ls.get(0).name) + (ls.size() > 1 ? "+" : "");
             g.setColor(ls.isEmpty() ? Color.GRAY : Color.LIGHT_GRAY);
             g.drawString(PAD_CHARS.charAt(i) + " " + (nm.length() > 6 ? nm.substring(0, 5) + "…" : nm), 5, y + rh / 2 + 4);
         }

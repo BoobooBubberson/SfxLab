@@ -548,6 +548,34 @@ public class MusicCheck {
         Clip snappy = hit.stream().filter(c -> c.name.equals("tr_snare_snappy")).findFirst().orElseThrow();
         check("hitOf a layer: the drum's notes starting with it (not the lone layer a bar on)", lab.hitOf(snappy).size() == 2);
 
+        // pads swapped by hand (2026-12-17): a drum comes whole, and a hit is one track whatever the pad's order
+        List<Clip> keep;
+        synchronized (lab.lock) { keep = new ArrayList<>(lab.clips); }
+        lab.pads[0] = lab.unitSpec("tr_kick");
+        check("a pad takes a drum whole: " + lab.pads[0], "tr_kick+tr_kick_thump".equals(lab.pads[0]));
+        lab.pads[0] = "tr_kick_thump+tr_kick";   // a layer listed first (an old file, or layered by hand)
+        lab.stepPaint = 1;
+        lab.applyStep(0, 80); lab.applyStep(0, 84);
+        List<Clip> kn;
+        synchronized (lab.lock) { kn = lab.clips.stream().filter(c -> c.name.startsWith("tr_kick")).toList(); }
+        check("a stepped hit of a pad whose layer comes first: both layers, one track " + kn.stream().map(c -> c.name + "@" + c.track).toList(),
+              kn.size() == 4 && kn.stream().map(c -> c.track).distinct().count() == 1);
+        lab.pads[0] = "tr_kick";                 // the head alone: erasing still takes the whole hit
+        lab.stepPaint = -1;
+        lab.applyStep(0, 80);
+        check("erasing a head's cell takes its layers too, also ones the pad doesn't list", count(lab, "tr_kick") == 1 && count(lab, "tr_kick_thump") == 1);
+        lab.pads[0] = "tr_kick_thump";           // a lone layer's pad edits that layer alone
+        lab.applyStep(0, 84);
+        check("...while a pad of one layer erases just that layer", count(lab, "tr_kick") == 1 && count(lab, "tr_kick_thump") == 0);
+        lab.insts.remove("tr_clap"); lab.insts.remove("tr_clap_tail");
+        int before = lab.insts.size();
+        lab.padFromBank(9, "tr_clap", SfxLab.loadBank());
+        check("a pad takes a drum from the bank: its instruments join the project, the pad plays them all: " + lab.pads[9],
+              lab.pads[9] != null && lab.pads[9].equals(lab.unitSpec("tr_clap")) && lab.insts.size() > before && lab.insts.containsKey("tr_clap"));
+        synchronized (lab.lock) { lab.clips.clear(); lab.clips.addAll(keep); }
+        lab.kitFromBank("tr");
+        lab.stepPaint = 0;
+
         lab.clearSelection();
         Rectangle r = lab.clipRect(snappy);
         click(lab, pressAlt(lab, r.x + r.width / 2, r.y + r.height / 2, false));
