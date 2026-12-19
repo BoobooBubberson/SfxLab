@@ -7,8 +7,8 @@ wip_song.sfx are lost on a re-run. Every voice is an instrument and its notes ov
 lab's instrument edits reach every note; drum hits keep their velocities.
   --aria vowel|arc    the soprano: vowel (default), an "ah" built from a buzz and three fixed formant band-passes
                       (900 / 1300 / 2900 Hz); arc, the coil voice of the first draft
-  --blast bright|dark the blast's second half (lab bars 83-86): bright (default), open chords on D - E - A - F#m under
-                      the blast with wip's fast lead on top; dark, the tremolo theme carries on and the lead sits out
+  --blast dark|bright the blast's second half (lab bars 83-86): dark (default), the tremolo theme carries on and the
+                      lead sits out; bright, open chords on D - E - A - F#m under the blast with wip's fast lead on top
 The new music starts on the bar after wip's last note and keeps its 132 BPM grid and
 its instruments. Tracks (lab numbering): 1 lead, 2 ocarina, 3-7 wip's drums (kick, snare, hats, pedal hat + cymbals,
 toms), 8 bass (through wip's track-8 amp), 9 aria, 10 heavy rhythm guitar, 11 choir + strings, 12 nylon + bell.
@@ -20,8 +20,8 @@ pedal, the phrygian half step G -> F# as its signature gesture, and wip's own th
   pivot     1 bar   G5 slam, F#5 slam: the bII -> i "door" (the tail's lick ends on D, expecting the bright chord)
   riff      8 bars  half time; F#1 chugs grouped 3+3+3+3+4 against 4/4, chords on the group accents; the opening theme
                     (D F# | E D | A C# | F# A) on the lead, re-harmonised F#m - G - F#m - D (then G -> F# the 2nd time)
-  blast     8 bars  blast beat; the opening theme as a tremolo riff, choir chords; bars 5-8 (bright) turn to wip's
-                    fast lead's own chords, D - E - A - F#m, ringing, and bring the lead back over them
+  blast     8 bars  blast beat; the opening theme as a tremolo riff, choir chords (--blast bright: bars 5-8 turn to
+                    wip's fast lead's own chords, D - E - A - F#m, ringing, with the lead back over them)
   cadence   2 bars  the door again, then one F#1 left ringing
   acoustic  8 bars  nylon fingerpicking in true F# phrygian, the ocarina singing the opening theme over it, ending on
                     the gentlest G -> F# yet
@@ -53,7 +53,7 @@ def opt(name, default):
 
 
 ARIA_PATCH = opt("--aria", "vowel")              # vowel | arc
-BLAST_B = opt("--blast", "bright")               # bright | dark: the blast's second half (lab bars 83-86)
+BLAST_B = opt("--blast", "dark")               # bright | dark: the blast's second half (lab bars 83-86)
 
 s = Song("wip song", bpm=BPM, seed=1869, comment="movements II and III")
 LEAD, OCA, KICK, SNARE, HAT, CYM, TOM, BASS, ARIA, HEAVY, CHOIR, NYLON = range(12)
