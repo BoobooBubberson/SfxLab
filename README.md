@@ -88,7 +88,9 @@ key and gesture (type to filter it), and **ctrl+K** finds and runs any command o
 - **Q** docks the instrument browser on the left: the song's instruments, then the bank's by kind (keys, strings,
   winds, voices, cats, synths, fx, drums, kits). Type to filter, click to hear, double-click / ENTER to use one
   (bank instruments come into the song), drag one onto a lane to place a note, a number key pins it to the hotbar
-- the primitives (tones, noise, pluck, arc, cloud, sparkle) add a fresh clip at the playhead; right-click tones and
+- the primitives (tones, osc, noise, pluck, arc, cloud, sparkle) add a fresh clip at the playhead (osc, 2026-12-19:
+  two classic oscillators, saw / pulse / triangle / sine, with pulse width, hard sync and a key-tracked filter; see
+  tools/music/README.md); right-click tones and
   noise for the old presets (sub, riser, downer, zap, woosh). The **file ▾** menu holds open, save, export and the
   other windows; **W** imports a recording; **A** docks the sample browser
 - **SPACE** play, **ENTER** rewind, **L** loop, **P** solo-preview the selected clip

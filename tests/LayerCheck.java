@@ -130,6 +130,58 @@ public class LayerCheck {
         lab.doUndo();
         check("ctrl+Z puts the layering back", lab.layered("fretless") && "layers fretless fretless_body".equals(lab.projLayerLine("fretless")));
 
+        // ---- strike layers (2026-12-19): a layer under 0.1 s long (a guitar's pick) keeps its own length
+        SfxLab.InstBrowser.Entry ge = null;
+        b.refresh();
+        for (var sec : b.sections().values()) for (var e : sec) if (e.fromBank() && "sg_lead".equals(e.name())) ge = e;
+        check("the bank has the synth guitars: sg_lead, 2 layers", ge != null && ge.detail().contains("2 layers"));
+        b.add(ge);
+        Clip gi = lab.insts.get("sg_lead"), pi = lab.insts.get("sg_lead_pick");
+        check("its pick is a strike layer (" + (pi == null ? "-" : pi.dur + " s") + "), its head is not", pi != null && lab.strikeInst(pi) && !lab.strikeInst(gi));
+        check("the voices' and fretless's layers are body layers", !lab.strikeInst(lab.insts.get("fretless_body")));
+        lab.curInst = "sg_lead"; lab.lastNoteLen.remove("sg_lead"); lab.lastPitch.put("sg_lead", 19.0);
+        lab.placeNote(5, 2.0);
+        List<Clip> gh = lab.hitOf(lab.sel);
+        Clip gp = gh.stream().filter(c -> c.name.equals("sg_lead_pick")).findFirst().orElse(null), gn = gh.get(0);
+        check("placed on the timeline: the head first, the pick its own length under a longer note (" + gn.dur + " s)",
+              gh.size() == 2 && gn.name.equals("sg_lead") && gn.type == Sfx.OSC && gn.track == 5 && gp.track == 5 && gp.dur == pi.dur && gn.dur > 0.2);
+        check("the pick's filter stays where its instrument has it, whatever the note", gp.p[Sfx.P_CUT] == pi.p[Sfx.P_CUT] && gn.p[Sfx.P_PITCH] == 19.0);
+        // a click on the pick (drawn over the note's first pixels) takes the note
+        lab.pps = 130; lab.scroll = 0; lab.multi.clear(); lab.sel = null;
+        java.awt.Rectangle cr = lab.clipRect(gp);
+        MouseEvent tp = new MouseEvent(lab, MouseEvent.MOUSE_PRESSED, 0, java.awt.event.InputEvent.BUTTON1_DOWN_MASK, cr.x + 1, cr.y + cr.height / 2, 1, false, MouseEvent.BUTTON1);
+        for (var ml : lab.getMouseListeners()) ml.mousePressed(tp);
+        for (var ml : lab.getMouseListeners()) ml.mouseReleased(new MouseEvent(lab, MouseEvent.MOUSE_RELEASED, 0, 0, cr.x + 1, cr.y + cr.height / 2, 1, false, MouseEvent.BUTTON1));
+        check("a click where the pick lies over the note selects the note, the pick with it", lab.sel == gn && lab.multi.contains(gp) && "sg_lead".equals(lab.curInst));
+        // the roll: places the oscillator and the pick on the roll's track, and a longer note leaves the pick alone
+        lab.toggleRoll();
+        check("ctrl+P opens the note's own track", lab.rollTrack == 5 && lab.rollTemplate() == gi);
+        int g0 = count(lab);
+        mx = lab.xOf(4.0) + 4;
+        for (int y = lab.tracksY() + 4; y < lab.tracksY() + lab.rollH(); y += 2) if (Math.round(lab.pitchAt(y)) == 24) { my = y + 1; break; }
+        lab.rollPress(new MouseEvent(lab, MouseEvent.MOUSE_PRESSED, 0, 0, mx, my, 1, false, MouseEvent.BUTTON1), mx, my);
+        List<Clip> rh = lab.hitOf(lab.sel);
+        Clip rn = rh.get(0), rp = rh.stream().filter(c -> c.name.equals("sg_lead_pick")).findFirst().orElse(null);
+        check("a click in the roll places the oscillator at the row and its pick, both on the roll's track",
+              count(lab) == g0 + 2 && rn.type == Sfx.OSC && rn.p[Sfx.P_PITCH] == 24 && rn.track == 5 && rp != null && rp.track == 5 && rp.dur == pi.dur);
+        int x2 = lab.xOf(rn.start + 2.0);
+        for (var mm : lab.getMouseMotionListeners()) mm.mouseDragged(new MouseEvent(lab, MouseEvent.MOUSE_DRAGGED, 0, java.awt.event.InputEvent.BUTTON1_DOWN_MASK, x2, my, 1, false, MouseEvent.BUTTON1));
+        lab.dragMode = 0;
+        check("dragged out to " + rn.dur + " s, the pick is still " + rp.dur + " s", rn.dur > 1.5 && rp.dur == pi.dur);
+        check("the roll shows the note once, at its row", lab.rollNotes().stream().filter(c -> c.name.startsWith("sg_") && Math.abs(c.start - rn.start) < 1e-6).toList().equals(List.of(rn)));
+        lab.toggleRoll();
+        // the timeline's right edge: the body layers of a voice go with the head, a strike stays
+        lab.curInst = "fretless"; lab.placeNote(6, 2.0);
+        List<Clip> fh = lab.hitOf(lab.sel);
+        java.awt.Rectangle fr = lab.clipRect(fh.get(0));
+        MouseEvent ep = new MouseEvent(lab, MouseEvent.MOUSE_PRESSED, 0, java.awt.event.InputEvent.BUTTON1_DOWN_MASK, fr.x + fr.width - 2, fr.y + fr.height / 2, 1, false, MouseEvent.BUTTON1);
+        for (var ml : lab.getMouseListeners()) ml.mousePressed(ep);
+        int x3 = lab.xOf(fh.get(0).start + 3.0);
+        for (var mm : lab.getMouseMotionListeners()) mm.mouseDragged(new MouseEvent(lab, MouseEvent.MOUSE_DRAGGED, 0, java.awt.event.InputEvent.BUTTON1_DOWN_MASK, x3, fr.y + fr.height / 2, 1, false, MouseEvent.BUTTON1));
+        for (var ml : lab.getMouseListeners()) ml.mouseReleased(new MouseEvent(lab, MouseEvent.MOUSE_RELEASED, 0, 0, x3, fr.y + fr.height / 2, 1, false, MouseEvent.BUTTON1));
+        check("dragging a layered note's right edge on the timeline lengthens every body layer (" + fh.get(0).dur + ", " + fh.get(1).dur + ")",
+              fh.size() == 2 && fh.get(0).dur > 2.5 && fh.get(0).dur == fh.get(1).dur);
+
         // the drums are still drums
         check("drums still layer by name (snare_body under snare)", "snare".equals(SfxLab.drumHead("snare_body", List.of("snare", "snare_body"))));
     }

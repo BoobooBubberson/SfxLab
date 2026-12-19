@@ -1,0 +1,252 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'synth guitar' - electric guitar tones from oscillators through the track amp; each tone plays in turn, the pluck first for comparison
+loop 0
+root 110.0000
+tempo 120 4/4
+layers sg_rhythm sg_rhythm_pick
+layers sg_chug sg_chug_pick
+layers sg_crunch sg_crunch_pick
+layers sg_clean sg_clean_pick
+layers sg_lead sg_lead_pick
+layers sg_scream sg_scream_pick
+layers sg_fuzz sg_fuzz_pick
+track 0 1.000 0 name=pluck_ref
+track 1 1.000 0 name=rhythm
+track 2 1.000 0 name=crunch
+track 3 1.000 0 name=clean
+track 4 1.000 0 name=lead
+track 5 1.000 0 name=scream
+track 6 1.000 0 name=fuzz
+amp 0 gain=0.62 tight=0.5 boost=0.7 mid=-0.55 gate=0.45 double=0.85
+amp 1 gain=0.62 tight=0.5 boost=0.7 mid=-0.55 gate=0.45 double=0.85
+amp 2 gain=0.32 tight=0.3 boost=0.4 bass=0.1 mid=0 presence=0.3 cab=2 gate=0.15 double=0.6
+amp 3 gain=0.03 tight=0.15 boost=0 bass=0.2 mid=0.1 treble=0.2 presence=0.4 cab=2 gate=0 level=2
+amp 4 gain=0.75 tight=0.35 boost=0.6 mid=-0.2 treble=-0.1 presence=0.4 gate=0.3 level=0.75
+amp 5 gain=0.7 tight=0.4 boost=0.5 mid=-0.1 presence=0.5 gate=0.3 level=0.65
+amp 6 gain=0.9 tight=0.1 boost=0.2 bass=0.3 mid=-0.7 treble=0.2 presence=0.3 cab=2 gate=0.3
+inst sg_rhythm 9 attack=0.002 release=0.05 key_track=0.6 level=0.8 wave_1=0 wave_2=1 width=0.18 mix=0.45 detune=5 cutoff=0.5639 resonance=0.12 env>cut=0.28 mod_decay=0.3 decay=1.4 sus_level=0.35 crv=pitch/0.18/0.09/-/0:1;0.25:0.3;1:0
+inst sg_rhythm_pick 2 level=0.5 color=0.1 filter=1 cutoff=0.7415 resonance=0.25 attack=0.0005 release=0.011 env_curve=0.3 len=0.012
+inst sg_chug 9 attack=0.002 release=0.02 key_track=0.3 level=0.8 wave_1=0 wave_2=1 width=0.18 mix=0.45 detune=5 cutoff=0.339 resonance=0.2 env>cut=0.42 mod_decay=0.02 decay=0.035 sus_level=0 crv=pitch/0.18/0.09/-/0:1;0.25:0.3;1:0
+inst sg_chug_pick 2 level=0.35 color=0.1 filter=1 cutoff=0.7415 resonance=0.25 attack=0.0005 release=0.011 env_curve=0.3 len=0.012
+inst sg_crunch 9 attack=0.002 release=0.05 key_track=0.6 level=0.8 wave_1=1 wave_2=0 width=0.3 mix=0.3 detune=4 cutoff=0.6002 resonance=0.1 env>cut=0.3 mod_decay=0.4 decay=1.2 sus_level=0.3 crv=pitch/0.18/0.09/-/0:1;0.25:0.3;1:0
+inst sg_crunch_pick 2 level=0.6 color=0.1 filter=1 cutoff=0.7415 resonance=0.25 attack=0.0005 release=0.011 env_curve=0.3 len=0.012
+inst sg_clean 9 attack=0.002 release=0.05 key_track=0.6 level=0.25 wave_1=1 wave_2=2 width=0.12 mix=0.4 detune=7 cutoff=0.6305 resonance=0.08 env>cut=0.32 mod_decay=0.25 decay=0.9 sus_level=0.12 reverb=0.25 crv=pitch/0.18/0.09/-/0:1;0.25:0.3;1:0
+inst sg_clean_pick 2 level=0.5 color=0.1 filter=1 cutoff=0.7415 resonance=0.25 attack=0.0005 release=0.011 env_curve=0.3 len=0.012
+inst sg_lead 9 attack=0.002 release=0.05 key_track=0.8 level=0.8 wave_1=0 wave_2=1 width=0.5 mix=0.35 detune=6 cutoff=0.6564 resonance=0.15 env>cut=0.2 mod_decay=0.6 decay=2 sus_level=0.7 reverb=0.2 echo=0.12 crv=pitch/0.18/0.09/-/0:1;0.25:0.3;1:0 crv=c3.depth/1/1.2/-/0:-1;0.3:-1;0.6:0;1:0 crv=pitch/0.22/0.1818/ls/0:0;0.25:1;0.5:0;0.75:-1;1:0
+inst sg_lead_pick 2 level=0.4 color=0.1 filter=1 cutoff=0.7415 resonance=0.25 attack=0.0005 release=0.011 env_curve=0.3 len=0.012
+inst sg_scream 9 attack=0.002 release=0.05 key_track=0.8 level=0.8 wave_1=0 wave_2=0 mix=0.85 sync=1 interval=7 cutoff=0.756 resonance=0.1 decay=2 sus_level=0.7 reverb=0.2 echo=0.12 crv=pitch/0.18/0.09/-/0:1;0.25:0.3;1:0 crv=interval/12/0.7/-/0:1;0.12:0.45;0.4:0.1;1:0 crv=c4.depth/1/1.2/-/0:-1;0.3:-1;0.6:0;1:0 crv=pitch/0.22/0.1818/ls/0:0;0.25:1;0.5:0;0.75:-1;1:0
+inst sg_scream_pick 2 level=0.3 color=0.1 filter=1 cutoff=0.7415 resonance=0.25 attack=0.0005 release=0.011 env_curve=0.3 len=0.012
+inst sg_fuzz 9 attack=0.002 release=0.05 key_track=0.6 level=0.8 wave_1=1 wave_2=1 width=0.5 mix=0.5 interval=12 detune=3 cutoff=0.583 resonance=0.1 env>cut=0.2 mod_decay=0.5 decay=1.5 sus_level=0.5 crv=pitch/0.18/0.09/-/0:1;0.25:0.3;1:0
+inst sg_fuzz_pick 2 level=0.3 color=0.1 filter=1 cutoff=0.7415 resonance=0.25 attack=0.0005 release=0.011 env_curve=0.3 len=0.012
+clip gtr 4 0 0.0000 0.2250 398945938642050647 pitch=-5 interval=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.8
+clip gtr8 4 0 0.0080 0.2250 8258708663123833670 pitch=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.6
+clip gtr 4 0 0.2500 0.2250 1113154408943535407 pitch=-5 interval=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.8
+clip gtr8 4 0 0.2580 0.2250 1840038019859553984 pitch=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.6
+clip gtr 4 0 0.5000 0.2250 3202067333979746322 pitch=-5 interval=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.8
+clip gtr8 4 0 0.5080 0.2250 4880998575455036676 pitch=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.6
+clip gtr 4 0 0.7500 0.5000 5392961813720846894 pitch=-2 interval=7 damp=0.3 sustain=0.97 palm_mute=0 pick=0.9 pick_pos=0.13 release=0.08 level=0.8
+clip gtr8 4 0 0.7580 0.5000 5487902683668175490 pitch=10 damp=0.3 sustain=0.97 palm_mute=0 pick=0.9 pick_pos=0.13 release=0.08 level=0.6
+clip gtr 4 0 1.2500 0.2250 993060469328972714 pitch=-5 interval=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.8
+clip gtr8 4 0 1.2580 0.2250 3798798140915319564 pitch=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.6
+clip gtr 4 0 1.5000 0.2250 8928295235131167502 pitch=-5 interval=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.8
+clip gtr8 4 0 1.5080 0.2250 7696987544870047249 pitch=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.6
+clip gtr 4 0 1.7500 0.5000 7132434983843433869 pitch=0 interval=7 damp=0.3 sustain=0.97 palm_mute=0 pick=0.9 pick_pos=0.13 release=0.08 level=0.8
+clip gtr8 4 0 1.7580 0.5000 8275222728799417185 pitch=12 damp=0.3 sustain=0.97 palm_mute=0 pick=0.9 pick_pos=0.13 release=0.08 level=0.6
+clip gtr 4 0 2.2500 0.2250 210852010459788789 pitch=-5 interval=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.8
+clip gtr8 4 0 2.2580 0.2250 5696387218432177826 pitch=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.6
+clip gtr 4 0 2.5000 0.2250 8108685934005720497 pitch=-5 interval=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.8
+clip gtr8 4 0 2.5080 0.2250 8489195103584199902 pitch=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.6
+clip gtr 4 0 2.7500 0.2250 1050464412090659623 pitch=-5 interval=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.8
+clip gtr8 4 0 2.7580 0.2250 4202232653692109979 pitch=7 damp=0.4 sustain=0.9 palm_mute=0.75 pick=0.6 pick_pos=0.13 release=0.02 level=0.6
+clip gtr 4 0 3.0000 0.5000 7988313051067107703 pitch=1 interval=7 damp=0.3 sustain=0.97 palm_mute=0 pick=0.9 pick_pos=0.13 release=0.08 level=0.8
+clip gtr8 4 0 3.0080 0.5000 679777452184353360 pitch=13 damp=0.3 sustain=0.97 palm_mute=0 pick=0.9 pick_pos=0.13 release=0.08 level=0.6
+clip gtr 4 0 3.5000 0.5000 908423481049567046 pitch=0 interval=7 damp=0.3 sustain=0.97 palm_mute=0 pick=0.9 pick_pos=0.13 release=0.08 level=0.8
+clip gtr8 4 0 3.5080 0.5000 154976595211752709 pitch=12 damp=0.3 sustain=0.97 palm_mute=0 pick=0.9 pick_pos=0.13 release=0.08 level=0.6
+clip sg_chug 9 1 5.0000 0.2250 5341229687738699142 pitch=-5
+clip sg_chug_pick 2 1 5.0000 0.0120 3903145421351804771 
+clip sg_chug 9 1 5.0060 0.2250 7865659871980626853 pitch=2
+clip sg_chug_pick 2 1 5.0060 0.0120 4061063164012554242 
+clip sg_chug 9 1 5.0120 0.2250 9123872035574228402 pitch=7
+clip sg_chug_pick 2 1 5.0120 0.0120 5264115955978377090 
+clip sg_chug 9 1 5.2500 0.2250 4632908533803152740 pitch=-5
+clip sg_chug_pick 2 1 5.2500 0.0120 1462082149031370228 
+clip sg_chug 9 1 5.2560 0.2250 5875959333883090599 pitch=2
+clip sg_chug_pick 2 1 5.2560 0.0120 3748314449756538437 
+clip sg_chug 9 1 5.2620 0.2250 7145280205066304675 pitch=7
+clip sg_chug_pick 2 1 5.2620 0.0120 5318187580952781183 
+clip sg_chug 9 1 5.5000 0.2250 993521604807592446 pitch=-5
+clip sg_chug_pick 2 1 5.5000 0.0120 1912248571813259902 
+clip sg_chug 9 1 5.5060 0.2250 1766399490789041590 pitch=2
+clip sg_chug_pick 2 1 5.5060 0.0120 1241967451537118812 
+clip sg_chug 9 1 5.5120 0.2250 4549915320429991116 pitch=7
+clip sg_chug_pick 2 1 5.5120 0.0120 5047172299414425371 
+clip sg_rhythm 9 1 5.7500 0.5000 4224944304014128816 pitch=-2
+clip sg_rhythm_pick 2 1 5.7500 0.0120 8826515375107066817 
+clip sg_rhythm 9 1 5.7560 0.5000 8355540361545390686 pitch=5
+clip sg_rhythm_pick 2 1 5.7560 0.0120 5479907461736509529 
+clip sg_rhythm 9 1 5.7620 0.5000 4797766967394771284 pitch=10
+clip sg_rhythm_pick 2 1 5.7620 0.0120 7605478762119820462 
+clip sg_chug 9 1 6.2500 0.2250 4556363719361452227 pitch=-5
+clip sg_chug_pick 2 1 6.2500 0.0120 3950371514397456548 
+clip sg_chug 9 1 6.2560 0.2250 4998912229210466304 pitch=2
+clip sg_chug_pick 2 1 6.2560 0.0120 1692483831517857370 
+clip sg_chug 9 1 6.2620 0.2250 26441888378262898 pitch=7
+clip sg_chug_pick 2 1 6.2620 0.0120 844225597456560199 
+clip sg_chug 9 1 6.5000 0.2250 4297884304754620917 pitch=-5
+clip sg_chug_pick 2 1 6.5000 0.0120 4167133514517028570 
+clip sg_chug 9 1 6.5060 0.2250 6233200657518080939 pitch=2
+clip sg_chug_pick 2 1 6.5060 0.0120 6017626824019411838 
+clip sg_chug 9 1 6.5120 0.2250 8627598789140538099 pitch=7
+clip sg_chug_pick 2 1 6.5120 0.0120 4386845189702793712 
+clip sg_rhythm 9 1 6.7500 0.5000 4143582679425684561 pitch=0
+clip sg_rhythm_pick 2 1 6.7500 0.0120 2703513491717144616 
+clip sg_rhythm 9 1 6.7560 0.5000 1577617060928890362 pitch=7
+clip sg_rhythm_pick 2 1 6.7560 0.0120 4046417106768934337 
+clip sg_rhythm 9 1 6.7620 0.5000 2843675904987232021 pitch=12
+clip sg_rhythm_pick 2 1 6.7620 0.0120 7060510531943669730 
+clip sg_chug 9 1 7.2500 0.2250 712781086032824238 pitch=-5
+clip sg_chug_pick 2 1 7.2500 0.0120 2871040352415811413 
+clip sg_chug 9 1 7.2560 0.2250 8900665011982961191 pitch=2
+clip sg_chug_pick 2 1 7.2560 0.0120 3879365987128452638 
+clip sg_chug 9 1 7.2620 0.2250 4270155377740308910 pitch=7
+clip sg_chug_pick 2 1 7.2620 0.0120 4323158722882046718 
+clip sg_chug 9 1 7.5000 0.2250 4161873584588578612 pitch=-5
+clip sg_chug_pick 2 1 7.5000 0.0120 8822149032539135231 
+clip sg_chug 9 1 7.5060 0.2250 1615704497108035797 pitch=2
+clip sg_chug_pick 2 1 7.5060 0.0120 5985558866162650819 
+clip sg_chug 9 1 7.5120 0.2250 695219962177472737 pitch=7
+clip sg_chug_pick 2 1 7.5120 0.0120 1165582488740393523 
+clip sg_chug 9 1 7.7500 0.2250 3967071931237123624 pitch=-5
+clip sg_chug_pick 2 1 7.7500 0.0120 8145037614142773616 
+clip sg_chug 9 1 7.7560 0.2250 7670552146572471881 pitch=2
+clip sg_chug_pick 2 1 7.7560 0.0120 1870384968568053121 
+clip sg_chug 9 1 7.7620 0.2250 4331929709904319507 pitch=7
+clip sg_chug_pick 2 1 7.7620 0.0120 9206069773466997567 
+clip sg_rhythm 9 1 8.0000 0.5000 7478494627504919410 pitch=1
+clip sg_rhythm_pick 2 1 8.0000 0.0120 3955409458202862156 
+clip sg_rhythm 9 1 8.0060 0.5000 8725644385833964145 pitch=8
+clip sg_rhythm_pick 2 1 8.0060 0.0120 1413001052915312571 
+clip sg_rhythm 9 1 8.0120 0.5000 8099343103703300626 pitch=13
+clip sg_rhythm_pick 2 1 8.0120 0.0120 5725669029058421461 
+clip sg_rhythm 9 1 8.5000 0.5000 2672672552405266638 pitch=0
+clip sg_rhythm_pick 2 1 8.5000 0.0120 5875503604172617956 
+clip sg_rhythm 9 1 8.5060 0.5000 362579923347433494 pitch=7
+clip sg_rhythm_pick 2 1 8.5060 0.0120 5032891384828055467 
+clip sg_rhythm 9 1 8.5120 0.5000 3288915022402483034 pitch=12
+clip sg_rhythm_pick 2 1 8.5120 0.0120 2333504634236056966 
+clip sg_crunch 9 2 10.0000 0.9500 2437569992094097498 pitch=-5
+clip sg_crunch_pick 2 2 10.0000 0.0120 2927835592477061175 
+clip sg_crunch 9 2 10.0120 0.9500 226543165597897813 pitch=2
+clip sg_crunch_pick 2 2 10.0120 0.0120 2590962290476708113 
+clip sg_crunch 9 2 10.0240 0.9500 7890457191643435226 pitch=7
+clip sg_crunch_pick 2 2 10.0240 0.0120 591800143006191540 
+clip sg_crunch 9 2 11.0000 0.9500 2710461592569644775 pitch=-2
+clip sg_crunch_pick 2 2 11.0000 0.0120 4297902096647373669 
+clip sg_crunch 9 2 11.0120 0.9500 4638526122692151702 pitch=5
+clip sg_crunch_pick 2 2 11.0120 0.0120 9111317852514256882 
+clip sg_crunch 9 2 11.0240 0.9500 7416983586106681162 pitch=10
+clip sg_crunch_pick 2 2 11.0240 0.0120 7410803992269425849 
+clip sg_crunch 9 2 12.0000 0.9500 5184703500866417387 pitch=0
+clip sg_crunch_pick 2 2 12.0000 0.0120 6610094396218877634 
+clip sg_crunch 9 2 12.0120 0.9500 6806060864053705945 pitch=7
+clip sg_crunch_pick 2 2 12.0120 0.0120 2822646102943414886 
+clip sg_crunch 9 2 12.0240 0.9500 6881418332643725362 pitch=12
+clip sg_crunch_pick 2 2 12.0240 0.0120 4876856572064044425 
+clip sg_crunch 9 2 13.0000 0.9500 5958200593852164052 pitch=5
+clip sg_crunch_pick 2 2 13.0000 0.0120 5249919569529978383 
+clip sg_crunch 9 2 13.0120 0.9500 7618640848093399650 pitch=12
+clip sg_crunch_pick 2 2 13.0120 0.0120 8629984837672634867 
+clip sg_crunch 9 2 13.0240 0.9500 8039966727254966468 pitch=17
+clip sg_crunch_pick 2 2 13.0240 0.0120 2062692759479023116 
+clip sg_clean 9 3 15.0000 1.0000 361733601010124241 pitch=7
+clip sg_clean_pick 2 3 15.0000 0.0120 7868764101266452844 
+clip sg_clean 9 3 15.2500 1.0000 1067668542374491748 pitch=14
+clip sg_clean_pick 2 3 15.2500 0.0120 5450536207766321219 
+clip sg_clean 9 3 15.5000 1.0000 931491875231575501 pitch=19
+clip sg_clean_pick 2 3 15.5000 0.0120 6617052760249507623 
+clip sg_clean 9 3 15.7500 1.0000 6418505682991162280 pitch=21
+clip sg_clean_pick 2 3 15.7500 0.0120 6328789729971445439 
+clip sg_clean 9 3 16.0000 1.0000 3040099061773665657 pitch=22
+clip sg_clean_pick 2 3 16.0000 0.0120 1725495368928578755 
+clip sg_clean 9 3 16.2500 1.0000 7932070931310806059 pitch=21
+clip sg_clean_pick 2 3 16.2500 0.0120 3059132181503668881 
+clip sg_clean 9 3 16.5000 1.0000 6642633798969238835 pitch=19
+clip sg_clean_pick 2 3 16.5000 0.0120 5865387281773758229 
+clip sg_clean 9 3 16.7500 1.0000 6080428213617418110 pitch=14
+clip sg_clean_pick 2 3 16.7500 0.0120 4148221636000227251 
+clip sg_clean 9 3 17.0000 1.0000 5694565030641854999 pitch=3
+clip sg_clean_pick 2 3 17.0000 0.0120 8040461258286112950 
+clip sg_clean 9 3 17.2500 1.0000 863975545508047621 pitch=14
+clip sg_clean_pick 2 3 17.2500 0.0120 4029673064477682228 
+clip sg_clean 9 3 17.5000 1.0000 4223485242041224201 pitch=19
+clip sg_clean_pick 2 3 17.5000 0.0120 6742236945095445435 
+clip sg_clean 9 3 17.7500 1.0000 414568399813375172 pitch=22
+clip sg_clean_pick 2 3 17.7500 0.0120 2416620881451668785 
+clip sg_clean 9 3 18.0000 1.0000 814694523441943433 pitch=26
+clip sg_clean_pick 2 3 18.0000 0.0120 2088721485906496862 
+clip sg_clean 9 3 18.2500 1.0000 292988737742209771 pitch=22
+clip sg_clean_pick 2 3 18.2500 0.0120 1571627966277766849 
+clip sg_clean 9 3 18.5000 1.0000 4334042660062225993 pitch=19
+clip sg_clean_pick 2 3 18.5000 0.0120 6594519636970423666 
+clip sg_clean 9 3 18.7500 1.0000 985755448478125684 pitch=14
+clip sg_clean_pick 2 3 18.7500 0.0120 5501563980616517199 
+clip sg_lead 9 4 20.5000 0.4850 839495091569615462 pitch=19
+clip sg_lead_pick 2 4 20.5000 0.0120 336092516199029222 
+clip sg_lead 9 4 21.0000 0.2350 4021019325013576847 pitch=22
+clip sg_lead_pick 2 4 21.0000 0.0120 6602769768278713829 
+clip sg_lead 9 4 21.2500 0.2350 1291862595757652566 pitch=24
+clip sg_lead_pick 2 4 21.2500 0.0120 2992340353827742526 
+clip sg_lead 9 4 21.5000 0.9850 4997512247464707446 pitch=26
+clip sg_lead_pick 2 4 21.5000 0.0120 5031238239722928764 
+clip sg_lead 9 4 22.5000 0.2350 306906005645707425 pitch=24
+clip sg_lead_pick 2 4 22.5000 0.0120 1763299400088758884 
+clip sg_lead 9 4 22.7500 0.2350 2303936615602375036 pitch=26
+clip sg_lead_pick 2 4 22.7500 0.0120 1121144584718819375 
+clip sg_lead 9 4 23.0000 0.2350 7783174057979587993 pitch=29
+clip sg_lead_pick 2 4 23.0000 0.0120 1183519042509653157 
+clip sg_lead 9 4 23.2500 1.2350 6408417520377326339 pitch=31
+clip sg_lead_pick 2 4 23.2500 0.0120 2864961604630123009 
+clip sg_scream 9 5 25.5000 0.4850 3741172368368201716 pitch=19
+clip sg_scream_pick 2 5 25.5000 0.0120 2073765235543987916 
+clip sg_scream 9 5 26.0000 0.2350 6814923385740739397 pitch=22
+clip sg_scream_pick 2 5 26.0000 0.0120 952880197827835909 
+clip sg_scream 9 5 26.2500 0.2350 2222758458917439988 pitch=24
+clip sg_scream_pick 2 5 26.2500 0.0120 1268762503176159472 
+clip sg_scream 9 5 26.5000 0.9850 4245215186604998157 pitch=26
+clip sg_scream_pick 2 5 26.5000 0.0120 5155844506060464383 
+clip sg_scream 9 5 27.5000 0.2350 5120417177531725591 pitch=24
+clip sg_scream_pick 2 5 27.5000 0.0120 8212715699442601456 
+clip sg_scream 9 5 27.7500 0.2350 550531786935185810 pitch=26
+clip sg_scream_pick 2 5 27.7500 0.0120 7833492748036497799 
+clip sg_scream 9 5 28.0000 0.2350 4041426966091326828 pitch=29
+clip sg_scream_pick 2 5 28.0000 0.0120 8946532481438049573 
+clip sg_scream 9 5 28.2500 1.2350 5669837605881613796 pitch=31
+clip sg_scream_pick 2 5 28.2500 0.0120 4549625154318325561 
+clip sg_fuzz 9 6 30.5000 0.7350 3565575205642171073 pitch=-5
+clip sg_fuzz_pick 2 6 30.5000 0.0120 2591240787950581007 
+clip sg_fuzz 9 6 30.5060 0.7350 3230891590057168864 pitch=2
+clip sg_fuzz_pick 2 6 30.5060 0.0120 8883691701769365204 
+clip sg_fuzz 9 6 31.2500 0.2350 458368313458455924 pitch=-2
+clip sg_fuzz_pick 2 6 31.2500 0.0120 3925875340895003547 
+clip sg_fuzz 9 6 31.2560 0.2350 5314897234343868530 pitch=5
+clip sg_fuzz_pick 2 6 31.2560 0.0120 6099436259501145004 
+clip sg_fuzz 9 6 31.5000 0.4850 5135232693368543030 pitch=0
+clip sg_fuzz_pick 2 6 31.5000 0.0120 949638319827180944 
+clip sg_fuzz 9 6 31.5060 0.4850 3686608224405820495 pitch=7
+clip sg_fuzz_pick 2 6 31.5060 0.0120 5847349824969521356 
+clip sg_fuzz 9 6 32.0000 0.4850 6347859267758114181 pitch=-2
+clip sg_fuzz_pick 2 6 32.0000 0.0120 2121962361915792520 
+clip sg_fuzz 9 6 32.0060 0.4850 4220243155007237026 pitch=5
+clip sg_fuzz_pick 2 6 32.0060 0.0120 6597381723814860571 
+clip sg_fuzz 9 6 32.5000 0.7350 4403906442540178591 pitch=-5
+clip sg_fuzz_pick 2 6 32.5000 0.0120 2574791705584960761 
+clip sg_fuzz 9 6 32.5060 0.7350 3705172168140922517 pitch=2
+clip sg_fuzz_pick 2 6 32.5060 0.0120 5451194260862118844 
+clip sg_fuzz 9 6 33.2500 0.2350 5328030995389807534 pitch=2
+clip sg_fuzz_pick 2 6 33.2500 0.0120 9165492914440066813 
+clip sg_fuzz 9 6 33.2560 0.2350 18554005150140913 pitch=9
+clip sg_fuzz_pick 2 6 33.2560 0.0120 2232282952888197919 
+clip sg_fuzz 9 6 33.5000 0.9850 7786602954792200619 pitch=1
+clip sg_fuzz_pick 2 6 33.5000 0.0120 774112896441311869 
+clip sg_fuzz 9 6 33.5060 0.9850 2290843799171043724 pitch=8
+clip sg_fuzz_pick 2 6 33.5060 0.0120 1510451974737072854 

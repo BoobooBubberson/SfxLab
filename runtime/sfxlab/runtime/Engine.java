@@ -126,6 +126,84 @@ public class Engine {
         return (s - v.dcp) * 0.9;
     }
 
+    // ---- osc (2026-12-19): two band-limited oscillators. A naive saw or pulse jumps between samples and the jump
+    // aliases (every harmonic past Nyquist folds back as an unrelated tone: the chiptune edge); polyBLEP rounds each
+    // jump over the two samples around it, by where between them it fell. The pulse is a saw minus the same saw
+    // `width` of a cycle later, so it carries no DC at any width. The triangle's corners alias 40 dB less than a jump
+    // and are left alone.
+    /** The polyBLEP residual of a downward jump of 2 at phase 0 (a saw's wrap), for an oscillator at phase ph moving dt a sample. */
+    static double blep(double ph, double dt) {
+        if (ph < dt) { double t = ph / dt; return t + t - t * t - 1; }
+        if (ph > 1 - dt) { double t = (ph - 1) / dt; return t * t + t + t + 1; }
+        return 0;
+    }
+    static double frac(double x) { return x - Math.floor(x); }
+    /** A wave at phase ph (0..1), not band-limited: what a hard sync's jump is measured between. */
+    static double waveRaw(int w, double ph, double wd) {
+        return switch (w) {
+            case 0 -> 2 * ph - 1;
+            case 1 -> 2 * (ph - frac(ph + wd));
+            case 2 -> 1 - 4 * Math.abs(ph - 0.5);
+            default -> sinT(ph);
+        };
+    }
+    /** The same, band-limited. */
+    public static double wave(int w, double ph, double dt, double wd) {
+        return switch (w) {
+            case 0 -> 2 * ph - 1 - blep(ph, dt);
+            case 1 -> { double q = frac(ph + wd); yield 2 * (ph - q) - blep(ph, dt) + blep(q, dt); }
+            case 2 -> 1 - 4 * Math.abs(ph - 0.5);
+            default -> sinT(ph);
+        };
+    }
+    /** One sample of an osc clip, before the clip's filter. Both oscillators start at one phase (the seed's), so a
+     *  note's first cycles are the same shape every time and only `detune` moves them apart. */
+    double oscVoice(Voice v, double[] p, double f0) {
+        int w1 = (int) Math.round(p[NCOMMON + OS_W1]), w2 = (int) Math.round(p[NCOMMON + OS_W2]);
+        double wd = p[NCOMMON + OS_WIDTH], mix = p[NCOMMON + OS_MIX], nz = p[NCOMMON + OS_NOISE];
+        boolean sync = p[NCOMMON + OS_SYNC] >= 0.5;
+        if (!v.oscOn) { v.oscOn = true; v.ph1 = v.rng.nextDouble(); v.ph2 = sync ? 0 : v.ph1; }
+        double dt1 = Math.min(0.45, f0 / SR);
+        v.ph1 += dt1;
+        boolean wrapped = v.ph1 >= 1;
+        if (wrapped) v.ph1 -= 1;
+        double a = mix < 0.999 ? wave(w1, v.ph1, dt1, wd) : 0, b = 0;
+        if (mix > 0.001) {
+            double ia = p[NCOMMON + OS_ITV] + p[NCOMMON + OS_DET] * 0.01;
+            if (ia != v.oia) { v.oia = ia; v.oiv = Math.pow(2, ia / 12.0); }
+            double dt2 = Math.min(0.45, dt1 * v.oiv);
+            if (!sync) {
+                v.ph2 += dt2; if (v.ph2 >= 1) v.ph2 -= 1;
+                b = wave(w2, v.ph2, dt2, wd);
+            } else {
+                // hard sync: oscillator 2 goes back to phase 0 at the instant oscillator 1 wraps. That is a jump from
+                // wherever its wave stood to its start, rounded like any other: this sample if the wrap has just
+                // happened, the one before if it is about to
+                if (wrapped) {
+                    double since = v.ph1 / dt1;                             // samples since the wrap, 0..1
+                    double at = frac(v.ph2 + dt2 * (1 - since));            // where oscillator 2 stood then
+                    double jump = waveRaw(w2, 0, wd) - waveRaw(w2, at, wd);
+                    v.ph2 = dt2 * since;
+                    double r = since + since - since * since - 1;
+                    // wave() rounds a whole wrap here (a saw's or pulse's fall of 2): that is taken back, the real jump put in
+                    b = wave(w2, v.ph2, dt2, wd) + (w2 <= 1 ? r : 0) + 0.5 * jump * r;
+                } else {
+                    v.ph2 += dt2; if (v.ph2 >= 1) v.ph2 -= 1;
+                    b = wave(w2, v.ph2, dt2, wd);
+                    if (v.ph1 > 1 - dt1) {
+                        double t = (v.ph1 - 1) / dt1;                       // -1..0: samples until the wrap
+                        double at = frac(v.ph2 - dt2 * t);
+                        double jump = waveRaw(w2, 0, wd) - waveRaw(w2, at, wd);
+                        b += 0.5 * jump * (t * t + t + t + 1);
+                    }
+                }
+            }
+        }
+        double s = a * (1 - mix) + b * mix;
+        if (nz > 0.001) s += nz * (v.rng.nextDouble() * 2 - 1);
+        return s * 0.6;
+    }
+
     // ---- legato (2026-12-15): a pluck clip with `legato` takes over the string of the pluck before it on its track
     // (the latest-starting one sounding, if this one starts before it ends or within 50 ms after): the string's state
     // is copied over, the new note isn't picked (a hammer-on is a light tap, a slide no tap at all), its pitch moves
@@ -589,6 +667,9 @@ public class Engine {
             // the stable range past our 10 kHz max. The tanh on the band
             // state still bounds high-Q settings.
             double ecut = p[lb + 19];   // env>cut: the filter follows the (mod) envelope
+            // osc `key track`: the cutoff follows the note (the project key already moves a filter-keyed clip's)
+            double kt = c.type == OSC ? p[NCOMMON + OS_KTRK] : 0;
+            if (kt != 0) ku += kt * KEY_U * (fa * 12 - ((c.keyed & KEY_FILTER) != 0 ? kp : 0));
             double u = Math.max(0, Math.min(1, p[P_CUT] + ku + p[P_CSWP] * prog + lfo * p[lb + 2]
                                                + (ecut != 0 ? ecut * menv : 0)));
             if (u != v.fu) {   // the coefficient only when the cutoff has moved: a pow and a sin saved on every sample of a still filter
@@ -829,6 +910,7 @@ public class Engine {
                     sL = s * 0.8 * v.arcFl; sR = sL;
                 }
                 case PLUCK -> { sL = pluck(c, v, p, lt, f0); sR = sL; }
+                case OSC -> { sL = oscVoice(v, p, f0); sR = sL; }
                 case SAMPLE -> {
                     if (c.file == null) break;
                     float[][] smp = sample(c.file);

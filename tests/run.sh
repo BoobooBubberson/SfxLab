@@ -12,6 +12,7 @@
 #   UiCheck    the hotbar, the instrument browser, the key table (hint line, F1, ctrl+K), menu shortcut columns
 #   LayerCheck layered instruments: bank and project lines, melodic layers following the head, the roll, making one
 #   AmpCheck   the track amp and the pluck's feedback / pick pos: format, bit-identity when off, both render paths, the lab
+#   OscCheck   the osc clip type: band-limited waves, pulse width, sync, key track, both render paths, the lab
 #   jit-size   no runtime method near HotSpot's 8000-bytecode compile limit (past it a method only ever runs interpreted)
 #   golden.sh  the reference renders, bit-identical to tests/golden.md5 (--bless accepts new ones)
 # Both run in a scratch workspace, .build/test/ws: the frozen family and project files in tests/fixtures/ (so
@@ -41,6 +42,7 @@ echo "== UiCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$
 echo "== LayerCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" LayerCheck "$PWD/instrument-bank.sfx" "$PWD/tests/fixtures/music/kit_tr.sfx" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== AmpCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" AmpCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== GuitarCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" GuitarCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+echo "== OscCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -Dosccheck.shot="$PWD/.build/test/shots/osc_panel.png" -cp "$CLS" OscCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 # HotSpot never JIT-compiles a method past 8000 bytecodes (it stays in the interpreter, 6-7x slower: Engine.clipSample
 # reached 8451 on 2026-12-08 and the game's score stuttered until it was split). Fail well before the cliff.
 echo "== jit-size"; big=$(for c in "$CLS"/sfxlab/runtime/*.class; do javap -c -p "$c" | awk -v C="$(basename "$c" .class)" '/^  [a-zA-Z].*\(/ {name=$0} /^ *[0-9]+: / {split($1,a,":"); last[name]=a[1]} END {for (n in last) if (last[n] > 7000) print "FAIL " C ": " last[n] " bytecodes (limit 8000, guard 7000):" n}'; done)

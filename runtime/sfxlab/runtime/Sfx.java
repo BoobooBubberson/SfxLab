@@ -147,7 +147,7 @@ public final class Sfx {
         new PSpec("drive",      0,   1,   0),   // added post-v2: exists by name only
     };
 
-    public static final int CLOUD = 0, TONE = 1, NOISE = 2, SPARKLE = 3, PLUCK = 4, SAMPLE = 5, CHOIR = 6, PARTIALS = 7, ARC = 8;
+    public static final int CLOUD = 0, TONE = 1, NOISE = 2, SPARKLE = 3, PLUCK = 4, SAMPLE = 5, CHOIR = 6, PARTIALS = 7, ARC = 8, OSC = 9;
     // KEY: a global transposition in semitones (GUI: < > keys; --render --key N)
     // applied non-destructively at render time to every clip that opts in.
     // Pitch-keyed clips move their `pitch` (sweeps and LFO ride on top, so a
@@ -159,7 +159,7 @@ public final class Sfx {
     public static final String[] KEY_NAMES = {"off", "pitch", "filter", "pitch+filter"};
     public static final double KEY_U = Math.log(2) / Math.log(250) / 12;   // cutoff units per semitone (fc = 40·250^u)
     public static int defaultKeyed(int type) { return type == SAMPLE || type == CHOIR ? KEY_FILTER : KEY_BOTH; }
-    public static final String[] TYPE_NAMES = {"cloud", "tones", "noise", "sparkle", "pluck", "sample", "choir", "partials", "arc"};
+    public static final String[] TYPE_NAMES = {"cloud", "tones", "noise", "sparkle", "pluck", "sample", "choir", "partials", "arc", "osc"};
     // choir extras (offsets from NCOMMON). 13 common + 9 + 14 tail = 36: exactly three slider columns.
     public static final int CH_START = 0, CH_SPEED = 1, CH_VOICES = 2, CH_GATHER = 3, CH_DRIFT = 4, CH_CHORD = 5,
                      CH_WANDER = 6, CH_SCATTER = 7, CH_GSWP = 8;
@@ -288,7 +288,24 @@ public final class Sfx {
                 new PSpec("divide", 0, 8, 0),        // the firing rate is the pitch this many octaves down: 5 or 6 turns a note into ticks
                 new PSpec("ring", 0, 1, 0),          // how much of each crack is a damped sine instead (a formant grain): 0 the raw spark, 1 a synth voice with the arc's timing
                 new PSpec("formant", -12, 48, 12)),  // where that sine rings, in semitones above the pitch (burst is its length: longer = purer)
+        // osc (2026-12-19): the classic subtractive voice, as a synth's front panel shows it. Two band-limited
+        // oscillators (Engine.oscVoice), each a saw, a pulse, a triangle or a sine, mixed, with noise, into the clip's
+        // filter. Nine extras, so the panel stays three columns and a track's amp still fits beside it.
+        withLfo(new PSpec("wave 1", 0, 3, 0),        // saw / pulse / triangle / sine
+                new PSpec("wave 2", 0, 3, 1),
+                new PSpec("width", 0.02, 0.5, 0.5),  // the pulses' duty: 0.5 a square (odd harmonics only), narrower = thinner and nasal;
+                                                     // harmonic n has level sin(n pi width) / n, a string picked `width` of the way along
+                new PSpec("interval", -24, 24, 0),   // oscillator 2's pitch above oscillator 1, semitones
+                new PSpec("detune", 0, 50, 0),       // cents more on oscillator 2: slow beating, the two-oscillator thickness
+                new PSpec("mix", 0, 1, 0),           // 0 oscillator 1 alone .. 1 oscillator 2 alone
+                new PSpec("sync", 0, 1, 0),          // on: oscillator 2 restarts with every cycle of oscillator 1 (hard sync). The note stays
+                                                     // oscillator 1's; `interval` then moves a formant instead of a pitch: sweep it
+                new PSpec("noise", 0, 1, 0),         // white noise into the filter with the oscillators
+                new PSpec("key track", 0, 1, 0)),    // the filter's cutoff follows the note: 1 = an octave up the keyboard is an octave of
+                                                     // cutoff (the slider is then the cutoff at A2, pitch 0), so every note is as bright
     };
+    public static final int OS_W1 = 0, OS_W2 = 1, OS_WIDTH = 2, OS_ITV = 3, OS_DET = 4, OS_MIX = 5, OS_SYNC = 6, OS_NOISE = 7, OS_KTRK = 8;
+    public static final String[] WAVE_NAMES = {"saw", "pulse", "triangle", "sine"};
     public static int nParams(int type) { return NCOMMON + EXTRAS[type].length; }
     public static PSpec spec(int type, int i) { return i < NCOMMON ? COMMON[i] : EXTRAS[type][i - NCOMMON]; }
     public static String key(int type, int i) { return spec(type, i).name().replace(' ', '_'); }
@@ -311,6 +328,7 @@ public final class Sfx {
         {},   // choir too
         {},   // partials too
         {},   // arc too
+        {},   // osc too
     };
     public static final String[] LEGACY_TAIL = {"lfo_rate", "lfo>pitch", "lfo>cut", "lfo>amp", "lfo_shape", "env_curve"};
     public static String legacyName(int type, int i) {
@@ -324,7 +342,8 @@ public final class Sfx {
         String n = spec(type, i).name();
         return n.equals("filter") || n.equals("filter 2") || n.equals("chord") || n.equals("voices") || n.equals("range")
             || n.equals("lfo shape") || n.equals("loop") || n.equals("pitch mode") || n.equals("duck from")
-            || n.equals("ph stages") || n.equals("floor") || n.equals("min len") || n.equals("root shift") || n.equals("divide");
+            || n.equals("ph stages") || n.equals("floor") || n.equals("min len") || n.equals("root shift") || n.equals("divide")
+            || n.equals("wave 1") || n.equals("wave 2") || n.equals("sync");
     }
 
     public static final double MOD_K = 1 - Math.exp(-1.0 / (0.03 * SR));   // live-param smoother: ~30 ms

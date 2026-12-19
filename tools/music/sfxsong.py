@@ -25,7 +25,7 @@ value outside its slider's range is reported. Outside the repo, set SFX_JAVA or 
 """
 import math, os, random, re, sys
 
-TYPES = dict(cloud=0, tones=1, noise=2, sparkle=3, pluck=4, sample=5, choir=6, partials=7, arc=8)
+TYPES = dict(cloud=0, tones=1, noise=2, sparkle=3, pluck=4, sample=5, choir=6, partials=7, arc=8, osc=9)
 
 KNOWN = set("""
 level attack release pitch pitch_swp cutoff cutoff_swp resonance filter pan pan_swp echo drive
@@ -38,6 +38,7 @@ ring formant burst jitter misfire flicker snap divide
 decay sus_level env>cut env>fm mod_decay
 feedback pick_pos
 filter_2 cutoff_2 res_2 cut_2_follow
+wave_1 wave_2 width mix sync noise key_track
 """.split())
 NOT_SLIDERS = {"file", "keyed"}
 # Python-friendly spellings of the keys with > or / in them

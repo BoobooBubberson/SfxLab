@@ -1227,6 +1227,7 @@ public class SfxLab extends JPanel {
         new Pal("sparkle", SPARKLE, 1.6, new int[]{P_PITCH, P_REL}, new double[]{39, 0.5}),
         new Pal("pluck",   PLUCK,   1.2, new int[]{P_PITCH, P_REL}, new double[]{-5, 0.15}),
         new Pal("arc",     ARC,     1.5, new int[]{P_LEVEL, P_PITCH, P_REL}, new double[]{0.5, 15, 0.2}),
+        new Pal("osc",     OSC,     1.2, new int[]{P_LEVEL, P_PITCH, P_REL, P_CUT}, new double[]{0.5, 0, 0.1, 0.7}),
     };
 
     Clip fromPal(Pal pal, int track, double start) {
@@ -1811,7 +1812,7 @@ public class SfxLab extends JPanel {
     /** The panel column the amp shows in for the selection, or -1 (none, or no room left of the scope). */
     int ampCol() {
         if (benchOn || sel == null || drumView() != null) return -1;
-        if (trackAmp[sel.track] == null && sel.type != PLUCK) return -1;
+        if (trackAmp[sel.track] == null && sel.type != PLUCK && sel.type != OSC) return -1;
         int col = (sel.p.length + SLIDER_ROWS - 1) / SLIDER_ROWS;
         Rectangle r = sliderRect(col * SLIDER_ROWS);
         return r.x + r.width + 8 <= getWidth() - 110 ? col : -1;
@@ -2417,9 +2418,9 @@ public class SfxLab extends JPanel {
 
     // ---- the top bar on the timeline: the hotbar, the six primitives (a fresh clip of each at the playhead; tones and
     //      noise have flavours: the old palette presets) and the file menu, export and save
-    static final int[] PRIMS = {1, 3, 9, 10, 0, 8};                       // PALETTE indices: tones, noise, pluck, arc, cloud, sparkle
-    static final String[] PRIM_LABELS = {"tones", "noise", "pluck", "arc", "cloud", "spark"};
-    static final int[][] FLAVOURS = {{1, 2, 4, 5, 6}, {3, 7}, {}, {}, {}, {}}; // tones: sub, riser, downer, zap; noise: woosh
+    static final int[] PRIMS = {1, 11, 3, 9, 10, 0, 8};                   // PALETTE indices: tones, osc, noise, pluck, arc, cloud, sparkle
+    static final String[] PRIM_LABELS = {"tones", "osc", "noise", "pluck", "arc", "cloud", "spark"};
+    static final int[][] FLAVOURS = {{1, 2, 4, 5, 6}, {}, {3, 7}, {}, {}, {}, {}}; // tones: sub, riser, downer, zap; noise: woosh
     Rectangle primRect(int i) {
         int x0 = actRect(0).x - 14 - PRIMS.length * 52;
         return new Rectangle(x0 + i * 52, paletteY(), 48, 24);
@@ -3257,12 +3258,14 @@ public class SfxLab extends JPanel {
         for (String nm : names) {
             Clip li = insts.get(nm);
             Double ll = lastNoteLen.get(melodic ? h : nm);
-            double len = ll != null ? ll : li.dur > 0 ? li.dur : hasTempo() ? beatS() : 0.5;
+            Clip lenIn = melodic ? insts.get(h) : li;   // a melodic instrument's notes are its head's length (a strike layer: its own)
+            double len = ll != null ? ll : lenIn.dur > 0 ? lenIn.dur : hasTempo() ? beatS() : 0.5;
+            if (melodic) len = layerLen(li, len);
             Clip c = new Clip(li.name, li.type, track, t, len, uiRng.nextLong());
             System.arraycopy(li.p, 0, c.p, 0, li.p.length);
             c.file = li.file; c.keyed = li.keyed;
             Double lp = lastPitch.get(melodic ? h : nm);
-            if (lp != null) { if (melodic) followHead(c, li, insts.get(h), lp); else c.p[P_PITCH] = lp; }
+            if (lp != null) { if (!melodic) c.p[P_PITCH] = lp; else if (!(c.type == NOISE && strikeInst(li))) followHead(c, li, insts.get(h), lp); }
             synchronized (lock) { clips.add(c); }
             made.add(c);
         }
@@ -4354,13 +4357,17 @@ public class SfxLab extends JPanel {
                 double cell = hasTempo() ? (gridIdx != 0 ? gridS(gridIdx) : beatS() / 4) : 0.05, min = Math.min(cell, 0.05);
                 if (dragMode == DR_RSIZE) {
                     double d = Math.max(min, snap(tOfRaw(mx), e) - l[0]) - l[2];
-                    for (var en : rollFrom.entrySet()) en.getKey().dur = Math.max(min, en.getValue()[2] + d);
+                    for (var en : rollFrom.entrySet()) {
+                        double nd = Math.max(min, en.getValue()[2] + d);
+                        en.getKey().dur = strike(en.getKey()) ? layerLen(instOf(en.getKey()), Math.max(min, l[2] + d)) : nd;
+                    }
                 } else {
                     double d = Math.min(l[2] - min, snap(tOfRaw(mx), e) - l[0]);   // the end stays put
                     for (var en : rollFrom.entrySet()) {
                         double[] v = en.getValue();
                         double dd = Math.max(-v[0], Math.min(v[2] - min, d));
-                        en.getKey().start = v[0] + dd; en.getKey().dur = v[2] - dd;
+                        en.getKey().start = v[0] + dd;
+                        en.getKey().dur = strike(en.getKey()) ? layerLen(instOf(en.getKey()), l[2] - d) : v[2] - dd;
                     }
                 }
                 if (instOf(rollLead) != null) lastNoteLen.put(rollLead.name, rollLead.dur);
@@ -4757,6 +4764,20 @@ public class SfxLab extends JPanel {
         if (c.type == NOISE) c.p[P_CUT] = Math.max(0, Math.min(1, li.p[P_CUT] + d * KEY_U));
         else { PSpec ps = spec(c.type, P_PITCH); c.p[P_PITCH] = Math.max(ps.min(), Math.min(ps.max(), li.p[P_PITCH] + d)); }
     }
+    /** Strike layers (2026-12-19): a melodic instrument's layer whose own length (its instrument's `len`) is under
+     *  STRIKE_S is the strike that starts the note, not part of its body: a pick's click, a hammer's knock, a breath's
+     *  chiff. Its notes keep that length whatever the head's (never longer than the head's), where a body layer's
+     *  are as long as the head's. Before, a guitar's 12 ms pick was stretched over the whole note: noise for as long
+     *  as the note was held. Drums are as they were: every layer of a drum keeps its own length already. */
+    static final double STRIKE_S = 0.1;
+    boolean strikeInst(Clip in) {
+        if (in == null || in.dur <= 0 || in.dur >= STRIKE_S || insts.get(in.name) != in) return false;
+        String h = drumHead(in.name);
+        return h != null && !h.equals(in.name) && !drummy(h);
+    }
+    boolean strike(Clip note) { return strikeInst(instOf(note)); }
+    /** The length of a layer's note under a head note of `headLen`. */
+    double layerLen(Clip li, double headLen) { return strikeInst(li) ? Math.min(li.dur, headLen) : headLen; }
     /** The layer notes for a head note just made (its unit's other instruments, same start, track and length). */
     List<Clip> layersFor(Clip headNote) {
         String h = drumHead(headNote.name);
@@ -4768,8 +4789,8 @@ public class SfxLab extends JPanel {
             Clip li = insts.get(nm);
             Clip c = twin(li);
             c.seed = uiRng.nextLong(); c.track = headNote.track; c.start = headNote.start;
-            c.dur = drummy(h) && li.dur > 0 ? li.dur : headNote.dur;
-            followHead(c, li, hi, headNote.p[P_PITCH]);
+            c.dur = drummy(h) && li.dur > 0 ? li.dur : layerLen(li, headNote.dur);
+            if (!(c.type == NOISE && strikeInst(li))) followHead(c, li, hi, headNote.p[P_PITCH]);   // a noise strike (a pick's click) is the same on every note
             out.add(c);
         }
         return out;
@@ -5709,6 +5730,12 @@ public class SfxLab extends JPanel {
         int tr = recording() ? padTrack(ls) : 0;
         ArrayList<Clip> live = new ArrayList<>(), rec = new ArrayList<>();
         for (Clip in : ls) {
+            if (strikeInst(in)) {   // a strike layer sounds its own length, however long the key is held
+                Clip c = jamNote(in, in.p[P_PITCH] + shift, in.dur, ghost);
+                jamQ.add(new JamHit(c, false));
+                if (recording()) record(twin(c), at, tr);
+                continue;
+            }
             Clip c = jamNote(in, in.p[P_PITCH] + shift, Math.max(padLen(in), 0.3), ghost);
             jamQ.add(new JamHit(c, true));
             live.add(c);
@@ -9622,7 +9649,8 @@ public class SfxLab extends JPanel {
     static final Color[] TYPE_COLORS = {
         new Color(90, 255, 190), new Color(255, 215, 120), new Color(150, 170, 255),
         new Color(255, 140, 200), new Color(255, 170, 90), new Color(170, 225, 225),
-        new Color(215, 175, 255), new Color(245, 235, 215), new Color(235, 255, 110)
+        new Color(215, 175, 255), new Color(245, 235, 215), new Color(235, 255, 110),
+        new Color(120, 220, 255)
     };
 
     SfxLab() {
@@ -9890,6 +9918,7 @@ public class SfxLab extends JPanel {
                     }
                     if (hit != null) {
                         List<Clip> whole = e.isAltDown() ? List.of(hit) : hitOf(hit);   // a drum's hit comes whole; alt: one layer
+                        if (!e.isAltDown() && strike(hit) && whole.size() > 1 && !strike(whole.get(0))) hit = whole.get(0);   // a strike layer drawn over its note's start: the click takes the note (its head), as anywhere else on it
                         if (e.isShiftDown() && SwingUtilities.isLeftMouseButton(e)) { toggleHit(whole, hit); return; }
                         boolean inGroup = !e.isAltDown() && selection().size() > 1 && selection().contains(hit);
                         if (!inGroup) { multi.clear(); if (whole.size() > 1) multi.addAll(whole); }
@@ -9943,8 +9972,16 @@ public class SfxLab extends JPanel {
                     case DR_SIZE -> {
                         if (sel == null) return;
                         commitPending();
+                        List<Clip> hit = hitOf(sel);
+                        String hh = hit.size() > 1 ? drumHead(sel.name) : null;
+                        if (hh != null && !drummy(hh) && !strike(sel)) {   // a melodic layered note: its body layers are one length, its strikes their own
+                            double nd = Math.max(0.05, snap(tOfRaw(mx), e) - sel.start);
+                            for (Clip x : hit) x.dur = layerLen(instOf(x), nd);
+                            lastNoteLen.put(hh, nd);
+                        } else {
                         sel.dur = Math.max(0.05, snap(tOfRaw(mx), e) - sel.start);
                         if (instOf(sel) != null) lastNoteLen.put(sel.name, sel.dur);
+                        }
                         markEdit();
                     }
                     case DR_TRIM -> {
@@ -10470,6 +10507,12 @@ public class SfxLab extends JPanel {
         TIPS.put("lfo>pitch", "LFO to pitch: vibrato depth in semitones.");
         TIPS.put("lfo>cut", "LFO to filter cutoff: wah depth, in cutoff units.");
         TIPS.put("lfo>amp", "LFO to level: tremolo depth; 1 gates fully.");
+        TIPS.put("wave 1", "Oscillator 1's shape. Saw: every harmonic, bright and buzzy. Pulse: a square at width 0.5 (odd harmonics, hollow), nasal as it narrows. Triangle: soft, nearly a sine. Sine: the fundamental alone, so the filter has nothing to take away.");
+        TIPS.put("wave 2", "Oscillator 2's shape. It is silent until mix is raised.");
+        TIPS.put("width", "The pulse waves' duty cycle: 0.5 is a square, lower is a thinner, more nasal pulse (and quieter). A narrow pulse has the spectrum of a string picked near the bridge. A looping curve on it (shapes panel, Y) is pulse-width modulation. Does nothing to the other waves.");
+        TIPS.put("mix", "The balance of the two oscillators: 0 is oscillator 1 alone, 0.5 both, 1 oscillator 2 alone.");
+        TIPS.put("sync", "Hard sync: oscillator 2 restarts every time oscillator 1 completes a cycle. The note stays oscillator 1's pitch; interval then changes the tone, not the pitch (raise it, or sweep it with a curve, for the tearing lead sound). Listen with mix at 1.");
+        TIPS.put("key track", "How much the filter's cutoff follows the note. At 1 a note an octave higher has its cutoff an octave higher, so every note is equally bright; the cutoff slider is then the cutoff at A2 (pitch 0). At 0 the cutoff is the same for every note, so high notes come out duller. Filter 2 follows too.");
         TIPS.put("lfo shape", "The wobble's shape: sine, triangle, square, or random steps. For any other shape, draw a looping curve in the shapes panel (Y).");
     }
     /** Why a slider does nothing at the clip's current settings (null: it is live). Its label is drawn dim. */
@@ -10484,6 +10527,10 @@ public class SfxLab extends JPanel {
             case "env>cut" -> c.p[i] > 0 && c.p[P_CUT] >= 0.999 && c.p[P_CSWP] >= 0 ? "the cutoff is already fully open: lower cutoff to give the envelope room" : null;
             case "mod decay" -> Math.abs(c.p[lb + 19]) < 0.005 && !(fm && c.p[lb + 20] > 0.005) ? "nothing follows the mod envelope: env→cutoff is off" + (c.type == TONE ? " and FM is not in use" : "") : null;
             case "cutoff 2", "res 2", "cut 2 follow" -> !f2 ? "filter 2 is off" : null;
+            case "width" -> Math.round(c.p[NCOMMON + OS_W1]) != 1 && (Math.round(c.p[NCOMMON + OS_W2]) != 1 || c.p[NCOMMON + OS_MIX] < 0.001) ? "neither sounding oscillator is a pulse" : null;
+            case "wave 2" -> c.p[NCOMMON + OS_MIX] < 0.001 ? "mix is 0: only oscillator 1 sounds" : null;
+            case "wave 1" -> c.p[NCOMMON + OS_MIX] > 0.999 ? "mix is 1: only oscillator 2 sounds" : null;
+            case "sync" -> c.p[NCOMMON + OS_MIX] < 0.001 ? "mix is 0: oscillator 2 is not heard" : null;
             case "lfo rate", "lfo shape" -> c.p[lb + 1] == 0 && c.p[lb + 2] == 0 && c.p[lb + 3] == 0 && c.p[lb + 7] <= 0.005 && c.p[lb + 15] < 0 ? "no lfo→ depth is raised (and no flange rides it)" : null;
             default -> null;
         };
@@ -10528,6 +10575,12 @@ public class SfxLab extends JPanel {
             case "cut 2 follow" -> String.format(Locale.ROOT, "%.2f%s", v, v < 0.005 ? " own" : v > 0.995 ? " as one" : "");
             case "lfo shape" -> new String[]{"sine", "tri", "square", "random"}[(int) Math.max(0, Math.min(3, Math.round(v)))];
             case "lfo rate" -> String.format(Locale.ROOT, "%.1f Hz", v);
+            case "wave 1", "wave 2" -> WAVE_NAMES[(int) Math.max(0, Math.min(3, Math.round(v)))];
+            case "width" -> String.format(Locale.ROOT, "%.2f%s", v, v > 0.49 ? " square" : v < 0.12 ? " thin" : "");
+            case "sync" -> v >= 0.5 ? "on" : "off";
+            case "key track" -> String.format(Locale.ROOT, "%.2f%s", v, v < 0.005 ? " off" : v > 0.995 ? " full" : "");
+            case "detune" -> c.type == OSC ? String.format(Locale.ROOT, "%.0f cents", v) : String.format(Locale.ROOT, "%.2f", v);
+            case "interval" -> c.type == OSC ? String.format(Locale.ROOT, "%+.2f st", v) : String.format(Locale.ROOT, "%.2f", v);
             case "env curve" -> v > 0.05 ? String.format(Locale.ROOT, "%.2f perc", v)
                               : v < -0.05 ? String.format(Locale.ROOT, "%.2f swell", v) : "linear";
             case "color" -> String.format(Locale.ROOT, "%.2f %s", v, v < 0.15 ? "white" : v < 0.6 ? "pink~" : "brown~");

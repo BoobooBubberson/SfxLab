@@ -18,6 +18,7 @@ public class Voice {
     public double[] ph, wander, det, vpan;                   // cloud
     public double phSub, ph1, ph2, ph3, ph4, j;              // sub / tones / shimmer walk
     public double phM1, phM2;                                // tones FM modulator phases
+    public boolean oscOn; public double oia = Double.NaN, oiv;   // osc: phases started; the interval + detune ratio, kept while they stand still
     public double nl1, nl2;                                  // noise color filter state
     public float[] ks, ks2; public int kp; public double ex, dcp;          // Karplus-Strong string state
     public float[] exh, exh2;
