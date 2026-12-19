@@ -1,11 +1,11 @@
-"""Movement II for Bubby's prog song (2026-12-18): projects/wip.sfx with a second movement appended after its outro.
+"""Bubby's prog song (2026-12-18): projects/wip.sfx (movement I) with movements II and III appended after its outro.
 
-    python3 tools/music/wip_ii.py > projects/wip_ii.sfx
+    python3 tools/music/wip_song.py > projects/wip_song.sfx
 
-Reads projects/wip.sfx as it is (every line kept), so editing wip and re-running carries the edits over. The new music
-starts on the bar after wip's last note and keeps its 132 BPM grid and its instruments (lead_guitar on track 1, ocarina on
-2, the studio/TR drums on 3-7, the bass on 8 through its amp). New: a high-gain rhythm guitar on track 10, choir on 11,
-nylon guitar on 12 (lab numbering).
+Reads projects/wip.sfx as it is (every line kept), so editing wip and re-running carries the edits over; hand edits to
+wip_song.sfx are lost on a re-run. The new music starts on the bar after wip's last note and keeps its 132 BPM grid and
+its instruments. Tracks (lab numbering): 1 lead, 2 ocarina, 3-7 wip's drums (kick, snare, hats, pedal hat + cymbals,
+toms), 8 bass (through wip's track-8 amp), 9 aria, 10 heavy rhythm guitar, 11 choir + strings, 12 nylon + bell.
 
 The idea: wip is written in F# phrygian but almost never plays its G, so the ear hears D major / F# minor (D-E-A-F#m in
 the opening is IV-V-I-vi of A: that's the hope). Movement II is the same scale with the G put back on top of an F#
@@ -18,7 +18,16 @@ pedal, the phrygian half step G -> F# as its signature gesture, and wip's own th
                     (its bars 41-44, untouched) over the darkness: the hopeful voice fighting back
   cadence   2 bars  the door again, then one F#1 left ringing
   acoustic  8 bars  nylon fingerpicking in true F# phrygian, the ocarina singing the opening theme over it, ending on
-                    the gentlest G -> F# yet. Leaves the door open for a reprise / movement III
+                    the gentlest G -> F# yet
+
+Movement III, the reprise (from lab bar 97):
+
+  turn      2 bars  the ocarina's last F# climbs to G, then A (the sigh reversed): G -> A, bVII -> I of A, the heroic
+                    cadence; snare roll into the band
+  reprise A 8 bars  the opening theme comes home in its own key, D - E - A - F#m, full band on wip's own groove
+  reprise B 8 bars  both themes at once: wip's fast lead (its bars 37-44) on the guitar, the opening theme sung over it
+  finale    6 bars  Bm - A - G - F# MAJOR (falling bass B A G F#); the soprano falls D C# B A#: A# is the song's last
+                    new note, and its home F# finally gets a major chord
 """
 import io, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -52,7 +61,7 @@ s.inst("nylon", "pluck", damp=0.45, sustain=0.965, pick=0.5, pick_pos=0.2, cutof
        level=0.55, attack=0.002)
 s.amp(HEAVY, gain=0.62, tight=0.5, boost=0.7, bass=0, mid=-0.55, treble=0, presence=0.5, cab=1, gate=0.45, level=1,
       double=0.85)
-BANK_INSTS = ["choir_ooh", "studio_crash", "studio_crash_splash", "studio_ride", "studio_ride_tick"]
+BANK_INSTS = ["choir_ooh", "studio_crash", "studio_crash_splash", "studio_ride", "studio_ride_tick", "tubular_bell"]
 
 # pitches: semitones from A2
 F1, G1, A1, B1, Cs2, D2, E2 = -15, -14, -12, -10, -8, -7, -5
@@ -125,8 +134,9 @@ def ride(beat):
     s.clip("studio_ride_tick", "noise", CYM, beat, 0.03 * BPM / 60)
 
 
-def tom(beat, pitch):
-    s.clip("studio_tom", "tones", TOM, beat, 0.7 * BPM / 60, pitch=pitch)
+def tom(beat, pitch, scale=1.0):
+    kw = {} if scale == 1.0 else dict(level=round(LEVELS["studio_tom"] * scale, 5))
+    s.clip("studio_tom", "tones", TOM, beat, 0.7 * BPM / 60, pitch=pitch, **kw)
     s.clip("studio_tom_stick", "noise", TOM, beat, 0.04 * BPM / 60)
 
 
@@ -215,15 +225,20 @@ for i in range(8):
     for q in range(4):
         bass(at(bar, q * 4), BLAST_BASS[i], 0.98)
 
+def copy_bars(src_bar, bars, dst_bar, tracks):
+    """copy wip's own clips on these tracks, note for note, from its bar src_bar (counted from 0) to the new
+    movement's bar dst_bar"""
+    for l in orig:
+        p = l.split()
+        if p and p[0] == "clip" and int(p[3]) in tracks:
+            st = float(p[4])
+            if src_bar * bar_s - 1e-6 <= st < (src_bar + bars) * bar_s - 1e-6:
+                s.clips.append((st + (B0 + dst_bar - src_bar) * bar_s, float(p[5]), p[1], int(p[2]), int(p[3]),
+                                int(p[6]), dict(kv.split("=", 1) for kv in p[7:])))
+
+
 # bars 13-16 of the blast: wip's own fast lead (its bars 41-44) comes back, note for note
-for l in orig:
-    if l.startswith("clip lead_guitar") and int(l.split()[3]) == 0:
-        st = float(l.split()[4])
-        if 41 * bar_s - 1e-6 <= st < 45 * bar_s - 1e-6:
-            p = l.split()
-            new_st = st + (B0 + 13 - 41) * bar_s
-            s.clips.append((new_st, float(p[5]), "lead_guitar", 4, LEAD, int(p[6]),
-                            dict(kv.split("=", 1) for kv in p[7:])))
+copy_bars(41, 4, 13, [LEAD])
 
 # a tom fill into the cadence (last two beats of the blast)
 for k, p in enumerate([9, 9, 6, 6, 3, 3, 0, 0]):
@@ -254,11 +269,11 @@ for i, ch in enumerate(PROG):
     for e, idx in enumerate(PATTERN if not last else [0, 1, 2, 3, 4]):
         ring = 4.0 if idx == 0 else 1.6
         if last:
-            ring = 8.0 - e * 0.25                     # the last chord rolled and left to ring out
+            ring = 4.6 - e * 0.15                     # the last chord rolled, ringing into the reprise
         lv = 0.27 if idx == 0 else 0.19 + 0.03 * (e % 2 == 0)
         s.note("nylon", NYLON, at(bar, e * 2 if not last else e * 0.5), ring, pitch=v[idx], level=lv)
     root = {"F#m": 9, "G": 10, "Em": 7, "D": 5}[ch]
-    choir(at(bar), 4.5 if not last else 8, root, "minor" if ch in ("F#m", "Em") else "major", 0.16)
+    choir(at(bar), 4.5, root, "minor" if ch in ("F#m", "Em") else "major", 0.16)
 
 # the ocarina (wip's opening voice) sings the opening theme again, slower, over the new harmony
 MELODY = [(19, 0, 8, 17), (19, 8, 8, 21),           # D4 over F#m (the b6: sad), F#4
@@ -268,9 +283,157 @@ MELODY = [(19, 0, 8, 17), (19, 8, 8, 21),           # D4 over F#m (the b6: sad),
           (23, 0, 8, 14), (23, 8, 8, 10),           # B3 G3 over Em
           (24, 0, 8, 12), (24, 8, 8, 9),            # A3 F#3 over D
           (25, 0, 16, 10),                          # G3 over G, held...
-          (26, 0, 28, 9)]                           # ...and down to F#3: the third and gentlest G -> F#
+          (26, 0, 22, 9)]                           # ...and down to F#3: the third and gentlest G -> F#
 for bar, six, n, p in MELODY:
     s.clip("ocarina", "arc", OCA, at(bar, six), n / 4 + 0.3, pitch=p, level=0.32)
+
+
+# ================================================================ movement III: the reprise (bars 27-50)
+# the climb out: the ocarina's last F# goes up to G, then A (the sigh reversed). G -> A is bVII -> I in A major, the
+# heroic cadence; then the opening theme comes home in its own key (D - E - A - F#m, IV - V - I - vi of A) with the
+# full band, then wip's fast lead and the theme at the same time, then the finale: B minor, A, G, F# MAJOR (a falling
+# bass B A G F#, the Andalusian cadence). The song's home note F# finally gets its major chord, and its last new note
+# is A#, a note the song has never played.
+ARIA, ORCH = 8, CHOIR
+TREBLE = "luminal/luminal_synth_vocal_treble_00004.ogg"   # recorded on C4: choir pitch -2.94 is A3
+
+
+def aria(beat, beats, pitch, level=0.25):
+    """a soprano line on an arc voice (the_coil_forgets' coil voice, more vibrato)"""
+    long = beats >= 1.5
+    s.clip("aria", "arc", ARIA, beat, beats + 0.4, level=level, attack=0.25 if long else 0.1,
+           release=min(0.9, (beats + 0.4) * s.spb * 0.45), pitch=pitch, ring=0.95, formant=12, burst=14,
+           jitter=0.02, flicker=0.08, snap=0.1, color=0.3, reverb=0.6, echo=0.15,
+           **({"lfo_rate": 5.4, "lfo>pitch": 0.14} if long else {"lfo_rate": 5.4, "lfo>pitch": 0.05}))
+
+
+def vox(beat, beats, root, kind, level=0.42):
+    """the sampled choir: root as semitones from A2, voiced around A3-F#4"""
+    s.clip("choir_vox", "choir", ORCH, beat - 0.3, beats + 0.3, level=level, attack=0.6, release=0.9,
+           pitch=round(root - 14.94, 2), chord=CHORD[kind], file=TREBLE, start=0.2, speed=0.3, voices=8,
+           gather=1.0, drift=0.4, wander=2, scatter=0.4, reverb=0.65, cutoff=0.75)
+
+
+def strings(beat, beats, root, kind, level=0.24):
+    s.clip("strings", "cloud", ORCH, beat - 0.3, beats + 0.3, level=level, attack=0.7, release=0.8, pitch=root,
+           voices=10, gather=1.0, drift=0.1, timbre=0.6, chord=CHORD[kind], sub=0.0, cutoff=0.5, reverb=0.55)
+
+
+def lead_hold(beat, beats, pitch, level=0.07):
+    """a held lead note kept alive by amp feedback, with vibrato"""
+    s.clip("lead_hold", "pluck", LEAD, beat, beats, pitch=pitch, feedback=0.55, release=0.6, level=level, damp=0.2,
+           sustain=1.0, pick=0.8, pick_pos=0.12, drive=0.34, reverb=0.5, curves=[
+               curve("pitch", 0.3, [(0, 0), (0.25, 1), (0.5, 0), (0.75, -1), (1, 0)], len=1 / 5.5, loop=True,
+                     shape="smooth")])
+
+
+def bell(beat, pitch, level=0.27):
+    s.clip("tubular_bell", "tones", NYLON, beat, 6, pitch=pitch, level=level)
+
+
+#                 root (A2 = 0), kind, heavy guitar root, nylon voicing
+HARM = {"D":   (5, "major", D2, [-7, 0, 5, 9, 12]),
+        "E":   (7, "major", E2, [-5, 2, 7, 11, 14]),
+        "A":   (0, "major", A1, [0, 7, 12, 16, 19]),
+        "F#m": (9, "minor", F1, [-3, 4, 9, 12, 16]),
+        "G":   (10, "major", G1, [-2, 5, 10, 14, 17]),
+        "Bm":  (2, "minor", B1, [2, 9, 14, 17, 21]),
+        "F#":  (9, "major", F1, [-3, 4, 9, 13, 16])}
+
+
+def band_chord(bar, name, style, level=1.0):
+    """one bar of the full band on a chord: bass, heavy guitar, choir, strings"""
+    root, kind, groot, _ = HARM[name]
+    b = at(bar)
+    if style == "drive":                               # eighth-note power chords, ringing a little
+        for e in range(8):
+            slam(b + e / 2, groot, 0.55, (0.85 if e == 0 else 0.68) * level)
+            bass(b + e / 2, groot, 0.48)
+    elif style == "ring":                              # half notes left to ring
+        for h in range(2):
+            slam(b + 2 * h, groot, 2.1, 0.8 * level)
+        for e in range(8):
+            bass(b + e / 2, groot, 0.48, 0.9)
+    vox(b, 4.2, root + (12 if root < 9 else 0), kind, 0.55 * level)
+    strings(b, 4.2, root, kind, 0.3 * level)
+
+
+# ---------------------------------------------------------------- the turn (bars 27-28)
+for i, name in enumerate(["G", "A"]):
+    bar = 27 + i
+    v = HARM[name][3]
+    for e, idx in enumerate(PATTERN):
+        s.note("nylon", NYLON, at(bar, e * 2), 4.0 if idx == 0 else 1.6, pitch=v[idx],
+               level=0.27 if idx == 0 else 0.19 + 0.03 * (e % 2 == 0))
+    root, kind = HARM[name][:2]
+    strings(at(bar), 4.2, root, kind, 0.1 + 0.08 * i)  # swelling in
+    vox(at(bar), 4.2, root + (12 if root < 9 else 0), kind, 0.18 + 0.12 * i)
+aria(at(27), 3.6, 22, 0.16)                            # G4 ...
+aria(at(28), 3.8, 24, 0.19)                           # ... rising to A4: the sigh goes up this time
+bass(at(28), A1, 4)
+for k in range(16):                                   # snare roll and low toms, a crescendo into the band
+    snare(at(28, k), 0.25 + 0.6 * k / 15)
+    if k % 2 == 0:
+        tom(at(28, k), -6 + k // 4, 0.25 + 0.4 * k / 15)
+
+# ---------------------------------------------------------------- reprise A (bars 29-36): the theme comes home
+PROG3 = ["D", "E", "A", "F#m"] * 2
+copy_bars(41, 8, 29, [KICK, SNARE, HAT, CYM, TOM])     # wip's own groove (its bars 41-48)
+for i, name in enumerate(PROG3):
+    band_chord(29 + i, name, "drive")
+crash(at(29)); crash(at(33))
+THEME3 = [(17, 21), (19, 17), (12, 16), (9, 12)]
+THEME3B = [(17, 21), (19, 17), (24, 28), (26, 24)]     # 2nd time up to A - C#, then B - A
+for rep_, theme in enumerate((THEME3, THEME3B)):
+    for j, (n1, n2) in enumerate(theme):
+        bar = 29 + rep_ * 4 + j
+        lead(at(bar), 2.0, n1 + 12, level=0.095)
+        lead(at(bar, 8), 2.2, n2 + 12, level=0.095)
+
+# ---------------------------------------------------------------- reprise B (bars 37-44): both themes at once
+# wip's fast lead (its bars 37-44, untouched) on the guitar; the opening theme sung over it in long notes
+copy_bars(37, 8, 37, [LEAD])
+copy_bars(49, 8, 37, [KICK, SNARE, HAT, CYM, TOM])     # wip's groove from its bars 49-56
+for i, name in enumerate(PROG3):
+    band_chord(37 + i, name, "ring", 0.9)
+crash(at(37)); crash(at(41))
+for rep_, theme in enumerate((THEME3, THEME3B)):
+    for j, (n1, n2) in enumerate(theme):
+        bar = 37 + rep_ * 4 + j
+        aria(at(bar), 2.0, n1 + 12)
+        aria(at(bar, 8), 2.0, n2 + 12)
+
+# ---------------------------------------------------------------- finale (bars 45-50): Bm - A - G - F#
+for i, name in enumerate(["Bm", "A", "G"]):
+    bar = 45 + i
+    root, kind, groot, _ = HARM[name]
+    b = at(bar)
+    slam(b, groot, 2.1, 0.88); slam(b + 2, groot, 2.1, 0.8)
+    for e in range(8):
+        bass(b + e / 2, groot, 0.48, 0.95)
+    vox(b, 4.2, root + (12 if root < 9 else 0), kind, 0.48)
+    strings(b, 4.2, root, kind, 0.28)
+    kick(b); kick(b + 2); snare(b + 2); crash(b)
+    for e in range(8):
+        hat(b + e / 2)
+for k, p in enumerate([9, 9, 6, 6, 3, 3, 0, 0]):       # tom fill into the last chord
+    tom(at(47, 8 + k), p, 0.7)
+# the soprano falls in thirds over the falling bass: D5 C#5 B4, then B -> A# (a half step, the sigh's last form)
+for i, p in enumerate([29, 28, 26]):
+    aria(at(45 + i), 3.8, p, 0.3)
+aria(at(48), 11.0, 25, 0.27)                           # A#4: the major third of F#, the song's last new note
+lead_hold(at(45), 19.0, 33)                           # a high F#5 held over all four chords
+# the last chord: F# major, everything rings
+b = at(48)
+slam(b, F1, 9.0, 0.95)
+bass(b, F1, 8.0, 1.0)
+kick(b); crash(b)
+vox(b, 11.0, 9, "major", 0.5)
+vox(b, 11.0, 21, "major", 0.32)
+strings(b, 11.0, 9, "major", 0.3)
+bell(b, 21); bell(b, 9, 0.2)
+for k, n in enumerate([-3, 4, 9, 13, 16, 21]):        # the nylon rolls F# major one last time
+    s.note("nylon", NYLON, b + 0.75 + k * 0.08, 8.0 - k * 0.1, pitch=n, level=0.22)
 
 # ---------------------------------------------------------------- merge into wip
 buf = io.StringIO()
@@ -284,7 +447,8 @@ for l in orig:
     k = l.split()[0] if l.strip() else ""
     {"track": tracks, "amp": amps, "guitar": guitars, "inst": insts, "clip": clips}.get(k, head if k in ("#", "loop", "root", "tempo")
                                                                     else rest_cfg).append(l)
-names = {9: "heavy", 10: "choir", 11: "nylon"}
+names = {0: "lead", 1: "ocarina", 2: "kick", 3: "snare", 4: "hats", 5: "cymbals", 6: "toms", 7: "bass", 8: "aria",
+         9: "heavy", 10: "choir+strings", 11: "nylon+bell"}
 tracks = [l + f" name={names[int(l.split()[1])]}" if int(l.split()[1]) in names and "name=" not in l else l
           for l in tracks]
 amps += [l for l in new if l.startswith("amp ")]
@@ -296,7 +460,7 @@ for l in new:
         insts.append(l)
 clips += [l for l in new if l.startswith("clip ")]
 clips.sort(key=lambda l: (float(l.split()[4]), int(l.split()[3])))
-head.insert(1, "# wip + movement II (tools/music/wip_ii.py, 2026-12-18): pivot, riff, blast, cadence, acoustic "
-               f"from bar {B0 + 1}")
+head.insert(1, f"# wip.sfx + movements II and III from bar {B0 + 1}, by tools/music/wip_song.py (edit wip.sfx and "
+               "re-run it; hand edits to this file are lost on a re-run)")
 print("\n".join(head + rest_cfg + tracks + amps + guitars + insts + clips))
-sys.stderr.write(f"movement II from bar {B0} (lab bar {B0 + 1}), {len(clips)} clips total\n")
+sys.stderr.write(f"movement II from bar {B0} (lab bar {B0 + 1}), III from lab bar {B0 + 28}, {len(clips)} clips total\n")
