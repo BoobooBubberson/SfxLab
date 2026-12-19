@@ -25,7 +25,9 @@ import static sfxlab.runtime.Sfx.*;
  *  Off by default (a track has no amp until one is set), and a project without any renders exactly as before. The
  *  amp's output before the tone stack and cab is kept for FB_D samples, for pluck clips' `feedback`: their string
  *  hears the amp, as a guitar held near its speaker does, and a held note sustains and blooms instead of dying.
- *  Project files carry it as `amp <track> key=value...` (0-based track); older builds skip the line. */
+ *  Project files carry it as `amp <track> key=value...` (0-based track); older builds skip the line.
+ *  The track's fader comes after the amp (2026-12-18, Engine.preFader): it sets the track's volume, while the clips'
+ *  own levels are how hard they hit the amp. Before, the fader scaled the clips going in, so it drove the amp. */
 public final class Amp {
     public static final PSpec[] SPECS = {
         new PSpec("gain", 0, 1, 0.6),

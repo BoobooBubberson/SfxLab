@@ -3,7 +3,9 @@
     python3 tools/music/wip_song.py > projects/wip_song.sfx
 
 Reads projects/wip.sfx as it is (every line kept), so editing wip and re-running carries the edits over; hand edits to
-wip_song.sfx are lost on a re-run. The new music starts on the bar after wip's last note and keeps its 132 BPM grid and
+wip_song.sfx are lost on a re-run. Every voice is an instrument and its notes override only pitch (and chord), so the
+lab's instrument edits reach every note; drum hits keep their velocities. `--aria arc|solo|trio` picks the soprano:
+arc, the coil voice (the first draft); solo, one sampled voice an octave down; trio, three sampled voices. The new music starts on the bar after wip's last note and keeps its 132 BPM grid and
 its instruments. Tracks (lab numbering): 1 lead, 2 ocarina, 3-7 wip's drums (kick, snare, hats, pedal hat + cymbals,
 toms), 8 bass (through wip's track-8 amp), 9 aria, 10 heavy rhythm guitar, 11 choir + strings, 12 nylon + bell.
 
@@ -42,10 +44,11 @@ orig = open(SRC).read().splitlines()
 bar_s = 4 * 60 / BPM
 end_s = max(float(l.split()[4]) + float(l.split()[5]) for l in orig if l.startswith("clip "))
 B0 = math.ceil(end_s / bar_s - 1e-3)            # first bar of the new movement (69 for wip as of 2026-12-18)
+ARIA_PATCH = sys.argv[sys.argv.index("--aria") + 1] if "--aria" in sys.argv else "trio"
 
-s = Song("wip II", bpm=BPM, seed=1869, comment="movement II")
-HEAVY, CHOIR, NYLON, BASS, LEAD, OCA = 9, 10, 11, 7, 0, 1
-KICK, SNARE, HAT, CYM, TOM = 2, 3, 4, 5, 6
+s = Song("wip song", bpm=BPM, seed=1869, comment="movements II and III")
+LEAD, OCA, KICK, SNARE, HAT, CYM, TOM, BASS, ARIA, HEAVY, CHOIR, NYLON = range(12)
+OCT = 0.008 * BPM / 60                          # the octave string a hair behind the chord
 
 
 def at(bar, six=0.0):
@@ -53,55 +56,94 @@ def at(bar, six=0.0):
     return (B0 + bar) * 4 + six / 4
 
 
-# ---------------------------------------------------------------- instruments
-s.inst("heavy_gtr", "pluck", damp=0.3, sustain=0.97, pick=0.9, pick_pos=0.13, release=0.08, level=0.8, attack=0.002)
-s.inst("bass_gtr", "pluck", damp=0.5, sustain=0.95, pick=0.7, pick_pos=0.15, cutoff=0.55, release=0.05, level=0.75,
+# ---------------------------------------------------------------- instruments (every voice here is one)
+GTR = dict(damp=0.3, sustain=0.97, pick=0.9, pick_pos=0.13, attack=0.002)
+MUTE = dict(damp=0.4, sustain=0.9, palm_mute=0.75, pick=0.6, pick_pos=0.13, attack=0.002, release=0.02)
+s.inst("heavy_gtr", "pluck", interval=7, release=0.06, level=0.85, **GTR)        # open power chord: root + fifth
+s.inst("heavy_gtr8", "pluck", release=0.06, level=0.64, **GTR)                   # ... and its octave string
+s.inst("heavy_chug", "pluck", interval=7, level=0.75, **MUTE)                     # palm-muted
+s.inst("heavy_chug8", "pluck", level=0.56, **MUTE)
+s.inst("heavy_trem", "pluck", interval=12, release=0.03, level=0.66, **dict(GTR, damp=0.35))   # tremolo: note + octave
+s.inst("bass_gtr", "pluck", damp=0.5, sustain=0.95, pick=0.7, pick_pos=0.15, cutoff=0.55, release=0.05, level=0.744,
        attack=0.002)
 s.inst("nylon", "pluck", damp=0.45, sustain=0.965, pick=0.5, pick_pos=0.2, cutoff=0.8, reverb=0.4, release=0.3,
-       level=0.55, attack=0.002)
-s.amp(HEAVY, gain=0.62, tight=0.5, boost=0.7, bass=0, mid=-0.55, treble=0, presence=0.5, cab=1, gate=0.45, level=1,
-      double=0.85)
-BANK_INSTS = ["choir_ooh", "studio_crash", "studio_crash_splash", "studio_ride", "studio_ride_tick", "tubular_bell"]
+       level=0.21, attack=0.002)
+VIBRATO = curve("pitch", 0.3, [(0, 0), (0.25, 1), (0.5, 0), (0.75, -1), (1, 0)], len=1 / 5.5, loop=True, shape="smooth")
+SING = dict(feedback=0.55, release=0.6, damp=0.2, sustain=1.0, pick=0.8, pick_pos=0.12, drive=0.34, reverb=0.5)
+s.inst("lead_sing", "pluck", level=0.1, curves=[VIBRATO], **SING)               # slow melody: held by amp feedback
+s.inst("lead_sigh", "pluck", level=0.1, curves=[                                # held, then bent down a half step
+    curve("pitch", -1, [(0, 0), (0.45, 0), (0.6, 1), (1, 1)]), VIBRATO], **SING)
+BANK_LINES = {l.split()[1]: l.split() for l in open(BANK).read().splitlines() if l.startswith("inst ")}
+TYPE_NAMES = ["cloud", "tones", "noise", "sparkle", "pluck", "sample", "choir", "partials", "arc"]
+
+
+def bank_inst(src, name, **over):
+    """an instrument from the bank under its own name, some params changed"""
+    t = BANK_LINES[src]
+    kw = {k: float(v) for k, v in (x.split("=", 1) for x in t[3:]) if k not in ("keyed", "len")}
+    kw.update(over)
+    s.inst(name, TYPE_NAMES[int(t[2])], **kw)
+
+
+bank_inst("choir_ooh", "ooh", level=0.33)                                         # movement II's choir
+bank_inst("choir_ooh", "ooh_soft", level=0.16)                                    # ... under the nylon
+TREBLE = "luminal/luminal_synth_vocal_treble_00004.ogg"   # recorded on C4: choir pitch -2.94 is A3
+VOX = dict(file=TREBLE, start=0.2, speed=0.3, gather=1.0, reverb=0.65, cutoff=0.75)
+s.inst("choir_vox", "choir", level=0.5, attack=0.6, release=0.9, voices=8, drift=0.4, wander=2, scatter=0.4, **VOX)
+s.inst("strings", "cloud", level=0.28, attack=0.7, release=0.8, voices=10, gather=1.0, drift=0.1, timbre=0.6, sub=0.0,
+       cutoff=0.5, reverb=0.55)
+ARIA_OCT = -12 if ARIA_PATCH == "solo" else 0
+if ARIA_PATCH == "arc":                         # the coil voice from the_coil_forgets
+    s.inst("aria", "arc", level=0.25, attack=0.2, release=0.5, ring=0.95, formant=12, burst=14, jitter=0.02,
+           flicker=0.08, snap=0.1, color=0.3, reverb=0.6, echo=0.15, lfo_rate=5.4, **{"lfo>pitch": 0.14})
+else:                                           # the sampled voice: one singer, or three
+    n = 1 if ARIA_PATCH == "solo" else 3
+    s.inst("aria", "choir", level=1.0, attack=0.15, release=0.5, voices=n, chord=3, drift=0.05 if n == 1 else 0.15,
+           wander=0 if n == 1 else 1, scatter=0.05 if n == 1 else 0.2, lfo_rate=5.4, **{"lfo>pitch": 0.25},
+           **dict(VOX, gather=1.0 if n == 1 else 0.95))
+# a choir clip's pitch is the recording's, not A2's. One voice alone lands ~60 cents flat on average (the recording
+# moves between pitches and the voice is retuned grain by grain; eight voices average it out), so solo gets +0.55
+ARIA_P = {"arc": 0, "solo": -14.94 + 0.55, "trio": -14.94}[ARIA_PATCH]
+s.amp(HEAVY, gain=0.62, tight=0.5, boost=0.7, bass=0, mid=-1, treble=0, presence=0.2, cab=1, gate=0.45, level=1,
+      double=0.85)                              # mids scooped deep: that's where the lead sings
+BANK_INSTS = ["studio_crash", "studio_crash_splash", "studio_ride", "studio_ride_tick", "tubular_bell"]
+# the new tracks' faders (after the amp where there is one: on the heavy guitar the fader is its volume, its notes'
+# levels are how hard they hit the amp). Set so the lead's melody sits above the band in its range, as in movement I
+FADERS = {BASS: 0.8, ARIA: 0.8 if ARIA_PATCH == "arc" else 0.92, HEAVY: 0.6, CHOIR: 0.8, NYLON: 1.0}
 
 # pitches: semitones from A2
 F1, G1, A1, B1, Cs2, D2, E2 = -15, -14, -12, -10, -8, -7, -5
-MUTE = dict(damp=0.4, sustain=0.9, palm_mute=0.75, pick=0.6, release=0.02)
+CHORD = dict(minor=5, major=2, power=1, unison=3)
 
 
-def chug(beat, root=F1, sixteenths=1, level=0.8):
+def chug(beat, root=F1, sixteenths=1):
     """palm-muted power chord (root + fifth, octave a hair late, as guitar_demo)"""
     b = sixteenths / 4 + 0.05
-    s.note("heavy_gtr", HEAVY, beat, b, pitch=root, interval=7, level=level, **MUTE)
-    s.note("heavy_gtr", HEAVY, beat + 0.008 * BPM / 60, b, pitch=root + 12, level=level * 0.75, **MUTE)
+    s.note("heavy_chug", HEAVY, beat, b, pitch=root)
+    s.note("heavy_chug8", HEAVY, beat + OCT, b, pitch=root + 12)
 
 
-def slam(beat, root, beats, level=0.85):
+def slam(beat, root, beats):
     """open, ringing power chord"""
-    s.note("heavy_gtr", HEAVY, beat, beats, pitch=root, interval=7, level=level)
-    s.note("heavy_gtr", HEAVY, beat + 0.008 * BPM / 60, beats, pitch=root + 12, level=level * 0.75)
+    s.note("heavy_gtr", HEAVY, beat, beats, pitch=root)
+    s.note("heavy_gtr8", HEAVY, beat + OCT, beats, pitch=root + 12)
 
 
-def trem(beat, pitch, sixteenths, level=0.7):
+def trem(beat, pitch, sixteenths):
     """tremolo picking: every sixteenth picked, the note and its octave"""
     for i in range(sixteenths):
-        lv = level * (1.0 if i % 2 == 0 else 0.82)      # down/up strokes aren't equal
-        s.note("heavy_gtr", HEAVY, beat + i / 4, 0.3, pitch=pitch, level=lv, release=0.03, damp=0.35)
-        s.note("heavy_gtr", HEAVY, beat + i / 4 + 0.006 * BPM / 60, 0.3, pitch=pitch + 12, level=lv * 0.6,
-               release=0.03, damp=0.35)
+        s.note("heavy_trem", HEAVY, beat + i / 4, 0.3, pitch=pitch)
 
 
-def bass(beat, pitch, beats, level=1.0):
-    s.note("bass_gtr", BASS, beat, beats, pitch=pitch, level=level)
+def bass(beat, pitch, beats):
+    s.note("bass_gtr", BASS, beat, beats, pitch=pitch)
 
 
-CHORD = dict(minor=5, major=2, power=1)
+def choir(beat, beats, root, kind, soft=False):
+    s.note("ooh_soft" if soft else "ooh", CHOIR, beat, beats, pitch=root, chord=CHORD[kind])
 
 
-def choir(beat, beats, root, kind, level=0.4):
-    s.clip("choir_ooh", "cloud", CHOIR, beat, beats, pitch=root, chord=CHORD[kind], level=level)
-
-
-# drums: wip's own kit (instrument names from its inst lines), hits as wip writes them
+# drums: wip's own kit (instrument names from its inst lines), hits as wip writes them; velocities as levels
 LEVELS = {l.split()[1]: float(l.split("level=")[1].split()[0]) for l in orig if l.startswith("inst ") and "level=" in l}
 
 
@@ -140,17 +182,24 @@ def tom(beat, pitch, scale=1.0):
     s.clip("studio_tom_stick", "noise", TOM, beat, 0.04 * BPM / 60)
 
 
-def lead(beat, beats, pitch, **kw):
-    s.clip("lead_guitar", "pluck", LEAD, beat, beats, pitch=pitch, **kw)
+def lead(beat, beats, pitch):
+    s.note("lead_sing", LEAD, beat, beats, pitch=pitch)
 
 
-# a held lead note bent down a half step: the phrygian gesture (G -> F#)
-def lead_sigh(beat, beats, pitch, level=0.06):
-    s.clip("lead_sigh", "pluck", LEAD, beat, beats, pitch=pitch, feedback=0.55, release=0.4, level=level,
-           damp=0.2, sustain=1.0, pick=0.8, pick_pos=0.12, drive=0.34, reverb=0.5, curves=[
-               curve("pitch", -1, [(0, 0), (0.45, 0), (0.6, 1), (1, 1)]),                     # G bends down to F#
-               curve("pitch", 0.25, [(0, 0), (0.25, 1), (0.5, 0), (0.75, -1), (1, 0)], len=1 / 5.5, loop=True,
-                     shape="smooth")])
+def lead_sigh(beat, beats, pitch):
+    s.note("lead_sigh", LEAD, beat, beats, pitch=pitch)
+
+
+def copy_bars(src_bar, bars, dst_bar, tracks):
+    """copy wip's own clips on these tracks, note for note, from its bar src_bar (counted from 0) to the new
+    movement's bar dst_bar"""
+    for l in orig:
+        p = l.split()
+        if p and p[0] == "clip" and int(p[3]) in tracks:
+            st = float(p[4])
+            if src_bar * bar_s - 1e-6 <= st < (src_bar + bars) * bar_s - 1e-6:
+                s.clips.append((st + (B0 + dst_bar - src_bar) * bar_s, float(p[5]), p[1], int(p[2]), int(p[3]),
+                                int(p[6]), dict(kv.split("=", 1) for kv in p[7:])))
 
 
 def door(bar):
@@ -159,9 +208,10 @@ def door(bar):
     slam(b, G1, 2.1); slam(b + 2, F1, 2.4)
     bass(b, G1, 2); bass(b + 2, F1, 2)
     kick(b); crash(b); kick(b + 2); crash(b + 2); snare(b + 2)
-    choir(b, 2.2, 10, "major", 0.45); choir(b + 2, 2.6, 9, "minor", 0.45)
+    choir(b, 2.2, 10, "major"); choir(b + 2, 2.6, 9, "minor")
 
 
+# ================================================================ movement II
 # ---------------------------------------------------------------- pivot (bar 0)
 door(0)
 lead_sigh(at(0), 4.2, 22)                           # G4 sung over the slams, sinking to F#4
@@ -179,10 +229,9 @@ for i, root in enumerate(ROOTS):
         acc = root if g != 2 else (G1 if root == F1 else root)      # the 3rd group of an F# bar leans on G
         if i == 7 and six == 12:
             acc = F1                                                # last group: the G finally falls to F#
-        s.note("heavy_gtr", HEAVY, b, 0.55, pitch=acc, interval=7, level=0.85, release=0.04)
-        s.note("heavy_gtr", HEAVY, b + 0.008 * BPM / 60, 0.55, pitch=acc + 12, level=0.62, release=0.04)
+        slam(b, acc, 0.55)
         for k in range(1, size):
-            chug(b + k / 4, F1, 1, 0.75)
+            chug(b + k / 4, F1, 1)
         kick(b, short=True)
         bass(b, acc, size / 4 - 0.02)
     snare(at(bar, 8))
@@ -190,16 +239,16 @@ for i, root in enumerate(ROOTS):
         hat(at(bar, e * 2))
     if i in (0, 4):
         crash(at(bar))
-    choir(at(bar), 4.2, {F1: 9, G1: 10, D2: 5}[root] if i != 7 else 10, "minor" if root == F1 else "major", 0.3)
+    choir(at(bar), 4.2, {F1: 9, G1: 10, D2: 5}[root] if i != 7 else 10, "minor" if root == F1 else "major")
 
 # the theme on the lead, slow, an octave above wip's opening: (D F#)(E D)(A C#)(F# A)
 THEME = [(17, 21), (19, 17), (12, 16), (9, 12)]
-THEME2 = [(17, 21), (19, 17), (24, 28), (22, 21)]   # 2nd time: up to A-C#, then G -> F# (the sigh, written out)
+THEME2 = [(17, 21), (19, 17), (24, 28), (22, 21)]   # 2nd time: up to A-C#, then G -> F#
 for rep, theme in enumerate((THEME, THEME2)):
     for j, (n1, n2) in enumerate(theme):
         bar = 1 + rep * 4 + j
-        lead(at(bar), 2.0, n1 + 12, level=0.095)
-        lead(at(bar, 8), 2.2 if not (rep and j == 3) else 3.5, n2 + 12, level=0.095, legato=0.7 if rep and j == 3 else 0)
+        lead(at(bar), 2.0, n1 + 12)
+        lead(at(bar, 8), 2.2 if not (rep and j == 3) else 3.5, n2 + 12)
 
 # ---------------------------------------------------------------- blast (bars 9-16)
 TREM = [5, 9, 7, 5, 0, 4, -3, 0,                    # D F# E D A C# F# A: the opening theme as a tremolo riff
@@ -210,7 +259,7 @@ BLAST_BASS = [F1 + 12, G1 + 12, F1 + 12, D2, D2, F1 + 12, G1 + 12, G1 + 12]
 for i in range(8):
     bar = 9 + i
     for half in range(2):
-        trem(at(bar, half * 8), TREM[i * 2 + half], 8, 0.7)
+        trem(at(bar, half * 8), TREM[i * 2 + half], 8)
     for six in range(16):
         kick(at(bar, six), level=0.3 if six % 2 else 0.4, short=True)
         if six % 2 == 1:
@@ -220,22 +269,10 @@ for i in range(8):
     if i % 2 == 0:
         crash(at(bar))
     root, kind = BLAST_CHORDS[i]
-    choir(at(bar), 4.3, root + 12, kind, 0.36)        # an octave up: it has to sing over the wall
-    choir(at(bar), 4.3, root, kind, 0.25)
+    choir(at(bar), 4.3, root + 12, kind)            # an octave up: it has to sing over the wall
+    choir(at(bar), 4.3, root, kind)
     for q in range(4):
         bass(at(bar, q * 4), BLAST_BASS[i], 0.98)
-
-def copy_bars(src_bar, bars, dst_bar, tracks):
-    """copy wip's own clips on these tracks, note for note, from its bar src_bar (counted from 0) to the new
-    movement's bar dst_bar"""
-    for l in orig:
-        p = l.split()
-        if p and p[0] == "clip" and int(p[3]) in tracks:
-            st = float(p[4])
-            if src_bar * bar_s - 1e-6 <= st < (src_bar + bars) * bar_s - 1e-6:
-                s.clips.append((st + (B0 + dst_bar - src_bar) * bar_s, float(p[5]), p[1], int(p[2]), int(p[3]),
-                                int(p[6]), dict(kv.split("=", 1) for kv in p[7:])))
-
 
 # bars 13-16 of the blast: wip's own fast lead (its bars 41-44) comes back, note for note
 copy_bars(41, 4, 13, [LEAD])
@@ -246,11 +283,11 @@ for k, p in enumerate([9, 9, 6, 6, 3, 3, 0, 0]):
 
 # ---------------------------------------------------------------- cadence (bars 17-18)
 door(17)
-lead_sigh(at(17), 6.0, 34, level=0.055)            # G5 -> F#5, high, left to ring into the silence
-slam(at(18), F1, 3.5, 0.9)
+lead_sigh(at(17), 6.0, 34)                          # G5 -> F#5, high, left to ring into the silence
+slam(at(18), F1, 3.5)
 bass(at(18), F1, 3.5)
 kick(at(18)); crash(at(18))
-choir(at(18), 4.5, 9, "minor", 0.35)
+choir(at(18), 4.5, 9, "minor")
 
 # ---------------------------------------------------------------- acoustic (bars 19-26)
 # true F# phrygian now: the G is the colour, not hidden. Fingerpicked eighths, bass note held
@@ -270,12 +307,11 @@ for i, ch in enumerate(PROG):
         ring = 4.0 if idx == 0 else 1.6
         if last:
             ring = 4.6 - e * 0.15                     # the last chord rolled, ringing into the reprise
-        lv = 0.27 if idx == 0 else 0.19 + 0.03 * (e % 2 == 0)
-        s.note("nylon", NYLON, at(bar, e * 2 if not last else e * 0.5), ring, pitch=v[idx], level=lv)
+        s.note("nylon", NYLON, at(bar, e * 2 if not last else e * 0.5), ring, pitch=v[idx])
     root = {"F#m": 9, "G": 10, "Em": 7, "D": 5}[ch]
-    choir(at(bar), 4.5, root, "minor" if ch in ("F#m", "Em") else "major", 0.16)
+    choir(at(bar), 4.5, root, "minor" if ch in ("F#m", "Em") else "major", soft=True)
 
-# the ocarina (wip's opening voice) sings the opening theme again, slower, over the new harmony
+# the ocarina (wip's opening voice, its own instrument) sings the opening theme again, slower, over the new harmony
 MELODY = [(19, 0, 8, 17), (19, 8, 8, 21),           # D4 over F#m (the b6: sad), F#4
           (20, 0, 8, 19), (20, 8, 8, 17),           # E4 D4 over G
           (21, 0, 8, 12), (21, 8, 8, 16),           # A3 C#4 over F#m
@@ -285,8 +321,7 @@ MELODY = [(19, 0, 8, 17), (19, 8, 8, 21),           # D4 over F#m (the b6: sad),
           (25, 0, 16, 10),                          # G3 over G, held...
           (26, 0, 22, 9)]                           # ...and down to F#3: the third and gentlest G -> F#
 for bar, six, n, p in MELODY:
-    s.clip("ocarina", "arc", OCA, at(bar, six), n / 4 + 0.3, pitch=p, level=0.32)
-
+    s.clip("ocarina", "arc", OCA, at(bar, six), n / 4 + 0.3, pitch=p)
 
 # ================================================================ movement III: the reprise (bars 27-50)
 # the climb out: the ocarina's last F# goes up to G, then A (the sigh reversed). G -> A is bVII -> I in A major, the
@@ -294,41 +329,23 @@ for bar, six, n, p in MELODY:
 # full band, then wip's fast lead and the theme at the same time, then the finale: B minor, A, G, F# MAJOR (a falling
 # bass B A G F#, the Andalusian cadence). The song's home note F# finally gets its major chord, and its last new note
 # is A#, a note the song has never played.
-ARIA, ORCH = 8, CHOIR
-TREBLE = "luminal/luminal_synth_vocal_treble_00004.ogg"   # recorded on C4: choir pitch -2.94 is A3
 
 
-def aria(beat, beats, pitch, level=0.25):
-    """a soprano line on an arc voice (the_coil_forgets' coil voice, more vibrato)"""
-    long = beats >= 1.5
-    s.clip("aria", "arc", ARIA, beat, beats + 0.4, level=level, attack=0.25 if long else 0.1,
-           release=min(0.9, (beats + 0.4) * s.spb * 0.45), pitch=pitch, ring=0.95, formant=12, burst=14,
-           jitter=0.02, flicker=0.08, snap=0.1, color=0.3, reverb=0.6, echo=0.15,
-           **({"lfo_rate": 5.4, "lfo>pitch": 0.14} if long else {"lfo_rate": 5.4, "lfo>pitch": 0.05}))
+def aria(beat, beats, pitch):
+    s.note("aria", ARIA, beat, beats + 0.4, pitch=round(pitch + ARIA_OCT + ARIA_P, 2))
 
 
-def vox(beat, beats, root, kind, level=0.42):
+def vox(beat, beats, root, kind):
     """the sampled choir: root as semitones from A2, voiced around A3-F#4"""
-    s.clip("choir_vox", "choir", ORCH, beat - 0.3, beats + 0.3, level=level, attack=0.6, release=0.9,
-           pitch=round(root - 14.94, 2), chord=CHORD[kind], file=TREBLE, start=0.2, speed=0.3, voices=8,
-           gather=1.0, drift=0.4, wander=2, scatter=0.4, reverb=0.65, cutoff=0.75)
+    s.note("choir_vox", CHOIR, beat - 0.3, beats + 0.3, pitch=round(root - 14.94, 2), chord=CHORD[kind])
 
 
-def strings(beat, beats, root, kind, level=0.24):
-    s.clip("strings", "cloud", ORCH, beat - 0.3, beats + 0.3, level=level, attack=0.7, release=0.8, pitch=root,
-           voices=10, gather=1.0, drift=0.1, timbre=0.6, chord=CHORD[kind], sub=0.0, cutoff=0.5, reverb=0.55)
+def strings(beat, beats, root, kind):
+    s.note("strings", CHOIR, beat - 0.3, beats + 0.3, pitch=root, chord=CHORD[kind])
 
 
-def lead_hold(beat, beats, pitch, level=0.07):
-    """a held lead note kept alive by amp feedback, with vibrato"""
-    s.clip("lead_hold", "pluck", LEAD, beat, beats, pitch=pitch, feedback=0.55, release=0.6, level=level, damp=0.2,
-           sustain=1.0, pick=0.8, pick_pos=0.12, drive=0.34, reverb=0.5, curves=[
-               curve("pitch", 0.3, [(0, 0), (0.25, 1), (0.5, 0), (0.75, -1), (1, 0)], len=1 / 5.5, loop=True,
-                     shape="smooth")])
-
-
-def bell(beat, pitch, level=0.27):
-    s.clip("tubular_bell", "tones", NYLON, beat, 6, pitch=pitch, level=level)
+def bell(beat, pitch):
+    s.clip("tubular_bell", "tones", NYLON, beat, 6, pitch=pitch)
 
 
 #                 root (A2 = 0), kind, heavy guitar root, nylon voicing
@@ -341,21 +358,26 @@ HARM = {"D":   (5, "major", D2, [-7, 0, 5, 9, 12]),
         "F#":  (9, "major", F1, [-3, 4, 9, 13, 16])}
 
 
-def band_chord(bar, name, style, level=1.0):
+def pads(bar, name, beats=4.2):
+    root, kind = HARM[name][:2]
+    vox(at(bar), beats, root + (12 if root < 9 else 0), kind)
+    strings(at(bar), beats, root, kind)
+
+
+def band_chord(bar, name, style):
     """one bar of the full band on a chord: bass, heavy guitar, choir, strings"""
-    root, kind, groot, _ = HARM[name]
+    groot = HARM[name][2]
     b = at(bar)
     if style == "drive":                               # eighth-note power chords, ringing a little
         for e in range(8):
-            slam(b + e / 2, groot, 0.55, (0.85 if e == 0 else 0.68) * level)
+            slam(b + e / 2, groot, 0.55)
             bass(b + e / 2, groot, 0.48)
     elif style == "ring":                              # half notes left to ring
         for h in range(2):
-            slam(b + 2 * h, groot, 2.1, 0.8 * level)
+            slam(b + 2 * h, groot, 2.1)
         for e in range(8):
-            bass(b + e / 2, groot, 0.48, 0.9)
-    vox(b, 4.2, root + (12 if root < 9 else 0), kind, 0.55 * level)
-    strings(b, 4.2, root, kind, 0.3 * level)
+            bass(b + e / 2, groot, 0.48)
+    pads(bar, name)
 
 
 # ---------------------------------------------------------------- the turn (bars 27-28)
@@ -363,13 +385,10 @@ for i, name in enumerate(["G", "A"]):
     bar = 27 + i
     v = HARM[name][3]
     for e, idx in enumerate(PATTERN):
-        s.note("nylon", NYLON, at(bar, e * 2), 4.0 if idx == 0 else 1.6, pitch=v[idx],
-               level=0.27 if idx == 0 else 0.19 + 0.03 * (e % 2 == 0))
-    root, kind = HARM[name][:2]
-    strings(at(bar), 4.2, root, kind, 0.1 + 0.08 * i)  # swelling in
-    vox(at(bar), 4.2, root + (12 if root < 9 else 0), kind, 0.18 + 0.12 * i)
-aria(at(27), 3.6, 22, 0.16)                            # G4 ...
-aria(at(28), 3.8, 24, 0.19)                           # ... rising to A4: the sigh goes up this time
+        s.note("nylon", NYLON, at(bar, e * 2), 4.0 if idx == 0 else 1.6, pitch=v[idx])
+    pads(bar, name)
+aria(at(27), 3.6, 22)                                 # G4 ...
+aria(at(28), 3.8, 24)                                 # ... rising to A4: the sigh goes up this time
 bass(at(28), A1, 4)
 for k in range(16):                                   # snare roll and low toms, a crescendo into the band
     snare(at(28, k), 0.25 + 0.6 * k / 15)
@@ -387,15 +406,15 @@ THEME3B = [(17, 21), (19, 17), (24, 28), (26, 24)]     # 2nd time up to A - C#, 
 for rep_, theme in enumerate((THEME3, THEME3B)):
     for j, (n1, n2) in enumerate(theme):
         bar = 29 + rep_ * 4 + j
-        lead(at(bar), 2.0, n1 + 12, level=0.095)
-        lead(at(bar, 8), 2.2, n2 + 12, level=0.095)
+        lead(at(bar), 2.0, n1 + 12)
+        lead(at(bar, 8), 2.2, n2 + 12)
 
 # ---------------------------------------------------------------- reprise B (bars 37-44): both themes at once
 # wip's fast lead (its bars 37-44, untouched) on the guitar; the opening theme sung over it in long notes
 copy_bars(37, 8, 37, [LEAD])
 copy_bars(49, 8, 37, [KICK, SNARE, HAT, CYM, TOM])     # wip's groove from its bars 49-56
 for i, name in enumerate(PROG3):
-    band_chord(37 + i, name, "ring", 0.9)
+    band_chord(37 + i, name, "ring")
 crash(at(37)); crash(at(41))
 for rep_, theme in enumerate((THEME3, THEME3B)):
     for j, (n1, n2) in enumerate(theme):
@@ -406,13 +425,12 @@ for rep_, theme in enumerate((THEME3, THEME3B)):
 # ---------------------------------------------------------------- finale (bars 45-50): Bm - A - G - F#
 for i, name in enumerate(["Bm", "A", "G"]):
     bar = 45 + i
-    root, kind, groot, _ = HARM[name]
+    groot = HARM[name][2]
     b = at(bar)
-    slam(b, groot, 2.1, 0.88); slam(b + 2, groot, 2.1, 0.8)
+    slam(b, groot, 2.1); slam(b + 2, groot, 2.1)
     for e in range(8):
-        bass(b + e / 2, groot, 0.48, 0.95)
-    vox(b, 4.2, root + (12 if root < 9 else 0), kind, 0.48)
-    strings(b, 4.2, root, kind, 0.28)
+        bass(b + e / 2, groot, 0.48)
+    pads(bar, name)
     kick(b); kick(b + 2); snare(b + 2); crash(b)
     for e in range(8):
         hat(b + e / 2)
@@ -420,20 +438,19 @@ for k, p in enumerate([9, 9, 6, 6, 3, 3, 0, 0]):       # tom fill into the last 
     tom(at(47, 8 + k), p, 0.7)
 # the soprano falls in thirds over the falling bass: D5 C#5 B4, then B -> A# (a half step, the sigh's last form)
 for i, p in enumerate([29, 28, 26]):
-    aria(at(45 + i), 3.8, p, 0.3)
-aria(at(48), 11.0, 25, 0.27)                           # A#4: the major third of F#, the song's last new note
-lead_hold(at(45), 19.0, 33)                           # a high F#5 held over all four chords
+    aria(at(45 + i), 3.8, p)
+aria(at(48), 11.0, 25)                                # A#4: the major third of F#, the song's last new note
+lead(at(45), 19.0, 33)                                # a high F#5 held over all four chords
 # the last chord: F# major, everything rings
 b = at(48)
-slam(b, F1, 9.0, 0.95)
-bass(b, F1, 8.0, 1.0)
+slam(b, F1, 9.0)
+bass(b, F1, 8.0)
 kick(b); crash(b)
-vox(b, 11.0, 9, "major", 0.5)
-vox(b, 11.0, 21, "major", 0.32)
-strings(b, 11.0, 9, "major", 0.3)
-bell(b, 21); bell(b, 9, 0.2)
+pads(48, "F#", 11.0)
+vox(b, 11.0, 21, "major")
+bell(b, 21); bell(b, 9)
 for k, n in enumerate([-3, 4, 9, 13, 16, 21]):        # the nylon rolls F# major one last time
-    s.note("nylon", NYLON, b + 0.75 + k * 0.08, 8.0 - k * 0.1, pitch=n, level=0.22)
+    s.note("nylon", NYLON, b + 0.75 + k * 0.08, 8.0 - k * 0.1, pitch=n)
 
 # ---------------------------------------------------------------- merge into wip
 buf = io.StringIO()
@@ -449,8 +466,16 @@ for l in orig:
                                                                     else rest_cfg).append(l)
 names = {0: "lead", 1: "ocarina", 2: "kick", 3: "snare", 4: "hats", 5: "cymbals", 6: "toms", 7: "bass", 8: "aria",
          9: "heavy", 10: "choir+strings", 11: "nylon+bell"}
-tracks = [l + f" name={names[int(l.split()[1])]}" if int(l.split()[1]) in names and "name=" not in l else l
-          for l in tracks]
+def track_line(l):
+    t = l.split()
+    tr = int(t[1])
+    if tr in FADERS:
+        t[2] = f"{FADERS[tr]:.3f}"
+    l = " ".join(t)
+    return l + f" name={names[tr]}" if tr in names and "name=" not in l else l
+
+
+tracks = [track_line(l) for l in tracks]
 amps += [l for l in new if l.startswith("amp ")]
 for name in BANK_INSTS:
     if not any(n == name for n, _ in orig_insts):

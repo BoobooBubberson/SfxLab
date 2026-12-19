@@ -211,6 +211,19 @@ public class Engine {
         for (double[] p : a) if (p != null) return true;
         return false;
     }
+    /** Track faders on amped tracks come after the amp (2026-12-18), as on a mixing desk: before, a fader scaled the
+     *  clips going in, so it drove the amp instead of setting the track's volume (a saturated amp gave back the same
+     *  level whatever the fader; a clean one got quieter and cleaner). The clips of an amped track now go in at their
+     *  own level and runAmps scales the amp's output, sends included. Tracks without an amp are as before. */
+    double[] tvolOut;
+    final double[] tvolPre = new double[TRACKS];
+    double[] preFader(double[] tvol, double[][] am) {
+        tvolOut = tvol;
+        if (tvol == null || am == null) return tvol;
+        for (int tr = 0; tr < TRACKS; tr++) tvolPre[tr] = am[tr] != null ? 1 : tvol[tr];
+        return tvolPre;
+    }
+
     /** Runs every amped track's bus through its amp, into acc (mix L/R, echo L/R, room L/R). time: this sample's. */
     void runAmps(double time, double[] acc) {
         double[][] a = amps;
@@ -235,6 +248,7 @@ public class Engine {
                 rE = 0.5 * (rE + ampR[0]); rV = 0.5 * (rV + ampR[1]);
                 for (int i = 0; i < 6; i++) bus2[b + i] = 0;
             }
+            if (tvolOut != null) { oL *= tvolOut[tr]; oR *= tvolOut[tr]; }   // the fader, after the amp
             acc[0] += oL; acc[1] += oR;
             acc[2] += oL * rE; acc[3] += oR * rE;
             acc[4] += oL * rV; acc[5] += oR * rV;
@@ -267,6 +281,7 @@ public class Engine {
     public void render(List<Clip> cs, Clip solo, boolean[] mute, double[] tvol, double[] out) {
         double mixL = 0, mixR = 0, sendL = 0, sendR = 0, rvInL = 0, rvInR = 0;
         double[][] am = anyAmp() ? amps : null;
+        tvol = preFader(tvol, am);
         for (int ci = 0; ci < cs.size(); ci++) {
             Clip c = cs.get(ci);
             if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
@@ -335,6 +350,8 @@ public class Engine {
             for (int i = 0; i < n; i++) { render(cs, solo, mute, tvol, o1); outL[i] = o1[0]; outR[i] = o1[1]; }
             return;
         }
+        double[] pf = preFader(tvol, am);
+        final double[] tvc = pf == null ? null : pf.clone();   // the clips' faders (the threads share it)
         if (ts == null || ts.length < n + 1) ts = new double[n + 1];
         ts[0] = t;
         for (int i = 0; i < n; i++) ts[i + 1] = ts[i] + 1.0 / SR;   // the same accumulation post() does
@@ -369,7 +386,7 @@ public class Engine {
                 double[] o = new double[6];
                 for (int i = 0; i < nn; i++) {
                     double lt = ts[i] - c.start;
-                    if (lt < 0 || lt >= c.dur || !clipSample(c, v, lt, tvol, o)) { on[i] = false; continue; }
+                    if (lt < 0 || lt >= c.dur || !clipSample(c, v, lt, tvc, o)) { on[i] = false; continue; }
                     on[i] = true;
                     System.arraycopy(o, 0, buf, 6 * i, 6);
                 }
