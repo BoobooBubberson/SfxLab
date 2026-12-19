@@ -4,8 +4,12 @@
 
 Reads projects/wip.sfx as it is (every line kept), so editing wip and re-running carries the edits over; hand edits to
 wip_song.sfx are lost on a re-run. Every voice is an instrument and its notes override only pitch (and chord), so the
-lab's instrument edits reach every note; drum hits keep their velocities. `--aria arc|solo|trio` picks the soprano:
-arc, the coil voice (the first draft); solo, one sampled voice an octave down; trio, three sampled voices. The new music starts on the bar after wip's last note and keeps its 132 BPM grid and
+lab's instrument edits reach every note; drum hits keep their velocities.
+  --aria vowel|arc    the soprano: vowel (default), an "ah" built from a buzz and three fixed formant band-passes
+                      (900 / 1300 / 2900 Hz); arc, the coil voice of the first draft
+  --blast bright|dark the blast's second half (lab bars 83-86): bright (default), open chords on D - E - A - F#m under
+                      the blast with wip's fast lead on top; dark, the tremolo theme carries on and the lead sits out
+The new music starts on the bar after wip's last note and keeps its 132 BPM grid and
 its instruments. Tracks (lab numbering): 1 lead, 2 ocarina, 3-7 wip's drums (kick, snare, hats, pedal hat + cymbals,
 toms), 8 bass (through wip's track-8 amp), 9 aria, 10 heavy rhythm guitar, 11 choir + strings, 12 nylon + bell.
 
@@ -16,8 +20,8 @@ pedal, the phrygian half step G -> F# as its signature gesture, and wip's own th
   pivot     1 bar   G5 slam, F#5 slam: the bII -> i "door" (the tail's lick ends on D, expecting the bright chord)
   riff      8 bars  half time; F#1 chugs grouped 3+3+3+3+4 against 4/4, chords on the group accents; the opening theme
                     (D F# | E D | A C# | F# A) on the lead, re-harmonised F#m - G - F#m - D (then G -> F# the 2nd time)
-  blast     8 bars  blast beat; the opening theme as a tremolo riff, choir chords; bars 5-8 bring back wip's fast lead
-                    (its bars 41-44, untouched) over the darkness: the hopeful voice fighting back
+  blast     8 bars  blast beat; the opening theme as a tremolo riff, choir chords; bars 5-8 (bright) turn to wip's
+                    fast lead's own chords, D - E - A - F#m, ringing, and bring the lead back over them
   cadence   2 bars  the door again, then one F#1 left ringing
   acoustic  8 bars  nylon fingerpicking in true F# phrygian, the ocarina singing the opening theme over it, ending on
                     the gentlest G -> F# yet
@@ -44,7 +48,12 @@ orig = open(SRC).read().splitlines()
 bar_s = 4 * 60 / BPM
 end_s = max(float(l.split()[4]) + float(l.split()[5]) for l in orig if l.startswith("clip "))
 B0 = math.ceil(end_s / bar_s - 1e-3)            # first bar of the new movement (69 for wip as of 2026-12-18)
-ARIA_PATCH = sys.argv[sys.argv.index("--aria") + 1] if "--aria" in sys.argv else "trio"
+def opt(name, default):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+ARIA_PATCH = opt("--aria", "vowel")              # vowel | arc
+BLAST_B = opt("--blast", "bright")               # bright | dark: the blast's second half (lab bars 83-86)
 
 s = Song("wip song", bpm=BPM, seed=1869, comment="movements II and III")
 LEAD, OCA, KICK, SNARE, HAT, CYM, TOM, BASS, ARIA, HEAVY, CHOIR, NYLON = range(12)
@@ -87,29 +96,37 @@ def bank_inst(src, name, **over):
 
 bank_inst("choir_ooh", "ooh", level=0.33)                                         # movement II's choir
 bank_inst("choir_ooh", "ooh_soft", level=0.16)                                    # ... under the nylon
-TREBLE = "luminal/luminal_synth_vocal_treble_00004.ogg"   # recorded on C4: choir pitch -2.94 is A3
-VOX = dict(file=TREBLE, start=0.2, speed=0.3, gather=1.0, reverb=0.65, cutoff=0.75)
-s.inst("choir_vox", "choir", level=0.5, attack=0.6, release=0.9, voices=8, drift=0.4, wander=2, scatter=0.4, **VOX)
-s.inst("strings", "cloud", level=0.28, attack=0.7, release=0.8, voices=10, gather=1.0, drift=0.1, timbre=0.6, sub=0.0,
-       cutoff=0.5, reverb=0.55)
-ARIA_OCT = -12 if ARIA_PATCH == "solo" else 0
-if ARIA_PATCH == "arc":                         # the coil voice from the_coil_forgets
+# a sung vowel ("ah"): a flat harmonic buzz through fixed band-passes, one layer per formant, summed (each layer's
+# two filters sit on the same band: one alone is too broad to stand out from the buzz). Formants stay put whatever
+# the note, which is what makes it a vowel; the 2.9 kHz one is the singer's ring that carries an opera voice over a band
+U = lambda hz: round(math.log(hz / 40) / math.log(250), 4)       # cutoff slider (40 Hz .. 10 kHz) for a frequency
+BUZZ = dict(bank=1, tilt=0, harmonics=24, timbre=2, interval=0, filter=1, filter_2=2)
+
+
+def formant_layers(name, typ, formants, **kw):
+    """one instrument per formant: [(Hz, level)]"""
+    for i, (hz, lv) in enumerate(formants):
+        s.inst(f"{name}_f{i + 1}", typ, cutoff=U(hz), resonance=0.5, cutoff_2=U(hz), res_2=0.5, level=lv, **kw)
+
+
+ARIA_AH = [(900, 0.158), (1300, 0.095), (2900, 0.063)]                 # soprano "ah"
+CHOIR_AH = [(700, 0.1), (1100, 0.07)]                            # a mixed choir's "ah"
+if ARIA_PATCH == "vowel":
+    formant_layers("aria", "tones", ARIA_AH, attack=0.15, release=0.5, reverb=0.6, lfo_rate=5.4,
+                   **{"lfo>pitch": 0.35}, **BUZZ)
+else:                                           # the coil voice from the_coil_forgets
     s.inst("aria", "arc", level=0.25, attack=0.2, release=0.5, ring=0.95, formant=12, burst=14, jitter=0.02,
            flicker=0.08, snap=0.1, color=0.3, reverb=0.6, echo=0.15, lfo_rate=5.4, **{"lfo>pitch": 0.14})
-else:                                           # the sampled voice: one singer, or three
-    n = 1 if ARIA_PATCH == "solo" else 3
-    s.inst("aria", "choir", level=1.0, attack=0.15, release=0.5, voices=n, chord=3, drift=0.05 if n == 1 else 0.15,
-           wander=0 if n == 1 else 1, scatter=0.05 if n == 1 else 0.2, lfo_rate=5.4, **{"lfo>pitch": 0.25},
-           **dict(VOX, gather=1.0 if n == 1 else 0.95))
-# a choir clip's pitch is the recording's, not A2's. One voice alone lands ~60 cents flat on average (the recording
-# moves between pitches and the voice is retuned grain by grain; eight voices average it out), so solo gets +0.55
-ARIA_P = {"arc": 0, "solo": -14.94 + 0.55, "trio": -14.94}[ARIA_PATCH]
+s.inst("strings", "cloud", level=0.28, attack=0.7, release=0.8, voices=10, gather=1.0, drift=0.1, timbre=0.6, sub=0.0,
+       cutoff=0.5, reverb=0.55)
+formant_layers("choir_ah", "cloud", CHOIR_AH, attack=0.6, release=0.9, voices=8, drift=0.15, timbre=1.0, chord=2,
+               reverb=0.65, filter=1, filter_2=2)
 s.amp(HEAVY, gain=0.62, tight=0.5, boost=0.7, bass=0, mid=-1, treble=0, presence=0.2, cab=1, gate=0.45, level=1,
       double=0.85)                              # mids scooped deep: that's where the lead sings
 BANK_INSTS = ["studio_crash", "studio_crash_splash", "studio_ride", "studio_ride_tick", "tubular_bell"]
 # the new tracks' faders (after the amp where there is one: on the heavy guitar the fader is its volume, its notes'
 # levels are how hard they hit the amp). Set so the lead's melody sits above the band in its range, as in movement I
-FADERS = {BASS: 0.8, ARIA: 0.8 if ARIA_PATCH == "arc" else 0.92, HEAVY: 0.6, CHOIR: 0.8, NYLON: 1.0}
+FADERS = {BASS: 0.8, ARIA: 0.55 if ARIA_PATCH == "vowel" else 0.8, HEAVY: 0.6, CHOIR: 0.8, NYLON: 1.0}
 
 # pitches: semitones from A2
 F1, G1, A1, B1, Cs2, D2, E2 = -15, -14, -12, -10, -8, -7, -5
@@ -211,6 +228,16 @@ def door(bar):
     choir(b, 2.2, 10, "major"); choir(b + 2, 2.6, 9, "minor")
 
 
+#                 root (A2 = 0), kind, heavy guitar root, nylon voicing
+HARM = {"D":   (5, "major", D2, [-7, 0, 5, 9, 12]),
+        "E":   (7, "major", E2, [-5, 2, 7, 11, 14]),
+        "A":   (0, "major", A1, [0, 7, 12, 16, 19]),
+        "F#m": (9, "minor", F1, [-3, 4, 9, 12, 16]),
+        "G":   (10, "major", G1, [-2, 5, 10, 14, 17]),
+        "Bm":  (2, "minor", B1, [2, 9, 14, 17, 21]),
+        "F#":  (9, "major", F1, [-3, 4, 9, 13, 16])}
+
+
 # ================================================================ movement II
 # ---------------------------------------------------------------- pivot (bar 0)
 door(0)
@@ -256,10 +283,15 @@ TREM = [5, 9, 7, 5, 0, 4, -3, 0,                    # D F# E D A C# F# A: the op
 BLAST_CHORDS = [(9, "minor"), (10, "major"), (9, "minor"), (5, "major"),
                 (5, "major"), (9, "minor"), (10, "major"), (10, "major")]
 BLAST_BASS = [F1 + 12, G1 + 12, F1 + 12, D2, D2, F1 + 12, G1 + 12, G1 + 12]
+BRIGHT = ["D", "E", "A", "F#m"]                     # bright: wip's fast lead's own chords (as in reprise B)
 for i in range(8):
     bar = 9 + i
+    bright = BLAST_B == "bright" and i >= 4
     for half in range(2):
-        trem(at(bar, half * 8), TREM[i * 2 + half], 8)
+        if bright:                                  # open chords ringing over the blast (the blackgaze move)
+            slam(at(bar, half * 8), HARM[BRIGHT[i - 4]][2], 2.1)
+        else:
+            trem(at(bar, half * 8), TREM[i * 2 + half], 8)
     for six in range(16):
         kick(at(bar, six), level=0.3 if six % 2 else 0.4, short=True)
         if six % 2 == 1:
@@ -268,14 +300,15 @@ for i in range(8):
         ride(at(bar, e * 2))
     if i % 2 == 0:
         crash(at(bar))
-    root, kind = BLAST_CHORDS[i]
+    root, kind = HARM[BRIGHT[i - 4]][:2] if bright else BLAST_CHORDS[i]
     choir(at(bar), 4.3, root + 12, kind)            # an octave up: it has to sing over the wall
     choir(at(bar), 4.3, root, kind)
     for q in range(4):
-        bass(at(bar, q * 4), BLAST_BASS[i], 0.98)
+        bass(at(bar, q * 4), HARM[BRIGHT[i - 4]][2] + 12 if bright else BLAST_BASS[i], 0.98)
 
-# bars 13-16 of the blast: wip's own fast lead (its bars 41-44) comes back, note for note
-copy_bars(41, 4, 13, [LEAD])
+# bars 13-16 of the blast (lab 83-86), bright: wip's own fast lead (its bars 41-44) comes back over its own chords
+if BLAST_B == "bright":
+    copy_bars(41, 4, 13, [LEAD])
 
 # a tom fill into the cadence (last two beats of the blast)
 for k, p in enumerate([9, 9, 6, 6, 3, 3, 0, 0]):
@@ -332,12 +365,14 @@ for bar, six, n, p in MELODY:
 
 
 def aria(beat, beats, pitch):
-    s.note("aria", ARIA, beat, beats + 0.4, pitch=round(pitch + ARIA_OCT + ARIA_P, 2))
+    for name in ([f"aria_f{i + 1}" for i in range(len(ARIA_AH))] if ARIA_PATCH == "vowel" else ["aria"]):
+        s.note(name, ARIA, beat, beats + 0.4, pitch=pitch)
 
 
 def vox(beat, beats, root, kind):
-    """the sampled choir: root as semitones from A2, voiced around A3-F#4"""
-    s.note("choir_vox", CHOIR, beat - 0.3, beats + 0.3, pitch=round(root - 14.94, 2), chord=CHORD[kind])
+    """the choir singing "ah": root as semitones from A2, voiced around A3-F#4"""
+    for i in range(len(CHOIR_AH)):
+        s.note(f"choir_ah_f{i + 1}", CHOIR, beat - 0.3, beats + 0.3, pitch=root, chord=CHORD[kind])
 
 
 def strings(beat, beats, root, kind):
@@ -346,16 +381,6 @@ def strings(beat, beats, root, kind):
 
 def bell(beat, pitch):
     s.clip("tubular_bell", "tones", NYLON, beat, 6, pitch=pitch)
-
-
-#                 root (A2 = 0), kind, heavy guitar root, nylon voicing
-HARM = {"D":   (5, "major", D2, [-7, 0, 5, 9, 12]),
-        "E":   (7, "major", E2, [-5, 2, 7, 11, 14]),
-        "A":   (0, "major", A1, [0, 7, 12, 16, 19]),
-        "F#m": (9, "minor", F1, [-3, 4, 9, 12, 16]),
-        "G":   (10, "major", G1, [-2, 5, 10, 14, 17]),
-        "Bm":  (2, "minor", B1, [2, 9, 14, 17, 21]),
-        "F#":  (9, "major", F1, [-3, 4, 9, 13, 16])}
 
 
 def pads(bar, name, beats=4.2):
