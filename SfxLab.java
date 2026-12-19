@@ -357,6 +357,7 @@ import static sfxlab.runtime.BenchMixer.*;
  * Headless render:  ./sfxlab --render [project.sfx] [out.wav|out.ogg] [--mono] [--normalize] [--no-trim] [--key N]
  * Headless check:   ./sfxlab --check [family ...]   format problems in the family files (exit 1 if any)
  * Headless bank:    ./sfxlab --bank piece.sfx [...]   every instrument / clip name of the pieces into instrument-bank.sfx
+ *                   (with their kit and layers lines)
  * Headless bake:    ./sfxlab --bake [family ...] [--out dir] [--quality 0-10]   what the mod ships: forge/baked/
  * Headless forge:   ./sfxlab --forge <sound.ogg|project.sfx> [--name n] [--root C2] [--register nearest|0|1|2] [--keys 0,2,4,...] [--wav] [--stereo]
  */
@@ -3371,6 +3372,10 @@ public class SfxLab extends JPanel {
             }
             int rep = bankWrite(out);
             bankKitsWrite(parseKits(lines));
+            for (String l : lines) {   // layered instruments: their `layers` lines come along (2026-12-18)
+                String[] t = l.trim().split("\\s+");
+                if (t.length > 2 && t[0].equals("layers")) bankLayersWrite(t[1], Arrays.asList(t).subList(2, t.length));
+            }
             System.out.printf(Locale.ROOT, "%s: %d instruments into %s (%d replaced one of the same name)%n", fn, out.size(), INST_BANK, rep);
         }
     }

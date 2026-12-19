@@ -157,6 +157,7 @@ class Song:
         self.meter = meter
         self.insts = {}                         # name -> (type, kw): `inst` lines; their notes carry overrides only
         self.kits = []                          # (name, prefix): `kit` lines, a drum kit's instruments (see layer_kit.py)
+        self.layer_sets = []                    # (head, layer...): `layers` lines, instruments that play as one
         self.chokes = []                        # `choke` lines: drums whose hits cut each other (the lab trims them)
         self.spb = 60.0 / bpm
         self.R = random.Random(seed)            # seeds + musical randomness
@@ -215,6 +216,14 @@ class Song:
         if " " in name or " " in prefix or not prefix:
             raise ValueError(f"kit {name!r} {prefix!r}: no spaces, and a prefix ('-' for unprefixed drums)")
         self.kits.append((name, prefix))
+
+    def layers(self, head, *layers):
+        """Declares a layered instrument: these instruments play as one, `head` leading (in the lab a note of the head
+        brings the layers' notes with it; a melodic layer keeps its interval to the head). `--bank` carries the line
+        into the bank. The engine and the mod skip the line: write every layer's notes, as the lab does."""
+        if not layers or any(" " in n for n in (head, *layers)):
+            raise ValueError(f"layers {head!r}: a head and at least one layer, no spaces")
+        self.layer_sets.append((head, *layers))
 
     def choke(self, *drums):
         """A choke group: these drums (heads) cut each other, each hit ending where the group's next begins. The lab
@@ -313,6 +322,8 @@ class Song:
         out.write(f"tempo {_fmt(float(self.bpm))} {self.meter}\n")
         for name, prefix in self.kits:
             out.write(f"kit {name} {prefix}\n")
+        for d in self.layer_sets:
+            out.write("layers " + " ".join(d) + "\n")
         for g in self.chokes:
             out.write("choke " + " ".join(g) + "\n")
         for i, tr in enumerate(self.tracks):   # (volume, mute) or (volume, mute, name): the lab shows the name
