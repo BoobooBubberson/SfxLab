@@ -134,11 +134,14 @@ public class Engine {
     static final int P_LEGATO_OFF = 7;   // NCOMMON + 7: the pluck's `legato`
     final Clip[][] lastPluck = new Clip[2][TRACKS];
     final Voice[][] lastPluckV = new Voice[2][TRACKS];
-    /** Keeps each track's (and take's) latest-starting sounding pluck, for a legato note after it to find. */
+    /** Keeps each track's (and take's) latest-starting sounding pluck, for a legato note after it to find.
+     *  A kept pluck that starts after now is left from before a seek back (or a loop's wrap): it is forgotten, or no
+     *  note before it would ever be kept again, and every legato note up to it would be picked afresh (the lab's
+     *  second pass over a phrase then played differently from its first, and from the export). */
     void notePluck(Clip c, Voice v) {
         int tk = v.take, tr = c.track;
         Clip q = lastPluck[tk][tr];
-        if (q == null || q == c || c.start >= q.start) { lastPluck[tk][tr] = c; lastPluckV[tk][tr] = v; }
+        if (q == null || q == c || c.start >= q.start || t < q.start) { lastPluck[tk][tr] = c; lastPluckV[tk][tr] = v; }
     }
     static boolean legatoNote(Clip c) { return c.type == PLUCK && c.p[NCOMMON + P_LEGATO_OFF] > 0; }
     /** A legato note's first sample: take over the string before it, if there is one. */
