@@ -22,6 +22,7 @@ public class Clip {
     public volatile double[] mod;     // live modulation, added to p by the engine (smoothed); written by the audio thread
     public HashMap<Integer, double[]> range;   // param index -> {lo, hi}: the span that sounded good (authoring notes, default bind range)
     public HashMap<Integer, String> rnote;     // param index -> free note
+    public Clip legPrev;              // a performed legato note (Guitarist): the note whose string it takes over; null: the track's latest
     public volatile Curve[] curves;            // control curves in this clip's time (null: none); never changed in place, an edit swaps the array
     public volatile Curve.Lane[] lanes;        // the project's lanes that cover this clip (Curve.attach); not saved with the clip
     public Clip(String name, int type, int track, double start, double dur, long seed) {

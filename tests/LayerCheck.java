@@ -170,7 +170,46 @@ public class LayerCheck {
         check("dragged out to " + rn.dur + " s, the pick is still " + rp.dur + " s", rn.dur > 1.5 && rp.dur == pi.dur);
         check("the roll shows the note once, at its row", lab.rollNotes().stream().filter(c -> c.name.startsWith("sg_") && Math.abs(c.start - rn.start) < 1e-6).toList().equals(List.of(rn)));
         lab.toggleRoll();
-        // the timeline's right edge: the body layers of a voice go with the head, a strike stays
+        // swaps (2026-12-19): a pluck part for the guitar, the guitar for another: the pick stays a pick, a chord a chord
+        {
+            Clip pk = new Clip("old_lead", Sfx.PLUCK, 0, 0, 0.1, 0); pk.p[Sfx.P_PITCH] = 22; pk.p[Sfx.P_LEVEL] = 0.5;
+            lab.insts.put("old_lead", pk);
+            double[] pp = {22, 26, 29};
+            for (int i = 0; i < 3; i++) {
+                Clip n = new Clip("old_lead", Sfx.PLUCK, 7, i == 2 ? 12.0 : 10.0, 1.5, i); System.arraycopy(pk.p, 0, n.p, 0, pk.p.length);
+                n.p[Sfx.P_PITCH] = pp[i];
+                synchronized (lab.lock) { lab.clips.add(n); }
+            }
+            lab.doSwap("old_lead", "sg_lead", null);
+            List<Clip> sh, sp; synchronized (lab.lock) {
+                sh = lab.clips.stream().filter(c -> c.track == 7 && c.name.equals("sg_lead")).toList();
+                sp = lab.clips.stream().filter(c -> c.track == 7 && c.name.equals("sg_lead_pick")).toList(); }
+            check("a pluck part swapped for sg_lead: the notes keep their 1.5 s, each pick its own " + pi.dur + " s",
+                  sh.size() == 3 && sp.size() == 3 && sh.stream().allMatch(c -> c.dur == 1.5) && sp.stream().allMatch(c -> c.dur == pi.dur));
+            lab.doSwap("sg_lead", "sg_rhythm", List.copyOf(lab.multi));
+            Clip ri = lab.insts.get("sg_rhythm"), rpi = lab.insts.get("sg_rhythm_pick");
+            List<Clip> rhd, rpk; synchronized (lab.lock) {
+                rhd = lab.clips.stream().filter(c -> c.track == 7 && c.name.equals("sg_rhythm")).toList();
+                rpk = lab.clips.stream().filter(c -> c.track == 7 && c.name.equals("sg_rhythm_pick")).toList(); }
+            check("sg_lead swapped for sg_rhythm: a two-note chord stays two notes, the picks stay picks",
+                  ri != null && rpi != null && rhd.size() == 3 && rpk.size() == 3 && rhd.stream().allMatch(c -> c.dur == 1.5) && rpk.stream().allMatch(c -> c.dur == rpi.dur)
+                  && rhd.stream().filter(c -> c.start == 10.0).count() == 2
+                  && rhd.stream().map(c -> Math.round(c.p[Sfx.P_PITCH] + lab.pitchOffset(ri))).sorted().toList().equals(List.of(22L, 26L, 29L)));
+            Clip ca = rhd.stream().filter(c -> c.start == 10.0).findFirst().get(), cb = rhd.stream().filter(c -> c.start == 10.0 && c != ca).findFirst().get();
+            List<Clip> ha = lab.hitOf(ca), hb = lab.hitOf(cb);
+            check("the chord's notes are two notes: each takes its own pick and no more",
+                  ha.size() == 2 && hb.size() == 2 && ha.get(0) == ca && hb.get(0) == cb && ha.get(1) != hb.get(1) && ha.get(1).name.equals("sg_rhythm_pick")
+                  && lab.hitOf(ha.get(1)).equals(ha) && lab.hitOf(hb.get(1)).equals(hb));
+            int lgI = Sfx.idxOf(ca.type, "legato"); ca.p[lgI] = 0.15;
+            synchronized (lab.lock) { lab.clips.remove(ha.get(1)); }
+            check("with one of them legato (no pick), the pick left is the picked note's", lab.hitOf(ca).equals(List.of(ca)) && lab.hitOf(cb).size() == 2);
+            ca.p[lgI] = 0;
+            synchronized (lab.lock) { lab.clips.add(ha.get(1)); }
+            check("...and the notes placed before the swap are untouched", count(lab) > 0 && gn.name.equals("sg_lead") && lab.clips.contains(gn) && lab.clips.contains(gp));
+            lab.doUndo(); lab.doUndo();
+            synchronized (lab.lock) { lab.clips.removeIf(c -> c.name.equals("old_lead")); }
+            lab.insts.remove("old_lead");
+        }
         lab.curInst = "fretless"; lab.placeNote(6, 2.0);
         List<Clip> fh = lab.hitOf(lab.sel);
         java.awt.Rectangle fr = lab.clipRect(fh.get(0));

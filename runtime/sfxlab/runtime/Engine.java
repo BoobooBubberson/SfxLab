@@ -279,6 +279,7 @@ public class Engine {
         if (!legatoNote(c)) return;
         int tk = v.take, tr = c.track;
         Clip q = lastPluck[tk][tr]; Voice qv = lastPluckV[tk][tr];
+        if (c.legPrev != null) { q = c.legPrev; qv = tk == 0 ? voices.get(q) : voices2.get(q); }   // a guitarist's: the note on its string, whatever else the track plays
         if (q == null || q == c || qv == null || q.type != c.type || q.start >= c.start || c.start > q.end() + 0.05) return;
         if (c.type == OSC) {   // the oscillators run on; the envelopes' clock too; the two notes cross over 6 ms where they overlap
             if (qv.oph == null) return;
@@ -324,6 +325,7 @@ public class Engine {
         s.start = c.start + off; s.dur = c.dur; s.track = c.track; s.type = c.type; s.p = c.p; s.mod = c.mod;
         s.curves = c.curves; s.lanes = c.lanes; s.file = c.file; s.keyed = c.keyed; s.pa = c.pa;
         s.paFloor = c.paFloor; s.paMin = c.paMin;
+        s.legPrev = c.legPrev != null ? twins.get(c.legPrev) : null;   // the second take hammers on from its own take's note
         return s;
     }
     Voice twinVoice(Clip s, Clip c, List<Clip> cs) {

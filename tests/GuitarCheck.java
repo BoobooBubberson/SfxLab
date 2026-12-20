@@ -26,6 +26,51 @@ public class GuitarCheck {
     }
     static Clip perf(Guitarist.Performer pf, Clip c) { return pf.performed(c); }
 
+    /** Legato (2026-12-19): the guitarist hammers on along a fast run on one string; everything else is picked. */
+    static void legato() {
+            int LG = Sfx.idxOf(Sfx.OSC, "legato");
+            java.util.function.BiFunction<Double, Double, Clip> o = (st, pt) -> {
+                Clip c = new Clip("sg", Sfx.OSC, 0, st, 0.1, 500 + (long) (st * 1000)); c.p[Sfx.P_PITCH] = pt; c.p[Sfx.P_LEVEL] = 0.1; c.p[Sfx.P_ATT] = 0.002; c.p[Sfx.P_REL] = 0.02; return c; };
+            Clip held = o.apply(0.0, 0.0); held.dur = 1.2;
+            Clip r1 = o.apply(0.2, 14.0), r2 = o.apply(0.3, 16.0), r3 = o.apply(0.4, 17.0), r4 = o.apply(0.5, 17.0);   // a run of sixteenths at 150 BPM, the last note twice
+            ArrayList<Clip> ch2 = new ArrayList<>(List.of(o.apply(0.6, 7.0), o.apply(0.6, 12.0)));                    // then a chord
+            Clip slow = o.apply(1.0, 19.0), slow2 = o.apply(1.5, 21.0);
+            Clip k2 = new Clip("sg_pick", Sfx.NOISE, 0, 0.3, 0.012, 7), k4 = new Clip("sg_pick", Sfx.NOISE, 0, 0.5, 0.012, 8);
+            ArrayList<Clip> run = new ArrayList<>(List.of(held, r1, r2, r3, r4, slow, slow2, k2, k4)); run.addAll(ch2);
+            double[] gl = Guitarist.defaults(); gl[Guitarist.LEGATO] = 0.25;
+            Guitarist.Performer pl = new Guitarist.Performer(), p0 = new Guitarist.Performer();
+            List<Clip> off = p0.perform(run, on(0, Guitarist.defaults()), 150, 1);
+            check("legato 0 (the default): no note is made legato, every pick is played", off.stream().noneMatch(x -> x.type == Sfx.OSC && x.p[LG] > 0) && off.size() == run.size());
+            List<Clip> lo = pl.perform(run, on(0, gl), 150, 1);
+            Clip q1 = pl.performed(r1), q2 = pl.performed(r2), q3 = pl.performed(r3), q4 = pl.performed(r4);
+            check("legato 0.25: the run's first note is picked, the next two are hammered on, each from the note before on its string",
+                  q1.p[LG] == 0 && q2.p[LG] > 0 && q2.p[LG] < 0.4 && q2.legPrev == q1 && q3.p[LG] > 0 && q3.legPrev == q2);
+            check("the same note again is picked", q4.p[LG] == 0 && q4.legPrev == null);
+            check("a chord is picked, and so are notes that come slower", ch2.stream().allMatch(x -> pl.performed(x).p[LG] == 0) && pl.performed(slow).p[LG] == 0 && pl.performed(slow2).p[LG] == 0);
+            check("a hammered note has no pick click; a picked one keeps its own", !lo.contains(pl.performed(k2)) && lo.stream().noneMatch(x -> x.type == Sfx.NOISE && x.start == 0.3) && lo.stream().anyMatch(x -> x.type == Sfx.NOISE && x.start == 0.5));
+            check("the written notes are untouched", r2.p[LG] == 0 && r2.legPrev == null);
+            // through the engine: the run hands over along its own string, so the note held under it rings on
+            java.util.function.Function<List<Clip>, double[]> rend = cs -> {
+                Engine e = new Engine(); int n = (int) (0.56 * Sfx.SR); double[] L = new double[n], bl = new double[Sfx.BLOCK], br = new double[Sfx.BLOCK];
+                for (int i = 0; i < n; i += Sfx.BLOCK) { int m = Math.min(Sfx.BLOCK, n - i); e.renderBlock(cs, null, null, null, bl, br, m); System.arraycopy(bl, 0, L, i, m); }
+                return L; };
+            java.util.function.Function<double[], Double> tail = x -> { double q = 0; int i0 = (int) (0.52 * Sfx.SR); for (int i = i0; i < x.length; i++) q += x[i] * x[i]; return Math.sqrt(q / (x.length - i0)); };
+            List<Clip> three = List.of(held, r1, r2, r3);
+            double alone = tail.apply(rend.apply(List.of(held)));
+            double viaGuitarist = tail.apply(rend.apply(new Guitarist.Performer().perform(three, on(0, gl), 150, 1)));
+            ArrayList<Clip> old = new ArrayList<>(List.of(held));
+            for (Clip r : List.of(r1, r2, r3)) { Clip c2 = Sfx.copyClip(r); c2.p[LG] = 0.15; old.add(c2); }
+            double viaClips = tail.apply(rend.apply(old));
+            check(String.format(Locale.ROOT, "under the run the held note rings on (%.4f of %.4f alone); with legato on the clips the run took it over (%.4f)", viaGuitarist, alone, viaClips),
+                  viaGuitarist > 0.8 * alone && viaClips < 0.2 * alone);
+            double[] gPicked = rend.apply(new Guitarist.Performer().perform(three, on(0, Guitarist.defaults()), 150, 1)), gHam = rend.apply(new Guitarist.Performer().perform(three, on(0, gl), 150, 1));
+            boolean differs = false; for (int i = (int) (0.3 * Sfx.SR); i < (int) (0.5 * Sfx.SR) && !differs; i++) differs = gPicked[i] != gHam[i];
+            check("the hammered notes sound it: the run renders differently from the picked one", differs);
+            String ln = Guitarist.line(0, gl);
+            check("the setting is saved and read back: " + ln.trim(), ln.contains("legato=0.25") && Guitarist.parse(List.of(ln.trim()))[0][Guitarist.LEGATO] == 0.25
+                  && Guitarist.parse(List.of("guitar 0 strum=5"))[0][Guitarist.LEGATO] == 0);
+            }
+
     public static void main(String[] args) throws Exception {
         System.setProperty("java.awt.headless", "true");
         System.setProperty("sfxlab.noautosave", "true");
@@ -163,6 +208,38 @@ public class GuitarCheck {
         lab.clearWorkspace();
         check("a cleared workspace has no guitarists", Arrays.stream(lab.trackGuitar).allMatch(Objects::isNull));
 
+        // ---- pick clicks (2026-12-19): a layered guitar's noise clips are no notes: no string, no cut, with their note
+        {
+            ArrayList<Clip> plain = chord(0, 1.0, 0.5, 3, 7, 10), withPicks = new ArrayList<>();
+            Clip ringing = note(0, 0.5, 2.0, -5);   // the open low E, ringing under the chord
+            ArrayList<Clip> picks = new ArrayList<>();
+            for (Clip n : plain) {
+                withPicks.add(n);
+                Clip k = new Clip("g_pick", Sfx.NOISE, 0, n.start, 0.012, n.seed + 5); k.p[Sfx.P_LEVEL] = 0.4;
+                picks.add(k); withPicks.add(k);
+            }
+            ArrayList<Clip> sa = new ArrayList<>(plain), sb = new ArrayList<>(withPicks);
+            sa.add(ringing); sb.add(ringing);
+            Guitarist.Performer pa = new Guitarist.Performer(), pb = new Guitarist.Performer();
+            pa.perform(sa, on(0, gs), 120, 1);
+            double[][] want = new double[3][];
+            for (int i = 0; i < 3; i++) { Clip d = pa.performed(plain.get(i)); want[i] = new double[]{d.start, d.dur, d.p[Sfx.P_LEVEL]}; }
+            double ringLen = pa.performed(ringing).dur;
+            List<Clip> ob = pb.perform(sb, on(0, gs), 120, 1);
+            boolean asPlain = true, with = true;
+            for (int i = 0; i < 3; i++) {
+                Clip d = pb.performed(plain.get(i)), k = pb.performed(picks.get(i));
+                asPlain &= d.start == want[i][0] && d.dur == want[i][1] && d.p[Sfx.P_LEVEL] == want[i][2];
+                with &= k != picks.get(i) && k.start == d.start && k.dur == 0.012 && Math.abs(k.p[Sfx.P_LEVEL] / 0.4 - d.p[Sfx.P_LEVEL] / 0.8) < 1e-9;
+            }
+            check("a chord with pick clicks is strummed as the chord without them (starts, lengths, levels)", asPlain);
+            check("each click is struck with its note: the same start, as much quieter, its own 12 ms", with);
+            check("a click cuts no ringing string, and all six clips are played", pb.performed(ringing).dur == ringLen && ob.size() == 7);
+            Clip lone = new Clip("g_pick", Sfx.NOISE, 0, 3.0, 0.012, 9);
+            ArrayList<Clip> sl = new ArrayList<>(sb); sl.add(lone);
+            check("a click with no note beside it plays as written", pb.perform(sl, on(0, gs), 120, 2).stream().anyMatch(x -> x.start == 3.0 && x.dur == 0.012));
+        }
+        legato();
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

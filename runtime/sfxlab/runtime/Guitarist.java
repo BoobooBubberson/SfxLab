@@ -18,6 +18,11 @@ import static sfxlab.runtime.Sfx.*;
  *    ring      0: notes as written; 1: each note rings until its string is played again (at most 3 s more)
  *    scratch   a muted strum ("chk") where a chord lets go before the next, this loud (0 off; plucks only)
  *    tuning    0 standard, 1 drop D, 2 D standard, 3 drop C
+ *    legato    0: every note is picked. Above: in a run of single notes on one string, a note that comes within this
+ *              part of a beat of the one before it (0.25: sixteenths and faster) at another fret is hammered on or
+ *              pulled off: not picked (its pick layer is left out), it carries on from that string's note alone, so
+ *              chords and other strings ring on under the run. A chord, a note on a new string, and the same note
+ *              again are always picked. Notes written legato (the lab's B) stay as written
  *
  *  Settings per track as `guitar <track> key=value...` (0-based); older builds skip the line. A Performer keeps the
  *  performed clips the same objects from call to call (the engine's voices are keyed by clip), updated in place. */
@@ -29,8 +34,11 @@ public final class Guitarist {
         new PSpec("ring", 0, 1, 0),
         new PSpec("scratch", 0, 1, 0),
         new PSpec("tuning", 0, 3, 0),
+        new PSpec("legato", 0, 1, 0),
     };
-    public static final int STRUM = 0, PATTERN = 1, ACCENT = 2, RING = 3, SCRATCH = 4, TUNING = 5;
+    public static final int STRUM = 0, PATTERN = 1, ACCENT = 2, RING = 3, SCRATCH = 4, TUNING = 5, LEGATO = 6;
+    static final double HAMMER = 0.15;       // the `legato` a hammered note is given (under 0.4: no slide)
+    static final double STRIKE_S = 0.1;      // a noise layer shorter than this is the pick: a hammered note has none
     public static final String[] TUNING_NAMES = {"standard", "drop D", "D standard", "drop C"};
     public static final String[] PATTERN_NAMES = {"pendulum", "downs"};
     /** Open strings, low to high, in semitones from A2 (the pitch param's zero). */
@@ -205,8 +213,10 @@ public final class Guitarist {
             if (d.p == null || d.p.length != src.p.length) d.p = src.p.clone(); else System.arraycopy(src.p, 0, d.p, 0, src.p.length);
             d.file = src.file; d.keyed = src.keyed; d.curves = src.curves; d.lanes = src.lanes; d.mod = src.mod;
             d.pa = src.pa; d.paFloor = src.paFloor; d.paMin = src.paMin; d.id = src.id;
+            d.legPrev = null;
         }
 
+        static int notesIn(List<Clip> ch) { int n = 0; for (Clip c : ch) if (c.type != NOISE) n++; return n; }
         void performTrack(ArrayList<Clip> notes, double[] g, double beat, ArrayList<Clip> out, IdentityHashMap<Clip, Boolean> live) {
             notes.sort(Comparator.comparingDouble((Clip c) -> c.start));
             int[] open = TUNINGS[(int) Math.round(g[TUNING])];
@@ -222,17 +232,56 @@ public final class Guitarist {
             // the strumming hand's grid: sixteenths if two chords ever come a sixteenth apart, else eighths
             double unit = beat / 2;
             for (int i = 1; i < chords.size(); i++)
-                if (chords.get(i).size() > 1 && chords.get(i - 1).size() > 1 && chords.get(i).get(0).start - chords.get(i - 1).get(0).start < beat * 0.375) { unit = beat / 4; break; }
+                if (notesIn(chords.get(i)) > 1 && notesIn(chords.get(i - 1)) > 1 && chords.get(i).get(0).start - chords.get(i - 1).get(0).start < beat * 0.375) { unit = beat / 4; break; }
             double strum = g[STRUM] / 1000.0, accent = g[ACCENT], ring = g[RING], scratch = g[SCRATCH];
             boolean downsOnly = g[PATTERN] >= 0.5;
             double[] hand = {-1};
             // per string, the performed notes in time order, for the cuts
             ArrayList<ArrayList<Clip>> onString = new ArrayList<>();
             IdentityHashMap<Clip, Double> mutedAt = new IdentityHashMap<>();   // a scratch's hand mutes its chord there
+            IdentityHashMap<Clip, Boolean> lone = new IdentityHashMap<>();     // performed notes played alone, not in a chord
+            IdentityHashMap<Clip, ArrayList<Clip>> clicks = new IdentityHashMap<>();   // a performed note's pick layers
             for (int s = 0; s < open.length; s++) onString.add(new ArrayList<>());
+            double legT = g.length > LEGATO ? g[LEGATO] * beat : 0;
+            List<Voiced> prevVs = null;
             for (int ci = 0; ci < chords.size(); ci++) {
-                ArrayList<Clip> ch = chords.get(ci);
-                List<Voiced> vs = voice(ch, open, hand);
+                ArrayList<Clip> all = chords.get(ci), ch = new ArrayList<>(), riders = new ArrayList<>();
+                // a noise clip is no note: a layered instrument's pick click or breath. It takes no string and cuts
+                // nothing; it goes with a note of its chord (below), and a chord is its notes alone
+                for (Clip c : all) (c.type == NOISE ? riders : ch).add(c);
+                if (ch.isEmpty()) { for (Clip r : riders) { out.add(copyOf(r)); live.put(r, Boolean.TRUE); } continue; }
+                IdentityHashMap<Clip, ArrayList<Clip>> ride = new IdentityHashMap<>();
+                if (!riders.isEmpty()) {   // each with the note it is a layer of (sg_lead_pick: an sg_lead), one each while they last
+                    ArrayList<Clip> free = new ArrayList<>(ch);
+                    for (Clip r : riders) {
+                        if (free.isEmpty()) free.addAll(ch);
+                        Clip to = free.get(0);
+                        for (Clip f : free) if (r.name.startsWith(f.name + "_") && !r.name.startsWith(to.name + "_")) { to = f; break; }
+                        free.remove(to);
+                        ride.computeIfAbsent(to, x -> new ArrayList<>()).add(r);
+                    }
+                }
+                List<Voiced> vs = null;
+                if (legT > 0 && ch.size() == 1 && prevVs != null) {
+                    // a run: a lone note right after a note that ends as it starts stays on that note's string when
+                    // the hand reaches (the nearest in pitch, after a chord), so the run can be hammered along it
+                    Clip c = ch.get(0); Voiced from = null;
+                    int pitch = (int) Math.round(c.p[P_PITCH]);
+                    for (Voiced pv : prevVs) {
+                        Clip q = pv.c();
+                        if (pv.string() < 0 || c.start - q.start > legT + 0.002 || Math.abs(q.end() - c.start) > 0.03) continue;
+                        int f = pitch - open[pv.string()];
+                        if (f < 0 || f > FRETS || Math.abs(f - pv.fret()) > 5 || f == pv.fret()) continue;
+                        if (from == null || Math.abs(q.p[P_PITCH] - pitch) < Math.abs(from.c().p[P_PITCH] - pitch)) from = pv;
+                    }
+                    if (from != null) {
+                        int f = pitch - open[from.string()];
+                        vs = List.of(new Voiced(c, from.string(), f));
+                        if (f > 0) hand[0] = f;
+                    }
+                }
+                if (vs == null) vs = voice(ch, open, hand);
+                prevVs = vs;
                 double t0 = ch.get(0).start;
                 boolean up = !downsOnly && ch.size() > 1 && (Math.round(t0 / unit) & 1) == 1;
                 // strum order: by string (unstrung notes at their pitch's place), low to high down, high to low up
@@ -256,6 +305,16 @@ public final class Guitarist {
                     }
                     if (v.string() >= 0) onString.get(v.string()).add(d);
                     out.add(d);
+                    if (nStr == 1) lone.put(d, Boolean.TRUE);
+                    ArrayList<Clip> rs = ride.get(src);
+                    if (rs != null) for (Clip r : rs) {   // its click: when and as hard as the string is struck
+                        Clip rd = copyOf(r);
+                        live.put(r, Boolean.TRUE);
+                        rd.start = r.start + (d.start - src.start);
+                        if (src.p[P_LEVEL] > 1e-9) rd.p[P_LEVEL] = r.p[P_LEVEL] * d.p[P_LEVEL] / src.p[P_LEVEL];
+                        out.add(rd);
+                        if (r.dur < STRIKE_S) clicks.computeIfAbsent(d, x -> new ArrayList<>()).add(rd);
+                    }
                 }
                 // a muted strum where the chord lets go before the next one comes (plucks: `mute` and the pick)
                 ArrayList<Clip> scr = scratches.computeIfAbsent(ch.get(0), x -> new ArrayList<>());
@@ -291,6 +350,27 @@ public final class Guitarist {
                     }
                 }
                 while (scr.size() > made) scr.remove(scr.size() - 1);
+            }
+            // legato: a lone note close after another fret on its string is hammered on (pulled off) from it
+            if (legT > 0) {
+                IdentityHashMap<Clip, Boolean> drop = new IdentityHashMap<>();
+                for (ArrayList<Clip> ss : onString) {
+                    ss.sort(Comparator.comparingDouble((Clip c) -> c.start));
+                    for (int i = 1; i < ss.size(); i++) {
+                        Clip d = ss.get(i), q = ss.get(i - 1);
+                        if (!lone.containsKey(d) || d.type != q.type || (d.type != PLUCK && d.type != OSC)) continue;
+                        int li = NCOMMON + (d.type == PLUCK ? 7 : OS_LEG);
+                        if (d.p[li] > 0) continue;                                             // written legato: as written
+                        if (d.start - q.start > legT + 0.002) continue;                         // not that fast: picked
+                        if (ring <= 0 && d.start > q.end() + 0.03) continue;                    // the string has stopped
+                        if (Math.round(d.p[P_PITCH]) == Math.round(q.p[P_PITCH])) continue;     // the same fret again: picked
+                        if (q.type == PLUCK && q.p[NCOMMON + 6] >= 0.5) continue;               // off a palm-muted note: picked
+                        d.p[li] = HAMMER; d.legPrev = q;
+                        ArrayList<Clip> ck = clicks.get(d);
+                        if (ck != null) for (Clip k : ck) drop.put(k, Boolean.TRUE);
+                    }
+                }
+                if (!drop.isEmpty()) out.removeIf(drop::containsKey);
             }
             // a new note on a string cuts the one before; with `ring`, notes ring on toward the next on their string
             for (ArrayList<Clip> ss : onString) {

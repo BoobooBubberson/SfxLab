@@ -2192,7 +2192,7 @@ public class SfxLab extends JPanel {
         final boolean[] undone = {false}, sync = {false};
         Runnable before = () -> { if (!undone[0]) { pushUndo(""); undone[0] = true; } };
         Runnable edited = () -> { markEdit(); repaint(); };
-        String[] units = {" ms", "", "", "", "", ""};
+        String[] units = {" ms", "", "", "", "", "", " beat"};
         Runnable fromModel = () -> {
             sync[0] = true;
             double[] a = trackGuitar[tr] != null ? trackGuitar[tr] : Guitarist.defaults();
@@ -2212,7 +2212,8 @@ public class SfxLab extends JPanel {
         gc.gridwidth = 1;
         String[] help = {"time between strings in a strummed chord", "pendulum: down on the beat, up between; downs: every chord a down-stroke",
                 "how much quieter each string of a strum is than the one before", "0: as written; 1: notes ring until their string plays again",
-                "a muted strum (chk) where a chord lets go before the next", "the open strings the notes are fitted to"};
+                "a muted strum (chk) where a chord lets go before the next", "the open strings the notes are fitted to",
+                "0: every note picked. Above: single notes this close together (0.25: sixteenths and faster) on one string are hammered on, not picked; chords, new strings and repeated notes stay picked"};
         for (int i = 0; i < n; i++) {
             final int k = i;
             gc.gridy = i + 1; gc.gridx = 0; gc.weightx = 0;
@@ -4994,11 +4995,55 @@ public class SfxLab extends JPanel {
         String h = benchOn || instOf(c) == null ? null : drumHead(c.name);
         List<String> order = h == null ? List.of() : drumNames(h, insts.keySet());
         if (order.size() < 2) return List.of(c);
+        if (!drummy(h)) return voicedHit(c, h, order);
         ArrayList<Clip> out = new ArrayList<>();
         synchronized (lock) {
             for (Clip x : clips)
                 if (Math.abs(x.start - c.start) < 1e-4 && order.contains(x.name) && instOf(x) != null) out.add(x);
         }
+        out.sort(Comparator.comparingInt(x -> order.indexOf(x.name)));
+        return out;
+    }
+    /** A layered melodic instrument's note (2026-12-19): one head note and the layer notes that go with it, on its
+     *  track. Several of them can start together (a chord): each is its own note, where a drum's layers starting
+     *  together are one hit. A pitched layer goes with the head it sits at its interval from; an unpitched one (a
+     *  pick's click) with the heads in order, one each, a strike passing over legato heads (they are not picked). */
+    List<Clip> voicedHit(Clip c, String h, List<String> order) {
+        ArrayList<Clip> heads = new ArrayList<>(), rest = new ArrayList<>();
+        synchronized (lock) {
+            for (Clip x : clips)
+                if (x.track == c.track && Math.abs(x.start - c.start) < 1e-4 && order.contains(x.name) && instOf(x) != null) (x.name.equals(h) ? heads : rest).add(x);
+        }
+        if (heads.isEmpty()) return List.of(c);
+        if (heads.size() == 1) { rest.sort(Comparator.comparingInt(x -> order.indexOf(x.name))); heads.addAll(rest); return heads.contains(c) ? heads : List.of(c); }
+        Clip hi = insts.get(h);
+        IdentityHashMap<Clip, Clip> headOf = new IdentityHashMap<>();
+        for (String ln : order) {
+            if (ln.equals(h)) continue;
+            Clip li = insts.get(ln);
+            List<Clip> ls = rest.stream().filter(x -> x.name.equals(ln)).toList();
+            if (ls.isEmpty()) continue;
+            ArrayList<Clip> free = new ArrayList<>(heads);
+            if (strikeInst(li)) {
+                int lg = idxOf(hi.type, "legato");
+                List<Clip> picked = lg < 0 ? free : free.stream().filter(x -> x.p[lg] <= 0).toList();
+                if (picked.size() >= ls.size()) free = new ArrayList<>(picked);
+            }
+            for (Clip l : ls) {
+                if (free.isEmpty()) break;
+                Clip to = free.get(0);
+                if (l.type != NOISE) {
+                    double want = l.p[P_PITCH] - li.p[P_PITCH] + hi.p[P_PITCH];
+                    for (Clip f : free) if (Math.abs(f.p[P_PITCH] - want) < Math.abs(to.p[P_PITCH] - want) - 1e-9) to = f;
+                }
+                headOf.put(l, to); free.remove(to);
+            }
+        }
+        Clip mine = c.name.equals(h) ? c : headOf.get(c);
+        if (mine == null) return List.of(c);   // a layer note more than there are heads
+        ArrayList<Clip> out = new ArrayList<>();
+        out.add(mine);
+        for (Clip l : rest) if (headOf.get(l) == mine) out.add(l);
         out.sort(Comparator.comparingInt(x -> order.indexOf(x.name)));
         return out;
     }
@@ -5243,8 +5288,14 @@ public class SfxLab extends JPanel {
         // anything else note by note (a chord stays a chord)
         boolean layered = unitNames(from, insts.keySet()).size() > 1;
         LinkedHashMap<Object, List<Clip>> hits = new LinkedHashMap<>();
-        for (Clip c : olds.stream().sorted(Comparator.comparingDouble(c -> c.start)).toList())
-            hits.computeIfAbsent(layered ? (Object) Math.round(c.start * 1e4) : c, k -> new ArrayList<>()).add(c);
+        // a layered melodic instrument (a guitar and its pick): each head note is a hit, its layers going with it
+        boolean voiced = layered && !drummy(from);
+        Set<String> headAt = new HashSet<>();
+        if (voiced) for (Clip c : olds) if (c.name.equals(from)) headAt.add(c.track + "@" + Math.round(c.start * 1e4));
+        for (Clip c : olds.stream().sorted(Comparator.comparingDouble(c -> c.start)).toList()) {
+            if (voiced && !c.name.equals(from) && headAt.contains(c.track + "@" + Math.round(c.start * 1e4))) continue;
+            hits.computeIfAbsent(layered && !voiced ? (Object) Math.round(c.start * 1e4) : c, k -> new ArrayList<>()).add(c);
+        }
         Clip toHead = insts.get(to);
         for (List<Clip> h : hits.values()) {
             Clip lead = h.stream().filter(c -> c.name.equals(from)).findFirst().orElse(h.get(0)), lin = instOf(lead);
@@ -5253,7 +5304,7 @@ public class SfxLab extends JPanel {
             double sounding = lead.p[P_PITCH] + (lin != null ? pitchOffset(lin) : 0);
             for (String nm : toNames) {
                 Clip li = insts.get(nm);
-                double len = drummy(to) && li.dur > 0 ? li.dur : lead.dur;
+                double len = drummy(to) && li.dur > 0 ? li.dur : layerLen(li, lead.dur);   // a strike layer (a pick) keeps its own length
                 Clip c = new Clip(li.name, li.type, lead.track, lead.start, len, uiRng.nextLong());
                 System.arraycopy(li.p, 0, c.p, 0, li.p.length);
                 c.file = li.file; c.keyed = li.keyed;
