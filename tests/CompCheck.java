@@ -73,9 +73,17 @@ public class CompCheck {
               && Math.abs(Comp.curve(new double[]{-24, 4, 10, 150, 0}, -4) + 15) < 1e-9 && Comp.curve(new double[]{-24, 4, 10, 150, 0}, -24) < 0);
 
         // ---- attack and release
-        double[] slow = render(one, null, on(0, pkDb - 12, 4, 50, 400, 0), null, 2, true)[0];
+        double[] slow = render(one, null, on(0, pkDb - 8, 4, 50, 400, 0), null, 2, true)[0];   // 6 dB to come down: all of it the attack's
         double early = db(rms(slow, 0.004, 0.012) / rms(dry, 0.004, 0.012)), late = db(rms(slow, 1.5, 1.9) / rms(dry, 1.5, 1.9));
-        check(String.format("attack 50 ms: 10 ms in it has barely clamped (%.1f dB), later it has (%.1f)", early, late), early > -3 && late < -7.8);
+        check(String.format("attack 50 ms: 10 ms in it has barely clamped (%.1f dB), later it has (%.1f)", early, late), early > -2 && late < -5);
+        // a note after a rest meets the compressor let go: it may stand out by Comp.OVER, not by all the reduction it is owed
+        double[] deep = {pkDb - 30, 8, 50, 200, 0};   // 30 dB over at 8:1: 26 dB down once settled
+        List<Clip> rest = List.of(sine(0, 0, 1, lvl), sine(0, 3, 1, lvl));
+        double[] rd = render(rest, null, null, null, 4.2, true)[0], rc = render(rest, null, on(0, deep), null, 4.2, true)[0];
+        double first = db(rms(rc, 0.004, 0.012) / rms(rd, 0.004, 0.012)), again = db(rms(rc, 3.004, 3.012) / rms(rd, 3.004, 3.012)),
+               settled = db(rms(rc, 3.5, 3.9) / rms(rd, 3.5, 3.9));
+        check(String.format("no pop after a rest: the first 10 ms of a note 26 dB over its settled level come out %.1f dB down at the start, %.1f after 2 s of silence (settled %.1f): within %.0f dB of it",
+              first, again, settled, Comp.OVER), first < settled + Comp.OVER + 0.5 && again < settled + Comp.OVER + 0.5 && first > settled + 2 && Math.abs(settled + 26.25) < 1);
         List<Clip> step = List.of(sine(0, 0, 1, lvl), sine(0, 1.0, 1.5, lvl * 0.1));   // loud, then 20 dB quieter (under the threshold)
         double[] sd = render(step, null, null, null, 2.5, true)[0], sc = render(step, null, on(0, pkDb - 12, 4, 1, 400, 0), null, 2.5, true)[0];
         double r1 = db(rms(sc, 1.02, 1.06) / rms(sd, 1.02, 1.06)), r2 = db(rms(sc, 2.2, 2.4) / rms(sd, 2.2, 2.4));

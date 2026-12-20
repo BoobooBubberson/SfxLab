@@ -9,7 +9,8 @@ import static sfxlab.runtime.Sfx.*;
  *
  *    thresh   dBFS: the level above which it works (the track's summed clips, the louder of left and right)
  *    ratio    how hard: 4 leaves 1 dB of every 4 over the threshold, 20 is nearly a limiter. A 6 dB soft knee
- *    attack   ms it takes to clamp down: short flattens the pick, 20-30 lets it through and squeezes what follows
+ *    attack   ms it takes to clamp down: short flattens the pick, 20-30 lets it through (by OVER dB at most) and
+ *             squeezes what follows
  *    release  ms it takes to let go: short pumps (and brings tails up fast), long is steadier
  *    makeup   dB added after, whatever the input
  *
@@ -30,6 +31,13 @@ public final class Comp {
     };
     public static final int THRESH = 0, RATIO = 1, ATTACK = 2, RELEASE = 3, MAKEUP = 4;
     public static final double KNEE = 6;
+    /** How far (dB) the gain may lag behind what the settings ask for while clamping down (2026-12-20). In a rest the
+     *  compressor lets go, so the first note after one met it wide open, at the full makeup, until the attack caught
+     *  up: at thresh -36, ratio 8, makeup 14 a note at -6 dBFS left 26 dB over where it settles, a pop on a bare
+     *  track and a splat of fuzz into an amp, while the same note in a run of notes (the last one's reduction still
+     *  held) did not. Past this lag the gain follows at once; the attack time shapes the last 6 dB, so a slow attack
+     *  still lets the pick stand out, by that much at most, wherever the note falls. */
+    public static final double OVER = 6;
 
     /** Presets for a new compressor: name, then the values in SPECS order. */
     public static final Object[][] PRESETS = {
@@ -106,6 +114,7 @@ public final class Comp {
             a = env;
             double want = a < 1e-6 ? 0 : curve(p, 20 * Math.log10(a));
             double g = gr;
+            if (g > want + OVER) g = want + OVER;   // never more than OVER behind: no pop after a rest
             g += (want - g) * (want < g ? ka : kr);
             if (g > -1e-9) g = 0;
             gr = g;

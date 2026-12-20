@@ -254,6 +254,11 @@ crunch, fuzz and radio.
   held every chug at full level through the rest (measured: no gap at all between eighths)
 - **clean means a quiet note**, not a quiet amp: `sg_clean` plays at level 0.25 into gain 0.03 (halving the level
   then drops the output 5.5 dB of the 6 a linear amp would; at level 0.8 the amp's second stage is already clipping)
+- **or a gain below 0** (2026-12-20): `gain` runs -1 .. 1. From 0 up the amp is overdriven by anything played at a
+  normal level (a track at -12 dBFS: 8 % distortion at gain 0, 17 % at 0.15; a square wave is 45 %), which smears
+  thirds and full chords. Below 0 the input is turned down ahead of the clipping and the output back up: -1 is clean,
+  -0.3 breaks up on the pick only (1.6 % at -12 dBFS, 5 % at -6), and how hard a note is played matters again. A
+  cleaner tone is duller through the 4x12 (`cab` 1 cuts above 4.8 kHz to hide fizz): try `cab` 2
 
 Measured through the same amp on the same E minor riff, in octave bands relative to each one's total: the pluck
 has -25 / -19 dB in the 60 and 120 Hz bands and its weight at 1-4 kHz; `sg_rhythm` has -8 / -3.5 dB there, as the
@@ -290,6 +295,11 @@ a pluck up as it dies with no `feedback` at all (so no crowding between overlapp
 crunch amp fell 3-5 dB over a second plain and under 1 dB compressed (`synth_guitar.py`'s last two sections; makeup
 22 there, so the pick hits the amp as hard as on the plain track). The amp's gate sees less of a fall after a
 compressor: lower `gate` if rests fill in.
+
+A note after a rest (2026-12-20): in a rest the compressor lets go, so the next note used to pass at the full makeup
+until the attack caught up, as much over its settled level as the reduction it was owed (26 dB at the sustain
+pedal's settings): a pop. The gain now never lags more than 6 dB (`Comp.OVER`) behind what the settings ask; the
+attack time shapes those last 6 dB, so a slow attack still lets the pick stand out, by that much at most.
 
 ## What the track effects cost (2026-12-19)
 

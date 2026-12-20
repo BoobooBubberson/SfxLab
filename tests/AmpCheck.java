@@ -201,6 +201,28 @@ public class AmpCheck {
         cor1 /= Math.sqrt(sL1 * sR1);
         check(String.format(Locale.ROOT, "doubled: left and right are two takes (L/R correlation %.2f; one take: %.2f), at a like level (%.1f vs %.1f dB)",
                 cor, cor1, db(rms(dB[0], 0, 2)), db(rms(single[0], 0, 2))), cor < 0.6 && cor1 > 0.99 && Math.abs(db(rms(dB[0], 0, 2)) - db(rms(single[0], 0, 2))) < 4);
+        // ---- the clean half of the gain (2026-12-20): a 196 Hz sine at -12 dBFS straight into the amp
+        {
+            double[] dist = new double[3], lvl = new double[3];
+            double[] gains = {-1, -0.3, 0.15};
+            for (int gi = 0; gi < 3; gi++) {
+                double[] ap = Amp.defaults(); ap[Amp.GAIN] = gains[gi]; ap[Amp.GATE] = 0;
+                Amp.State st = new Amp.State(); double[] o = new double[2];
+                int n = Sfx.SR; double re = 0, im = 0, tot = 0;
+                for (int i = 0; i < 2 * n; i++) {
+                    double ph = 2 * Math.PI * 196 * i / Sfx.SR, x = 0.25 * Math.sin(ph);
+                    st.process(ap, x, x, i, o);
+                    if (i >= n) { re += o[0] * Math.sin(ph); im += o[0] * Math.cos(ph); tot += o[0] * o[0]; }
+                }
+                double fund = 2 * (re * re + im * im) / n / n, pw = tot / n;
+                dist[gi] = Math.sqrt(Math.max(0, pw - fund) / pw); lvl[gi] = 10 * Math.log10(pw);
+            }
+            check(String.format("gain below 0 is the clean half: a sine at -12 dBFS is %.1f %% distortion at gain -1, %.1f %% at -0.3, %.0f %% at 0.15; within 6 dB as loud (%.1f, %.1f, %.1f dB)",
+                  dist[0] * 100, dist[1] * 100, dist[2] * 100, lvl[0], lvl[1], lvl[2]),
+                  dist[0] < 0.005 && dist[1] > 0.003 && dist[1] < 0.06 && dist[2] > 4 * dist[1] && Math.abs(lvl[0] - lvl[2]) < 6);
+            check("gain reads from -1: an amp line's gain=-0.5 is kept, gain=-7 clamps to -1",
+                  Amp.parse(List.of("amp 0 gain=-0.5"))[0][Amp.GAIN] == -0.5 && Amp.parse(List.of("amp 0 gain=-7"))[0][Amp.GAIN] == -1);
+        }
         check("an amp line without double reads as double 0 (older files)", Amp.parse(List.of("amp 0 gain=0.5"))[0][Amp.DOUBLE] == 0);
         Clip mf = mid.get(7); mf.dur = 1.5; set(mf, "feedback", 0.7);
         check("doubled with feedback: both paths still agree", same(render(mid, da, 2.6, true), render(mid, da, 2.6, false)));

@@ -13,7 +13,13 @@ import static sfxlab.runtime.Sfx.*;
  *    tight    a high-pass before the clipping (40 .. 400 Hz): lows left in turn chugs to flub
  *    boost    a 900 Hz hump before the clipping (0 .. 12 dB), the overdrive-pedal-into-amp trick
  *    gain     two clipping stages at 4x the sample rate: an asymmetric one (even harmonics) and, after a 7 kHz
- *             low-pass between them, a symmetric one that compresses (this is where sustain comes from)
+ *             low-pass between them, a symmetric one that compresses (this is where sustain comes from).
+ *             -1 .. 1 (2026-12-20; it was 0 .. 1, and those values sound as they did). From 0 up the amp is
+ *             overdriven whatever is played into it: a track at -12 dBFS, where a compressor parks one, is 8 %
+ *             distortion at gain 0 and 17 % at 0.15 (a square wave is 45 %), so thirds and full chords smear and
+ *             no setting was clean or only breaking up. Below 0 the input is turned down ahead of the clipping
+ *             (30 dB at -1) and the output back up by as much: -1 is clean, around -0.5 the pick breaks up and
+ *             the note under it does not, and how hard a note is played matters again
  *    bass / mid / treble / presence   the tone stack, after the clipping (metal: mid below 0, the scoop)
  *    cab      the speaker box: 0 off (the raw amp, fizzy), 1 a closed 4x12, 2 an open 1x12, 3 a tiny speaker. The
  *             cab's steep cut above ~5 kHz is what stops distortion sounding like a chiptune
@@ -30,7 +36,7 @@ import static sfxlab.runtime.Sfx.*;
  *  own levels are how hard they hit the amp. Before, the fader scaled the clips going in, so it drove the amp. */
 public final class Amp {
     public static final PSpec[] SPECS = {
-        new PSpec("gain", 0, 1, 0.6),
+        new PSpec("gain", -1, 1, 0.6),   // 2026-12-20: below 0 is the clean half (it was 0 .. 1)
         new PSpec("tight", 0, 1, 0.45),
         new PSpec("boost", 0, 1, 0.7),
         new PSpec("bass", -1, 1, 0),
@@ -245,7 +251,7 @@ public final class Amp {
             if (quiet > SR && Math.abs(y) < 1e-12) { sleep(); o[0] = 0; o[1] = 0; return; }
             double lt = p[LEVEL] * 0.2;   // one amp alone at level 1: about -18 dBFS RMS, whatever the gain (the clipping holds its level)
             if (lvl < 0) lvl = lt; else lvl += (lt - lvl) * MOD_K;
-            y *= lvl;
+            y *= g1 < 2 ? lvl * 2 / g1 : lvl;   // the clean half: what the gain took off ahead of the clipping, back
             double s = aL + aR;
             double wL = s > 1e-9 ? aL / s : 0.5;
             o[0] = y * 2 * wL; o[1] = y * 2 * (1 - wL);
