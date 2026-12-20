@@ -11,7 +11,7 @@ layers voice_ee voice_ee_f2 voice_ee_f3
 choke studio_kick
 track 0 1.012 0 name=lead
 track 1 1.012 0 name=ocarina
-track 2 0.804 0 name=kick
+track 2 0.714 0 name=kick
 track 3 0.774 0 name=snare
 track 4 0.893 0 name=hats
 track 5 0.833 0 name=cymbals
@@ -19,18 +19,24 @@ track 6 0.982 0 name=toms
 track 7 0.800 0 name=bass
 track 8 0.952 0 name=aria
 track 9 0.863 0 name=heavy
-track 10 0.923 0 name=choir+strings
+track 10 0.804 0 name=choir+strings
 track 11 0.923 0 name=nylon+bell
 amp 0 gain=0.22 tight=0.45 boost=0.42 bass=-0.1067 mid=0.1067 treble=0.12 presence=0.4933 cab=2 gate=0.44 level=1.4667 double=1
-amp 1 gain=0.5 tight=0.64 boost=0.1533 bass=0 mid=0.3067 treble=0.1467 presence=0.1867 cab=1 gate=0.4067 level=0.7733 double=1
+amp 1 gain=0.3533 tight=0.45 boost=0.6667 bass=0.1067 mid=0.4267 treble=0.08 presence=0.5 cab=1 gate=0.1933 level=0.7733 double=1
 amp 7 gain=0.1933 tight=0.45 boost=0.28 bass=0.2133 mid=-0.0533 treble=0 presence=0.5 cab=1 gate=0.4 level=1.0533 double=1
 amp 9 gain=0.62 tight=0.5 boost=0.7 bass=0 mid=-0.5 treble=0 presence=0.2 cab=1 gate=0.45 level=1 double=0.85
-amp 10 gain=0.45 tight=0.8 boost=0.5 bass=-0.5 mid=0.4 treble=0 presence=0 cab=3 gate=0.2 level=1 double=1
+amp 10 gain=0.1733 tight=0 boost=0.3 bass=-0.0933 mid=0.2267 treble=0.0533 presence=0.5 cab=3 gate=0.1867 level=1.4533 double=1
+comp 0 thresh=-36.9 ratio=4.002 attack=14.9624 release=142.5322 makeup=6
+comp 1 thresh=-24 ratio=4 attack=10 release=150 makeup=6
+comp 2 thresh=-39.6 ratio=2.995 attack=10.3753 release=159.0318 makeup=13.71
+comp 5 thresh=-39.84 ratio=2.995 attack=10 release=150 makeup=10.56
+comp 7 thresh=-36 ratio=8 attack=8 release=250 makeup=14
+comp 9 thresh=-26 ratio=5 attack=3 release=120 makeup=8
 guitar 0 strum=10.23 pattern=0 accent=0.5 ring=0 scratch=0 tuning=0
 inst lead_guitar 4 level=0.06933 attack=0.00200 release=0.00000 pitch=22.00000 pitch_swp=0.00000 cutoff=0.82000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.34000 damp=0.34667 sustain=0.98400 pick=0.70667 interval=0.00000 feedback=0.00000 pick_pos=0.14667 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.50667 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=0.1000
 inst rhythm_guitar 4 level=0.47333 attack=0.02000 release=0.08000 pitch=8.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.30000 sustain=0.95200 pick=0.56667 interval=0.00000 feedback=0.00000 pick_pos=0.13000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.36000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=0.4400
 inst organ 0 level=0.13333 attack=0.50000 release=1.14000 pitch=11.40000 pitch_swp=0.00000 cutoff=0.78667 cutoff_swp=0.00000 resonance=0.06000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=5.00000 gather=1.00000 drift=0.07333 timbre=1.21333 chord=12.00000 sub=0.35333 gather_swp=0.00000 lfo_rate=5.40667 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=-0.30000 reverb=0.13333 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=2.4000
-inst ocarina 8 level=0.20000 attack=0.54667 release=0.25410 pitch=31.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.06667 jitter=0.00000 burst=1.19333 color=0.26000 misfire=0.00000 flicker=0.00000 snap=0.00000 divide=0.00000 ring=1.00000 formant=12.00000 lfo_rate=5.00000 lfo>pitch=0.08400 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.45000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.30460 ph_stages=6.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.59482 sus_level=0.68000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=0.6667
+inst ocarina 8 level=0.10000 attack=0.54667 release=0.25410 pitch=31.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.20000 jitter=0.00000 burst=0.97480 color=0.26000 misfire=0.00000 flicker=0.00000 snap=0.00000 divide=0.00000 ring=1.00000 formant=12.00000 lfo_rate=5.00000 lfo>pitch=0.08400 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.45000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.30460 ph_stages=6.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.59482 sus_level=0.68000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=0.6667
 inst pad 0 level=0.12000 attack=0.30000 release=0.40000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.50000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=6.00000 gather=1.00000 drift=0.10000 timbre=1.90000 chord=5.00000 sub=0.30000 gather_swp=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.50000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 len=2.4107
 inst studio_kick 1 level=0.21345 attack=0.00100 release=0.06000 pitch=-6.88600 pitch_swp=-2.30000 cutoff=0.72590 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=1.50000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.11686 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.01200 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.4017
 inst studio_kick_thump 2 level=0.23124 attack=0.00100 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.09990 cutoff_swp=0.00000 resonance=0.80000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.50000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.03652 sus_level=0.00000 env>cut=0.45000 env>fm=1.00000 mod_decay=0.02000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=0 len=0.1461
@@ -60,7 +66,7 @@ inst heavy_chug8 4 level=0.72000 attack=0.00200 release=0.02000 pitch=0.00000 pi
 inst heavy_trem 4 level=0.66000 attack=0.00200 release=0.00000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.17333 sustain=1.00000 pick=0.90000 interval=12.00000 feedback=0.00000 pick_pos=0.20333 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
 inst bass_gtr 4 level=0.73333 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.55000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.50000 sustain=0.95000 pick=0.70000 interval=0.00000 feedback=0.00000 pick_pos=0.15000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
 inst nylon 4 level=0.34667 attack=0.00200 release=0.30000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.80000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.45000 sustain=0.96500 pick=0.50000 interval=0.00000 feedback=0.00000 pick_pos=0.20000 palm_mute=0.00000 legato=0.00000 even_ring=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.40000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
-inst lead_sing 4 level=0.05000 attack=0.00000 release=0.00000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.34000 damp=0.20000 sustain=1.00000 pick=0.80000 interval=0.00000 feedback=0.55000 pick_pos=0.12000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.50000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.52749 sus_level=0.78182 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 crv=pitch/0.3/0.1818/ls/0:0;0.25309:0.49438;0.5:0;0.75:-0.52809;1:0
+inst lead_sing 4 level=0.05000 attack=0.00000 release=0.00000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.29800 damp=0.20467 sustain=1.00000 pick=0.80000 interval=0.00000 feedback=0.55000 pick_pos=0.12000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.50000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.52749 sus_level=0.78182 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 crv=pitch/0.3/0.1818/ls/0:0;0.25309:0.49438;0.5:0;0.75:-0.52809;1:0
 inst lead_sigh 4 level=0.07000 attack=0.00000 release=0.05892 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.34000 damp=0.20000 sustain=1.00000 pick=0.80000 interval=0.00000 feedback=0.27333 pick_pos=0.12000 palm_mute=0.00000 legato=0.00000 even_ring=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.50000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.48317 sus_level=0.66364 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3 crv=pitch/-1/0/-/0:0;0.50926:0;0.75309:1;1:1
 inst ooh 0 level=0.33000 attack=0.50000 release=0.80000 pitch=12.00000 pitch_swp=0.00000 cutoff=0.60000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=8.00000 gather=1.00000 drift=0.15000 timbre=1.90000 chord=5.00000 sub=0.00000 gather_swp=0.00000 lfo_rate=4.50000 lfo>pitch=0.05000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.60000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
 inst ooh_soft 0 level=0.16000 attack=0.50000 release=0.80000 pitch=12.00000 pitch_swp=0.00000 cutoff=0.60000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=8.00000 gather=1.00000 drift=0.15000 timbre=1.00000 chord=5.00000 sub=0.00000 gather_swp=0.00000 lfo_rate=4.50000 lfo>pitch=0.05000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.60000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 keyed=3
@@ -2951,40 +2957,40 @@ clip studio_crash_splash 2 5 180.0000 1.6000 9044095850007355669
 clip bass_gtr 4 7 180.0000 1.5909 2148234168212783377 pitch=-15.00000
 clip heavy_gtr 4 9 180.0000 1.5909 4551171849564445260 pitch=-15.00000
 clip heavy_gtr8 4 9 180.0080 1.5909 84060419425858000 pitch=-3.00000
-clip ocarina 8 1 181.8182 1.0455 8266564611559714482 pitch=17.00000
+clip ocarina 8 10 181.8182 1.0455 8266564611559714482 pitch=17.00000
 clip ooh_soft 0 10 181.8182 2.0455 893908460565902609 pitch=9.00000
 clip nylon 4 11 181.8182 1.8182 8637586565562471428 pitch=-3.00000
 clip nylon 4 11 182.0455 0.7273 2283749908675397065 pitch=9.00000
 clip nylon 4 11 182.2727 0.7273 8436558884654080888 pitch=12.00000
 clip nylon 4 11 182.5000 0.7273 8487123948445963480 pitch=16.00000
-clip ocarina 8 1 182.7273 1.0455 5543496687385401609 pitch=21.00000
+clip ocarina 8 10 182.7273 1.0455 5543496687385401609 pitch=21.00000
 clip nylon 4 11 182.7273 0.7273 7078008843952907757 pitch=12.00000
 clip nylon 4 11 182.9546 0.7273 6204924598180032783 pitch=9.00000
 clip nylon 4 11 183.1818 0.7273 9199132346600717105 pitch=4.00000
 clip nylon 4 11 183.4091 0.7273 8404219622912750200 pitch=9.00000
-clip ocarina 8 1 183.6364 1.0455 6958259688941299723 pitch=19.00000
+clip ocarina 8 10 183.6364 1.0455 6958259688941299723 pitch=19.00000
 clip ooh_soft 0 10 183.6364 2.0455 4706884591353012027 pitch=10.00000 chord=2.00000
 clip nylon 4 11 183.6364 1.8182 1004396929883949644 pitch=-2.00000
 clip nylon 4 11 183.8637 0.7273 1424916215614808463 pitch=10.00000
 clip nylon 4 11 184.0909 0.7273 754336467990026246 pitch=14.00000
 clip nylon 4 11 184.3182 0.7273 4163985437857427167 pitch=17.00000
-clip ocarina 8 1 184.5455 1.0455 3723023367783451446 pitch=17.00000
+clip ocarina 8 10 184.5455 1.0455 3723023367783451446 pitch=17.00000
 clip nylon 4 11 184.5455 0.7273 1638972489194744940 pitch=14.00000
 clip nylon 4 11 184.7727 0.7273 2239751370919664090 pitch=10.00000
 clip nylon 4 11 185.0000 0.7273 3637918516380827734 pitch=5.00000
 clip nylon 4 11 185.2273 0.7273 4667039309658139706 pitch=10.00000
-clip ocarina 8 1 185.4546 1.0455 6767894836394144855 pitch=12.00000
+clip ocarina 8 10 185.4546 1.0455 6767894836394144855 pitch=12.00000
 clip ooh_soft 0 10 185.4546 2.0455 6378094151047000378 pitch=9.00000
 clip nylon 4 11 185.4546 1.8182 825988348606788304 pitch=-3.00000
 clip nylon 4 11 185.6818 0.7273 6419096933533563688 pitch=9.00000
 clip nylon 4 11 185.9091 0.7273 8606277039804526753 pitch=12.00000
 clip nylon 4 11 186.1364 0.7273 6612336953435442836 pitch=16.00000
-clip ocarina 8 1 186.3637 1.0455 641135195750148372 pitch=16.00000
+clip ocarina 8 10 186.3637 1.0455 641135195750148372 pitch=16.00000
 clip nylon 4 11 186.3637 0.7273 9209397975532101914 pitch=12.00000
 clip nylon 4 11 186.5909 0.7273 7400955196933815195 pitch=9.00000
 clip nylon 4 11 186.8182 0.7273 3332607719247765550 pitch=4.00000
 clip nylon 4 11 187.0455 0.7273 6764737386078187920 pitch=9.00000
-clip ocarina 8 1 187.2727 1.5000 7849527330525569887 pitch=21.00000
+clip ocarina 8 10 187.2727 1.5000 7849527330525569887 pitch=21.00000
 clip ooh_soft 0 10 187.2727 2.0455 6463498633536845941 pitch=10.00000 chord=2.00000
 clip nylon 4 11 187.2727 1.8182 963247282990902285 pitch=-2.00000
 clip nylon 4 11 187.5000 0.7273 6836545751821358181 pitch=10.00000
@@ -2992,31 +2998,31 @@ clip nylon 4 11 187.7273 0.7273 7684703242273801151 pitch=14.00000
 clip nylon 4 11 187.9546 0.7273 198594871990909063 pitch=17.00000
 clip nylon 4 11 188.1818 0.7273 2244025279348064402 pitch=14.00000
 clip nylon 4 11 188.4091 0.7273 5168461817669330601 pitch=10.00000
-clip ocarina 8 1 188.6364 0.5909 5226608520775139792 pitch=19.00000
+clip ocarina 8 10 188.6364 0.5909 5226608520775139792 pitch=19.00000
 clip nylon 4 11 188.6364 0.7273 9032804467619184803 pitch=5.00000
 clip nylon 4 11 188.8637 0.7273 1224519207099222878 pitch=10.00000
-clip ocarina 8 1 189.0909 1.0455 4985945444020091401 pitch=14.00000
+clip ocarina 8 10 189.0909 1.0455 4985945444020091401 pitch=14.00000
 clip ooh_soft 0 10 189.0909 2.0455 6753184546714873620 pitch=7.00000
 clip nylon 4 11 189.0909 1.8182 7554287267472798246 pitch=-5.00000
 clip nylon 4 11 189.3182 0.7273 4869264588246429302 pitch=7.00000
 clip nylon 4 11 189.5455 0.7273 8405376430373509747 pitch=10.00000
 clip nylon 4 11 189.7727 0.7273 4992071534531911006 pitch=14.00000
-clip ocarina 8 1 190.0000 1.0455 8794915685005511004 pitch=10.00000
+clip ocarina 8 10 190.0000 1.0455 8794915685005511004 pitch=10.00000
 clip nylon 4 11 190.0000 0.7273 5720586813120558852 pitch=10.00000
 clip nylon 4 11 190.2273 0.7273 6002017346733520744 pitch=7.00000
 clip nylon 4 11 190.4546 0.7273 1187836367817176965 pitch=2.00000
 clip nylon 4 11 190.6818 0.7273 7171981264914514458 pitch=7.00000
-clip ocarina 8 1 190.9091 1.0455 7654103725009540735 pitch=12.00000
+clip ocarina 8 10 190.9091 1.0455 7654103725009540735 pitch=12.00000
 clip nylon 4 11 190.9091 1.8182 3060446907852681062 pitch=-7.00000
 clip nylon 4 11 191.1364 0.7273 6448680688260371072 pitch=5.00000
 clip nylon 4 11 191.3637 0.7273 6855789427200842947 pitch=9.00000
 clip nylon 4 11 191.5909 0.7273 3892044510248003645 pitch=12.00000
-clip ocarina 8 1 191.8182 1.0455 6271693033645541668 pitch=9.00000
+clip ocarina 8 10 191.8182 1.0455 6271693033645541668 pitch=9.00000
 clip nylon 4 11 191.8182 0.7273 8350724397590932529 pitch=9.00000
 clip nylon 4 11 192.0455 0.7273 3106076637978727459 pitch=5.00000
 clip nylon 4 11 192.2727 0.7273 2313724659423804250
 clip nylon 4 11 192.5000 0.7273 4849285019034122874 pitch=5.00000
-clip ocarina 8 1 192.7273 1.9545 435942271589221929 pitch=10.00000
+clip ocarina 8 10 192.7273 1.9545 435942271589221929 pitch=10.00000
 clip nylon 4 11 192.7273 1.8182 4090171559042400662 pitch=-2.00000
 clip nylon 4 11 192.9546 0.7273 42452892903179404 pitch=10.00000
 clip nylon 4 11 193.1818 0.7273 4143526429959129422 pitch=14.00000
@@ -3025,7 +3031,7 @@ clip nylon 4 11 193.6364 0.7273 493502068794611728 pitch=14.00000
 clip nylon 4 11 193.8637 0.7273 5662803234506136469 pitch=10.00000
 clip nylon 4 11 194.0909 0.7273 1283791804085804512 pitch=5.00000
 clip nylon 4 11 194.3182 0.7273 6088691118980370660 pitch=10.00000
-clip ocarina 8 1 194.5455 2.6364 6720171948128472436 pitch=9.00000
+clip ocarina 8 10 194.5455 2.6364 6720171948128472436 pitch=9.00000
 clip nylon 4 11 194.5455 2.0909 5361247688069746216 pitch=-3.00000
 clip nylon 4 11 194.6023 2.0227 2532204199647050489 pitch=4.00000
 clip nylon 4 11 194.6591 1.9545 8923629838412827843 pitch=9.00000
