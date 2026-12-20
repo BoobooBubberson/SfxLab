@@ -1849,13 +1849,13 @@ public class SfxLab extends JPanel {
         int col = (sel.p.length + SLIDER_ROWS - 1) / SLIDER_ROWS, used = sel.p.length % SLIDER_ROWS;
         ampRow = 0;
         // a last column with only a few sliders in it (osc: 52 params, four in the fourth) has room for the amp under them
-        if (used > 0 && used + 1 + Amp.SPECS.length <= SLIDER_ROWS) { col--; ampRow = used; }
+        if (used > 0 && used + Amp.SPECS.length <= SLIDER_ROWS) { col--; ampRow = used; }   // its last slider may sit one row under the column's (2026-12-20: twelve of them)
         Rectangle r = sliderRect(col * SLIDER_ROWS);
         return r.x + r.width + 8 <= getWidth() - 110 ? col : -1;
     }
     int ampRow;   // the row of the amp's header in its column (set by ampCol)
-    Rectangle ampRect(int col, int k) { return sliderRect(col * SLIDER_ROWS + ampRow + 1 + k); }
-    Rectangle ampHeadRect(int col) { Rectangle r = sliderRect(col * SLIDER_ROWS + ampRow); return new Rectangle(r.x - 92, r.y - 3, r.width + 92, r.height + 6); }
+    Rectangle ampRect(int col, int k) { Rectangle r = sliderRect(col * SLIDER_ROWS); r.y += (ampRow + 1 + k) * 22; return r; }   // rows of its own: never wrapped into the next column
+    Rectangle ampHeadRect(int col) { Rectangle r = sliderRect(col * SLIDER_ROWS); r.y += ampRow * 22; return new Rectangle(r.x - 92, r.y - 3, r.width + 92, r.height + 6); }
     String ampVal(int k, double v) {
         if (k == Amp.CAB) return Amp.CAB_NAMES[(int) Math.round(v)];
         if (k == Amp.DOUBLE && v <= 0) return "off";
@@ -1898,7 +1898,7 @@ public class SfxLab extends JPanel {
         }
         Rectangle last = ampRect(col, Amp.SPECS.length);
         g.setColor(new Color(110, 110, 110));
-        g.drawString("right-click: default · wheel: fine", last.x - 92, last.y + 11);
+        if (ampRow + 1 + Amp.SPECS.length <= SLIDER_ROWS) g.drawString("right-click: default · wheel: fine", last.x - 92, last.y + 11);
     }
     boolean ampPress(MouseEvent e, int mx, int my) {
         int col = ampCol();

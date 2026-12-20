@@ -14,33 +14,32 @@ gtr = {int(l.split()[1]): l.split()[2:] for l in L if l.startswith('guitar ')}
 def A(base, **k): d = dict(amp[base]); d.update({a: str(b) for a, b in k.items()}); return d
 def C(base, **k): d = dict(comp[base]); d.update({a: str(b) for a, b in k.items()}); return d
 # name, lead amp, lead comp, rhythm amp, rhythm comp, instrument suffix
+LEAD4 = dict(gain=0.1, tight=0.45, boost=0.5, bass=0, mid=0.3, treble=0.2, presence=0.6, cab=1, gate=0.25, double=0.35)
+RHY4 = dict(gain=-0.35, tight=0.5, boost=0.35, bass=0.1, mid=0.1, treble=0.25, presence=0.6, cab=2, gate=0.3, double=1)
+RC4 = dict(thresh=-22, ratio=3, attack=25, release=150, makeup=4)
+LC7 = dict(thresh=-18, ratio=2, attack=10, release=150, makeup=3)
 V = [
- ("1_as_it_is", A(0), C(0), A(1), C(1), ""),
- ("2_gain_only", A(0, gain=-0.15), C(0), A(1, gain=-0.4), C(1), ""),
- ("3_open_cab_only", A(0, cab=2), C(0), A(1, cab=2), C(1), ""),
- ("4_crunch_rhythm_driven_lead",
-    A(0, gain=0.1, tight=0.45, boost=0.5, bass=0, mid=0.3, treble=0.2, presence=0.6, cab=1, gate=0.25, double=0.35), C(0),
-    A(1, gain=-0.35, tight=0.5, boost=0.35, bass=0.1, mid=0.1, treble=0.25, presence=0.6, cab=2, gate=0.3, double=1),
-    C(1, thresh=-22, ratio=3, attack=25, release=150, makeup=4), ""),
- ("5_both_light",
-    A(0, gain=-0.25, tight=0.4, boost=0.4, bass=0, mid=0.2, treble=0.2, presence=0.6, cab=2, gate=0.2, double=0.35), C(0, attack=20),
-    A(1, gain=-0.35, tight=0.5, boost=0.35, bass=0.1, mid=0.1, treble=0.25, presence=0.6, cab=2, gate=0.3, double=1),
-    C(1, thresh=-22, ratio=3, attack=25, release=150, makeup=4), ""),
- ("6_as_4_brighter_strings",
-    A(0, gain=0.1, tight=0.45, boost=0.5, bass=0, mid=0.3, treble=0.2, presence=0.6, cab=1, gate=0.25, double=0.35), C(0),
-    A(1, gain=-0.35, tight=0.5, boost=0.35, bass=0.1, mid=0.1, treble=0.25, presence=0.6, cab=2, gate=0.3, double=1),
-    C(1, thresh=-22, ratio=3, attack=25, release=150, makeup=4), "_b"),
+ ("1_as_it_was", A(0), C(0), A(1), C(1), ""),
+ ("4_crunch_rhythm_driven_lead", A(0, **LEAD4), C(0), A(1, **RHY4), C(1, **RC4), ""),
+ ("6_as_4_brighter_strings", A(0, **LEAD4), C(0), A(1, **RHY4), C(1, **RC4), "_b"),
+ ("7_as_4_lead_dynamics", A(0, dynamics=0.8, **LEAD4), C(0, **LC7), A(1, **RHY4), C(1, **RC4), ""),
+ ("8_as_7_short_bite", A(0, dynamics=0.8, **LEAD4), C(0, **LC7), A(1, **RHY4), C(1, **RC4), "_c"),
 ]
-BRIGHT = {"lead_guitar": {"cutoff": "0.52000"}, "rhythm_guitar": {"damp": "0.30000", "pick_pos": "0.18000"}}
+# instrument variants by suffix: the keys changed on a copy of the instrument
+INST = {"_b": {"lead_guitar": {"cutoff": "0.52000"}, "rhythm_guitar": {"damp": "0.30000", "pick_pos": "0.18000"}},
+        "_c": {"lead_guitar": {"cutoff": "0.45000", "env>cut": "0.30000", "mod_decay": "0.10000"}, "rhythm_guitar": {}}}
 o = []
 for l in L:
     if l.startswith(('clip ', 'amp ', 'comp ', 'guitar ', 'lane ', 'marker ')): continue
     if l.startswith('loop '): l = 'loop 0'
     o.append(l)
-    if l.startswith('inst ') and l.split()[1] in BRIGHT:
-        p = l.split(); n = p[1]; p[1] = n + "_b"
-        p = [(k.split('=')[0] + '=' + BRIGHT[n][k.split('=')[0]]) if '=' in k and k.split('=')[0] in BRIGHT[n] else k for k in p]
-        o.append(' '.join(p))
+    if l.startswith('inst '):
+        for suf, ch in INST.items():
+            n = l.split()[1]
+            if n not in ch: continue
+            p = l.split(); p[1] = n + suf
+            p = [(k.split('=')[0] + '=' + ch[n][k.split('=')[0]]) if '=' in k and k.split('=')[0] in ch[n] else k for k in p]
+            o.append(' '.join(p))
 t0 = (B0 - 1) * BAR; t1 = t0 + NB * BAR
 clips = [l.split() for l in L if l.startswith('clip ')]
 for i, (name, la, lc, ra, rc, suf) in enumerate(V):

@@ -24,6 +24,11 @@ import static sfxlab.runtime.Sfx.*;
  *    cab      the speaker box: 0 off (the raw amp, fizzy), 1 a closed 4x12, 2 an open 1x12, 3 a tiny speaker. The
  *             cab's steep cut above ~5 kHz is what stops distortion sounding like a chiptune
  *    level    output
+ *    dynamics (2026-12-20) the clipping holds the amp's output at one level: a note played half as hard comes out a
+ *             decibel quieter, and a note's own envelope is ironed flat (its decay only cleans the tone up). At 1
+ *             the level played into the amp is put back on what comes out of it, so the distortion is the tone and
+ *             the clips' levels and envelopes are the loudness again, as loud as a clean amp (gain -1) would be;
+ *             between, a share of it. After a compressor it follows what the compressor left
  *    double   (2026-12-15) 0 off; else the track is double-tracked: every clip plays twice, the second take with its own
  *             seed, 3..12 ms late and a few cents off, through a second amp, the two panned apart this far (1 hard
  *             left / right). Metal rhythm guitar is two takes panned apart; this is most of that sound
@@ -46,9 +51,10 @@ public final class Amp {
         new PSpec("cab", 0, 3, 1),
         new PSpec("gate", 0, 1, 0.4),
         new PSpec("level", 0, 2, 1),
+        new PSpec("dynamics", 0, 1, 0), // 2026-12-20: 0 the amp's own level; 1 the level that was played into it, put back after the clipping
         new PSpec("double", 0, 1, 0),   // 2026-12-15: 0 off; else a second take of every clip, through its own amp, panned apart this far
     };
-    public static final int GAIN = 0, TIGHT = 1, BOOST = 2, BASS = 3, MID = 4, TREBLE = 5, PRES = 6, CAB = 7, GATE = 8, LEVEL = 9, DOUBLE = 10;
+    public static final int GAIN = 0, TIGHT = 1, BOOST = 2, BASS = 3, MID = 4, TREBLE = 5, PRES = 6, CAB = 7, GATE = 8, LEVEL = 9, DYN = 10, DOUBLE = 11;
     public static final String[] CAB_NAMES = {"off", "4x12", "1x12", "tiny"};
     public static boolean discrete(int i) { return i == CAB; }
 
@@ -164,7 +170,7 @@ public final class Amp {
         int nCab;
         final double[] up = new double[NP], dn = new double[NT];
         int dp;
-        double dcx, dcy, gEnv, gPk, gOpen, g1 = -1, lvl = -1, aL, aR;
+        double dcx, dcy, gEnv, gPk, gOpen, g1 = -1, lvl = -1, aL, aR, dIn, dOut, dG = 1;
         double sendNE, sendDE, sendNV, sendDV;
         public final float[] fb = new float[FB_N];
         final double[] seen = new double[SPECS.length];
@@ -228,6 +234,8 @@ public final class Amp {
                 gOpen += (target - gOpen) * (target > gOpen ? 0.05 : 0.004);
                 x *= gOpen;
             }
+            double dyn = p.length > DYN ? p[DYN] : 0;
+            if (dyn > 0) { double ax = Math.abs(x); dIn = ax > dIn ? ax : dIn * DYN_HOLD; }
             x = preMid.run(preHp.run(x * 0.35));
             double gTarget = 2 * Math.pow(30, p[GAIN]);
             if (g1 < 0) g1 = gTarget; else g1 += (gTarget - g1) * MOD_K;
@@ -251,12 +259,23 @@ public final class Amp {
             if (quiet > SR && Math.abs(y) < 1e-12) { sleep(); o[0] = 0; o[1] = 0; return; }
             double lt = p[LEVEL] * 0.2;   // one amp alone at level 1: about -18 dBFS RMS, whatever the gain (the clipping holds its level)
             if (lvl < 0) lvl = lt; else lvl += (lt - lvl) * MOD_K;
-            y *= g1 < 2 ? lvl * 2 / g1 : lvl;   // the clean half: what the gain took off ahead of the clipping, back
+            if (g1 < 2) y *= 2 / g1;   // the clean half: what the gain took off ahead of the clipping, back
+            if (dyn > 0) {   // dynamics: the level in over the level out, as a clean amp would have it (2.4 in to out)
+                double ay = Math.abs(y);
+                dOut = ay > dOut ? ay : dOut * DYN_HOLD;
+                double want = Math.min(4, (2.4 * dIn + 1e-7) / (dOut + 1e-7));
+                dG += (want - dG) * (want < dG ? DYN_K : DYN_K * 0.25);
+                y *= Math.pow(dG, dyn);
+            } else if (dG != 1) { dG = 1; dIn = dOut = 0; }
+            y *= lvl;
             double s = aL + aR;
             double wL = s > 1e-9 ? aL / s : 0.5;
             o[0] = y * 2 * wL; o[1] = y * 2 * (1 - wL);
         }
 
+        /** The dynamics followers: peaks, held and let fall over 20 ms (as the compressor reads its level); the gain
+         *  between them follows down in 2 ms and up in 8, so a wave's own swings are not turned into a tremor. */
+        static final double DYN_HOLD = Math.exp(-1.0 / (0.02 * SR)), DYN_K = 1 - Math.exp(-1.0 / (0.002 * SR));
         int quiet; boolean asleep;
         /** Falls asleep: every filter and follower as a long silence would have left it. */
         void sleep() {
@@ -264,7 +283,7 @@ public final class Amp {
             for (BQ b : new BQ[]{preHp, preMid, stLp, bass, mid, treb, pres}) { b.x1 = b.x2 = b.y1 = b.y2 = 0; }
             for (BQ b : cab) { b.x1 = b.x2 = b.y1 = b.y2 = 0; }
             Arrays.fill(up, 0); Arrays.fill(dn, 0);
-            dcx = dcy = gEnv = gPk = gOpen = aL = aR = 0;
+            dcx = dcy = gEnv = gPk = gOpen = aL = aR = dIn = dOut = 0; dG = 1;
             g1 = -1; lvl = -1;   // the gain and level are where their sliders are when it wakes
         }
 

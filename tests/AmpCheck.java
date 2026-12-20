@@ -223,6 +223,26 @@ public class AmpCheck {
             check("gain reads from -1: an amp line's gain=-0.5 is kept, gain=-7 clamps to -1",
                   Amp.parse(List.of("amp 0 gain=-0.5"))[0][Amp.GAIN] == -0.5 && Amp.parse(List.of("amp 0 gain=-7"))[0][Amp.GAIN] == -1);
         }
+        // ---- dynamics (2026-12-20): the level played into a driven amp, put back on what comes out
+        {
+            double[] out = new double[4];
+            for (int k = 0; k < 4; k++) {
+                double[] ap = Amp.defaults(); ap[Amp.GATE] = 0; ap[Amp.DYN] = k < 2 ? 0 : 1;
+                Amp.State st = new Amp.State(); double[] o = new double[2];
+                double amp = k % 2 == 0 ? 0.25 : 0.125, tot = 0;
+                for (int i = 0; i < 2 * Sfx.SR; i++) {
+                    double x = amp * Math.sin(2 * Math.PI * 196 * i / Sfx.SR);
+                    st.process(ap, x, x, i, o);
+                    if (i >= Sfx.SR) tot += o[0] * o[0];
+                }
+                out[k] = 10 * Math.log10(tot / Sfx.SR);
+            }
+            check(String.format("dynamics: a note half as loud into a driven amp comes out %.1f dB down at dynamics 0, %.1f at 1; at -12 dBFS in, dynamics moves the level %.1f dB",
+                  out[1] - out[0], out[3] - out[2], out[2] - out[0]), out[1] - out[0] > -2 && Math.abs(out[3] - out[2] + 6) < 0.7 && Math.abs(out[2] - out[0]) < 3);
+            double[] dl = Amp.parse(List.of("amp 0 gain=0.5 dynamics=0.7 double=0.3"))[0];
+            check("dynamics reads from the amp line beside double, and is 0 on a line without it",
+                  dl[Amp.DYN] == 0.7 && dl[Amp.DOUBLE] == 0.3 && Amp.parse(List.of("amp 0 gain=0.5 double=0.3"))[0][Amp.DYN] == 0);
+        }
         check("an amp line without double reads as double 0 (older files)", Amp.parse(List.of("amp 0 gain=0.5"))[0][Amp.DOUBLE] == 0);
         Clip mf = mid.get(7); mf.dur = 1.5; set(mf, "feedback", 0.7);
         check("doubled with feedback: both paths still agree", same(render(mid, da, 2.6, true), render(mid, da, 2.6, false)));

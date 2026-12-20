@@ -259,6 +259,11 @@ crunch, fuzz and radio.
   thirds and full chords. Below 0 the input is turned down ahead of the clipping and the output back up: -1 is clean,
   -0.3 breaks up on the pick only (1.6 % at -12 dBFS, 5 % at -6), and how hard a note is played matters again. A
   cleaner tone is duller through the 4x12 (`cab` 1 cuts above 4.8 kHz to hide fizz): try `cab` 2
+- **a note's level and envelope through a driven amp: `dynamics`** (2026-12-20). The clipping holds the output at one
+  level, so a note half as loud comes out 1 dB quieter and a decay, or a filter closing, only cleans the tone up. At
+  `dynamics` 1 the level played into the amp is put back on what comes out (half as loud in: 6 dB down out), at the
+  loudness a clean amp would have; between, a share. A compressor ahead of the amp flattens the level before the amp
+  ever sees it: at 4:1 `dynamics` 1 gave back 1.6 dB of 6, at 2:1 3.3, with none all 6
 
 Measured through the same amp on the same E minor riff, in octave bands relative to each one's total: the pluck
 has -25 / -19 dB in the 60 and 120 Hz bands and its weight at 1-4 kHz; `sg_rhythm` has -8 / -3.5 dB there, as the
