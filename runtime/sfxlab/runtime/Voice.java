@@ -18,7 +18,10 @@ public class Voice {
     public double[] ph, wander, det, vpan;                   // cloud
     public double phSub, ph1, ph2, ph3, ph4, j;              // sub / tones / shimmer walk
     public double phM1, phM2;                                // tones FM modulator phases
-    public boolean oscOn; public double oia = Double.NaN, oiv;   // osc: phases started; the interval + detune ratio, kept while they stand still
+    public double legAge;               // an osc legato note: how long the phrase it carries on has sounded (its envelopes' and curves' clock runs from there)
+    public boolean legFade, holdRel;    // an osc legato note fading in under the note it takes over; an osc note a legato note will take over: it does not fade out first
+    public double[] oph, urat; public int uN = -1; public double uSp;   // osc: each unison copy's two phases; the copies' detune ratios and what they were worked out for
+    public double oia = Double.NaN, oiv;   // osc: phases started; the interval + detune ratio, kept while they stand still
     public double nl1, nl2;                                  // noise color filter state
     public float[] ks, ks2; public int kp; public double ex, dcp;          // Karplus-Strong string state
     public float[] exh, exh2;
@@ -76,11 +79,12 @@ public class Voice {
             for (int k = 0; k < n; k++) {
                 Curve u = cv[k];
                 double span = u.len > 0 ? u.len : c.dur, cyc;
+                double ct = legAge > 0 && u.len > 0 ? lt + legAge : lt;   // a legato note's timed curves carry on (the pick's pitch blip is over, the vibrato is already in)
                 if (cacc[k] || !Double.isNaN(cph[k])) {   // its speed is being moved: the phase accumulates from where it stood
-                    if (Double.isNaN(cph[k])) cph[k] = lt / span;
+                    if (Double.isNaN(cph[k])) cph[k] = ct / span;
                     cyc = cph[k];
                     cph[k] += crm[k] / (span * SR);
-                } else cyc = lt / span;
+                } else cyc = ct / span;
                 double val = u.depth * cdm[k] * u.at(u.phase(cyc));
                 switch (u.chainKind) {
                     case Curve.T_DEPTH -> { int j = u.chainTo; if (j > k && j < n) cdm[j] *= 1 + val; }

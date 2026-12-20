@@ -39,6 +39,11 @@ public class OscCheck {
         }
         return 20 * Math.log10(Math.hypot(re, im) * 4 / n + 1e-15);
     }
+    static double rmsOf(double[] x, double a, double b) {
+        int i0 = (int) (a * Sfx.SR), i1 = (int) (b * Sfx.SR);
+        double q = 0; for (int i = i0; i < i1; i++) q += x[i] * x[i];
+        return Math.sqrt(q / (i1 - i0)) + 1e-12;
+    }
     static double hz(double pitch) { return 110 * Math.pow(2, pitch / 12); }
     static boolean same(double[][] a, double[][] b) { return Arrays.equals(a[0], b[0]) && Arrays.equals(a[1], b[1]); }
 
@@ -52,7 +57,7 @@ public class OscCheck {
         check("an osc clip line loads: type, waves, width, mix, sync, noise, key track", r0.type == Sfx.OSC && r0.p[Sfx.NCOMMON + Sfx.OS_W1] == 1
               && r0.p[Sfx.NCOMMON + Sfx.OS_W2] == 2 && r0.p[Sfx.NCOMMON + Sfx.OS_WIDTH] == 0.2 && r0.p[Sfx.NCOMMON + Sfx.OS_MIX] == 0.4 && r0.p[Sfx.NCOMMON + Sfx.OS_SYNC] == 1
               && r0.p[Sfx.NCOMMON + Sfx.OS_NOISE] == 0.3 && r0.p[Sfx.NCOMMON + Sfx.OS_KTRK] == 0.7 && r0.p[Sfx.NCOMMON + Sfx.OS_ITV] == 7 && r0.p[Sfx.NCOMMON + Sfx.OS_DET] == 12);
-        check("osc has nine extras: its panel is three slider columns, the amp fits as the fourth", Sfx.nParams(Sfx.OSC) == 48);
+        check("osc has at most 52 params: the amp column fits under the last sliders of the fourth column", Sfx.nParams(Sfx.OSC) > 48 && Sfx.nParams(Sfx.OSC) <= 52);
 
         // ---- the waves
         double f = hz(0);
@@ -81,6 +86,21 @@ public class OscCheck {
         // ---- mix
         check("mix 0: oscillator 2's settings change nothing", Arrays.equals(one(osc(0, 0.3, 7)), one(osc(0, 0.3, 7, "wave_2", 3, "interval", 5, "detune", 20))));
         check("mix 1: oscillator 1's wave changes nothing", Arrays.equals(one(osc(0, 0.3, 7, "mix", 1)), one(osc(0, 0.3, 7, "mix", 1, "wave_1", 2))));
+
+        // ---- unison
+        check("unison 1: spread changes nothing", Arrays.equals(one(osc(0, 0.3, 7)), one(osc(0, 0.3, 7, "spread", 40))));
+        {
+            Clip u1 = osc(0, 2, 12), u7 = osc(0, 2, 12, "unison", 7, "spread", 20);
+            double[][] r1 = render(List.of(u1), null, 2, true), r7 = render(List.of(u7), null, 2, true);
+            double l1 = rmsOf(r1[0], 0.2, 1.8), l7 = Math.sqrt((Math.pow(rmsOf(r7[0], 0.2, 1.8), 2) + Math.pow(rmsOf(r7[1], 0.2, 1.8), 2)) / 2);
+            double diff = 0; for (int i = 0; i < r7[0].length; i++) diff += Math.abs(r7[0][i] - r7[1][i]);
+            check(String.format("seven copies over +-20 cents are about as loud as one (%.1f dB) and stereo, where one copy is centred", 20 * Math.log10(l7 / l1)),
+                  Math.abs(20 * Math.log10(l7 / l1)) < 2.5 && diff > 1 && Arrays.equals(r1[0], r1[1]));
+            double fu = hz(12);
+            check("their pitches reach 20 cents either side of the note", at(r7[0], fu * Math.pow(2, -20 / 1200.0), 0.2, 1.8) > at(r1[0], fu * Math.pow(2, -20 / 1200.0), 0.2, 1.8) + 10
+                  && at(r7[1], fu * Math.pow(2, 20 / 1200.0), 0.2, 1.8) > at(r1[0], fu * Math.pow(2, 20 / 1200.0), 0.2, 1.8) + 10);
+            check("unison: both render paths agree to the bit", same(render(List.of(u7, osc(0.1, 1, 19, "unison", 3)), null, 2, true), render(List.of(u7, osc(0.1, 1, 19, "unison", 3)), null, 2, false)));
+        }
 
         // ---- sync: the note stays oscillator 1's whatever the interval; the interval moves the tone
         double fs = hz(12);
@@ -114,6 +134,47 @@ public class OscCheck {
         double rmsA = 0; for (double x : ab[0]) rmsA += x * x;
         check("the amp plays osc clips", rmsA > 1);
 
+        // ---- legato: a note carries on from the one before it
+        {
+            // 140 BPM sixteenths, written with a file's four decimals: 0.1071 s apart, so ends and starts never quite meet
+            ArrayList<Clip> pk = new ArrayList<>(), lg = new ArrayList<>(), sl = new ArrayList<>();
+            double[] ps = {12, 15, 17, 19};
+            for (int i = 0; i < 4; i++) for (ArrayList<Clip> L : List.of(pk, lg, sl)) {
+                Clip c = osc(0.1 + Math.round(i * 0.42857 * 1e4) / 1e4, 0.4286, ps[i], "wave_2", 1, "width", 0.2, "mix", 0.4, "detune", 4);
+                c.p[Sfx.P_ATT] = 0.03; c.p[Sfx.P_REL] = 0.05;
+                if (i > 0 && L != pk) set(c, "legato", L == lg ? 0.15 : 0.8);
+                L.add(c);
+            }
+            double[] a = render(pk, null, 2, true)[0], g = render(lg, null, 2, true)[0], sd = render(sl, null, 2, true)[0];
+            double tj1 = lg.get(1).start;
+            double dipP = 20 * Math.log10(rmsOf(a, tj1 - 0.004, tj1 + 0.004) / rmsOf(a, tj1 - 0.1, tj1 - 0.06)), dipL = 20 * Math.log10(rmsOf(g, tj1 - 0.004, tj1 + 0.004) / rmsOf(g, tj1 - 0.1, tj1 - 0.06));
+            check(String.format("picked notes dip at the join (%.0f dB: release, then attack); legato notes do not (%.1f dB)", dipP, dipL), dipP < -12 && Math.abs(dipL) < 2.5);
+            double mj = 0, ref = 0;
+            for (int i = (int) (0.2 * Sfx.SR); i < (int) (1.6 * Sfx.SR); i++) {
+                double d = Math.abs(g[i] - g[i - 1]);
+                boolean join = false;
+                for (int k = 1; k < 4; k++) if (Math.abs(i - lg.get(k).start * Sfx.SR) < 400) join = true;
+                if (join) mj = Math.max(mj, d); else ref = Math.max(ref, d);
+            }
+            check(String.format("no click at a handover: the largest step there is %.2f of the largest anywhere else", mj / ref), mj < 1.6 * ref);
+            int holes = 0;
+            for (int k = 1; k < 4; k++) for (int i = (int) (lg.get(k).start * Sfx.SR) - 300; i < (int) (lg.get(k).start * Sfx.SR) + 300; i++) if (g[i] == 0 && g[i + 1] == 0) holes++;
+            check("and no hole where the file's rounding left a gap between the notes", holes == 0);
+            double t2 = sl.get(1).start, fOld = hz(12), fNew = hz(15);
+            check("a slide (legato 0.8) is still near the old pitch 20 ms in, and on the new one by the note's end",
+                  at(sd, fOld * 1.02, t2 + 0.005, t2 + 0.035) > at(sd, fNew, t2 + 0.005, t2 + 0.035) + 6 && at(sd, fNew, t2 + 0.25, t2 + 0.4) > at(sd, fOld, t2 + 0.25, t2 + 0.4) + 20);
+            check("a hammer-on (legato 0.15) is on the new pitch at once", at(g, fNew, tj1 + 0.01, tj1 + 0.06) > at(g, fOld, tj1 + 0.01, tj1 + 0.06) + 15);
+            check("legato: the block path and the sample-by-sample path agree to the bit", same(render(lg, null, 2, true), render(lg, null, 2, false)) && same(render(sl, null, 2, true), render(sl, null, 2, false)));
+            ArrayList<Clip> both = new ArrayList<>(lg);
+            for (int i = 0; i < 12; i++) { Clip c = osc(i * 0.15, 0.14, -5 + (i % 4), "wave_2", 1); c.track = 1; both.add(c); }
+            double[][] la = new double[Sfx.TRACKS][]; la[0] = Amp.defaults(); la[0][Amp.DOUBLE] = 0.8; la[1] = Amp.defaults();
+            check("and through amps, double-tracked, beside another track", same(render(both, la, 2, true), render(both, la, 2, false)));
+            ArrayList<Clip> far = new ArrayList<>(List.of(osc(0.1, 0.3, 12), osc(0.6, 0.3, 15, "legato", 0.15)));
+            far.get(1).p[Sfx.P_ATT] = 0.03;
+            double[] fr = render(far, null, 1.2, true)[0];
+            check("a legato note 200 ms after the last one ended is a new attack", rmsOf(fr, 0.6, 0.605) < 0.5 * rmsOf(fr, 0.7, 0.75));
+        }
+
         // ---- the lab
         SfxLab lab = new SfxLab();
         lab.clearWorkspace();
@@ -132,10 +193,50 @@ public class OscCheck {
         check("and reads it back", lab.clips.size() == 1 && lab.clips.get(0).type == Sfx.OSC && lab.clips.get(0).p[Sfx.NCOMMON + Sfx.OS_WIDTH] == 0.18);
         lab.sel = lab.clips.get(0);
         check("an osc clip on a track without an amp is offered one (column " + lab.ampCol() + ")", lab.ampCol() == 3);
+        // B: legato on the selected notes; a layered guitar's pick leaves a legato note and comes back with the picking
+        java.nio.file.Path tmp = java.nio.file.Files.createTempFile("osc", ".sfx");
+        java.nio.file.Files.write(tmp, List.of("# SfxLab project v2: clip name type track start dur seed key=value...", "layers gt gt_pick", "inst gt 9 wave_1=1", "inst gt_pick 2 len=0.012 release=0.011",
+                              "clip gt 9 1 0.0 0.5 5 pitch=7", "clip gt_pick 2 1 0.0 0.012 6", "clip gt 9 1 0.5 0.5 7 pitch=9", "clip gt_pick 2 1 0.5 0.012 8"));
+        lab.loadProjectFile(tmp); lab.benchOn = false;
+        java.nio.file.Files.deleteIfExists(tmp);
+        Clip n2 = lab.clips.stream().filter(c -> c.type == Sfx.OSC && c.start == 0.5).findFirst().get();
+        lab.multi.clear(); lab.sel = n2; lab.multi.addAll(lab.hitOf(n2));
+        lab.toggleLegato(false);
+        check("B: the note is legato (" + n2.p[Sfx.NCOMMON + Sfx.OS_LEG] + ") and its pick is gone; the other note keeps its pick",
+              n2.p[Sfx.NCOMMON + Sfx.OS_LEG] == 0.15 && lab.clips.size() == 3 && lab.hitOf(n2).size() == 1);
+        lab.toggleLegato(true);
+        check("shift+B: a slide (" + n2.p[Sfx.NCOMMON + Sfx.OS_LEG] + ")", n2.p[Sfx.NCOMMON + Sfx.OS_LEG] == 0.7 && lab.clips.size() == 3);
+        lab.toggleLegato(true);
+        check("again: picked, and the pick layer is back at the note's start, its own length",
+              n2.p[Sfx.NCOMMON + Sfx.OS_LEG] == 0 && lab.clips.size() == 4 && lab.hitOf(n2).size() == 2 && lab.hitOf(n2).get(1).dur == 0.012 && lab.hitOf(n2).get(1).start == 0.5);
+        lab.doUndo();
+        check("undo: the slide again, no pick", lab.clips.size() == 3 && lab.clips.stream().anyMatch(c -> c.type == Sfx.OSC && c.p[Sfx.NCOMMON + Sfx.OS_LEG] == 0.7));
+        lab.clearWorkspace(); lab.benchOn = false;
+        Clip g2 = osc(0, 1, 7); g2.track = 2;
+        synchronized (lab.lock) { lab.clips.add(g2); }
+        lab.trackAmp[2] = Amp.defaults(); lab.sel = g2;
+        check("the amp sits under the fourth column's sliders (column " + lab.ampCol() + ", row " + lab.ampRow + ")", lab.ampCol() == 3 && lab.ampRow == Sfx.nParams(Sfx.OSC) - 48);
         java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(1400, 931, java.awt.image.BufferedImage.TYPE_INT_RGB);
         java.awt.Graphics2D gg = img.createGraphics(); lab.paint(gg); gg.dispose();
         javax.imageio.ImageIO.write(img, "png", new java.io.File(System.getProperty("osccheck.shot", "/tmp/osccheck_panel.png")));
         check("the panel paints an osc clip", true);
+
+        // the shapes panel draws the oscillators of an osc clip (and nothing new for another type)
+        String shot = System.getProperty("osccheck.shot", "/tmp/osccheck_panel.png");
+        SfxLab.ShapePanel sp = new SfxLab.ShapePanel(lab);
+        sp.setSize(SfxLab.ShapePanel.W, 918);
+        int k = 0;
+        for (Object[] kv : new Object[][]{{"wave_1", 0, "wave_2", 1, "width", 0.18, "mix", 0.45}, {"wave_1", 0, "wave_2", 0, "mix", 1, "sync", 1, "interval", 14}, {"wave_1", 1, "width", 0.5, "unison", 3}}) {
+            Clip oc = osc(0, 1, 7, kv); oc.track = 3;
+            synchronized (lab.lock) { lab.clips.add(oc); }
+            lab.sel = oc;
+            java.awt.image.BufferedImage si = new java.awt.image.BufferedImage(SfxLab.ShapePanel.W, 918, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D sg = si.createGraphics(); sp.paintComponent(sg); sg.dispose();
+            javax.imageio.ImageIO.write(si, "png", new java.io.File(shot.replace(".png", "_shapes" + (++k) + ".png")));
+            int lit = 0;
+            for (int y = 44; y < 130; y++) for (int x = 14; x < 200; x++) { int rgb = si.getRGB(x, y); if ((rgb & 0xff) > 200 && ((rgb >> 8) & 0xff) > 180) lit++; }
+            check("the shapes panel draws the wave of an osc clip (" + lit + " bright pixels in its box)", lit > 150);
+        }
 
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);

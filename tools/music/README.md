@@ -32,7 +32,7 @@ choir grown from any recording, partials resynthesis, a bendable tuning) make un
 | `vowels.py` | Sung vowels as layered instruments: solo `voice_ah` / `voice_oh` / `voice_ee` / `voice_oo` and `choir_ah` / `choir_oo`, each a harmonic buzz through fixed formant band-passes (one layer per formant). Writes the audition `projects/vowels.sfx`; `./sfxlab --bank projects/vowels.sfx` banks them with their `layers` lines. `add_voice()` / `sing()` use them from another script |
 | `guitar_demo.py` | the track amp (2026-12-14/15): palm-muted E minor chugs, every hit a strummed three-string power chord, double-tracked by the amp's `double`; then a legato lick (picked notes, hammer-ons, a slide) into a held lead bent D to E that sustains on `feedback` (0.5 holds, 0.85 blooms into the octave) |
 | `guitarist_demo.py` | the guitarist (2026-12-15): Em C G D written as plain stacked notes in a strum rhythm, played by a guitarist on the track (strings, down/up strums, ring, chks); `--plain` writes the same notes without one, to compare |
-| `synth_guitar.py` | synth guitars (2026-12-19): seven electric guitar tones from `osc` clips through the track amp (`sg_rhythm`, `sg_chug`, `sg_crunch`, `sg_clean`, `sg_lead`, `sg_scream`, `sg_fuzz`), each a layered instrument (the oscillators + a pick click). Writes the audition `projects/synth_guitar.sfx`, the pluck playing the first riff for comparison; `add_tone()` / `play()` / `chord()` use them from another script |
+| `synth_guitar.py` | synth guitars (2026-12-19): electric guitar tones from `osc` clips through the track amp (`sg_rhythm`, `sg_chug`, `sg_crunch`, `sg_clean`, `sg_chorus`, `sg_lead`, `sg_scream`, `sg_fuzz`), each a layered instrument (the oscillators + a pick click). Writes the audition `projects/synth_guitar.sfx`: the pluck playing the first riff for comparison, each tone in turn, a legato lick, and the track compressor as a sustain pedal on the pluck; `add_tone()` / `play()` / `chord()` use them from another script |
 | `sfxsong.py` | the helper the three above use: `Song.clip()` in beats, keys checked per clip type against `Sfx.java`, slider ranges and short envelopes reported |
 | `arrange.py` | rearrange a song by its bars (2026-12-12): sections as bar ranges (`--sections groove=3-11 ...`, or the source's own markers) played in any order (`--play "intro groove tense*3 build release"`, `name:-toms` / `name:+kick,sub` to thin a turn), written as a new project with a marker per section. For hearing a dynamic score (loops, fills, a tense section held, a release) before the mod is taught to play it |
 | `probe.py` | measure recordings before using them: pitch, envelope, a timeline, section levels of a render |
@@ -198,7 +198,7 @@ coefficient is kept between samples).
 | 6 choir | up to 14 granular copies of a recording | `voices`, `gather` (0 every voice wanders, 1 all on the chord), `gather_swp` (0 to 1 over a clip: chaos resolving into a chord), `chord` (index: 0 octaves, 1 power, 2 major, 3 unison, 4 sus4, 5 minor, 6 harm 7, 7 overtones, 8 major 7, 9 penta, 10 augment, 11 harm 11, 12 tritone), `wander` (± semitones), `drift`, `scatter`, `speed`, `start`. Expensive: keep `voices` low for live playback |
 | 7 partials | sines + residual resynthesis of a recording (analysis cached in `forge/.parts/`) | `sines`, `residual`, `stretch` (h to h^(1+s)), `purity` (0 clean, 2 alien), `shimmer`, `odd/even`, `tilt`, `gather` + `chord`, `speed`, `start` |
 | 8 arc | a singing Tesla coil: a pulse train at the pitch, each pulse a crack | `ring` (0 raw spark .. 1 a damped sine per pulse, a voice), `formant` (where that sine sits, semitones above the pitch: change it per note for vowels), `burst` ms, `jitter`, `misfire`, `flicker`, `snap`, `color`, `divide` (the rate is the pitch this many octaves down) |
-| 9 osc | two classic oscillators into the clip's filter (2026-12-19): what a synth's front panel shows | `wave_1` / `wave_2` (0 saw, 1 pulse, 2 triangle, 3 sine; band-limited, so no chiptune edge at any pitch), `width` (the pulses' duty: 0.5 a square, 0.1 thin and nasal; harmonic n sits at sin(n·pi·width)/n, a string picked `width` of the way along), `interval` + `detune` (oscillator 2's pitch above oscillator 1: semitones, plus cents), `mix` (0 oscillator 1 alone .. 1 oscillator 2 alone), `sync` (1: oscillator 2 restarts with each cycle of oscillator 1, so `interval` moves a formant, not a pitch; listen at `mix=1` and sweep it with a curve), `noise` (white, into the filter), `key_track` (0-1: the cutoff follows the note, 1 = octave for octave, the `cutoff` slider then being the cutoff at A2; filter 2 follows too). Mono, centred. Both oscillators start in step, so every note opens the same way and `detune` is what moves them apart. PWM is a looping curve on `width` |
+| 9 osc | two classic oscillators into the clip's filter (2026-12-19): what a synth's front panel shows | `wave_1` / `wave_2` (0 saw, 1 pulse, 2 triangle, 3 sine; band-limited, so no chiptune edge at any pitch), `width` (the pulses' duty: 0.5 a square, 0.1 thin and nasal; harmonic n sits at sin(n·pi·width)/n, a string picked `width` of the way along), `interval` + `detune` (oscillator 2's pitch above oscillator 1: semitones, plus cents), `mix` (0 oscillator 1 alone .. 1 oscillator 2 alone), `sync` (1: oscillator 2 restarts with each cycle of oscillator 1, so `interval` moves a formant, not a pitch; listen at `mix=1` and sweep it with a curve), `noise` (white, into the filter), `key_track` (0-1: the cutoff follows the note, 1 = octave for octave, the `cutoff` slider then being the cutoff at A2; filter 2 follows too). `legato` (0 off: the note carries on from the osc note before it on the track, no new attack; under 0.4 a hammer-on or pull-off, above a slide over 0.25·legato² s), `unison` + `spread` (1-7 copies of the pair, evenly over ±`spread` cents and across left and right; as loud as one copy, and each copy costs a note). Mono and centred at unison 1. Both oscillators start in step, so every note opens the same way and `detune` is what moves them apart. PWM is a looping curve on `width`. The shapes panel (Y) draws the wave and its spectrum |
 
 Arc tricks used so far:
 - **lead**: `ring=0.62 formant=12 burst=7 jitter=0.05 snap=0.4 flicker=0.25` (hymn), or `ring=0.88 burst=11`
@@ -253,8 +253,36 @@ has -25 / -19 dB in the 60 and 120 Hz bands and its weight at 1-4 kHz; `sg_rhyth
 recorded `resonant/guitar_heavy_00002` does (-13 / -2). The pluck's burst is white noise, far brighter than a saw, so
 its low strings are mostly harmonics. If the synth guitar crowds a bass, raise the amp's `tight`.
 
-No `legato` or `palm_mute` (those are the string model's): an overlapping note is a new attack. A voice costs what a
-pluck does (0.0085 cores).
+No `palm_mute` (that is the string model's): palm mutes are `sg_chug`. A voice costs what a pluck does (0.0085 cores).
+
+**Legato** (2026-12-19): an osc note with `legato` above 0 carries on from the osc note before it on its track. The
+oscillators run on (no click: the two notes cross over 6 ms), the envelopes and the timed curves go on from where
+that note's were (so no new attack, no pick-sharp blip, the vibrato already in), and the pitch moves at once (0.15, a
+hammer-on or pull-off) or glides (0.7, a slide). The note before does not fade out first: it sounds 6 ms past its
+end, so the handover is a crossfade whatever the file's four decimals did to the two times (at 140 BPM a sixteenth
+is 0.1071 s and ends and starts never quite meet). Measured on a run of eighths: picked notes dip 15-20 dB at every
+join, legato ones under 2.5 dB, and the largest sample step at a handover is no bigger than elsewhere in the phrase.
+A legato note has no pick: `play(..., legato=0.15)` leaves the `_pick` note out. In the lab **B** (bind) sets legato
+on the selected pluck or osc notes and takes their pick layers off (shift+B: a slide; again: picked, the picks back).
+A note more than 6 ms after the last one ended is a new attack, its pitch still coming from there.
+
+**Unison**: `sg_chorus` is the clean guitar as three copies 9 cents either side. Through an amp the copies are
+folded to mono (the thickness stays); without one they are spread left to right.
+
+## Track compressor (2026-12-19)
+
+`comp <track> thresh=-24 ratio=4 attack=10 release=150 makeup=6` (`Song.comp(track, **kw)`; in the lab, right-click
+a track > add a compressor: a small window with presets and a live reduction readout; the track shows a CMP tag).
+It works on the track's summed clips, like the amp. `thresh` dBFS, `ratio`, `attack` / `release` in ms, `makeup` in
+dB; a 6 dB soft knee; the level it reads is the track's peak held over 20 ms. The fader comes after it, and the echo
+and reverb sends are turned down and up with the track.
+
+On a track with an amp it comes **before** the amp: a compressor pedal. That is where it earns its keep on a guitar,
+since the amp's clipping already flattens whatever comes out of it. `thresh=-36 ratio=8 attack=8 release=250` holds
+a pluck up as it dies with no `feedback` at all (so no crowding between overlapping notes): four held notes into a
+crunch amp fell 3-5 dB over a second plain and under 1 dB compressed (`synth_guitar.py`'s last two sections; makeup
+22 there, so the pick hits the amp as hard as on the plain track). The amp's gate sees less of a fall after a
+compressor: lower `gate` if rests fill in.
 
 ## Guitarist (2026-12-15)
 

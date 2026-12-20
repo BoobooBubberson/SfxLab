@@ -301,10 +301,17 @@ public final class Sfx {
                 new PSpec("sync", 0, 1, 0),          // on: oscillator 2 restarts with every cycle of oscillator 1 (hard sync). The note stays
                                                      // oscillator 1's; `interval` then moves a formant instead of a pitch: sweep it
                 new PSpec("noise", 0, 1, 0),         // white noise into the filter with the oscillators
-                new PSpec("key track", 0, 1, 0)),    // the filter's cutoff follows the note: 1 = an octave up the keyboard is an octave of
+                new PSpec("key track", 0, 1, 0),     // the filter's cutoff follows the note: 1 = an octave up the keyboard is an octave of
                                                      // cutoff (the slider is then the cutoff at A2, pitch 0), so every note is as bright
+                // 0 off: the note carries on from the osc note before it on its track, as the pluck's `legato` does: the
+                // oscillators run on, the envelopes and curves go on from where that note's were (no new attack), and the
+                // pitch moves there over 0.25 * legato^2 s (under 0.4 a hammer-on, above a slide). See Engine.legatoStart
+                new PSpec("legato", 0, 1, 0),
+                // unison: the note as this many copies of the oscillator pair, detuned evenly over +-`spread` cents and
+                // laid across the stereo field: 2-3 at 6-10 cents a chorus, 7 at 15-25 a supersaw. As loud as one copy
+                new PSpec("unison", 1, 7, 1), new PSpec("spread", 0, 50, 12)),
     };
-    public static final int OS_W1 = 0, OS_W2 = 1, OS_WIDTH = 2, OS_ITV = 3, OS_DET = 4, OS_MIX = 5, OS_SYNC = 6, OS_NOISE = 7, OS_KTRK = 8;
+    public static final int OS_W1 = 0, OS_W2 = 1, OS_WIDTH = 2, OS_ITV = 3, OS_DET = 4, OS_MIX = 5, OS_SYNC = 6, OS_NOISE = 7, OS_KTRK = 8, OS_LEG = 9, OS_UNI = 10, OS_SPREAD = 11;
     public static final String[] WAVE_NAMES = {"saw", "pulse", "triangle", "sine"};
     public static int nParams(int type) { return NCOMMON + EXTRAS[type].length; }
     public static PSpec spec(int type, int i) { return i < NCOMMON ? COMMON[i] : EXTRAS[type][i - NCOMMON]; }
@@ -343,7 +350,7 @@ public final class Sfx {
         return n.equals("filter") || n.equals("filter 2") || n.equals("chord") || n.equals("voices") || n.equals("range")
             || n.equals("lfo shape") || n.equals("loop") || n.equals("pitch mode") || n.equals("duck from")
             || n.equals("ph stages") || n.equals("floor") || n.equals("min len") || n.equals("root shift") || n.equals("divide")
-            || n.equals("wave 1") || n.equals("wave 2") || n.equals("sync");
+            || n.equals("wave 1") || n.equals("wave 2") || n.equals("sync") || n.equals("unison");
     }
 
     public static final double MOD_K = 1 - Math.exp(-1.0 / (0.03 * SR));   // live-param smoother: ~30 ms

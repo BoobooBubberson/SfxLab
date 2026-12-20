@@ -38,7 +38,7 @@ ring formant burst jitter misfire flicker snap divide
 decay sus_level env>cut env>fm mod_decay
 feedback pick_pos
 filter_2 cutoff_2 res_2 cut_2_follow
-wave_1 wave_2 width mix sync noise key_track
+wave_1 wave_2 width mix sync noise key_track legato unison palm_mute even_ring
 """.split())
 NOT_SLIDERS = {"file", "keyed"}
 # Python-friendly spellings of the keys with > or / in them
@@ -303,6 +303,18 @@ class Song:
             self.amps = {}
         self.amps[track] = kw
 
+    COMP_KEYS = ("thresh", "ratio", "attack", "release", "makeup")
+
+    def comp(self, track, **kw):
+        """A compressor on a track (Comp.java): thresh dBFS (-24), ratio (4), attack and release ms (10, 150), makeup
+        dB (6). It works on the whole track; on a track with an amp it comes before the amp (a sustain pedal)."""
+        bad = [k for k in kw if k not in self.COMP_KEYS]
+        if bad:
+            raise ValueError(f"comp: unknown key(s) {bad}; known: {self.COMP_KEYS}")
+        if not hasattr(self, "comps"):
+            self.comps = {}
+        self.comps[track] = kw
+
     GUITAR_KEYS = ("strum", "pattern", "accent", "ring", "scratch", "tuning")
 
     def guitar(self, track, **kw):
@@ -332,6 +344,8 @@ class Song:
             out.write(f"track {i} {vol:.3f} {mute}" + (f" name={name.replace(' ', '_')}" if name else "") + "\n")
         for tr, kw in sorted(getattr(self, "amps", {}).items()):
             out.write(f"amp {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
+        for tr, kw in sorted(getattr(self, "comps", {}).items()):
+            out.write(f"comp {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
         for tr, kw in sorted(getattr(self, "guitars", {}).items()):
             out.write(f"guitar {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
         for tr, start, dur, crv in self.lanes:

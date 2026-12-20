@@ -158,50 +158,80 @@ public class Engine {
     }
     /** One sample of an osc clip, before the clip's filter. Both oscillators start at one phase (the seed's), so a
      *  note's first cycles are the same shape every time and only `detune` moves them apart. */
-    double oscVoice(Voice v, double[] p, double f0) {
+    public static final int UNI_MAX = 7;
+    public void oscVoice(Voice v, double[] p, double lt, double f0, double[] o) {
+        if (v.legFrom > 0) {   // legato: from the note before's pitch, at once (a hammer-on) or gliding (a slide)
+            double lg = p[NCOMMON + OS_LEG], gl = 0.25 * lg * lg;
+            if (lt < gl) f0 *= Math.pow(v.legFrom / f0, 1 - lt / gl);
+        }
+        v.lastF0 = f0;
         int w1 = (int) Math.round(p[NCOMMON + OS_W1]), w2 = (int) Math.round(p[NCOMMON + OS_W2]);
         double wd = p[NCOMMON + OS_WIDTH], mix = p[NCOMMON + OS_MIX], nz = p[NCOMMON + OS_NOISE];
         boolean sync = p[NCOMMON + OS_SYNC] >= 0.5;
-        if (!v.oscOn) { v.oscOn = true; v.ph1 = v.rng.nextDouble(); v.ph2 = sync ? 0 : v.ph1; }
-        double dt1 = Math.min(0.45, f0 / SR);
-        v.ph1 += dt1;
-        boolean wrapped = v.ph1 >= 1;
-        if (wrapped) v.ph1 -= 1;
-        double a = mix < 0.999 ? wave(w1, v.ph1, dt1, wd) : 0, b = 0;
+        // unison: the pair of oscillators n times over, spread evenly over +-`spread` cents and across the stereo field
+        // (the flattest left, the sharpest right), each copy starting at its own phase. One copy: the pair as it is
+        int n = (int) Math.max(1, Math.min(UNI_MAX, Math.round(p[NCOMMON + OS_UNI])));
+        double sp = p[NCOMMON + OS_SPREAD];
+        double[] ph = v.oph;
+        if (ph == null) {   // every copy's two oscillators start in step; the first copy at the seed's phase
+            ph = v.oph = new double[2 * UNI_MAX];
+            for (int k = 0; k < UNI_MAX; k++) { ph[2 * k] = v.rng.nextDouble(); ph[2 * k + 1] = sync ? 0 : ph[2 * k]; }
+        }
+        if (n > 1 && (n != v.uN || sp != v.uSp)) {
+            v.uN = n; v.uSp = sp;
+            if (v.urat == null) v.urat = new double[UNI_MAX];
+            for (int k = 0; k < n; k++) v.urat[k] = Math.pow(2, sp * (2.0 * k / (n - 1) - 1) / 1200);
+        }
+        double oiv = 1;
         if (mix > 0.001) {
             double ia = p[NCOMMON + OS_ITV] + p[NCOMMON + OS_DET] * 0.01;
             if (ia != v.oia) { v.oia = ia; v.oiv = Math.pow(2, ia / 12.0); }
-            double dt2 = Math.min(0.45, dt1 * v.oiv);
-            if (!sync) {
-                v.ph2 += dt2; if (v.ph2 >= 1) v.ph2 -= 1;
-                b = wave(w2, v.ph2, dt2, wd);
-            } else {
-                // hard sync: oscillator 2 goes back to phase 0 at the instant oscillator 1 wraps. That is a jump from
-                // wherever its wave stood to its start, rounded like any other: this sample if the wrap has just
-                // happened, the one before if it is about to
-                if (wrapped) {
-                    double since = v.ph1 / dt1;                             // samples since the wrap, 0..1
-                    double at = frac(v.ph2 + dt2 * (1 - since));            // where oscillator 2 stood then
-                    double jump = waveRaw(w2, 0, wd) - waveRaw(w2, at, wd);
-                    v.ph2 = dt2 * since;
-                    double r = since + since - since * since - 1;
-                    // wave() rounds a whole wrap here (a saw's or pulse's fall of 2): that is taken back, the real jump put in
-                    b = wave(w2, v.ph2, dt2, wd) + (w2 <= 1 ? r : 0) + 0.5 * jump * r;
+            oiv = v.oiv;
+        }
+        double sL = 0, sR = 0;
+        for (int k = 0; k < n; k++) {
+            int i1 = 2 * k, i2 = i1 + 1;
+            double dt1 = Math.min(0.45, (n > 1 ? f0 * v.urat[k] : f0) / SR);
+            ph[i1] += dt1;
+            boolean wrapped = ph[i1] >= 1;
+            if (wrapped) ph[i1] -= 1;
+            double a = mix < 0.999 ? wave(w1, ph[i1], dt1, wd) : 0, b = 0;
+            if (mix > 0.001) {
+                double dt2 = Math.min(0.45, dt1 * oiv);
+                if (!sync) {
+                    ph[i2] += dt2; if (ph[i2] >= 1) ph[i2] -= 1;
+                    b = wave(w2, ph[i2], dt2, wd);
                 } else {
-                    v.ph2 += dt2; if (v.ph2 >= 1) v.ph2 -= 1;
-                    b = wave(w2, v.ph2, dt2, wd);
-                    if (v.ph1 > 1 - dt1) {
-                        double t = (v.ph1 - 1) / dt1;                       // -1..0: samples until the wrap
-                        double at = frac(v.ph2 - dt2 * t);
+                    // hard sync: oscillator 2 goes back to phase 0 at the instant oscillator 1 wraps. That is a jump from
+                    // wherever its wave stood to its start, rounded like any other: this sample if the wrap has just
+                    // happened, the one before if it is about to
+                    if (wrapped) {
+                        double since = ph[i1] / dt1;                             // samples since the wrap, 0..1
+                        double at = frac(ph[i2] + dt2 * (1 - since));            // where oscillator 2 stood then
                         double jump = waveRaw(w2, 0, wd) - waveRaw(w2, at, wd);
-                        b += 0.5 * jump * (t * t + t + t + 1);
+                        ph[i2] = dt2 * since;
+                        double r = since + since - since * since - 1;
+                        // wave() rounds a whole wrap here (a saw's or pulse's fall of 2): that is taken back, the real jump put in
+                        b = wave(w2, ph[i2], dt2, wd) + (w2 <= 1 ? r : 0) + 0.5 * jump * r;
+                    } else {
+                        ph[i2] += dt2; if (ph[i2] >= 1) ph[i2] -= 1;
+                        b = wave(w2, ph[i2], dt2, wd);
+                        if (ph[i1] > 1 - dt1) {
+                            double t = (ph[i1] - 1) / dt1;                       // -1..0: samples until the wrap
+                            double at = frac(ph[i2] - dt2 * t);
+                            double jump = waveRaw(w2, 0, wd) - waveRaw(w2, at, wd);
+                            b += 0.5 * jump * (t * t + t + t + 1);
+                        }
                     }
                 }
             }
+            double s = a * (1 - mix) + b * mix;
+            if (n == 1) { sL = s; sR = s; }
+            else { double pan = 0.7 * (2.0 * k / (n - 1) - 1); sL += pan <= 0 ? s : s * (1 - pan); sR += pan >= 0 ? s : s * (1 + pan); }
         }
-        double s = a * (1 - mix) + b * mix;
-        if (nz > 0.001) s += nz * (v.rng.nextDouble() * 2 - 1);
-        return s * 0.6;
+        if (n > 1) { double g = 1 / Math.sqrt(n); sL *= g; sR *= g; }   // copies at their own phases add in power: as loud as one
+        if (nz > 0.001) { double z = nz * (v.rng.nextDouble() * 2 - 1); sL += z; sR += z; }
+        o[0] = sL * 0.6; o[1] = sR * 0.6;
     }
 
     // ---- legato (2026-12-15): a pluck clip with `legato` takes over the string of the pluck before it on its track
@@ -221,14 +251,46 @@ public class Engine {
         Clip q = lastPluck[tk][tr];
         if (q == null || q == c || c.start >= q.start || t < q.start) { lastPluck[tk][tr] = c; lastPluckV[tk][tr] = v; }
     }
-    static boolean legatoNote(Clip c) { return c.type == PLUCK && c.p[NCOMMON + P_LEGATO_OFF] > 0; }
+    static boolean legatoNote(Clip c) { return c.type == PLUCK ? c.p[NCOMMON + P_LEGATO_OFF] > 0 : c.type == OSC && c.p[NCOMMON + OS_LEG] > 0; }
+    /** The clip types a legato note can carry on from (and be): a pluck's string, an osc's oscillators. */
+    static boolean legatoType(int type) { return type == PLUCK || type == OSC; }
+    /** How long an osc note sounds past its end when a legato note takes it over (holdRel): the two always overlap,
+     *  whatever a file's four decimals did to their times, so the handover is a crossfade and never a hole. */
+    public static final double LEG_TAIL = 0.006;
+    /** True when an osc legato note follows osc note c on its track closely enough to take it over (it starts during
+     *  c, or within 5 ms of its end). Asked once, when c's voice is made. */
+    static boolean legatoNext(List<Clip> cs, Clip c) {
+        if (c.type != OSC) return false;
+        for (int i = 0; i < cs.size(); i++) {
+            Clip s = cs.get(i);
+            if (s != c && s.type == OSC && s.track == c.track && s.start > c.start && s.start <= c.end() + 0.005 && legatoNote(s)) return true;
+        }
+        return false;
+    }
+    static double tailOf(Clip c) { return c.type == OSC ? LEG_TAIL : 0; }
+    Voice voiceOf(List<Clip> cs, Clip c) {
+        Voice v = voices.get(c);
+        if (v == null) { v = new Voice(c); v.holdRel = legatoNext(cs, c); voices.put(c, v); }
+        return v;
+    }
     /** A legato note's first sample: take over the string before it, if there is one. */
     void legatoStart(Clip c, Voice v) {
         v.legChecked = true;
         if (!legatoNote(c)) return;
         int tk = v.take, tr = c.track;
         Clip q = lastPluck[tk][tr]; Voice qv = lastPluckV[tk][tr];
-        if (q == null || q == c || qv == null || qv.ks == null || q.start >= c.start || c.start > q.end() + 0.05) return;
+        if (q == null || q == c || qv == null || q.type != c.type || q.start >= c.start || c.start > q.end() + 0.05) return;
+        if (c.type == OSC) {   // the oscillators run on; the envelopes' clock too; the two notes cross over 6 ms where they overlap
+            if (qv.oph == null) return;
+            v.legFrom = qv.lastF0;
+            double qEnd = q.end() + (qv.holdRel ? LEG_TAIL : 0);
+            if (qEnd <= c.start || qv.cutT >= 0) return;   // that note is over (or taken already): a new attack, the pitch still from there
+            v.oph = qv.oph.clone();
+            v.legAge = c.start - q.start + qv.legAge;
+            v.legFade = true; qv.cutT = c.start;
+            return;
+        }
+        if (qv.ks == null) return;
         v.ks = qv.ks.clone(); v.ks2 = qv.ks2.clone(); v.kp = qv.kp; v.dcp = qv.dcp;
         v.ex = 0;
         v.burst = c.p[NCOMMON + P_LEGATO_OFF] < 0.4 ? 0.12 : 0;
@@ -264,9 +326,9 @@ public class Engine {
         s.paFloor = c.paFloor; s.paMin = c.paMin;
         return s;
     }
-    Voice twinVoice(Clip s, Clip c) {
+    Voice twinVoice(Clip s, Clip c, List<Clip> cs) {
         Voice v = voices2.get(s);
-        if (v == null) { v = new Voice(s); v.take = 1; v.tune = (twinHash(c.seed, 2) * 2 - 1) * 0.06; voices2.put(s, v); }
+        if (v == null) { v = new Voice(s); v.take = 1; v.tune = (twinHash(c.seed, 2) * 2 - 1) * 0.06; v.holdRel = legatoNext(cs, c); voices2.put(s, v); }
         return v;
     }
     /** Forgets the twins the engine is past or before (a seek), as the lab forgets voices. */
@@ -298,23 +360,55 @@ public class Engine {
      *  own level and runAmps scales the amp's output, sends included. Tracks without an amp are as before. */
     double[] tvolOut;
     final double[] tvolPre = new double[TRACKS];
-    double[] preFader(double[] tvol, double[][] am) {
+    double[] preFader(double[] tvol, boolean[] bo) {
         tvolOut = tvol;
-        if (tvol == null || am == null) return tvol;
-        for (int tr = 0; tr < TRACKS; tr++) tvolPre[tr] = am[tr] != null ? 1 : tvol[tr];
+        if (tvol == null || bo == null) return tvol;
+        for (int tr = 0; tr < TRACKS; tr++) tvolPre[tr] = bo[tr] ? 1 : tvol[tr];
         return tvolPre;
+    }
+    // ---- track compressors (2026-12-19, see Comp): null = none anywhere. A track with an amp or a compressor is
+    // summed into its bus first; the compressor works on the bus, before the amp if there is one
+    public double[][] comps;
+    public final Comp.State[] compSt = new Comp.State[TRACKS], compSt2 = new Comp.State[TRACKS];
+    final boolean[] busOn = new boolean[TRACKS];
+    /** Which tracks are summed into a bus (an amp, a compressor); null when none is. */
+    boolean[] buses() {
+        double[][] a = amps, k = comps;
+        if (a == null && k == null) return null;
+        boolean any = false;
+        for (int tr = 0; tr < TRACKS; tr++) { busOn[tr] = a != null && a[tr] != null || k != null && k[tr] != null; any |= busOn[tr]; }
+        return any ? busOn : null;
     }
 
     /** Runs every amped track's bus through its amp, into acc (mix L/R, echo L/R, room L/R). time: this sample's. */
     void runAmps(double time, double[] acc) {
-        double[][] a = amps;
+        double[][] a = amps, ks = comps;
         long n = Math.round(time * SR);
         for (int tr = 0; tr < TRACKS; tr++) {
-            double[] p = a[tr];
-            if (p == null) continue;
+            double[] p = a != null ? a[tr] : null, kp = ks != null ? ks[tr] : null;
+            if (p == null && kp == null) continue;
+            int b = 6 * tr;
+            if (kp != null) {   // the compressor: the bus and its sends, turned down and up together
+                Comp.State cs = compSt[tr];
+                if (cs == null) cs = compSt[tr] = new Comp.State();
+                double g = cs.gain(kp, bus[b], bus[b + 1]);
+                for (int i = 0; i < 6; i++) bus[b + i] *= g;
+                if (p != null && p[Amp.DOUBLE] > 0) {   // a doubled track's second take has its own
+                    Comp.State c2 = compSt2[tr];
+                    if (c2 == null) c2 = compSt2[tr] = new Comp.State();
+                    double g2 = c2.gain(kp, bus2[b], bus2[b + 1]);
+                    for (int i = 0; i < 6; i++) bus2[b + i] *= g2;
+                }
+            }
+            if (p == null) {   // no amp: the compressed bus is the track
+                double f = tvolOut != null ? tvolOut[tr] : 1;
+                for (int i = 0; i < 6; i++) acc[i] += bus[b + i] * f;
+                trackAbs[tr] = Math.max(trackAbs[tr], Math.max(Math.abs(bus[b] * f), Math.abs(bus[b + 1] * f)));
+                for (int i = 0; i < 6; i++) bus[b + i] = 0;
+                continue;
+            }
             Amp.State st = ampSt[tr];
             if (st == null) st = ampSt[tr] = new Amp.State();
-            int b = 6 * tr;
             st.process(p, bus[b], bus[b + 1], n, ampO);
             st.sends(bus[b], bus[b + 1], bus[b + 2], bus[b + 3], bus[b + 4], bus[b + 5], ampR);
             double oL = ampO[0], oR = ampO[1], rE = ampR[0], rV = ampR[1];
@@ -362,17 +456,19 @@ public class Engine {
     public void render(List<Clip> cs, Clip solo, boolean[] mute, double[] tvol, double[] out) {
         double mixL = 0, mixR = 0, sendL = 0, sendR = 0, rvInL = 0, rvInR = 0;
         double[][] am = anyAmp() ? amps : null;
-        tvol = preFader(tvol, am);
+        boolean[] bo = buses();
+        tvol = preFader(tvol, bo);
         for (int ci = 0; ci < cs.size(); ci++) {
             Clip c = cs.get(ci);
             if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
             double lt = t - c.start;
-            if (lt < 0 || lt >= c.dur) continue;
-            Voice v = voices.computeIfAbsent(c, Voice::new);
+            if (lt < 0 || lt >= c.dur + tailOf(c)) continue;
+            Voice v = voiceOf(cs, c);
+            if (lt >= c.dur && !v.holdRel) continue;
             if (!clipSample(c, v, lt, tvol, o1)) continue;
-            if (c.type == PLUCK) notePluck(c, v);
+            if (legatoType(c.type)) notePluck(c, v);
             double sL = o1[0], sR = o1[1];
-            if (am != null && am[c.track] != null) { int b = 6 * c.track; for (int i = 0; i < 6; i++) bus[b + i] += o1[i]; continue; }
+            if (bo != null && bo[c.track]) { int b = 6 * c.track; for (int i = 0; i < 6; i++) bus[b + i] += o1[i]; continue; }
             trackAbs[c.track] = Math.max(trackAbs[c.track], Math.max(Math.abs(sL), Math.abs(sR)));
             mixL += sL; mixR += sR; sendL += o1[2]; sendR += o1[3]; rvInL += o1[4]; rvInR += o1[5];
         }
@@ -383,17 +479,18 @@ public class Engine {
                 if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
                 double[] ap = am[c.track];
                 if (ap == null || ap[Amp.DOUBLE] <= 0) continue;
-                if (t < c.start || t >= c.end() + 0.013) continue;
+                if (t < c.start || t >= c.end() + 0.013 + LEG_TAIL) continue;
                 Clip tw = twin(c);
                 double lt = t - tw.start;
-                if (lt < 0 || lt >= tw.dur) continue;
-                Voice v = twinVoice(tw, c);
+                if (lt < 0 || lt >= tw.dur + tailOf(tw)) continue;
+                Voice v = twinVoice(tw, c, cs);
+                if (lt >= tw.dur && !v.holdRel) continue;
                 if (!clipSample(tw, v, lt, tvol, o1)) continue;
-                if (tw.type == PLUCK) notePluck(tw, v);
+                if (legatoType(tw.type)) notePluck(tw, v);
                 int b = 6 * c.track; for (int i = 0; i < 6; i++) bus2[b + i] += o1[i];
             }
         }
-        if (am != null) {
+        if (bo != null) {
             java.util.Arrays.fill(acc, 0);
             runAmps(t, acc);
             mixL += acc[0]; mixR += acc[1]; sendL += acc[2]; sendR += acc[3]; rvInL += acc[4]; rvInR += acc[5];
@@ -431,7 +528,8 @@ public class Engine {
             for (int i = 0; i < n; i++) { render(cs, solo, mute, tvol, o1); outL[i] = o1[0]; outR[i] = o1[1]; }
             return;
         }
-        double[] pf = preFader(tvol, am);
+        boolean[] bo = buses();
+        double[] pf = preFader(tvol, bo);
         final double[] tvc = pf == null ? null : pf.clone();   // the clips' faders (the threads share it)
         if (ts == null || ts.length < n + 1) ts = new double[n + 1];
         ts[0] = t;
@@ -440,8 +538,10 @@ public class Engine {
         final ArrayList<Voice> actV = new ArrayList<>();
         for (Clip c : cs) {
             if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
-            if (c.start >= ts[n] || c.end() <= ts[0]) continue;
-            act.add(c); actV.add(voices.computeIfAbsent(c, Voice::new));
+            if (c.start >= ts[n] || c.end() + tailOf(c) <= ts[0]) continue;
+            Voice v = voiceOf(cs, c);
+            if (c.end() <= ts[0] && !v.holdRel) continue;
+            act.add(c); actV.add(v);
         }
         int firstTwin = act.size();
         if (dbl) {   // second takes after every first take, as render() orders them
@@ -450,10 +550,12 @@ public class Engine {
                 if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
                 double[] ap = am[c.track];
                 if (ap == null || ap[Amp.DOUBLE] <= 0) continue;
-                if (c.start >= ts[n] || c.end() + 0.013 <= ts[0]) continue;
+                if (c.start >= ts[n] || c.end() + 0.013 + LEG_TAIL <= ts[0]) continue;
                 Clip tw = twin(c);
-                if (tw.start >= ts[n] || tw.end() <= ts[0]) continue;
-                act.add(tw); actV.add(twinVoice(tw, c));
+                if (tw.start >= ts[n] || tw.end() + tailOf(tw) <= ts[0]) continue;
+                Voice v2 = twinVoice(tw, c, cs);
+                if (tw.end() <= ts[0] && !v2.holdRel) continue;
+                act.add(tw); actV.add(v2);
             }
         }
         int m = act.size();
@@ -467,7 +569,7 @@ public class Engine {
                 double[] o = new double[6];
                 for (int i = 0; i < nn; i++) {
                     double lt = ts[i] - c.start;
-                    if (lt < 0 || lt >= c.dur || !clipSample(c, v, lt, tvc, o)) { on[i] = false; continue; }
+                    if (lt < 0 || lt >= c.dur + (v.holdRel ? LEG_TAIL : 0) || !clipSample(c, v, lt, tvc, o)) { on[i] = false; continue; }
                     on[i] = true;
                     System.arraycopy(o, 0, buf, 6 * i, 6);
                 }
@@ -485,13 +587,13 @@ public class Engine {
                 double sL = b[j], sR = b[j + 1];
                 Clip ac = act.get(ci);
                 int tr = ac.track;
-                if (ac.type == PLUCK) notePluck(ac, actV.get(ci));
+                if (legatoType(ac.type)) notePluck(ac, actV.get(ci));
                 if (ci >= firstTwin) { int q = 6 * tr; for (int x = 0; x < 6; x++) bus2[q + x] += b[j + x]; continue; }
-                if (am != null && am[tr] != null) { int q = 6 * tr; for (int x = 0; x < 6; x++) bus[q + x] += b[j + x]; continue; }
+                if (bo != null && bo[tr]) { int q = 6 * tr; for (int x = 0; x < 6; x++) bus[q + x] += b[j + x]; continue; }
                 trackAbs[tr] = Math.max(trackAbs[tr], Math.max(Math.abs(sL), Math.abs(sR)));
                 mixL += sL; mixR += sR; sendL += b[j + 2]; sendR += b[j + 3]; rvInL += b[j + 4]; rvInR += b[j + 5];
             }
-            if (am != null) {
+            if (bo != null) {
                 java.util.Arrays.fill(acc, 0);
                 runAmps(ts[i], acc);
                 mixL += acc[0]; mixR += acc[1]; sendL += acc[2]; sendR += acc[3]; rvInL += acc[4]; rvInR += acc[5];
@@ -535,7 +637,7 @@ public class Engine {
 
     /** One sample of one clip: its stereo output and its echo / reverb sends into o[0..5]. False when it is silent. */
     public boolean clipSample(Clip c, Voice v, double lt, double[] tvol, double[] o) {
-            if (!v.legChecked && c.type == PLUCK) legatoStart(c, v);
+            if (!v.legChecked && legatoType(c.type)) legatoStart(c, v);
             double[] p = c.mod != null ? v.effective(c) : c.p;
             double cvol = 1;
             Curve[] cv = c.curves; Curve.Lane[] ln = c.lanes;
@@ -549,21 +651,22 @@ public class Engine {
             int lb = p.length - N_TAIL;
             double kp = (c.keyed & KEY_PITCH) != 0 ? key : 0, ku = (c.keyed & KEY_FILTER) != 0 ? key * KEY_U : 0;
             double env = 1;
-            if (p[P_ATT] > 1e-4) env = Math.min(1, lt / p[P_ATT]);
+            double et = v.legAge > 0 ? lt + v.legAge : lt;   // an osc legato note: the attack and the decays carry on from the note before
+            if (p[P_ATT] > 1e-4) env = Math.min(1, et / p[P_ATT]);
             double atk = env;   // the attack ramp alone, for the mod envelope
-            if (p[P_REL] > 1e-4) env = Math.min(env, (c.dur - lt) / p[P_REL]);
+            if (p[P_REL] > 1e-4 && !v.holdRel) env = Math.min(env, (c.dur - lt) / p[P_REL]);
             if (env <= 0) return false;
             // decay stage: after the attack the level falls toward `sus level`; the release ramp then fades from there
             double envDec = p[lb + 17];
             if (envDec > 1e-4) {
-                double past = lt - Math.max(0, p[P_ATT]);
+                double past = et - Math.max(0, p[P_ATT]);
                 if (past > 0) { double sus = p[lb + 18]; env *= sus + (1 - sus) * Math.exp(-past / envDec); }
             }
             double curve = p[lb + 5];
             if (curve != 0) env = Math.pow(env, Math.pow(8, curve));
             // the mod envelope (env>cut, env>fm): the level's envelope, or with `mod decay` its own faster fall from the attack
             double mdec = p[lb + 21], menv = env;
-            if (mdec > 1e-4) menv = atk * Math.exp(-Math.max(0, lt - Math.max(0, p[P_ATT])) / mdec);
+            if (mdec > 1e-4) menv = atk * Math.exp(-Math.max(0, et - Math.max(0, p[P_ATT])) / mdec);
             // per-clip LFO: phase runs in clip-local time; random shape is
             // hashed from the cycle count + seed so renders stay deterministic
             double lfo = 0, lfoAmp = p[lb + 3];
@@ -730,6 +833,7 @@ public class Engine {
             if (duckFrom > 0 && p[lb + 9] > 0.005)   // sidechain: full dip once the key track passes -12 dBFS
                 amp *= 1 - p[lb + 9] * Math.min(1, trackEnv[duckFrom - 1] * 4);
             if (cvol != 1) amp *= cvol;   // a `volume` curve or lane
+            if (v.legFade && lt < 0.006) amp *= lt / 0.006;   // an osc legato note comes in as the note it takes over goes out
             sL *= amp * gL; sR *= amp * gR;
             if (v.cutT >= 0) {   // a legato note took this one's string: out in 6 ms
                 double g = 1 - (c.start + lt - v.cutT) / 0.006;
@@ -910,7 +1014,7 @@ public class Engine {
                     sL = s * 0.8 * v.arcFl; sR = sL;
                 }
                 case PLUCK -> { sL = pluck(c, v, p, lt, f0); sR = sL; }
-                case OSC -> { sL = oscVoice(v, p, f0); sR = sL; }
+                case OSC -> { oscVoice(v, p, lt, f0, o); sL = o[0]; sR = o[1]; }
                 case SAMPLE -> {
                     if (c.file == null) break;
                     float[][] smp = sample(c.file);

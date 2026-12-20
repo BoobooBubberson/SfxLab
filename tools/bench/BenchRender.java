@@ -185,7 +185,7 @@ public class BenchRender {
             long b0 = System.nanoTime();   // the audio thread's share: the live mix and the engine
             snap.clear();
             lab.benchLive(eng.t, snap);
-            eng.voices.keySet().removeIf(c -> !snap.contains(c) || eng.t < c.start || eng.t >= c.end());
+            eng.voices.keySet().removeIf(c -> !snap.contains(c) || eng.t < c.start || eng.t >= c.end() + 0.01);
             int n = Math.min(Sfx.BLOCK, total - i);
             eng.renderBlock(snap, null, null, null, bl, br, n);
             double bt = (System.nanoTime() - b0) / 1e9;

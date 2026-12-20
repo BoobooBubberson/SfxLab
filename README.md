@@ -85,12 +85,14 @@ key and gesture (type to filter it), and **ctrl+K** finds and runs any command o
   track, **shift+1..9** pin the current instrument to a slot, click a slot to make it current and hear it,
   right-click to change it. Without a `hotbar` line (lab-only; the runtime skips it) the slots show the project's
   first nine instruments
-- **Q** docks the instrument browser on the left: the song's instruments, then the bank's by kind (keys, strings,
+- **Q** docks the instrument browser on the left: the song's instruments, then the bank's by kind (keys, guitars, strings,
   winds, voices, cats, synths, fx, drums, kits). Type to filter, click to hear, double-click / ENTER to use one
   (bank instruments come into the song), drag one onto a lane to place a note, a number key pins it to the hotbar
 - the primitives (tones, osc, noise, pluck, arc, cloud, sparkle) add a fresh clip at the playhead (osc, 2026-12-19:
   two classic oscillators, saw / pulse / triangle / sine, with pulse width, hard sync and a key-tracked filter; see
-  tools/music/README.md); right-click tones and
+  tools/music/README.md; the shapes panel, **Y**, draws its wave and spectrum); **B** binds the selected pluck or
+  osc notes to the ones before them (legato; shift: a slide); a track's right-click menu adds a guitar amp, a
+  guitarist or a compressor; right-click tones and
   noise for the old presets (sub, riser, downer, zap, woosh). The **file ▾** menu holds open, save, export and the
   other windows; **W** imports a recording; **A** docks the sample browser
 - **SPACE** play, **ENTER** rewind, **L** loop, **P** solo-preview the selected clip

@@ -605,7 +605,7 @@ public class SfxLab extends JPanel {
         final JCheckBox autoB = new JCheckBox("play on select", true);
         LinkedHashMap<String, Clip> bank = new LinkedHashMap<>();
         String sig = "";
-        static final String[] SECTIONS = {"keys", "bells and mallets", "strings", "winds", "voices", "cats", "synths", "fx and other", "drums", "kits"};
+        static final String[] SECTIONS = {"keys", "bells and mallets", "guitars", "strings", "winds", "voices", "cats", "synths", "fx and other", "drums", "kits"};
 
         InstBrowser(SfxLab lab) {
             this.lab = lab;
@@ -708,6 +708,7 @@ public class SfxLab extends JPanel {
             if (n.matches(".*(piano|organ|rhodes|keys|clav|harpsi|celest).*")) return "keys";
             if (n.matches(".*(marimba|vibra|bell|chime|music_box|glock|xylo|kalimba|steel_drum).*")) return "bells and mallets";
             if (n.matches(".*(flute|clarinet|ocarina|reed|sax|oboe|horn|trumpet|brass|didg|whistle|pipe|bassoon|recorder).*")) return "winds";
+            if (n.matches("(sg_.*|.*(guitar|gtr).*)") && !n.matches(".*bass.*")) return "guitars";   // sg_: the synth guitars (tools/music/synth_guitar.py)
             if (n.matches(".*(guitar|gtr|bass|fretless|koto|sitar|harp|violin|cello|viola|string|pluck|banjo|uke|lute|shamisen).*")) return "strings";
             if (n.matches(".*(pad|drone|sub|lead|synth|saw|square|wobble).*")) return "synths";
             return "fx and other";
@@ -1624,6 +1625,7 @@ public class SfxLab extends JPanel {
     /** Each track's guitar amp (Amp's settings), null where a track has none. Every engine the lab makes plays them;
      *  the sliders edit these arrays in place, so a change is heard on the next sample. */
     volatile double[][] trackAmp = new double[TRACKS][];
+    volatile double[][] trackComp = new double[TRACKS][];   // each track's compressor (Comp), null where there is none
     /** Each track's guitarist (Guitarist's settings), null where a track has none: the notes as written stay on the
      *  timeline; what plays is what the guitarist makes of them (livePerf on the audio thread; a fresh one per render). */
     volatile double[][] trackGuitar = new double[TRACKS][];
@@ -1695,7 +1697,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars; ArrayList<String> layerLines; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1709,6 +1711,7 @@ public class SfxLab extends JPanel {
         synchronized (lock) { for (Clip c : clips) s.clips.add(copyClip(c)); }
         s.tvol = trackVol.clone(); s.mute = mute.clone();
         s.amps = copyAmps(trackAmp);
+        s.comps = copyAmps(trackComp);
         s.guitars = copyAmps(trackGuitar);
         s.markers = new ArrayList<>();
         for (Marker m : markers) s.markers.add(new Marker(m.t, m.name));
@@ -1751,6 +1754,7 @@ public class SfxLab extends JPanel {
         System.arraycopy(s.tvol, 0, trackVol, 0, TRACKS);
         System.arraycopy(s.mute, 0, mute, 0, TRACKS);
         if (s.amps != null) trackAmp = copyAmps(s.amps);
+        if (s.comps != null) trackComp = copyAmps(s.comps);
         if (s.guitars != null) trackGuitar = copyAmps(s.guitars);
         markers.clear();
         for (Marker m : s.markers) markers.add(new Marker(m.t, m.name));
@@ -1813,12 +1817,16 @@ public class SfxLab extends JPanel {
     int ampCol() {
         if (benchOn || sel == null || drumView() != null) return -1;
         if (trackAmp[sel.track] == null && sel.type != PLUCK && sel.type != OSC) return -1;
-        int col = (sel.p.length + SLIDER_ROWS - 1) / SLIDER_ROWS;
+        int col = (sel.p.length + SLIDER_ROWS - 1) / SLIDER_ROWS, used = sel.p.length % SLIDER_ROWS;
+        ampRow = 0;
+        // a last column with only a few sliders in it (osc: 52 params, four in the fourth) has room for the amp under them
+        if (used > 0 && used + 1 + Amp.SPECS.length <= SLIDER_ROWS) { col--; ampRow = used; }
         Rectangle r = sliderRect(col * SLIDER_ROWS);
         return r.x + r.width + 8 <= getWidth() - 110 ? col : -1;
     }
-    Rectangle ampRect(int col, int k) { return sliderRect(col * SLIDER_ROWS + 1 + k); }
-    Rectangle ampHeadRect(int col) { Rectangle r = sliderRect(col * SLIDER_ROWS); return new Rectangle(r.x - 92, r.y - 3, r.width + 92, r.height + 6); }
+    int ampRow;   // the row of the amp's header in its column (set by ampCol)
+    Rectangle ampRect(int col, int k) { return sliderRect(col * SLIDER_ROWS + ampRow + 1 + k); }
+    Rectangle ampHeadRect(int col) { Rectangle r = sliderRect(col * SLIDER_ROWS + ampRow); return new Rectangle(r.x - 92, r.y - 3, r.width + 92, r.height + 6); }
     String ampVal(int k, double v) {
         if (k == Amp.CAB) return Amp.CAB_NAMES[(int) Math.round(v)];
         if (k == Amp.DOUBLE && v <= 0) return "off";
@@ -2043,6 +2051,128 @@ public class SfxLab extends JPanel {
         dlg.setVisible(true);
     }
 
+    // ---- the compressor on a track (Comp, in the runtime): a small window like the amp's. It edits trackComp[tr] in
+    // place (the engines read it every sample) and shows how many dB the live engine's is taking off right now.
+    final HashMap<Integer, JDialog> compDialogs = new HashMap<>();
+    volatile Engine liveEng;   // the playback thread's engine, for meters
+    Comp.State liveComp(int tr) { Engine e = liveEng; return e == null ? null : e.compSt[tr]; }
+    static String compVal(int k, double v) {
+        return switch (k) {
+            case Comp.THRESH -> String.format(Locale.ROOT, "%.0f dB", v);
+            case Comp.RATIO -> String.format(Locale.ROOT, "%.1f : 1", v);
+            case Comp.MAKEUP -> String.format(Locale.ROOT, "+%.0f dB", v);
+            default -> String.format(Locale.ROOT, v < 10 ? "%.1f ms" : "%.0f ms", v);
+        };
+    }
+    void compDialog(int tr) {
+        JDialog open = compDialogs.get(tr);
+        if (open != null && open.isDisplayable()) { open.toFront(); return; }
+        JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(this), "Compressor — track " + (tr + 1) + (trackName[tr] != null ? " " + trackName[tr] : ""));
+        compDialogs.put(tr, dlg);
+        JPanel p = new JPanel(new GridBagLayout());
+        p.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(2, 4, 2, 4); gc.anchor = GridBagConstraints.WEST; gc.fill = GridBagConstraints.HORIZONTAL;
+        JCheckBox on = new JCheckBox("compressor on (the whole track, before its amp if it has one)", trackComp[tr] != null);
+        JComboBox<String> preset = new JComboBox<>();
+        preset.addItem("preset…");
+        for (Object[] pr : Comp.PRESETS) preset.addItem((String) pr[0]);
+        int n = Comp.SPECS.length;
+        JSlider[] sl = new JSlider[n];
+        JLabel[] val = new JLabel[n];
+        JLabel meter = new JLabel("reduction: -");
+        final boolean[] undone = {false}, sync = {false};
+        Runnable before = () -> { if (!undone[0]) { pushUndo(""); undone[0] = true; } };
+        Runnable edited = () -> { markEdit(); repaint(); };
+        // attack and release are heard by ratio (1 ms to 2 is as far as 10 to 20): their sliders are logarithmic
+        java.util.function.IntPredicate logK = k -> k == Comp.ATTACK || k == Comp.RELEASE;
+        Runnable fromModel = () -> {
+            sync[0] = true;
+            double[] a = trackComp[tr] != null ? trackComp[tr] : Comp.defaults();
+            for (int i = 0; i < n; i++) {
+                PSpec sp = Comp.SPECS[i];
+                double u = logK.test(i) ? Math.log(a[i] / sp.min()) / Math.log(sp.max() / sp.min()) : (a[i] - sp.min()) / (sp.max() - sp.min());
+                sl[i].setValue((int) Math.round(u * 1000));
+                val[i].setText(compVal(i, a[i]));
+                sl[i].setEnabled(trackComp[tr] != null);
+            }
+            preset.setEnabled(trackComp[tr] != null);
+            sync[0] = false;
+        };
+        gc.gridx = 0; gc.gridy = 0; gc.gridwidth = 3; p.add(on, gc);
+        gc.gridy = 1; p.add(preset, gc);
+        gc.gridwidth = 1;
+        String[] help = {"the level above which it turns the track down", "how hard: 4 leaves 1 dB of every 4 over the threshold",
+                "how fast it clamps down: short flattens the pick, 20-30 ms lets it through", "how fast it lets go: short brings tails up quickly (and pumps)",
+                "turns the whole track back up afterwards"};
+        for (int i = 0; i < n; i++) {
+            final int k = i;
+            gc.gridy = i + 2; gc.gridx = 0; gc.weightx = 0;
+            JLabel lb = new JLabel(Comp.key(i));
+            lb.setToolTipText(help[i]);
+            p.add(lb, gc);
+            gc.gridx = 1; gc.weightx = 1;
+            sl[i] = new JSlider(0, 1000, 0);
+            sl[i].setPreferredSize(new Dimension(220, sl[i].getPreferredSize().height));
+            sl[i].setToolTipText(help[i]);
+            val[i] = new JLabel("0");
+            val[i].setPreferredSize(new Dimension(64, 16));
+            sl[i].addChangeListener(e -> {
+                if (sync[0] || trackComp[tr] == null) return;
+                PSpec sp = Comp.SPECS[k];
+                double u = sl[k].getValue() / 1000.0;
+                double v = logK.test(k) ? sp.min() * Math.pow(sp.max() / sp.min(), u) : sp.min() + (sp.max() - sp.min()) * u;
+                before.run();
+                trackComp[tr][k] = v;
+                val[k].setText(compVal(k, v));
+                edited.run();
+            });
+            p.add(sl[i], gc);
+            gc.gridx = 2; gc.weightx = 0;
+            p.add(val[i], gc);
+        }
+        gc.gridy = n + 2; gc.gridx = 0; gc.gridwidth = 3;
+        p.add(meter, gc);
+        gc.gridy = n + 3;
+        p.add(new JLabel("<html><body style='width:300px;color:#888'>Play the track and watch the reduction: 3 to 6 dB on the loud "
+                + "notes evens a part out; 10 and more with a slow release is the sustain pedal. Before an amp it holds notes up as they "
+                + "die; the amp's gate then has less of a fall to see, so lower the amp's <b>gate</b> if rests fill in.</body></html>"), gc);
+        on.addActionListener(e -> {
+            if (sync[0]) return;
+            before.run();
+            double[][] a = copyAmps(trackComp);
+            a[tr] = on.isSelected() ? Comp.defaults() : null;
+            trackComp = a;
+            edited.run();
+            fromModel.run();
+        });
+        preset.addActionListener(e -> {
+            if (sync[0] || preset.getSelectedIndex() <= 0 || trackComp[tr] == null) return;
+            double[] v = (double[]) Comp.PRESETS[preset.getSelectedIndex() - 1][1];
+            before.run();
+            System.arraycopy(v, 0, trackComp[tr], 0, v.length);
+            edited.run();
+            fromModel.run();
+            sync[0] = true; preset.setSelectedIndex(0); sync[0] = false;
+        });
+        fromModel.run();
+        final double[] hold = {0};   // the deepest reduction lately, falling back slowly: readable while notes come and go
+        javax.swing.Timer tm = new javax.swing.Timer(60, e -> {
+            Comp.State st = liveComp(tr);
+            double gr = st != null && trackComp[tr] != null ? st.gr : 0;
+            hold[0] = Math.min(gr, hold[0] + 0.4);
+            meter.setText(trackComp[tr] == null ? "reduction: off" : String.format(Locale.ROOT, "reduction: %5.1f dB   (lately %.1f)", gr, hold[0]));
+        });
+        tm.start();
+        dlg.setContentPane(p);
+        dlg.pack();
+        dlg.setLocationRelativeTo(this);
+        dlg.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { compDialogs.remove(tr); tm.stop(); } });
+        dlg.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dlg.setFocusableWindowState(false);
+        dlg.setVisible(true);
+    }
+
     // ---- the guitarist on a track (Guitarist, in the runtime): a small window like the amp's, never taking the keyboard
     final HashMap<Integer, JDialog> guitarDialogs = new HashMap<>();
     void guitarDialog(int tr) {
@@ -2157,6 +2287,8 @@ public class SfxLab extends JPanel {
                     trackName[i] != null ? " name=" + trackName[i] : ""));   // the runtime reads the first three fields only
         double[][] amps = trackAmp;
         for (int i = 0; i < TRACKS; i++) if (amps[i] != null) sb.append(Amp.line(i, amps[i]));
+        double[][] cps = trackComp;
+        for (int i = 0; i < TRACKS; i++) if (cps[i] != null) sb.append(Comp.line(i, cps[i]));
         double[][] gts = trackGuitar;
         for (int i = 0; i < TRACKS; i++) if (gts[i] != null) sb.append(Guitarist.line(i, gts[i]));
         for (Marker m : markers) sb.append(String.format(Locale.ROOT, "marker %.4f %s%n", m.t, m.name));
@@ -2254,6 +2386,7 @@ public class SfxLab extends JPanel {
     /** The project's tempo and loop region lines (absent from projects that have neither, which save as before). */
     void loadMusic(List<String> lines) {
         trackAmp = Amp.parse(lines);
+        trackComp = Comp.parse(lines);
         trackGuitar = Guitarist.parse(lines);
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0; scaleIdx = 0; scaleTonic = 9;
         Arrays.fill(trackName, null);
@@ -2604,6 +2737,7 @@ public class SfxLab extends JPanel {
         add.accept(new String[]{"tl", "music", "ctrl+T", "tempo and meter…"}, this::tempoDialog);
         add.accept(new String[]{"tl", "music", "G", "grid step (shift: back)"}, () -> cycleGrid(false));
         add.accept(new String[]{"tl", "music", "ctrl+P", "piano roll of the track"}, this::toggleRoll);
+        add.accept(new String[]{"tl", "music", "B", "bind the selected notes to the ones before: legato (shift: a slide)"}, () -> toggleLegato(false));
         add.accept(new String[]{"tl", "music", "ctrl+G", "step grid"}, this::toggleSteps);
         add.accept(new String[]{"tl", "music", "ctrl+J", "jam mode: the letters play"}, this::toggleJam);
         add.accept(new String[]{"tl", "view", "Z", "the whole song (shift: the region)"}, () -> zoomFit(false));
@@ -3543,12 +3677,13 @@ public class SfxLab extends JPanel {
         Engine e = new Engine();
         e.key = key;
         e.amps = copyAmps(trackAmp);
+        e.comps = copyAmps(trackComp);
         cs = performed(cs);
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
         for (int i = 0; i < total; i += BLOCK) {
             if (cacheCancel) return null;
-            if ((i & 1023) == 0) e.voices.keySet().removeIf(c -> e.t < c.start || e.t >= c.end());
+            if ((i & 1023) == 0) e.voices.keySet().removeIf(c -> e.t < c.start || e.t >= c.end() + 0.01);
             int n = Math.min(BLOCK, total - i);
             e.renderBlock(cs, null, mu, tvol, bl, br, n);
             for (int k = 0; k < n; k++) { mix[(i + k) * 2] = (float) bl[k]; mix[(i + k) * 2 + 1] = (float) br[k]; }
@@ -4004,6 +4139,7 @@ public class SfxLab extends JPanel {
         m.addSeparator();
         m.add(item((trackAmp[tr] != null ? "guitar amp on" : "add a guitar amp") + "…", () -> ampDialog(tr)));
         m.add(item((trackGuitar[tr] != null ? "guitarist on" : "add a guitarist") + "…", () -> guitarDialog(tr)));
+        m.add(item((trackComp[tr] != null ? "compressor on" : "add a compressor") + "…", () -> compDialog(tr)));
         pop(m, this, x, y);
     }
 
@@ -4778,6 +4914,38 @@ public class SfxLab extends JPanel {
     boolean strike(Clip note) { return strikeInst(instOf(note)); }
     /** The length of a layer's note under a head note of `headLen`. */
     double layerLen(Clip li, double headLen) { return strikeInst(li) ? Math.min(li.dur, headLen) : headLen; }
+    /** B (bind): the selected pluck and osc notes become legato (each carries on from the note before it: a hammer-on or
+     *  pull-off; shift: a slide), or plain again when they all are that already. A legato note is not picked, so a
+     *  layered instrument's strike layers (the pick) leave those notes, and come back with the picking. */
+    void toggleLegato(boolean slide) {
+        if (benchOn) return;
+        ArrayList<Clip> notes = new ArrayList<>();
+        for (Clip c : selection()) if ((c.type == PLUCK || c.type == OSC) && !strike(c)) notes.add(c);
+        if (notes.isEmpty()) { toast("legato: select pluck or osc notes first (each will carry on from the note before it)"); return; }
+        double to = slide ? 0.7 : 0.15;
+        boolean all = true;
+        for (Clip c : notes) { double v = c.p[idxOf(c.type, "legato")]; if (slide ? v < 0.4 : v <= 0 || v >= 0.4) all = false; }
+        if (all) to = 0;
+        pushUndo("");   // every press its own step: picks leave and come back
+        int picks = 0;
+        for (Clip c : notes) {
+            c.p[idxOf(c.type, "legato")] = to;
+            List<Clip> hit = hitOf(c);
+            if (to > 0) {
+                List<Clip> st = hit.stream().filter(this::strike).toList();
+                if (!st.isEmpty()) { synchronized (lock) { clips.removeAll(st); } multi.removeAll(st); picks += st.size(); }
+            } else if (hit.stream().noneMatch(this::strike) && c.name.equals(drumHead(c.name))) {
+                Set<String> have = new HashSet<>();
+                for (Clip x : hit) have.add(x.name);
+                List<Clip> back = layersFor(c).stream().filter(x -> strike(x) && !have.contains(x.name)).toList();
+                if (!back.isEmpty()) { synchronized (lock) { clips.addAll(back); } if (multi.contains(c) || selection().size() > 1) multi.addAll(back); picks += back.size(); }
+            }
+        }
+        markEdit();
+        toast(to == 0 ? notes.size() + (notes.size() == 1 ? " note" : " notes") + " picked again" + (picks > 0 ? " (pick layers back)" : "")
+                      : notes.size() + (notes.size() == 1 ? " note" : " notes") + (slide ? " slide" : " legato") + " from the note before"
+                        + (picks > 0 ? " · their pick layers are off" : "") + " · B again: picked");
+    }
     /** The layer notes for a head note just made (its unit's other instruments, same start, track and length). */
     List<Clip> layersFor(Clip headNote) {
         String h = drumHead(headNote.name);
@@ -9288,6 +9456,7 @@ public class SfxLab extends JPanel {
         Arrays.fill(trackVol, 1.0);
         Arrays.fill(mute, false);
         trackAmp = new double[TRACKS][];
+        trackComp = new double[TRACKS][];
         trackGuitar = new double[TRACKS][];
         markers.clear(); video = null;
         loopOn = false; sel = null; seekTo = 0;
@@ -9354,6 +9523,7 @@ public class SfxLab extends JPanel {
         long startedAt = System.currentTimeMillis();
         byte[] buf = new byte[BLOCK * 4];
         Engine eng = new Engine();
+        liveEng = eng;
         double[] bufL = new double[BLOCK], bufR = new double[BLOCK];
         double[] audL = new double[BLOCK], audR = new double[BLOCK];
         Engine audEng = null; long audSeen = 0; List<Clip> audList = List.of();   // audition: one note on its own engine
@@ -9387,9 +9557,10 @@ public class SfxLab extends JPanel {
             }
             final List<Clip> play = bm ? snap : livePerf.perform(snap, trackGuitar, bpm, editSeq);   // as the guitarists play it
             if (so != null && play != snap) so = livePerf.performed(so);
-            eng.voices.keySet().removeIf(c -> !play.contains(c) || eng.t < c.start || eng.t >= c.end());
+            eng.voices.keySet().removeIf(c -> !play.contains(c) || eng.t < c.start || eng.t >= c.end() + 0.01);
             eng.key = keyOff;
             eng.amps = bm ? null : trackAmp; jamEng.amps = trackAmp;
+            eng.comps = bm ? null : trackComp; jamEng.comps = trackComp;
 
             double gTarget = pl && !seekWait ? 1 : 0;
             boolean render = pl || gain > 0;   // a stopped transport keeps rendering only while the fade-out is audible
@@ -9409,7 +9580,7 @@ public class SfxLab extends JPanel {
             }
             if (render && pl && !bm && so == null && metronome && bpm > 0) addClick(t0, bufL, bufR, BLOCK);
             Clip ac = audClip;
-            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audList = List.of(ac); }
+            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audEng.comps = trackComp; audList = List.of(ac); }
             if (audEng != null) {
                 audEng.key = keyOff;
                 audEng.renderBlock(audList, null, null, null, audL, audR, BLOCK);
@@ -9507,12 +9678,12 @@ public class SfxLab extends JPanel {
         synchronized (lock) { snap = performed(new ArrayList<>(clips)); }
         double[] tv = trackVol.clone();
         boolean[] mu = mute.clone();
-        double[][] am = copyAmps(trackAmp);
+        double[][] am = copyAmps(trackAmp), cm = copyAmps(trackComp);
         boolean fOgg = expOgg, fMono = expMono, fNorm = expNorm, fTrim = expTrim;
         new Thread(() -> {
             try {
                 Files.createDirectories(outFile.getParent());
-                double peak = renderFile(snap, tv, mu, am, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
+                double peak = renderFile(snap, tv, mu, am, cm, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
                 toast(String.format(Locale.ROOT, "exported %s (peak %.2f) → %s", outFile.getFileName(), peak, outFile.getParent()));
             } catch (Exception e) { toast("export failed: " + e); }
         }, "export").start();
@@ -9533,6 +9704,10 @@ public class SfxLab extends JPanel {
     /** The same, with the tracks' amps (null: none). */
     static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
+        return renderFile(cs, tvol, mute, amps, null, outFile, ogg, mono, normalize, trim, key);
+    }
+    static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, double[][] comps, Path outFile,
+                             boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
         double end = timelineEnd(cs) + 1.5;   // room for release + echo tail
         if (outFile.toAbsolutePath().getParent() != null) Files.createDirectories(outFile.toAbsolutePath().getParent());
         int total = (int) (end * SR);
@@ -9540,12 +9715,13 @@ public class SfxLab extends JPanel {
         Engine e = new Engine();
         e.key = key;
         e.amps = amps;
+        e.comps = comps;
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
         double peak = 0;
         int last = 0;
         for (int i = 0; i < total; i += BLOCK) {   // blocks: the clips render in parallel, bit-identical to sample by sample
-            if ((i & 1023) == 0) e.voices.keySet().removeIf(c -> e.t < c.start || e.t >= c.end());
+            if ((i & 1023) == 0) e.voices.keySet().removeIf(c -> e.t < c.start || e.t >= c.end() + 0.01);
             int n = Math.min(BLOCK, total - i);
             e.renderBlock(cs, null, mute, tvol, bl, br, n);
             for (int k = 0; k < n; k++) {
@@ -9803,6 +9979,7 @@ public class SfxLab extends JPanel {
                 else if (e.isShiftDown()) toggleEditTarget();
             }
             case KeyEvent.VK_G -> cycleGrid(e.isShiftDown());
+            case KeyEvent.VK_B -> { if (!e.isControlDown()) toggleLegato(e.isShiftDown()); }
             case KeyEvent.VK_Q -> { if (e.isControlDown()) quantizeSel(); else toggleInstBrowser(); }
             case KeyEvent.VK_W -> importSample();
             case KeyEvent.VK_C -> { if (e.isControlDown() && e.isShiftDown()) copyRegion(false); else if (e.isControlDown()) copySel(false); else toggleChoir(); }
@@ -10513,6 +10690,8 @@ public class SfxLab extends JPanel {
         TIPS.put("mix", "The balance of the two oscillators: 0 is oscillator 1 alone, 0.5 both, 1 oscillator 2 alone.");
         TIPS.put("sync", "Hard sync: oscillator 2 restarts every time oscillator 1 completes a cycle. The note stays oscillator 1's pitch; interval then changes the tone, not the pitch (raise it, or sweep it with a curve, for the tearing lead sound). Listen with mix at 1.");
         TIPS.put("key track", "How much the filter's cutoff follows the note. At 1 a note an octave higher has its cutoff an octave higher, so every note is equally bright; the cutoff slider is then the cutoff at A2 (pitch 0). At 0 the cutoff is the same for every note, so high notes come out duller. Filter 2 follows too.");
+        TIPS.put("legato", "Above 0 the note carries on from the note before it on the track instead of starting afresh: no new attack, the pitch moving there at once (under 0.4: a hammer-on or pull-off) or gliding (above: a slide, longer the higher). The note before must still be sounding, or have just ended. B sets it on the selected notes and takes their pick layers off.");
+        TIPS.put("unison", "Plays the note as this many copies of the two oscillators at once, each slightly out of tune with the others and placed across left and right. 2 or 3 is a chorus; 7 is the supersaw wall. Each copy costs as much as the whole note did, and the result is as loud as one. Through an amp the stereo is folded to mono (the thickness stays).");
         TIPS.put("lfo shape", "The wobble's shape: sine, triangle, square, or random steps. For any other shape, draw a looping curve in the shapes panel (Y).");
     }
     /** Why a slider does nothing at the clip's current settings (null: it is live). Its label is drawn dim. */
@@ -10531,6 +10710,7 @@ public class SfxLab extends JPanel {
             case "wave 2" -> c.p[NCOMMON + OS_MIX] < 0.001 ? "mix is 0: only oscillator 1 sounds" : null;
             case "wave 1" -> c.p[NCOMMON + OS_MIX] > 0.999 ? "mix is 1: only oscillator 2 sounds" : null;
             case "sync" -> c.p[NCOMMON + OS_MIX] < 0.001 ? "mix is 0: oscillator 2 is not heard" : null;
+            case "spread" -> c.type == OSC && Math.round(c.p[NCOMMON + OS_UNI]) <= 1 ? "unison is off" : null;
             case "lfo rate", "lfo shape" -> c.p[lb + 1] == 0 && c.p[lb + 2] == 0 && c.p[lb + 3] == 0 && c.p[lb + 7] <= 0.005 && c.p[lb + 15] < 0 ? "no lfo→ depth is raised (and no flange rides it)" : null;
             default -> null;
         };
@@ -10578,6 +10758,8 @@ public class SfxLab extends JPanel {
             case "wave 1", "wave 2" -> WAVE_NAMES[(int) Math.max(0, Math.min(3, Math.round(v)))];
             case "width" -> String.format(Locale.ROOT, "%.2f%s", v, v > 0.49 ? " square" : v < 0.12 ? " thin" : "");
             case "sync" -> v >= 0.5 ? "on" : "off";
+            case "unison" -> Math.round(v) <= 1 ? "off" : Math.round(v) + " copies";
+            case "spread" -> c.type == OSC ? String.format(Locale.ROOT, "±%.0f cents", v) : String.format(Locale.ROOT, "%.2f", v);
             case "key track" -> String.format(Locale.ROOT, "%.2f%s", v, v < 0.005 ? " off" : v > 0.995 ? " full" : "");
             case "detune" -> c.type == OSC ? String.format(Locale.ROOT, "%.0f cents", v) : String.format(Locale.ROOT, "%.2f", v);
             case "interval" -> c.type == OSC ? String.format(Locale.ROOT, "%+.2f st", v) : String.format(Locale.ROOT, "%.2f", v);
@@ -10805,6 +10987,12 @@ public class SfxLab extends JPanel {
                 g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
                 g.setColor(new Color(230, 150, 70));
                 g.drawString("AMP", 34, y + 18);
+                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            }
+            if (trackComp[tr] != null) {   // and through a compressor
+                g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
+                g.setColor(new Color(150, 200, 120));
+                g.drawString("CMP", 34, y + 28);
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
             }
         }
@@ -11109,6 +11297,7 @@ public class SfxLab extends JPanel {
     // and the bench behave as they do there.
     // =====================================================================
     final ArrayList<Curve.Lane> lanes = new ArrayList<>();
+    final Engine scratchEng = new Engine();   // never plays: the shapes panel draws an osc clip's wave with its generator
     ShapePanel shapes;
     boolean shapesOn = true;   // remembered in lab.cfg
     void toggleShapes() { showShapes(!shapesOn); }
@@ -11583,6 +11772,13 @@ public class SfxLab extends JPanel {
             g.drawString("Y hides", W - PAD - 50, y);
             y += 10;
 
+            // ---- oscillators (osc clips): the wave the filter is given, and its spectrum
+            if (c != null && c.type == OSC) {
+                g.setColor(Color.GRAY); g.drawString("oscillators", PAD, y + 11);
+                paintOsc(g, c, new Rectangle(PAD, y + 16, GW, 86));
+                y += 16 + 86 + 16;
+            }
+
             // ---- envelope
             envR = new Rectangle(PAD, y + 16, GW, 118);
             g.setColor(Color.GRAY); g.drawString("envelope", PAD, y + 11);
@@ -11617,6 +11813,72 @@ public class SfxLab extends JPanel {
             g.setColor(Color.BLACK); g.fillOval(p.x - 5, p.y - 5, 10, 10);
             g.setColor(col); g.setStroke(new BasicStroke(hot ? 2.2f : 1.4f)); g.drawOval(p.x - 4, p.y - 4, 8, 8);
             g.setStroke(new BasicStroke(1));
+        }
+        /** An osc clip's oscillators as pictures (2026-12-19), from the engine's own generator: on the left two cycles
+         *  of the note, oscillator 1 and 2 faint and their mix bright (what goes into the filter; one unison copy, no
+         *  noise); on the right the mix's spectrum up to harmonic 32, 48 dB tall, a tick at every octave of the note. */
+        void paintOsc(Graphics2D g, Clip c, Rectangle r) {
+            final int CYC = 256, N = 2048;   // samples a cycle; 8 cycles for the spectrum
+            int ww = r.width * 3 / 5 - 6;
+            Rectangle wr = new Rectangle(r.x, r.y, ww, r.height), sr = new Rectangle(r.x + ww + 12, r.y, r.width - ww - 12, r.height);
+            g.setColor(new Color(30, 30, 30)); g.drawRect(wr.x, wr.y, wr.width, wr.height); g.drawRect(sr.x, sr.y, sr.width, sr.height);
+            g.setColor(new Color(45, 45, 45)); g.drawLine(wr.x, wr.y + wr.height / 2, wr.x + wr.width, wr.y + wr.height / 2);
+            g.drawLine(wr.x + wr.width / 2, wr.y, wr.x + wr.width / 2, wr.y + wr.height);
+            double mix = c.p[NCOMMON + OS_MIX];
+            double[][] ws = new double[3][];
+            for (int k = 0; k < 3; k++) {   // oscillator 1 alone, oscillator 2 alone, the mix
+                if (k == 0 && mix > 0.999 || k == 1 && mix < 0.001) continue;
+                double[] p = c.p.clone();
+                p[NCOMMON + OS_UNI] = 1; p[NCOMMON + OS_NOISE] = 0; p[NCOMMON + OS_LEG] = 0;
+                if (k < 2) p[NCOMMON + OS_MIX] = k;
+                Voice v = new Voice(c);
+                v.oph = new double[2 * Engine.UNI_MAX];   // from phase 0: the picture stands still
+                double[] o = new double[2], w = new double[N];
+                for (int i = 0; i < N; i++) { lab.scratchEng.oscVoice(v, p, i / (double) SR, SR / (double) CYC, o); w[i] = o[0] / 0.6; }
+                ws[k] = w;
+            }
+            double pk = 1;
+            for (double x : ws[2]) pk = Math.max(pk, Math.abs(x));
+            Color[] cols = {new Color(90, 120, 140), new Color(150, 120, 70), new Color(120, 220, 255)};
+            Shape clip0 = g.getClip();
+            g.setClip(wr.x + 1, wr.y + 1, wr.width - 1, wr.height - 1);
+            for (int k = 0; k < 3; k++) {
+                if (ws[k] == null || k < 2 && (mix < 0.001 || mix > 0.999)) continue;   // one oscillator sounding: the mix is it
+                g.setColor(cols[k]); g.setStroke(new BasicStroke(k == 2 ? 1.6f : 1f));
+                java.awt.geom.Path2D path = new java.awt.geom.Path2D.Double();
+                for (int i = 0; i <= 2 * CYC; i++) {
+                    double x = wr.x + i * wr.width / (2.0 * CYC), yy = wr.y + wr.height / 2.0 - ws[k][4 * CYC + i] / pk * (wr.height / 2.0 - 5);   // cycles 5 and 6: a sync has settled
+                    if (i == 0) path.moveTo(x, yy); else path.lineTo(x, yy);
+                }
+                g.draw(path);
+            }
+            g.setStroke(new BasicStroke(1));
+            // the spectrum: a Hann-windowed FFT of the 8 cycles; harmonic h is bin 8h
+            double[] re = new double[N], im = new double[N];
+            for (int i = 0; i < N; i++) re[i] = ws[2][i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+            fft(re, im, false);
+            int top = 8 * 32;
+            double mx = 1e-9;
+            double[] mag = new double[top + 1];
+            for (int b = 1; b <= top; b++) { mag[b] = Math.hypot(re[b], im[b]); mx = Math.max(mx, mag[b]); }
+            g.setClip(sr.x + 1, sr.y + 1, sr.width - 1, sr.height - 1);
+            g.setColor(new Color(45, 45, 45));
+            for (int h = 1; h <= 32; h *= 2) { int x = sr.x + (int) Math.round(Math.log(h) / Math.log(32) * (sr.width - 8)) + 4; g.drawLine(x, sr.y + sr.height - 5, x, sr.y + sr.height); }
+            g.setColor(cols[2]);
+            for (int b = 4; b <= top; b++) {   // a log frequency axis: harmonic 1 at the left edge, 32 at the right
+                int x = sr.x + (int) Math.round(Math.log(b / 8.0) / Math.log(32) * (sr.width - 8)) + 4;
+                double db = 20 * Math.log10(mag[b] / mx + 1e-9);
+                int hgt = (int) Math.round(Math.max(0, 1 + db / 48) * (sr.height - 8));
+                if (hgt > 0 && x > sr.x) g.drawLine(x, sr.y + sr.height - 2, x, sr.y + sr.height - 2 - hgt);
+            }
+            g.setClip(clip0);
+            g.setFont(F11); g.setColor(DIMC);
+            int un = (int) Math.round(c.p[NCOMMON + OS_UNI]);
+            String what = (mix > 0.999 ? "" : WAVE_NAMES[(int) Math.round(c.p[NCOMMON + OS_W1])]) + (mix > 0.001 && mix < 0.999 ? " + " : "")
+                        + (mix < 0.001 ? "" : WAVE_NAMES[(int) Math.round(c.p[NCOMMON + OS_W2])] + (c.p[NCOMMON + OS_SYNC] >= 0.5 ? " (sync)" : ""))
+                        + (un > 1 ? "  ×" + un : "");
+            g.drawString(what, wr.x + 4, wr.y + 12);
+            g.drawString("harmonics 1-32", sr.x + sr.width - g.getFontMetrics().stringWidth("harmonics 1-32"), sr.y - 5);
         }
         void paintEnv(Graphics2D g, Clip c) {
             int lb = c.p.length - N_TAIL;
@@ -11848,7 +12110,7 @@ public class SfxLab extends JPanel {
             List<Clip> cs = parseProject(proj, new boolean[1], tv, mu);
             double[][] amps = Amp.parse(Files.readAllLines(proj));
             cs = Guitarist.performProject(Files.readAllLines(proj), cs);
-            double peak = renderFile(cs, tv, mu, amps, outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
+            double peak = renderFile(cs, tv, mu, amps, Comp.parse(Files.readAllLines(proj)), outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
             System.out.printf(Locale.ROOT, "rendered %d clips, %.2fs -> %s (peak %.3f%s)%n",
                     cs.size(), timelineEnd(cs) + 1.5, outw, peak, key != 0 ? String.format(Locale.ROOT, ", key %+.2f st", key) : "");
             return;
