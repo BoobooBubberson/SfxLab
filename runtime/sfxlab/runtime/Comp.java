@@ -87,13 +87,17 @@ public final class Comp {
     public static final class State {
         /** The gain reduction now, dB (0 or less): for a meter. */
         public volatile double gr;
-        double seenA = Double.NaN, seenR = Double.NaN, ka, kr, env;
+        double seenA = Double.NaN, seenR = Double.NaN, ka, kr, env, seenM = Double.NaN, mk;
         /** The level it reads is the track's peak, held and let fall over 20 ms: a wave's own swings between its peaks
          *  are not the level changing (read sample by sample, a steady low note was turned down less than the ratio
          *  asks, by more the slower the attack). */
         static final double HOLD = Math.exp(-1.0 / (0.02 * SR));
         /** The gain (linear, makeup included) for this sample, from the track's level before it. */
         public double gain(double[] p, double l, double r) {
+            if (l == 0 && r == 0 && env == 0 && gr == 0) {   // silence in, nothing held, nothing to let go of: only the makeup
+                if (p[MAKEUP] != seenM) { seenM = p[MAKEUP]; mk = Math.exp(seenM * 0.11512925464970229); }
+                return mk;
+            }
             if (p[ATTACK] != seenA) { seenA = p[ATTACK]; ka = 1 - Math.exp(-1.0 / (seenA * 0.001 * SR)); }
             if (p[RELEASE] != seenR) { seenR = p[RELEASE]; kr = 1 - Math.exp(-1.0 / (seenR * 0.001 * SR)); }
             double a = Math.max(Math.abs(l), Math.abs(r));

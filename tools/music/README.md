@@ -284,6 +284,26 @@ crunch amp fell 3-5 dB over a second plain and under 1 dB compressed (`synth_gui
 22 there, so the pick hits the amp as hard as on the plain track). The amp's gate sees less of a fall after a
 compressor: lower `gate` if rests fill in.
 
+## What the track effects cost (2026-12-19)
+
+`tools/bench/FxCost.java` (usage in its header; `SongCost` times clips only and does not see amps or compressors).
+On Ferris's PC, in cores (1.00 = one whole core for as long as the music plays):
+
+| | cores |
+|---|---|
+| an amp on a track that is playing | 0.015-0.017 |
+| the same with `double` (two amps, every note twice) | 0.034-0.037 |
+| a compressor | 0.003-0.004 |
+| an amp or compressor on a track that has been silent for a second | about 0 (it goes to sleep; before 2026-12-19 it cost the same as a playing one) |
+| one osc or pluck note, for scale | 0.006-0.009 |
+
+So a doubled amp costs about what four or five notes do. Amps and compressors run one track after another on the
+thread that mixes the block: the clip workers cannot share them out. Twelve tracks each with a compressor and a
+doubled amp, all playing, is the worst there is: 0.44 of one core, the slowest block 4.6 ms of the 5.8 ms a block
+lasts. `wip_song` as mixed on 2026-12-19 (5 doubled amps, 6 compressors, 4443 clips) plays at 0.12 of real time, 0.03
+of that the clips; `synth_guitar` (11 amps) at 0.06. A stem the game has turned down to nothing costs nothing after a
+second, amp and all.
+
 ## Guitarist (2026-12-15)
 
 `guitar <track> key=value ...` (`Song.guitar(track, **kw)`; in the lab, right-click a track or a clip, or the amp

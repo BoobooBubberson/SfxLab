@@ -463,7 +463,7 @@ public class Engine {
             if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
             double lt = t - c.start;
             if (lt < 0 || lt >= c.dur + tailOf(c)) continue;
-            Voice v = voiceOf(cs, c);
+            Voice v = voiceOf(scan != null ? scan : cs, c);
             if (lt >= c.dur && !v.holdRel) continue;
             if (!clipSample(c, v, lt, tvol, o1)) continue;
             if (legatoType(c.type)) notePluck(c, v);
@@ -483,7 +483,7 @@ public class Engine {
                 Clip tw = twin(c);
                 double lt = t - tw.start;
                 if (lt < 0 || lt >= tw.dur + tailOf(tw)) continue;
-                Voice v = twinVoice(tw, c, cs);
+                Voice v = twinVoice(tw, c, scan != null ? scan : cs);
                 if (lt >= tw.dur && !v.holdRel) continue;
                 if (!clipSample(tw, v, lt, tvol, o1)) continue;
                 if (legatoType(tw.type)) notePluck(tw, v);
@@ -525,7 +525,21 @@ public class Engine {
             }
         }
         if (duck || live < 2 || POOL_N < 2) {
-            for (int i = 0; i < n; i++) { render(cs, solo, mute, tvol, o1); outL[i] = o1[0]; outR[i] = o1[1]; }
+            // Sample by sample, but only over the clips that can sound in this block (2026-12-19): render() walks its
+            // whole list every sample, and a solo preview in a 4400-clip project (one live clip, so always this path)
+            // cost 1.0-1.3 cores for one note and stuttered, where the full mix, in parallel blocks, cost 0.2. The
+            // same clips in the same order, so the output is the same to the bit. 20 ms past a clip's end: a doubled
+            // track's second take and a legato handover's tail still sound there.
+            near.clear();
+            for (int i = 0; i < cs.size(); i++) {
+                Clip c = cs.get(i);
+                if (solo != null && c != solo) continue;
+                if (c.start >= tEnd + 1e-6 || c.end() + 0.02 <= t) continue;
+                near.add(c);
+            }
+            scan = cs;   // what follows a note (legatoNext) is still looked for in the whole list
+            for (int i = 0; i < n; i++) { render(near, solo, mute, tvol, o1); outL[i] = o1[0]; outR[i] = o1[1]; }
+            scan = null;
             return;
         }
         boolean[] bo = buses();
@@ -603,6 +617,8 @@ public class Engine {
         }
     }
     public double[] ts; public double[][] cbuf; public boolean[][] cact;
+    final ArrayList<Clip> near = new ArrayList<>();
+    List<Clip> scan;
 
     /** Pays a set of clips' first-use costs before anyone hears them: loads their partials analyses and recordings, and
      *  renders a copy of each through the live-modulation path for `seconds` in a throwaway engine, alone and then all

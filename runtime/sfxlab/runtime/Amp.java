@@ -198,6 +198,13 @@ public final class Amp {
         /** One sample: the track's summed clips in, the amp's stereo out into o[0..1]. The clips' balance carries
          *  through (a hard-left clip comes out hard left), though the amp itself is one mono channel. */
         public void process(double[] p, double inL, double inR, long n, double[] o) {
+            // Asleep (2026-12-19): an amp cost 0.014 cores whether or not anything was playing into it (FxCost), and
+            // a score's silent stems each have one. After a second of exact silence in, once what it gives out has
+            // fallen under 1e-12 (-240 dB), it stops working: zeros out, its state as a long silence leaves it.
+            if (inL == 0 && inR == 0) {
+                if (asleep) { fb[(int) Math.floorMod(n, (long) FB_N)] = 0; o[0] = 0; o[1] = 0; return; }
+                quiet++;
+            } else { quiet = 0; asleep = false; }
             tune(p);
             // the clips' balance, followed slowly, so the mono amp lands where its input sat
             aL += 0.002 * (Math.abs(inL) - aL); aR += 0.002 * (Math.abs(inR) - aR);
@@ -235,12 +242,24 @@ public final class Amp {
             fb[(int) Math.floorMod(n, (long) FB_N)] = (float) y;
             y = pres.run(treb.run(mid.run(bass.run(y))));
             for (int i = 0; i < nCab; i++) y = cab[i].run(y);
+            if (quiet > SR && Math.abs(y) < 1e-12) { sleep(); o[0] = 0; o[1] = 0; return; }
             double lt = p[LEVEL] * 0.2;   // one amp alone at level 1: about -18 dBFS RMS, whatever the gain (the clipping holds its level)
             if (lvl < 0) lvl = lt; else lvl += (lt - lvl) * MOD_K;
             y *= lvl;
             double s = aL + aR;
             double wL = s > 1e-9 ? aL / s : 0.5;
             o[0] = y * 2 * wL; o[1] = y * 2 * (1 - wL);
+        }
+
+        int quiet; boolean asleep;
+        /** Falls asleep: every filter and follower as a long silence would have left it. */
+        void sleep() {
+            asleep = true;
+            for (BQ b : new BQ[]{preHp, preMid, stLp, bass, mid, treb, pres}) { b.x1 = b.x2 = b.y1 = b.y2 = 0; }
+            for (BQ b : cab) { b.x1 = b.x2 = b.y1 = b.y2 = 0; }
+            Arrays.fill(up, 0); Arrays.fill(dn, 0);
+            dcx = dcy = gEnv = gPk = gOpen = aL = aR = 0;
+            g1 = -1; lvl = -1;   // the gain and level are where their sliders are when it wakes
         }
 
         /** The share of the track's sound its clips send to the echo and the room, measured from what they would have
