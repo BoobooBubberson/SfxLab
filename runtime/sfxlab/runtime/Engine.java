@@ -55,7 +55,8 @@ public class Engine {
     }
     /** The same, with a pick position (beta, a fraction of the string from the bridge: the burst minus itself beta of
      *  a period later, the comb a pick near the bridge leaves; 0 = off, needs exh, a history of the burst) and inj,
-     *  a sample fed into the string as it is written (the amp it hears, for `feedback`). Both 0: the old string. */
+     *  a sample fed into the string as it is written (the amp it hears, for `feedback`). Both 0: the old string.
+     *  v.rg above 0: the `sustainer` (see the PSpec). */
     public double ksString(Voice v, float[] buf, float[] exh, double f, double lt, double k, double fb, double pick, double beta, double inj) {
         double N = Math.max(2, Math.min(KSN - 3, SR / f));
         double ex = 0;
@@ -75,12 +76,20 @@ public class Engine {
         int i1 = (i0 + 1) % KSN, im = (i0 + KSN - 1) % KSN;
         double a = buf[i0] * (1 - fr) + buf[i1] * fr;        // tap at N
         double b = buf[im] * (1 - fr) + buf[i0] * fr;        // tap at N+1
-        double s = ex + fb * ((1 - k) * a + k * 0.5 * (a + b));
+        double u = (1 - k) * a + k * 0.5 * (a + b);
+        if (v.rg > 0) {   // sustainer: a share of what comes round is clipped at the picked level and twice as loud below it,
+                          // so the string makes up its own losses and settles there, its top regenerated every trip
+            if (lt * f < 3) v.rgPk = Math.max(v.rgPk, Math.abs(u));   // the pick's peak, over the first three trips
+            else if (v.rgPk > 1e-6) { double A = RG_A * v.rgPk; u = (1 - v.rg) * u + v.rg * A * ftanh(2 * u / A); }
+        }
+        double s = ex + fb * u;
         if (inj != 0) s += inj;
         buf[v.kp] = (float) s;
         return s;
     }
 
+    /** `sustainer`: the level the string is held at, as a share of the peak its pick left. */
+    static final double RG_A = 0.45;
     static final double EVEN_HZ = 82.4069;   // `even ring`'s reference string: the low E
     /** One sample of a pluck clip: its string (or two, `interval`), picked, palm-muted, hearing its amp, or carrying
      *  on the string of the note before it (`legato`). Its own method: source() is near the JIT's size limit. */
@@ -107,6 +116,7 @@ public class Engine {
             }
             fb = v.evFb; k = v.evK;
         }
+        { double sn = p[NCOMMON + 9]; v.rg = 0.25 * sn * sn; }
         double inj = 0;
         if (fbk > 0.001) {   // the string hears its track's amp (none: nothing), in phase with itself: up to 0.5
                              // the held note sustains as it is; past 0.5 the string hears its octave louder

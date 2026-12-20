@@ -252,7 +252,16 @@ public final class Sfx {
                 // more trips a second, so its ring halves with every octave up (and a low note's partner two octaves up
                 // is gone in a quarter of the time). At 1 every note rings and darkens as long as the low E (82.4 Hz)
                 // does at those settings; between, part of the way (0.5: the ring falls by 0.7 an octave, not by half)
-                new PSpec("even ring", 0, 1, 0)),
+                new PSpec("even ring", 0, 1, 0),
+                // 2026-12-20, 0 off: the string sustains by itself, with no amp in the loop. `feedback` holds a note by
+                // letting the string hear its amp, which is one loop through the clipping for the whole track: held for
+                // more than a moment the loop hands the note to whichever harmonic it favours (around 2-2.6 kHz: a
+                // squeal) and the level climbs. Here a share of what comes round the string is clipped at the level the
+                // pick left, and doubled under it: the string makes up its own losses, settles at that level and has
+                // its upper harmonics put back every trip, so a held note stays as rich as a short one. Low settings
+                // only lengthen the ring (the losses still win); from about 0.5 a note holds as long as its clip.
+                // Each string has its own, so notes do not crowd each other out as they do sharing an amp's feedback
+                new PSpec("sustainer", 0, 1, 0)),
         withLfo(new PSpec("loop", 0, 1, 0), new PSpec("start", 0, 1, 0),
                 new PSpec("pitch mode", 0, 1, 0),   // 0 tape (pitch = speed), 1 keep len (granular)
                 new PSpec("speed", 0, 3, 1)),        // keep len: time-stretch (0 freezes); tape: extra rate

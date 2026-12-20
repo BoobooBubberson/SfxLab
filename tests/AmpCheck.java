@@ -223,6 +223,22 @@ public class AmpCheck {
             check("gain reads from -1: an amp line's gain=-0.5 is kept, gain=-7 clamps to -1",
                   Amp.parse(List.of("amp 0 gain=-0.5"))[0][Amp.GAIN] == -0.5 && Amp.parse(List.of("amp 0 gain=-7"))[0][Amp.GAIN] == -1);
         }
+        // ---- the pluck's sustainer (2026-12-20): a held note keeps its level without an amp in the loop
+        {
+            double[] sl = new double[6];
+            double[] sus = {0, 0.2, 1};
+            for (int k = 0; k < 3; k++) {
+                Clip c = pluck(0, 0, 4, 12, 0.5); set(c, "interval", 0); set(c, "sustain", 0.9); set(c, "damp", 0.5); set(c, "sustainer", sus[k]);
+                double[] x = render(List.of(c), null, 4, true)[0];
+                sl[2 * k] = db(rms(x, 0.0, 0.05)); sl[2 * k + 1] = db(rms(x, 3.0, 3.5));
+            }
+            check(String.format("sustainer: from its first 50 ms to 3-3.5 s a held string falls %.1f dB at 0, %.1f at 0.2, %.1f at 1 (it holds, near the level it was picked at)",
+                  sl[1] - sl[0], sl[3] - sl[2], sl[5] - sl[4]),
+                  sl[1] - sl[0] < -20 && sl[3] - sl[2] > sl[1] - sl[0] + 3 && sl[5] - sl[4] > -8 && sl[5] - sl[4] < 4);
+            Clip sa = pluck(0, 0, 2, 12, 0.5), sb = pluck(0, 0, 2, 12, 0.5); set(sb, "sustainer", 0.8);
+            check("sustainer: both render paths agree", same(render(List.of(sb), null, 2.2, true), render(List.of(sb), null, 2.2, false))
+                  && !same(render(List.of(sa), null, 2.2, true), render(List.of(sb), null, 2.2, true)));
+        }
         // ---- dynamics (2026-12-20): the level played into a driven amp, put back on what comes out
         {
             double[] out = new double[4];

@@ -259,6 +259,12 @@ crunch, fuzz and radio.
   thirds and full chords. Below 0 the input is turned down ahead of the clipping and the output back up: -1 is clean,
   -0.3 breaks up on the pick only (1.6 % at -12 dBFS, 5 % at -6), and how hard a note is played matters again. A
   cleaner tone is duller through the 4x12 (`cab` 1 cuts above 4.8 kHz to hide fizz): try `cab` 2
+- **a held note that stays rich: the pluck's `sustainer`** (2026-12-20), not `feedback`. Feedback is one loop through
+  the amp's clipping for the whole track: on a note held past a beat it hands the note to whichever harmonic the loop
+  favours (2-2.6 kHz: a squeal) and the level climbs. `sustainer` is inside each string: a share of what comes round is
+  clipped at the level the pick left, so the string makes up its own losses, settles there and has its top put back
+  every trip. Low values lengthen the ring; from about 0.5 a note holds as long as its clip. Shape the held note with
+  the envelope (`decay`, `sus level`) and the amp's `dynamics`. Audition: `projects/sustainer_audition.sfx`
 - **a note's level and envelope through a driven amp: `dynamics`** (2026-12-20). The clipping holds the output at one
   level, so a note half as loud comes out 1 dB quieter and a decay, or a filter closing, only cleans the tone up. At
   `dynamics` 1 the level played into the amp is put back on what comes out (half as loud in: 6 dB down out), at the
