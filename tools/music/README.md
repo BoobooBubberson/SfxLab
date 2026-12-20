@@ -53,7 +53,7 @@ Plain text, one item per line, `#` comments. A project is:
 # SfxLab project v2: clip name type track start dur seed key=value...
 loop 0                       # 1 = the timeline loops
 root 110.0000                # the project's root in Hz (used by R / forge, not by synth pitch)
-track 0 1.000 0              # track index (0-11), volume, mute (1 = muted), optional name=. Twelve tracks (six until 2026-12-01)
+track 0 1.000 0              # track index (0-31), volume, mute (1 = muted), optional name=. Up to 32 tracks (12 until 2026-12-20); the lab shows 12, or as many as the file uses
 clip kick 1 0 0.0000 0.2500 812345 level=0.8 pitch=-1 pitch_swp=-19 interval=0 timbre=0 keyed=0
 ```
 
@@ -64,7 +64,7 @@ constructor, 4/4 by default). It changes nothing in the sound; clips stay in sec
 
 - **name**: a label, **no spaces** (the line splits on whitespace; a space shifts every field and the load fails)
 - **type**: the number of the clip type: 0 cloud, 1 tones, 2 noise, 3 sparkle, 4 pluck, 5 sample, 6 choir, 7 partials, 8 arc, 9 osc
-- **track**: 0-11 in the file; the GUI numbers them 1-12
+- **track**: 0-31 in the file; the GUI numbers them from 1
 - **start, dur**: seconds. **The release fades inside `dur`**: a clip is silent at start + dur, so a
   note that should ring needs the ring added to its length
 - **release is the last `release` seconds of `dur`, and the envelope is `min(t/attack, (dur-t)/release)`
@@ -176,6 +176,13 @@ on every note of it, in the note's own time.
 A **lane** is a curve in timeline time, for every clip on a track (or `all`) that has the param:
 
     lane <track|all> <start s> <dur s> target/depth/len/flags/points
+
+The target `fader` (2026-12-20, lanes only) is the track's own volume, multiplied by 1 + depth * y **after the
+track's compressor and amp**. A clip's `level` (and a `volume` curve) only drives those: a saturated amp gives back
+the same loudness, a little cleaner. So a section that is too loud comes down with a fader lane, not with levels.
+The lab calls a flat one a *trim* (right-click a track number or a clip: "turn it up / down … after its amp", in dB)
+and writes it with 20 ms ramps inside its ends: `lane 9 149.0709 14.5655 fader/-0.29205/0/-/0:0;0.00137:1;0.99863:1;1:0`
+is track 10 at -3 dB over bars 83-90.
 
 Outside its span a lane adds nothing. In Python: `curves=[curve("cutoff", 0.5, [(0, 1), (1, 0)])]` on `inst()` or
 `clip()`, and `s.lane(track, beat, beats, curve(...))`. `curves_demo.py` is a tour: a band-passed pad opened over
@@ -447,7 +454,7 @@ tracks (track volume is the fader) before adding level. The duck keys on the key
 fader, reaching full depth at -12 dBFS.
 
 ```sh
-# solo track N (0-11): mute every other track line, render, measure per section
+# solo track N (0-31): mute every other track line, render, measure per section
 awk -v t=2 '/^track /{ $4 = ($2==t)?0:1 } {print}' projects/x.sfx > /tmp/solo.sfx
 JAVA_TOOL_OPTIONS=-Dsfxlab.noautosave=true ./sfxlab --render /tmp/solo.sfx /tmp/solo.wav
 python3 tools/music/probe.py sections /tmp/solo.wav 1.4 intro:0:4 drop:4:12

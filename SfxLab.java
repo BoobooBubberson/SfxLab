@@ -112,8 +112,11 @@ import static sfxlab.runtime.BenchMixer.*;
  *   a -54 st sweep, woosh = noise through a swept bandpass with a pan sweep —
  *   so every one of them is editable after you drop it.
  *
- * TIMELINE: 12 tracks (six full-height lanes show in the default window, more in a taller one; the wheel over the
- * track numbers or PgUp / PgDn scrolls them; ` makes the lanes just short enough to show every track, and back;
+ * TIMELINE: 12 tracks, or as many as the project uses up to 32 (2026-12-20: right-click a track number to add one,
+ * insert one above, move a track up or down whole, or remove an empty one; six full-height lanes show in the default
+ * window, more in a taller one; the wheel over the
+ * track numbers or PgUp / PgDn scrolls them; ` folds the parameter panel away so the lanes take its room, and back;
+ * shift+` makes the lanes just short enough to show every track, and back;
  * alt+wheel over the lanes sets their height), drag clips to move (vertically to change track), drag
  * the right edge to resize. Click a track number to mute it; drag the little
  * bar under the number for that track's volume (saved with the project,
@@ -227,7 +230,9 @@ import static sfxlab.runtime.BenchMixer.*;
  *          clips. Slider edits on a note go to its instrument (every note following it on that param moves; notes
  *          overriding it don't) or, after shift+I or a click on the header's [edits → ...] toggle, to that note alone,
  *          which makes an override (an orange dot; the tick is the instrument's value). Right-click an overridden
- *          slider to reset it or push it into the instrument. Pitch always belongs to the note.
+ *          slider to reset it or push it into the instrument. Pitch always belongs to the note. Curves (the shapes
+ *          panel, Y) go the same way: to the instrument, or after shift+I to the note alone, which then has its own
+ *          (`crv=` tokens on its line, `crv=-` for none) until the panel's reset; → inst hands them to the instrument.
  *          ctrl+I is the menu: pick the current instrument, make one from the selected clip, turn every clip name
  *          of a scripted piece into instruments (the piece renders bit-identical), rename / delete, rename a clip
  *          (an instrument's name joins it), and the bank (instrument-bank.sfx: patches shared between projects;
@@ -272,6 +277,12 @@ import static sfxlab.runtime.BenchMixer.*;
  *   RENDERED PLAYBACK  shift+SPACE renders the whole mix in the background (the exporter's loop) and plays it, so
  *          a heavy piece doesn't stutter; SPACE keeps playing the render until something audible is edited.
  *   TRACKS  right-click a track number: name it (`name=` on the track line), open it as a roll, select its clips.
+ *   TRIMS (2026-12-20)  a clip's level goes INTO its track's compressor and amp, so on a driven amp it changes the
+ *          tone more than the loudness. A trim turns a stretch of a track up or down after them: mark the stretch as the
+ *          loop region (or select its clips), right-click the track number or a clip > turn it up / down, give the dB.
+ *          It is a flat lane on the track's fader (`lane <track> <start> <dur> fader/...`, Curve.Lane.trim), drawn green
+ *          over the stretch with its dB, the middle of the lane being unity; the shapes panel's lanes edit it, and any
+ *          shape drawn on the `track fader` target is a fade or a swell of the whole track.
  *   JAM (2026-12-07)  ctrl+J: the keyboard plays the instruments. Z X C V B N M , . / are ten pads (each an instrument
  *          or a layered set, `pads` line), A W S E D F T G Y H U J K O L P ; ' a piano keyboard for the keys instrument
  *          (`jamkeys` line; held keys sustain). R loop-records into the timeline, overdubbing pass by pass; see the
@@ -347,7 +358,8 @@ import static sfxlab.runtime.BenchMixer.*;
  *   ctrl+P      piano roll                 shift+SPACE  render, then play the render
  *   ctrl+J      jam mode (the letters play) ctrl+G step grid
  *   ctrl+wheel  zoom            wheel scroll              Z  the whole song (shift+Z: the region)
- *   `           every track / full-height lanes        alt+wheel  lane height
+ *   `           fold the parameter panel away (the lanes take its room), or bring it back
+ *   shift+`     every track / full-height lanes        alt+wheel  lane height
  *   ctrl+shift+A / C / X / V / D   the loop region as a section: select, copy, cut and close, insert, repeat
  *
  * Run:  ./sfxlab                from the checkout (it compiles runtime/ into .build/runtime.jar when a source
@@ -1621,6 +1633,19 @@ public class SfxLab extends JPanel {
     final ArrayList<Clip> clips = new ArrayList<>();
     final Object lock = new Object();
     final boolean[] mute = new boolean[TRACKS];
+    /** How many tracks the project has (2026-12-20): the lanes shown and the `track` lines written. TRACKS is the most
+     *  there can be; a project starts with MIN_TRACKS and grows by the track menu's `add a track`, or when a clip lands
+     *  further down (fitTracks). */
+    static final int MIN_TRACKS = 12;
+    int nTracks = MIN_TRACKS;
+    void fitTracks() {
+        int hi = nTracks;
+        synchronized (lock) { for (Clip c : clips) hi = Math.max(hi, c.track + 1); }
+        for (Curve.Lane l : lanes) hi = Math.max(hi, l.track + 1);
+        nTracks = Math.max(MIN_TRACKS, Math.min(TRACKS, hi));
+    }
+    /** The fader lanes by track (Curve.faders), for the engines; rebuilt on every edit. */
+    volatile Curve.Lane[][] trackFaders;
     final double[] trackVol = new double[TRACKS];
     /** Each track's guitar amp (Amp's settings), null where a track has none. Every engine the lab makes plays them;
      *  the sliders edit these arrays in place, so a change is heard on the next sample. */
@@ -1697,7 +1722,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1721,6 +1746,7 @@ public class SfxLab extends JPanel {
         s.bpm = bpm; s.mnum = meterNum; s.mden = meterDen; s.loopA = loopA; s.loopB = loopB;
         s.tnames = trackName.clone();
         s.lanes = new ArrayList<>(lanes);
+        s.ntr = nTracks;
         return s;
     }
     void pushUndo(String tag) {
@@ -1768,6 +1794,9 @@ public class SfxLab extends JPanel {
         if (s.chokes != null) for (var gr : s.chokes) chokeGroups.add(new LinkedHashSet<>(gr));
         if (s.layerLines != null) { projLayerLines.clear(); projLayerLines.addAll(s.layerLines); refreshLayers(); }
         lanes.clear(); if (s.lanes != null) lanes.addAll(s.lanes);
+        nTracks = Math.max(MIN_TRACKS, s.ntr); clampTrackScroll();
+        if (rollTrack >= nTracks) rollTrack = -1;
+        selTrack = Math.min(selTrack, nTracks - 1);
         sel = null; solo = null; multi.clear();
         markEdit();
     }
@@ -1799,7 +1828,7 @@ public class SfxLab extends JPanel {
     }
     void markEdit() {
         if (!benchOn && !chokeGroups.isEmpty()) applyChokes();
-        if (!benchOn) synchronized (lock) { Curve.attach(clips, lanes); }
+        if (!benchOn) { synchronized (lock) { Curve.attach(clips, lanes); } trackFaders = Curve.faders(lanes); fitTracks(); }
         if (shapes != null) shapes.repaint();
         if (benchOn) benchDirty = true;
         else dirty = true;
@@ -2283,7 +2312,7 @@ public class SfxLab extends JPanel {
         sb.append("loop ").append(loopOn ? 1 : 0).append('\n');
         sb.append(String.format(Locale.ROOT, "root %.4f%n", rootHz));
         sb.append(musicLines());
-        for (int i = 0; i < TRACKS; i++)
+        for (int i = 0; i < nTracks; i++)
             sb.append(String.format(Locale.ROOT, "track %d %.3f %d%s%n", i, trackVol[i], mute[i] ? 1 : 0,
                     trackName[i] != null ? " name=" + trackName[i] : ""));   // the runtime reads the first three fields only
         double[][] amps = trackAmp;
@@ -2321,6 +2350,7 @@ public class SfxLab extends JPanel {
         parseExtras(f, ms, vid, rt);
         loadMusic(Files.readAllLines(f));
         lanes.clear(); lanes.addAll(SfxFormat.parseLanes(Files.readAllLines(f)));
+        trackFaders = Curve.faders(lanes); fitTracks(); clampTrackScroll();
         rootHz = rt[0] > 0 ? rt[0] : ROOT_DEFAULT;
         markers.clear(); markers.addAll(ms);
         if (vid[0] == null) { video = null; return; }
@@ -2389,6 +2419,11 @@ public class SfxLab extends JPanel {
         trackAmp = Amp.parse(lines);
         trackComp = Comp.parse(lines);
         trackGuitar = Guitarist.parse(lines);
+        nTracks = MIN_TRACKS;   // as many as the file has `track` lines for (fitTracks: and as its clips need)
+        for (String line : lines) {
+            String[] t = line.trim().split("\\s+");
+            if (t.length > 3 && t[0].equals("track")) try { nTracks = Math.max(nTracks, Math.min(TRACKS, Integer.parseInt(t[1]) + 1)); } catch (NumberFormatException ignored) {}
+        }
         bpm = 0; meterNum = 4; meterDen = 4; loopA = loopB = 0; scaleIdx = 0; scaleTonic = 9;
         Arrays.fill(trackName, null);
         Arrays.fill(pads, null); jamKeys = null; jamC = 3;
@@ -2744,7 +2779,13 @@ public class SfxLab extends JPanel {
         add.accept(new String[]{"tl", "view", "Z", "the whole song (shift: the region)"}, () -> zoomFit(false));
         add.accept(new String[]{"tl", "view", "= -   ctrl+wheel", "zoom"}, null);
         add.accept(new String[]{"tl", "view", "wheel", "scroll (over the numbers: tracks)"}, null);
-        add.accept(new String[]{"tl", "view", "`", "every track / full-height lanes"}, this::toggleFitLanes);
+        add.accept(new String[]{"tl", "view", "`", "fold the parameter panel: the lanes take its room"}, this::toggleParamFold);
+        add.accept(new String[]{"tl", "view", "shift+`", "every track / full-height lanes"}, this::toggleFitLanes);
+        add.accept(new String[]{"tl", "song", "", "add a track"}, this::addTrack);
+        add.accept(new String[]{"tl", "song", "", "insert a track above the selected one"}, () -> insertTrack(selTrack));
+        add.accept(new String[]{"tl", "song", "", "move the selected track up"}, () -> swapTracks(selTrack, selTrack - 1));
+        add.accept(new String[]{"tl", "song", "", "move the selected track down"}, () -> swapTracks(selTrack, selTrack + 1));
+        add.accept(new String[]{"tl", "song", "", "trim: turn the track up / down over the region or the selection, after its amp…"}, () -> trimDialog(sel != null ? sel.track : selTrack, sel));
         add.accept(new String[]{"tl", "view", "alt+wheel", "lane height"}, null);
         add.accept(new String[]{"tl", "view", "PgUp PgDn", "scroll the tracks"}, null);
         add.accept(new String[]{"tl", "view", "V   [ ]", "attach a video, step a frame"}, this::attachVideoDialog);
@@ -3185,7 +3226,7 @@ public class SfxLab extends JPanel {
         if (c.file != null && !c.file.equals(in.file)) sb.append(" file=").append(c.file);
         if (c.vlink) sb.append(" vlink=1");
         if (c.keyed != in.keyed) sb.append(" keyed=").append(c.keyed);
-        if (c.curves != in.curves) sb.append(SfxFormat.curveTokens(c));   // normally the instrument's own; a note that drifted keeps its curves on its line
+        if (!SfxFormat.sameCurves(c.curves, in.curves)) sb.append(c.curves == null || c.curves.length == 0 ? " crv=-" : SfxFormat.curveTokens(c));   // normally the instrument's own; a note with its own keeps them on its line (`crv=-`: none)
         return sb.append('\n').toString();
     }
 
@@ -3679,6 +3720,7 @@ public class SfxLab extends JPanel {
         e.key = key;
         e.amps = copyAmps(trackAmp);
         e.comps = copyAmps(trackComp);
+        e.faders = trackFaders;
         cs = performed(cs);
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
@@ -3778,7 +3820,7 @@ public class SfxLab extends JPanel {
         int xa = Math.min(boxX0, boxX1), xb = Math.max(boxX0, boxX1), ya = Math.min(boxY0, boxY1), yb = Math.max(boxY0, boxY1);
         double t0 = tOfRaw(xa), t1 = tOfRaw(xb), g = boxGrid();
         if (g > 0) { t0 = Math.round(t0 / g) * g; t1 = Math.round(t1 / g) * g; if (t1 <= t0) t1 = t0 + g; }
-        return new double[]{t0, t1, Math.max(0, trackAt(ya)), Math.min(TRACKS - 1, trackAt(yb))};
+        return new double[]{t0, t1, Math.max(0, trackAt(ya)), Math.min(nTracks - 1, trackAt(yb))};
     }
     /** With a tempo a box takes the clips that START inside it, so a crash ringing in from the bar before stays out
      *  and a section comes away whole (the rule tools/music/arrange.py cuts by); alt, or no tempo: whatever it touches. */
@@ -3831,9 +3873,9 @@ public class SfxLab extends JPanel {
         double[] l = groupFrom.get(groupLead);
         if (l == null) return;
         double dt = leadStart - l[0];
-        int dtr = leadTrack - (int) l[1], lo = TRACKS, hi = -1;
+        int dtr = leadTrack - (int) l[1], lo = nTracks, hi = -1;
         for (double[] f : groupFrom.values()) { lo = Math.min(lo, (int) f[1]); hi = Math.max(hi, (int) f[1]); }
-        dtr = Math.max(-lo, Math.min(TRACKS - 1 - hi, dtr));   // the group keeps its shape at the edges
+        dtr = Math.max(-lo, Math.min(nTracks - 1 - hi, dtr));   // the group keeps its shape at the edges
         for (var e : groupFrom.entrySet()) { e.getKey().start = e.getValue()[0] + dt; e.getKey().track = (int) e.getValue()[1] + dtr; }
     }
     /** How far a repeat (D on a group) moves: whole bars covering the starts plus a grid cell, so one bar of a
@@ -4079,7 +4121,7 @@ public class SfxLab extends JPanel {
             if (!clipboard.isEmpty()) m.add(item("insert here, the rest of the song moving later  (ctrl+shift+V at the playhead)", () -> insertPaste(at)));
             if (loopRegion()) m.add(item("select the region's clips, every track  (ctrl+shift+A)", this::selectRegion));
             m.add(item("select all  (ctrl+A)", this::selectAll));
-            int trk = Math.max(0, Math.min(TRACKS - 1, trackAt(y)));
+            int trk = Math.max(0, Math.min(nTracks - 1, trackAt(y)));
             if (curInst != null) m.add(item("place a " + curInst + " note here  (double-click)", () -> placeNote(trk, at)));
             m.add(item("open track " + (trk + 1) + " as a piano roll  (ctrl+P)", () -> { sel = null; selTrack = trk; toggleRoll(); }));
             m.addSeparator();
@@ -4102,6 +4144,7 @@ public class SfxLab extends JPanel {
         m.add(item("humanize…", this::humanizeSel));
         m.add(item("transpose…  (ctrl+↑↓)", () -> numberDialog("Transpose", "Semitones (negative is down):", "12", v -> transposeSel(v))));
         m.add(item("scale level…", () -> numberDialog("Scale level", "Percent of each clip's level (50 halves it):", "80", v -> scaleLevels(selection(), v))));
+        m.add(item("turn the track up / down here, after its amp…", () -> trimDialog(clip.track, clip)));
         m.addSeparator();
         m.add(item("rename…", this::renameSel));
         m.add(item("new instrument from this clip…", this::newInstrumentFromSel));
@@ -4141,7 +4184,132 @@ public class SfxLab extends JPanel {
         m.add(item((trackAmp[tr] != null ? "guitar amp on" : "add a guitar amp") + "…", () -> ampDialog(tr)));
         m.add(item((trackGuitar[tr] != null ? "guitarist on" : "add a guitarist") + "…", () -> guitarDialog(tr)));
         m.add(item((trackComp[tr] != null ? "compressor on" : "add a compressor") + "…", () -> compDialog(tr)));
+        m.addSeparator();
+        double[] sp = trimSpan(tr, null);
+        m.add(item(sp != null ? "turn it up / down over " + spanName(sp[0], sp[1]) + ", after its amp…" : "turn a stretch up / down after its amp: mark a region (shift-drag the ruler) or select its clips first", () -> trimDialog(tr, null)));
+        long nTrim = lanes.stream().filter(l -> l.track == tr && l.curve.isFader()).count();
+        if (nTrim > 0) m.add(item("clear its " + nTrim + (nTrim == 1 ? " trim" : " trims"), () -> { pushUndo(""); lanes.removeIf(l -> l.track == tr && l.curve.isFader()); markEdit(); }));
+        m.addSeparator();
+        if (tr > 0) m.add(item("move it up  (with its name, fader, amp, compressor, guitarist, lanes)", () -> swapTracks(tr, tr - 1)));
+        if (tr < nTracks - 1) m.add(item("move it down", () -> swapTracks(tr, tr + 1)));
+        m.add(item("insert a track above it", () -> insertTrack(tr)));
+        m.add(item("add a track at the bottom  (" + nTracks + " of " + TRACKS + ")", this::addTrack));
+        m.add(item("remove it  (empty tracks only)", () -> removeTrack(tr)));
         pop(m, this, x, y);
+    }
+
+    // ---- more tracks, and tracks that move whole (2026-12-20)
+    /** Track i becomes track to[i] (a permutation of all TRACKS), with everything that is the track's: its clips, name,
+     *  fader, mute, amp, compressor, guitarist, lanes, and the `duck from` of anything that listened to it. */
+    void mapTracks(int[] to) {
+        synchronized (lock) { for (Clip c : clips) { c.track = to[c.track]; mapDuck(c, to); } }
+        for (Clip in : insts.values()) mapDuck(in, to);
+        double[] tv = trackVol.clone(); boolean[] mu = mute.clone(); String[] tn = trackName.clone();
+        double[][] am = trackAmp, cm = trackComp, gt = trackGuitar, nam = new double[TRACKS][], ncm = new double[TRACKS][], ngt = new double[TRACKS][];
+        for (int i = 0; i < TRACKS; i++) {
+            trackVol[to[i]] = tv[i]; mute[to[i]] = mu[i]; trackName[to[i]] = tn[i];
+            nam[to[i]] = am[i]; ncm[to[i]] = cm[i]; ngt[to[i]] = gt[i];
+        }
+        trackAmp = nam; trackComp = ncm; trackGuitar = ngt;
+        lanes.replaceAll(l -> l.track < 0 ? l : new Curve.Lane(to[l.track], l.start, l.dur, l.curve));
+        if (rollTrack >= 0) rollTrack = to[rollTrack];
+        selTrack = to[Math.max(0, Math.min(TRACKS - 1, selTrack))];
+        for (var dm : List.of(ampDialogs, compDialogs, guitarDialogs)) for (JDialog d : new ArrayList<>(dm.values())) d.dispose();   // each was opened on a track number
+    }
+    static void mapDuck(Clip c, int[] to) {
+        int di = c.p.length - N_TAIL + 10, from = (int) Math.round(c.p[di]);
+        if (from >= 1 && from <= TRACKS) c.p[di] = to[from - 1] + 1;
+    }
+    boolean trackEmpty(int tr) { synchronized (lock) { return clips.stream().noneMatch(c -> c.track == tr); } }
+    void swapTracks(int a, int b) {
+        if (a < 0 || b < 0 || a >= nTracks || b >= nTracks || a == b) return;
+        pushUndo("");
+        int[] to = new int[TRACKS];
+        for (int i = 0; i < TRACKS; i++) to[i] = i;
+        to[a] = b; to[b] = a;
+        mapTracks(to);
+        showTrack(b);
+        markEdit();
+    }
+    void addTrack() {
+        if (nTracks >= TRACKS) { toast("a project takes " + TRACKS + " tracks"); return; }
+        pushUndo("");
+        nTracks++;
+        showTrack(nTracks - 1);
+        markQuietEdit();
+        toast(nTracks + " tracks");
+    }
+    /** A new empty track at `at`; that track and those below it move down one. */
+    void insertTrack(int at) {
+        if (nTracks >= TRACKS) { toast("a project takes " + TRACKS + " tracks"); return; }
+        pushUndo("");
+        int[] to = new int[TRACKS];
+        for (int i = 0; i < TRACKS; i++) to[i] = i < at ? i : i < nTracks ? i + 1 : i == nTracks ? at : i;   // the first unused track comes up to `at`
+        nTracks++;
+        mapTracks(to);
+        trackVol[at] = 1; mute[at] = false; trackName[at] = null;
+        showTrack(at);
+        markEdit();
+        toast("track " + (at + 1) + " is new · " + nTracks + " tracks");
+    }
+    /** Takes an empty track out: those below it move up one, and its amp, compressor, guitarist and lanes go with it. */
+    void removeTrack(int tr) {
+        if (!trackEmpty(tr)) { toast("track " + (tr + 1) + " still holds clips: move or delete them first"); return; }
+        pushUndo("");
+        lanes.removeIf(l -> l.track == tr);
+        trackAmp[tr] = null; trackComp[tr] = null; trackGuitar[tr] = null; trackName[tr] = null; trackVol[tr] = 1; mute[tr] = false;
+        int[] to = new int[TRACKS];
+        for (int i = 0; i < TRACKS; i++) to[i] = i < tr ? i : i == tr ? nTracks - 1 : i < nTracks ? i - 1 : i;
+        mapTracks(to);
+        if (nTracks > MIN_TRACKS) nTracks--;
+        clampTrackScroll();
+        markEdit();
+        toast("track " + (tr + 1) + " removed · " + nTracks + " tracks");
+    }
+
+    // ---- trims (2026-12-20): a stretch of a track turned up or down AFTER its compressor and amp. A clip's level only
+    //      drives those (a saturated amp gives back the same loudness), so a section that is too loud used to need a
+    //      track and an amp of its own. A trim is a flat fader lane (Curve.Lane.trim) over the stretch.
+    static boolean isTrim(Curve.Lane l) {
+        Curve u = l.curve;
+        return u.isFader() && !u.loop && u.x.length == 4 && u.y[0] == 0 && u.y[1] == 1 && u.y[2] == 1 && u.y[3] == 0;
+    }
+    /** The stretch a trim of track `tr` would cover: the selected clips' on that track (from `clip`'s selection when
+     *  given, and more than that one note), else the loop region, else the one clip; null when there is nothing to go by. */
+    double[] trimSpan(int tr, Clip clip) {
+        List<Clip> g = selection().stream().filter(c -> c.track == tr).toList();
+        if (g.size() > 1 || (g.size() == 1 && !loopRegion())) {
+            double a = Double.MAX_VALUE, b = -Double.MAX_VALUE;
+            for (Clip c : g) { a = Math.min(a, c.start); b = Math.max(b, c.end()); }
+            if (hasTempo() && g.size() > 1) { double bs = barS(); a = Math.floor(a / bs + 1e-6) * bs; b = Math.ceil(b / bs - 1e-6) * bs; }   // whole bars: a section's ringing last note is in
+            return new double[]{Math.max(0, a), b};
+        }
+        if (loopRegion()) return new double[]{loopA, loopB};
+        return clip != null ? new double[]{clip.start, clip.end()} : null;
+    }
+    Curve.Lane trimAt(int tr, double a, double b) {
+        for (Curve.Lane l : lanes) if (l.track == tr && isTrim(l) && Math.abs(l.end() - b) < 0.005 && Math.abs(l.start - a) < 0.03) return l;
+        return null;
+    }
+    void trimDialog(int tr, Clip clip) {
+        double[] sp = trimSpan(tr, clip);
+        if (sp == null) { toast("mark a region (shift-drag the ruler) or select the clips to turn down, then ask again"); return; }
+        Curve.Lane old = trimAt(tr, sp[0], sp[1]);
+        numberDialog("Trim track " + (tr + 1) + (trackName[tr] != null ? " · " + trackName[tr] : ""),
+                "dB over " + spanName(sp[0], sp[1]) + ", after the track's compressor and amp\n(negative is quieter, -6 halves it; 0 takes the trim off):",
+                old != null ? fmtNum(Math.rint(old.trimDb() * 10) / 10) : "-3", v -> setTrim(tr, sp[0], sp[1], v));
+    }
+    /** Turns track `tr` by `db` from a to b (replacing a trim already over that stretch; 0 dB removes it). */
+    void setTrim(int tr, double a, double b, double db) {
+        if (b - a < 0.05) return;
+        db = Math.max(-60, Math.min(12, db));
+        pushUndo("");
+        Curve.Lane old = trimAt(tr, a, b);
+        if (old != null) lanes.remove(old);
+        double st = Math.max(0, a - 0.02);   // the ramp sits before the first note
+        if (Math.abs(db) > 0.01) lanes.add(Curve.Lane.trim(tr, st, b - st, db));
+        markEdit();
+        toast(Math.abs(db) > 0.01 ? String.format(Locale.ROOT, "track %d %+.1f dB over %s, after its amp · the shapes panel's lanes edit it", tr + 1, db, spanName(a, b)) : "trim off");
     }
 
     // ---- the piano roll
@@ -9106,12 +9274,12 @@ public class SfxLab extends JPanel {
                 if (Files.exists(wav)) {
                     String fn = wav.getFileName().toString();
                     SwingUtilities.invokeLater(() -> {
-                        Clip c = addSampleClip(fn, TRACKS - 1, v.start);
+                        Clip c = addSampleClip(fn, nTracks - 1, v.start);
                         if (c != null) {
                             c.vlink = true;
                             showTrack(c.track);
-                            toast("video's audio on track " + TRACKS + ", linked to the picture — mute it (click the "
-                                    + TRACKS + ") or delete it");
+                            toast("video's audio on track " + nTracks + ", linked to the picture — mute it (click the "
+                                    + nTracks + ") or delete it");
                         }
                     });
                 }
@@ -9411,6 +9579,7 @@ public class SfxLab extends JPanel {
                     case "lane_h" -> { try { laneH = Math.max(LANE_MIN, Math.min(LANE_MAX, Integer.parseInt(v))); } catch (NumberFormatException ignored) {} }
                     case "roll_place" -> rollDbl = v.equals("2");
                     case "roll_tall" -> rollTall = v.equals("1");
+                    case "param_fold" -> paramFold = v.equals("1");
                     case "roll_fold" -> rollFold = v.equals("1");
                     case "jam_latency_ms" -> { try { jamLatMs = Math.max(6, Integer.parseInt(v)); } catch (NumberFormatException ignored) {} }
                     case "jam_offset_ms" -> { try { jamOffMs = Integer.parseInt(v); } catch (NumberFormatException ignored) {} }
@@ -9421,9 +9590,9 @@ public class SfxLab extends JPanel {
     void saveCfg() {
         try {
             Files.createDirectories(DIR);
-            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%nshapes=%d%nroll_row_h=%d%nroll_place=%d%nroll_tall=%d%nroll_fold=%d%nlane_h=%d%ninst_browser=%d%n",
+            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%nshapes=%d%nroll_row_h=%d%nroll_place=%d%nroll_tall=%d%nroll_fold=%d%nlane_h=%d%ninst_browser=%d%nparam_fold=%d%n",
                     exportDir, expOgg ? 1 : 0, expMono ? 1 : 0, expNorm ? 1 : 0, expTrim ? 1 : 0, forgeMirror, browserOn ? 1 : 0,
-                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs, shapesOn ? 1 : 0, rowH, rollDbl ? 2 : 1, rollTall ? 1 : 0, rollFold ? 1 : 0, laneH, instBrowserOn ? 1 : 0));
+                    benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs, shapesOn ? 1 : 0, rowH, rollDbl ? 2 : 1, rollTall ? 1 : 0, rollFold ? 1 : 0, laneH, instBrowserOn ? 1 : 0, paramFold ? 1 : 0));
         } catch (IOException e) { toast("cfg save failed: " + e); }
     }
 
@@ -9518,6 +9687,7 @@ public class SfxLab extends JPanel {
         Arrays.fill(pads, null); jamKeys = null; jamC = 3; projKitLines.clear(); projLayerLines.clear(); refreshLayers(); chokeGroups.clear();
         Arrays.fill(hotbar, null); hotbarSet = false;
         lanes.clear();
+        nTracks = MIN_TRACKS; trackScroll = 0; selTrack = Math.min(selTrack, nTracks - 1);
         lastStampName = null;
         markEdit();
         toast("workspace cleared (ctrl+Z undoes)");
@@ -9612,6 +9782,7 @@ public class SfxLab extends JPanel {
             eng.key = keyOff;
             eng.amps = bm ? null : trackAmp; jamEng.amps = trackAmp;
             eng.comps = bm ? null : trackComp; jamEng.comps = trackComp;
+            eng.faders = bm ? null : trackFaders;
 
             double gTarget = pl && !seekWait ? 1 : 0;
             boolean render = pl || gain > 0;   // a stopped transport keeps rendering only while the fade-out is audible
@@ -9730,11 +9901,12 @@ public class SfxLab extends JPanel {
         double[] tv = trackVol.clone();
         boolean[] mu = mute.clone();
         double[][] am = copyAmps(trackAmp), cm = copyAmps(trackComp);
+        Curve.Lane[][] fd = trackFaders;
         boolean fOgg = expOgg, fMono = expMono, fNorm = expNorm, fTrim = expTrim;
         new Thread(() -> {
             try {
                 Files.createDirectories(outFile.getParent());
-                double peak = renderFile(snap, tv, mu, am, cm, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
+                double peak = renderFile(snap, tv, mu, am, cm, fd, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
                 toast(String.format(Locale.ROOT, "exported %s (peak %.2f) → %s", outFile.getFileName(), peak, outFile.getParent()));
             } catch (Exception e) { toast("export failed: " + e); }
         }, "export").start();
@@ -9759,6 +9931,11 @@ public class SfxLab extends JPanel {
     }
     static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, double[][] comps, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
+        return renderFile(cs, tvol, mute, amps, comps, null, outFile, ogg, mono, normalize, trim, key);
+    }
+    /** The same, with the tracks' fader lanes (Curve.faders; null: none). */
+    static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, double[][] comps, Curve.Lane[][] faders, Path outFile,
+                             boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
         double end = timelineEnd(cs) + 1.5;   // room for release + echo tail
         if (outFile.toAbsolutePath().getParent() != null) Files.createDirectories(outFile.toAbsolutePath().getParent());
         int total = (int) (end * SR);
@@ -9767,6 +9944,7 @@ public class SfxLab extends JPanel {
         e.key = key;
         e.amps = amps;
         e.comps = comps;
+        e.faders = faders;
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
         double peak = 0;
@@ -9823,32 +10001,42 @@ public class SfxLab extends JPanel {
     int trackH() { return laneH; }
     boolean slimLanes() { return laneH < 34; }   // too short for the number, the name and the volume bar: one line, no bar
     int panelY() { return tracksY() + tracksH() + 10; }
-    // ---- the lanes: TRACKS tracks, visTracks() of them shown from trackScroll (wheel over the numbers, PgUp / PgDn)
+    // ---- the lanes: nTracks tracks, visTracks() of them shown from trackScroll (wheel over the numbers, PgUp / PgDn)
     int trackScroll = 0;
     /** The room the lanes have: six full lanes in the default window, more in a taller one. */
-    int lanesRoom() { return 8 * LANE_FULL + Math.max(0, getHeight() - 918); }   // eight lanes: the old legend's room went to two more
+    int lanesRoom() { return paramFoldOn() ? Math.max(LANE_FULL, getHeight() - tracksY() - 34) : 8 * LANE_FULL + Math.max(0, getHeight() - 918); }   // eight lanes: the old legend's room went to two more
+    /** ` in the timeline (2026-12-20): the parameter panel folds away and the lanes take its room, as a tall piano roll
+     *  does; only the panel's title line stays, at the foot of the window. lab.cfg param_fold. */
+    boolean paramFold;
+    boolean paramFoldOn() { return paramFold && !benchOn && rollTrack < 0 && !stepsOn && !jamOn; }
+    void toggleParamFold() {
+        paramFold = !paramFold;
+        clampTrackScroll(); saveCfg();
+        toast(paramFold ? "parameter panel folded: " + (visTracks() >= nTracks ? "all " + nTracks : visTracks() + " of " + nTracks) + " tracks shown · ` brings it back" : "parameter panel back · ` folds it");
+        repaint();
+    }
     /** As many lanes as fit that room at the lane height, up to all of them. */
-    int visTracks() { return Math.max(1, Math.min(TRACKS, lanesRoom() / trackH())); }
+    int visTracks() { return Math.max(1, Math.min(nTracks, lanesRoom() / trackH())); }
     void setLaneH(int h) {
         h = Math.max(LANE_MIN, Math.min(LANE_MAX, h));
         if (h == laneH) return;
         laneH = h; clampTrackScroll(); saveCfg();
-        toast("lanes " + laneH + " px · " + (visTracks() >= TRACKS ? "all " + TRACKS + " tracks shown" : visTracks() + " of " + TRACKS + " tracks shown") + " · ` fits them all / full height");
+        toast("lanes " + laneH + " px · " + (visTracks() >= nTracks ? "all " + nTracks + " tracks shown" : visTracks() + " of " + nTracks + " tracks shown") + " · shift+` fits them all / full height");
     }
     /** ` in the timeline: the tallest lanes that show every track, or back to full height. */
     void toggleFitLanes() {
-        int fit = Math.max(LANE_MIN, Math.min(LANE_FULL, lanesRoom() / TRACKS));
+        int fit = Math.max(LANE_MIN, Math.min(LANE_FULL, lanesRoom() / nTracks));
         setLaneH(laneH != fit ? fit : LANE_FULL);
     }
     int tracksH() {   // a tall roll runs down to the panel's title line
         boolean lanesView = !benchOn && rollTrack < 0 && !stepsOn;   // the roll, the step grid and the bench keep the full-height area
-        int th = lanesView ? visTracks() * trackH() : Math.max(1, Math.min(TRACKS, lanesRoom() / LANE_FULL)) * LANE_FULL;
-        return rollTallOn() ? Math.max(th, getHeight() - tracksY() - 34) : th;
+        int th = lanesView ? visTracks() * trackH() : Math.max(1, Math.min(nTracks, lanesRoom() / LANE_FULL)) * LANE_FULL;
+        return rollTallOn() || (lanesView && paramFoldOn()) ? Math.max(th, getHeight() - tracksY() - 34) : th;
     }
     int laneY(int tr) { return tracksY() + (tr - trackScroll) * trackH(); }
     int trackAt(int y) { return trackScroll + Math.floorDiv(y - tracksY(), trackH()); }
     boolean laneShown(int tr) { return tr >= trackScroll && tr < trackScroll + visTracks(); }
-    void clampTrackScroll() { trackScroll = Math.max(0, Math.min(TRACKS - visTracks(), trackScroll)); }
+    void clampTrackScroll() { trackScroll = Math.max(0, Math.min(nTracks - visTracks(), trackScroll)); }
     void scrollTracks(int d) { trackScroll += d; clampTrackScroll(); }
     /** Scrolls the lanes just enough to show a track. */
     void showTrack(int tr) {
@@ -10017,7 +10205,7 @@ public class SfxLab extends JPanel {
             case KeyEvent.VK_RIGHT -> nudge(nudgeStep(e.isShiftDown()));
             case KeyEvent.VK_UP -> { if (inRoll() && folded() && !e.isShiftDown()) rollStepSel(1); else if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? 12 : 1); else moveTrack(-1); }
             case KeyEvent.VK_DOWN -> { if (inRoll() && folded() && !e.isShiftDown()) rollStepSel(-1); else if (e.isControlDown() || inRoll()) transposeSel(e.isShiftDown() ? -12 : -1); else moveTrack(1); }
-            case KeyEvent.VK_BACK_QUOTE -> { if (inRoll()) setRollTall(!rollTall); else if (!inSteps()) toggleFitLanes(); }
+            case KeyEvent.VK_BACK_QUOTE -> { if (inRoll()) setRollTall(!rollTall); else if (inSteps() || benchOn || jamOn) { if (!inSteps()) toggleFitLanes(); } else if (e.isShiftDown()) toggleFitLanes(); else toggleParamFold(); }
             case KeyEvent.VK_COMMA -> { if (e.isShiftDown()) setKey(keyOff - 1); }
             case KeyEvent.VK_PERIOD -> { if (e.isShiftDown()) setKey(keyOff + 1); }
             case KeyEvent.VK_SLASH -> { if (e.isShiftDown()) setKey(0); }
@@ -10127,6 +10315,7 @@ public class SfxLab extends JPanel {
                 if (inSteps() && my >= tracksY() && my < tracksY() + tracksH()) { stepsPress(e, mx, my); return; }
                 if (my >= tracksY() && my < tracksY() + tracksH()) {
                     int tr = trackAt(my);
+                    if (tr >= nTracks) { if (!e.isShiftDown()) { sel = null; multi.clear(); } return; }   // under the last lane (the panel folded): nothing there
                     if (mx < tlX()) {
                         if (SwingUtilities.isRightMouseButton(e)) { trackMenu(tr, mx, my); return; }
                         // track header: volume bar at the bottom, number = mute toggle
@@ -10189,7 +10378,7 @@ public class SfxLab extends JPanel {
                         if (sel == null) return;
                         commitPending();
                         double ns = snap(tOfRaw(mx) - grabOff, e);
-                        int nt = Math.max(0, Math.min(TRACKS - 1, trackAt(my)));
+                        int nt = Math.max(0, Math.min(nTracks - 1, trackAt(my)));
                         if (!laneShown(nt)) showTrack(nt);   // dragged past the top or bottom lane: the lanes scroll
                         if (groupFrom != null) { moveGroup(ns, nt); markEdit(); return; }
                         if (sel.vlink) moveVideoBy(ns - sel.start);   // linked: the picture comes along
@@ -10538,7 +10727,7 @@ public class SfxLab extends JPanel {
         if (benchOn) { toast("instruments go on the timeline — H switches back"); return; }
         if (en.kit() != null) { instBrowser.add(en); return; }
         if (inRoll() || inSteps() || x < tlX() || y < tracksY() || y >= tracksY() + tracksH()) { instBrowser.add(en); return; }
-        int tr = Math.max(0, Math.min(TRACKS - 1, trackAt(y)));
+        int tr = Math.max(0, Math.min(nTracks - 1, trackAt(y)));
         double t = tOf(x);
         if (!instBrowser.add(en)) return;
         selTrack = tr;
@@ -10612,7 +10801,7 @@ public class SfxLab extends JPanel {
     void moveTrack(int d) {
         if (sel == null) return;
         List<Clip> g = selection();
-        for (Clip c : g) if (c.track + d < 0 || c.track + d >= TRACKS) return;   // a group keeps its shape at the edges
+        for (Clip c : g) if (c.track + d < 0 || c.track + d >= nTracks) return;   // a group keeps its shape at the edges
         pushUndo("mvtrack");
         for (Clip c : g) c.track += d;
         selTrack = sel.track;
@@ -10865,7 +11054,7 @@ public class SfxLab extends JPanel {
         String di = dragInst;
         Point dp = dragInstAt;
         if (di != null && dp != null && !benchOn && !inRoll() && !inSteps() && dp.x >= tlX() && dp.y >= tracksY() && dp.y < tracksY() + tracksH()) {
-            int tr = Math.max(0, Math.min(TRACKS - 1, trackAt(dp.y)));
+            int tr = Math.max(0, Math.min(nTracks - 1, trackAt(dp.y)));
             double t = tOf(dp.x), gs = gridS(gridIdx) > 0 && snapOn && hasTempo() ? gridS(gridIdx) : 0;
             if (gs > 0) t = Math.floor(t / gs + 1e-6) * gs;
             int x = xOf(t), y = laneY(tr);
@@ -10997,10 +11186,10 @@ public class SfxLab extends JPanel {
         if (inRoll()) paintRoll(g, w);
         else if (inSteps()) paintSteps(g, w);
         else {
-        // ---- tracks (the lanes shown; a bar at the numbers' edge says where they sit among all TRACKS)
+        // ---- tracks (the lanes shown; a bar at the numbers' edge says where they sit among all nTracks)
         clampTrackScroll();
-        if (visTracks() < TRACKS) {
-            int sh = tracksH(), bh = Math.max(12, sh * visTracks() / TRACKS), by = tracksY() + sh * trackScroll / TRACKS;
+        if (visTracks() < nTracks) {
+            int sh = tracksH(), bh = Math.max(12, sh * visTracks() / nTracks), by = tracksY() + sh * trackScroll / nTracks;
             g.setColor(new Color(45, 45, 45)); g.fillRect(tlX() - 4, tracksY(), 3, sh);
             g.setColor(new Color(120, 120, 120)); g.fillRect(tlX() - 4, by, 3, bh);
         }
@@ -11119,11 +11308,27 @@ public class SfxLab extends JPanel {
             for (int tr = trackScroll; tr < trackScroll + visTracks(); tr++) {
                 if (l.track >= 0 && l.track != tr) continue;
                 int ly = laneY(tr), lh = trackH();
-                g.setColor(new Color(255, 120, 220, cur ? 190 : 90));
+                boolean fad = l.curve.isFader();   // a fader lane draws the track's gain: the middle is unity, the top +6 dB
+                g.setColor(fad ? new Color(90, 200, 160, cur ? 230 : 150) : new Color(255, 120, 220, cur ? 190 : 90));
+                if (fad && isTrim(l)) {   // a trim: a band along the foot of the lane over its stretch, and its dB on a tag (clips would hide a line)
+                    Color tc = l.curve.depth < 0 ? new Color(90, 200, 160) : new Color(240, 170, 70);
+                    g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), cur ? 255 : 200));
+                    g.fillRect(x0, ly + lh - 3, x1 - x0, 3);
+                    if (x1 - x0 > 46) {
+                        String tag = String.format(Locale.ROOT, "%+.1f dB", l.trimDb());
+                        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
+                        int tw = g.getFontMetrics().stringWidth(tag) + 6, ty = ly + lh - 13;
+                        g.setColor(new Color(10, 10, 10, 220)); g.fillRect(x0, ty, tw, 10);
+                        g.setColor(tc); g.drawString(tag, x0 + 3, ty + 8);
+                        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+                    }
+                    continue;
+                }
                 int px = -1, py = 0;
                 for (int x = x0; x <= x1; x += 2) {
                     double rel = tOfRaw(x) - l.start;
                     double yv = l.curve.at(l.curve.phase(rel / (l.curve.len > 0 ? l.curve.len : l.dur)));
+                    if (fad) yv = Math.max(-1, Math.min(1, l.curve.depth * yv));
                     int y = ly + lh / 2 - (int) Math.round(yv * (lh / 2 - 4));
                     if (px >= 0) g.drawLine(px, py, x, y);
                     px = x; py = y;
@@ -11295,7 +11500,7 @@ public class SfxLab extends JPanel {
                                  : "no clip selected — click one, or add one: the hotbar's keys 1-9 and the primitives land at the playhead, Q browses instruments", 14, panelY() + 16);
         }
 
-        if (rollTallOn()) return;   // the roll has the rest: only the panel's title line shows under it (` brings the panel back)
+        if (rollTallOn() || paramFoldOn()) return;   // the roll (or the lanes) has the rest: only the panel's title line shows under it (` brings the panel back)
 
         // ---- little Lissajous, because it would be wrong to lose it
         drawScope(g, w - 105, sel != null && sel.p.length > 3 * SLIDER_ROWS ? panelY() + 30 + SLIDER_ROWS * 22 - 86 : panelY() + 88, 82);   // under a fourth slider column
@@ -11370,16 +11575,44 @@ public class SfxLab extends JPanel {
         if (ln != null) for (Curve.Lane l : ln) if (l.curve.paramIdx(c.type) == i) return true;
         return false;
     }
-    /** Swaps a clip's curves for a new set (curves are never changed in place). A note's curves are its instrument's:
-     *  the instrument takes them and so does every note of it. Other selected clips of the type take them too. */
+    /** Swaps a clip's curves for a new set (curves are never changed in place). A note's curves go where its slider
+     *  edits go (shift+I): to its instrument, and so to every note that plays the instrument's curves; or to the note
+     *  alone, which then has its own (and keeps getting its own edits whatever the mode, until it is reset: a stray
+     *  drag must not hand one note's phrasing to the whole instrument). Other selected clips of the type take them too. */
     void setCurves(Clip c, Curve[] nw) {
         if (nw != null && nw.length == 0) nw = null;
         if (benchOn) { curveOwner(c).curves = nw; c.curves = nw; markEdit(); return; }
         Clip in = instOf(c);
-        if (in != null) { in.curves = nw; for (Clip n : notesOf(in)) n.curves = nw; }
+        if (in != null && editInst && !ownCurves(c)) {   // to the instrument: every note that follows it moves, a note with its own keeps them
+            Curve[] old = in.curves;
+            in.curves = nw;
+            for (Clip n : notesOf(in)) if (SfxFormat.sameCurves(n.curves, old)) n.curves = nw;
+        }
         for (Clip x : selection()) if (x.type == c.type) x.curves = nw;
         c.curves = nw;
         markEdit();
+    }
+    /** A note whose curves are not its instrument's (edited after shift+I: phrasing of its own). */
+    boolean ownCurves(Clip c) { Clip in = benchOn || c == null ? null : instOf(c); return in != null && !SfxFormat.sameCurves(c.curves, in.curves); }
+    /** The selected notes go back to their instruments' curves. */
+    void resetCurves() {
+        pushUndo("");
+        int n = 0;
+        for (Clip x : selection()) { Clip in = instOf(x); if (in != null && !SfxFormat.sameCurves(x.curves, in.curves)) { x.curves = in.curves; n++; } }
+        markEdit();
+        toast(n + (n == 1 ? " note plays" : " notes play") + " the instrument's curves again");
+    }
+    /** The instrument takes the selected note's curves: every note that followed the instrument follows. */
+    void pushCurves(Clip c) {
+        Clip in = instOf(c);
+        if (in == null) return;
+        pushUndo("");
+        Curve[] old = in.curves, nw = c.curves;
+        in.curves = nw;
+        int n = 0;
+        for (Clip x : notesOf(in)) if (SfxFormat.sameCurves(x.curves, old)) { x.curves = nw; n++; }
+        markEdit();
+        toast(in.name + " takes this note's curves (" + n + " notes follow)");
     }
     /** A value from the shapes panel into the selected clip's param, as a slider drag would write it. */
     void shapeSet(int i, double val) {
@@ -11472,6 +11705,7 @@ public class SfxLab extends JPanel {
         double depthRange(Curve u) { PSpec s = targetSpec(u); return s == null ? 2 : s.max() - s.min(); }
         static String targetName(Curve u) {
             if (u.isVolume()) return "volume";
+            if (u.isFader()) return "track fader";
             if (u.isChain()) return "curve " + (u.chainTo + 1) + "'s " + (u.chainKind == Curve.T_DEPTH ? "depth" : "speed");
             return LABELS.getOrDefault(u.target.replace('_', ' '), u.target.replace('_', ' '));
         }
@@ -11555,6 +11789,7 @@ public class SfxLab extends JPanel {
             JPopupMenu m = new JPopupMenu();
             Clip c = clip();
             m.add(item("volume  (multiplies the level: fades, swells, gates)", () -> pick.accept(Curve.VOLUME)));
+            if (laneMode) m.add(item("track fader  (the track's volume AFTER its compressor and amp: a level drives those instead)", () -> pick.accept(Curve.FADER)));
             LinkedHashSet<String> names = new LinkedHashSet<>();
             if (!laneMode && c != null) { for (int i = 0; i < c.p.length; i++) if (Curve.curveTarget(c.type, i) >= 0) names.add(key(c.type, i)); }
             else {
@@ -11645,7 +11880,7 @@ public class SfxLab extends JPanel {
             m.addSeparator();
             m.add(item("on every track", () -> set.accept(new Curve.Lane(-1, l.start, l.dur, l.curve))));
             JMenu tm = new SubMenu("on track");
-            for (int t = 0; t < TRACKS; t++) { final int tt = t; tm.add(item((t + 1) + (lab.trackName[t] != null ? "  " + lab.trackName[t] : ""), () -> set.accept(new Curve.Lane(tt, l.start, l.dur, l.curve)))); }
+            for (int t = 0; t < lab.nTracks; t++) { final int tt = t; tm.add(item((t + 1) + (lab.trackName[t] != null ? "  " + lab.trackName[t] : ""), () -> set.accept(new Curve.Lane(tt, l.start, l.dur, l.curve)))); }
             m.add(tm);
             pop(m, this, x, y);
         }
@@ -12038,7 +12273,7 @@ public class SfxLab extends JPanel {
         void paintCurves(Graphics2D g, Clip c, int y) {
             g.setFont(F12);
             bx = PAD;
-            rowButton(g, "clip curves", y, laneMode ? DIMC : CRVC, () -> { laneMode = false; cur = 0; }, "curves in the selected clip's own time: each note or hit plays them from its start. On a note they belong to its instrument");
+            rowButton(g, "clip curves", y, laneMode ? DIMC : CRVC, () -> { laneMode = false; cur = 0; }, "curves in the selected clip's own time: each note or hit plays them from its start. On a note they are its instrument's, or after shift+I its own");
             rowButton(g, "lanes" + (lab.lanes.isEmpty() ? "" : " " + lab.lanes.size()), y, laneMode ? CRVC : DIMC, () -> { laneMode = true; cur = 0; }, "curves in timeline time: a shape over a section, for every clip on a track (or on all of them)");
             if (laneMode && lab.benchOn) { g.setColor(DIMC); g.setFont(F11); g.drawString("lanes belong to the timeline (H)", PAD, y + 22); return; }
             if (!laneMode && c == null) { g.setColor(DIMC); g.setFont(F11); g.drawString("select a clip to give it curves", PAD, y + 22); return; }
@@ -12049,6 +12284,26 @@ public class SfxLab extends JPanel {
             if (n > 0) {
                 rowButton(g, "dup", y, Color.GRAY, this::dupCur, "another curve like the selected one");
                 rowButton(g, "del", y, Color.GRAY, this::removeCur, "remove the selected curve");
+            }
+            Clip inst = laneMode || lab.benchOn || c == null ? null : lab.instOf(c);
+            if (inst != null) {   // whose curves these are, and where an edit goes (as the sliders: shift+I)
+                boolean own = lab.ownCurves(c);
+                g.setFont(F11);
+                g.setColor(own ? new Color(255, 160, 60) : DIMC);
+                String who = own ? "this note's own" : lab.editInst ? "edits → " + inst.name : "edits → this note alone";
+                int room = W - 2 * PAD - 126;   // up to the button on the right
+                while (who.length() > 4 && g.getFontMetrics().stringWidth(who) > room) who = who.substring(0, who.length() - 2) + "…";
+                g.drawString(who, PAD, y + 20);
+                if (own) {
+                    bx = W - PAD - 118;
+                    rowButton(g, "reset", y + 21, Color.GRAY, lab::resetCurves, "back to the instrument's curves (every selected note)");
+                    rowButton(g, "→ inst", y + 21, Color.GRAY, () -> lab.pushCurves(c), "the instrument takes this note's curves, and every note that follows it");
+                } else {
+                    bx = W - PAD - 118;
+                    rowButton(g, "shift+I flips", y + 21, DIMC, lab::toggleEditTarget, "curve edits go to the instrument or to this note alone, as slider edits do");
+                }
+                g.setFont(F11);
+                y += 20;
             }
             y += 8;
             g.setFont(F11);
@@ -12161,7 +12416,7 @@ public class SfxLab extends JPanel {
             List<Clip> cs = parseProject(proj, new boolean[1], tv, mu);
             double[][] amps = Amp.parse(Files.readAllLines(proj));
             cs = Guitarist.performProject(Files.readAllLines(proj), cs);
-            double peak = renderFile(cs, tv, mu, amps, Comp.parse(Files.readAllLines(proj)), outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
+            double peak = renderFile(cs, tv, mu, amps, Comp.parse(Files.readAllLines(proj)), Curve.faders(SfxFormat.parseLanes(Files.readAllLines(proj))), outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
             System.out.printf(Locale.ROOT, "rendered %d clips, %.2fs -> %s (peak %.3f%s)%n",
                     cs.size(), timelineEnd(cs) + 1.5, outw, peak, key != 0 ? String.format(Locale.ROOT, ", key %+.2f st", key) : "");
             return;

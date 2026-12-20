@@ -45,7 +45,7 @@ NOT_SLIDERS = {"file", "keyed"}
 ALIASES = {"lfo_pitch": "lfo>pitch", "lfo_cut": "lfo>cut", "lfo_amp": "lfo>amp", "odd_even": "odd/even",
            "env_cut": "env>cut", "env_fm": "env>fm"}
 
-TRACKS = 12   # timeline tracks, 0-11 in the file (the lab numbers them 1-12; six until 2026-12-01)
+TRACKS = 32   # the most timeline tracks, 0-31 in the file (the lab numbers them from 1 and shows as many as a project uses, 12 at least; 12 until 2026-12-20)
 
 CHORD = dict(octaves=0, power=1, major=2, unison=3, sus4=4, minor=5, harm7=6, overtones=7,
              maj7=8, penta=9, augment=10, harm11=11, tritone=12)
@@ -121,7 +121,8 @@ def _fmt(v):
 def curve(target, depth, points, len=0, loop=False, shape="lines"):
     """A control curve (the lab's shapes panel, Y): a breakpoint shape sent to one param with a depth.
     target   a param's key ("cutoff", "pitch", "pan", "fm_depth" ...; any continuous slider), "volume" (multiplies
-             the level by 1 + depth * y), or "c2.depth" / "c2.rate" to scale a LATER curve of the same list
+             the level by 1 + depth * y), "fader" (Song.lane() only: the track's volume AFTER its compressor and
+             amp, times 1 + depth * y), or "c2.depth" / "c2.rate" to scale a LATER curve of the same list
     depth    what it adds to the param at y = 1, in the param's own units (cutoff: 0.125 = an octave)
     points   [(x, y), ...] with x 0..1 ascending and y -1..1
     len      seconds for one pass; 0 = the whole note (or lane)
@@ -204,7 +205,8 @@ class Song:
 
     def lane(self, track, beat, beats, crv):
         """A lane: a curve() in timeline time over beats [beat, beat + beats), for every clip on `track` (None: on
-        every track) that has the param. A filter opening across a section, a fade, a swell."""
+        every track) that has the param. A filter opening across a section, a fade, a swell. A curve on "fader"
+        turns the track itself, after its amp: -6 dB over a section is curve("fader", -0.5, [(0, 1), (1, 1)])."""
         if track is not None and not 0 <= track < TRACKS:
             raise ValueError(f"track {track} out of 0-{TRACKS - 1}")
         if crv.split("/")[0].startswith("c") and "." in crv.split("/")[0]:

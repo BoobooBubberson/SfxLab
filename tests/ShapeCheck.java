@@ -198,6 +198,41 @@ public class ShapeCheck {
         sp.addCurve("pitch");
         check("a curve added on a note goes to its instrument and every note of it",
               lab.insts.get("lead").curves.length == 2 && ns.get(1).curves == lab.insts.get("lead").curves && lab.projectText().lines().filter(l -> l.contains("crv=")).count() == 1);
+        // a note's own curves (2026-12-20): after shift+I a curve edit stays on the selected note, as a slider edit does
+        lab.multi.clear();
+        Curve[] instCv = lab.insts.get("lead").curves;
+        lab.editInst = false;
+        sp.cur = 0;
+        sp.edit("", cu -> cu.withDepth(0.77));
+        check("note edits: the curve changes on that note alone; the instrument and its other notes keep theirs",
+              ns.get(0).curves != instCv && ns.get(0).curves[0].depth == 0.77 && lab.insts.get("lead").curves == instCv && ns.get(1).curves == instCv && lab.ownCurves(ns.get(0)) && !lab.ownCurves(ns.get(1)));
+        String own = lab.projectText();
+        check("the note's line carries its curves, and they come back on a reload",
+              own.lines().filter(l -> l.startsWith("clip ") && l.contains("crv=")).count() == 1
+              && SfxFormat.parseProjectNotes(Arrays.asList(own.split("\n")), null, null, null, null).get(0).curves[0].depth == 0.77
+              && SfxFormat.sameCurves(SfxFormat.parseProjectNotes(Arrays.asList(own.split("\n")), null, null, null, null).get(1).curves, instCv));
+        lab.editInst = true;
+        sp.edit("", cu -> cu.withDepth(0.5));
+        check("a note with its own curves keeps getting its own edits, whatever the mode", ns.get(0).curves[0].depth == 0.5 && lab.insts.get("lead").curves == instCv);
+        lab.sel = ns.get(1);
+        sp.cur = 0;
+        sp.edit("", cu -> cu.withDepth(0.31));
+        check("an instrument edit moves the notes that follow it and leaves the note with its own alone",
+              lab.insts.get("lead").curves[0].depth == 0.31 && ns.get(1).curves == lab.insts.get("lead").curves && ns.get(0).curves[0].depth == 0.5);
+        lab.sel = ns.get(0);
+        lab.setCurves(ns.get(0), null);
+        String none = lab.projectText();
+        check("a note with no curves under an instrument that has some: `crv=-`, and it reloads bare",
+              none.lines().anyMatch(l -> l.startsWith("clip ") && l.endsWith(" crv=-")) && SfxFormat.parseProjectNotes(Arrays.asList(none.split("\n")), null, null, null, null).get(0).curves == null);
+        lab.resetCurves();
+        check("reset: the note plays the instrument's curves again, and its line carries none", !lab.ownCurves(ns.get(0)) && ns.get(0).curves == lab.insts.get("lead").curves
+              && lab.projectText().lines().filter(l -> l.contains("crv=")).count() == 1);
+        lab.editInst = false;
+        sp.cur = 0;
+        sp.edit("", cu -> cu.withDepth(0.9));
+        lab.editInst = true;
+        lab.pushCurves(ns.get(0));
+        check("→ inst: the instrument takes the note's curves and the others follow", lab.insts.get("lead").curves[0].depth == 0.9 && ns.get(1).curves == lab.insts.get("lead").curves && !lab.ownCurves(ns.get(0)));
         // lanes
         sp.laneMode = true;
         sp.addCurve("volume");

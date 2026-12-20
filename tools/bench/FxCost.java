@@ -66,8 +66,8 @@ public class FxCost {
         for (Object[] r : rows)
             System.out.printf(Locale.ROOT, "  + %-56s %+.4f%n", r[0], run(one, (double[][]) r[1], (double[][]) r[2], null, null, S)[0] - base);
         ArrayList<Clip> twelve = new ArrayList<>();
-        int[] all = new int[Sfx.TRACKS];
-        for (int t = 0; t < Sfx.TRACKS; t++) { twelve.add(note(t, S)); all[t] = t; }
+        int[] all = new int[12];   // twelve of the tracks (all there were until 2026-12-20), so the figures compare with the earlier ones
+        for (int t = 0; t < 12; t++) { twelve.add(note(t, S)); all[t] = t; }
         double b12 = run(twelve, null, null, null, null, S)[0];
         System.out.printf(Locale.ROOT, "  %-58s %.4f%n", "twelve tracks, a note on each (wall time, clips on the pool)", b12);
         double[] w;

@@ -15,7 +15,7 @@ public final class Sfx {
 
     public static final int SR = 44100, BLOCK = 256;
     public static final int PH_MAX = 12;   // phaser all-pass stage limit (each pair of stages adds a notch)
-    public static final int TRACKS = 12, NV = 14;   // timeline tracks (6 until 2026-12-01; nothing below 6 sounds any different)
+    public static final int TRACKS = 32, NV = 14;   // the most timeline tracks a project can have (6 until 2026-12-01, 12 until 2026-12-20; the lab shows as many as a project uses, 12 at least; an unused one costs nothing)
 
     // =====================================================================
     // Wavetables (unchanged from SynthLab): 0 gritty gnarl, 1 saw, 2 sine

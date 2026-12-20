@@ -229,7 +229,7 @@ public class MusicCheck {
 
         check("eight full lanes show of twelve; ` fits all twelve in the same room", lab.visTracks() == 8);
         lab.toggleFitLanes();
-        check("fitted: every track shown, lanes " + lab.laneH + " px, within the lanes' room", lab.visTracks() == Sfx.TRACKS && lab.tracksH() <= lab.lanesRoom() && lab.slimLanes());
+        check("fitted: every track shown, lanes " + lab.laneH + " px, within the lanes' room", lab.visTracks() == lab.nTracks && lab.tracksH() <= lab.lanesRoom() && lab.slimLanes());
         shot(lab, out, "sections_fit.png");
         lab.toggleFitLanes();
         check("` again: full-height lanes", lab.laneH == SfxLab.LANE_FULL && lab.visTracks() == 8);
@@ -486,7 +486,7 @@ public class MusicCheck {
         check("a loop region keeps the render; an edit drops it", v1 && !lab.cacheValid());
 
         // ---- twelve tracks, six lanes shown in the default window, scrolled
-        check("12 tracks; the default window shows 8 lanes", Sfx.TRACKS == 12 && lab.visTracks() == 8);
+        check("12 tracks in a project that needs no more; the default window shows 8 lanes", lab.nTracks == 12 && lab.visTracks() == 8);
         lab.trackScroll = 0;
         lab.showTrack(10);
         check("showing track 11 scrolls the lanes so it is the bottom one", lab.trackScroll == 3 && lab.laneShown(10) && !lab.laneShown(2));

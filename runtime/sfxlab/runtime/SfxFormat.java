@@ -24,6 +24,14 @@ public final class SfxFormat {
         sb.append(curveTokens(c));
         return sb.append('\n').toString();
     }
+    /** Whether two curve lists play the same (the same list, or the same curves in the same order). */
+    public static boolean sameCurves(Curve[] a, Curve[] b) {
+        if (a == b) return true;
+        int na = a == null ? 0 : a.length, nb = b == null ? 0 : b.length;
+        if (na != nb) return false;
+        for (int i = 0; i < na; i++) if (a[i] != b[i] && !a[i].token().equals(b[i].token())) return false;
+        return true;
+    }
     /** A clip's control curves as crv= tokens, each with a leading space (nothing when it has none). */
     public static String curveTokens(Clip c) {
         Curve[] cv = c.curves;
@@ -98,20 +106,23 @@ public final class SfxFormat {
             Clip in = insts.get(c.name);
             if (in == null || in.type != c.type) continue;
             boolean[] given = new boolean[c.p.length];
-            boolean file = false, keyed = false, legacy = false;
+            boolean file = false, keyed = false, legacy = false, crv = false;
             for (int j = 7; j < t.length; j++) {
                 int eq = t[j].indexOf('=');
                 if (eq < 0) { legacy = true; break; }               // positional params: an old whole clip
                 String key = t[j].substring(0, eq);
                 if (key.equals("file")) file = true;
                 else if (key.equals("keyed")) keyed = true;
+                else if (key.equals("crv")) crv = true;
                 else { int pi = idxOf(c.type, key); if (pi >= 0) given[pi] = true; }
             }
             if (legacy) continue;
             for (int i = 0; i < c.p.length; i++) if (!given[i]) c.p[i] = in.p[i];
             if (!file) c.file = in.file;
             if (!keyed) c.keyed = in.keyed;
-            c.curves = in.curves;   // an instrument's curves play on every note of it, in the note's own time
+            // an instrument's curves play on every note of it, in the note's own time; a note with crv= tokens of its
+            // own keeps those instead (2026-12-20: phrasing on one note), `crv=-` meaning none at all
+            if (!crv) c.curves = in.curves;
         }
     }
     /** A project as it plays: parseProject, then every note filled in from its instrument (`inst` lines). The lab loads

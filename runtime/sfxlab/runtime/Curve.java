@@ -12,6 +12,9 @@ import static sfxlab.runtime.Sfx.*;
  *  What it moves (`target`, a param's file key):
  *    a param of the clip    the engine adds depth * y to it, clamped to the param's range, every sample
  *    volume                 the clip's level is multiplied by 1 + depth * y (a fade, a swell, a gate)
+ *    fader                  (2026-12-20, lanes only) the TRACK's fader is multiplied by 1 + depth * y over the lane's
+ *                           stretch: after the track's compressor and amp, where a clip's level only drives them.
+ *                           A section that is too loud comes down without changing its tone (Engine.faders)
  *    cN.depth / cN.rate     another curve of the same clip, N counted from 1 and always a LATER one (so a chain
  *                           can never loop): its depth is multiplied by 1 + depth * y, or its speed is
  *
@@ -23,8 +26,8 @@ import static sfxlab.runtime.Sfx.*;
 public final class Curve {
     public static final int MAX = 8, MAX_POINTS = 32;   // curves per clip, points per curve
     public static final int LINEAR = 0, SMOOTH = 1, HOLD = 2;
-    public static final String VOLUME = "volume";
-    public static final int T_NONE = -1, T_VOLUME = -2, T_DEPTH = -3, T_RATE = -4;
+    public static final String VOLUME = "volume", FADER = "fader";
+    public static final int T_NONE = -1, T_VOLUME = -2, T_DEPTH = -3, T_RATE = -4, T_FADER = -5;
 
     public final String target; public final double depth, len; public final boolean loop; public final int interp;
     public final double[] x, y;
@@ -47,6 +50,7 @@ public final class Curve {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("c(\\d+)\\.(depth|rate)").matcher(target);
         if (m.matches()) { ct = Integer.parseInt(m.group(1)) - 1; ck = m.group(2).equals("depth") ? T_DEPTH : T_RATE; }
         else if (target.equals(VOLUME)) ck = T_VOLUME;
+        else if (target.equals(FADER)) ck = T_FADER;
         chainTo = ct; chainKind = ck;
         for (int t = 0; t < idx.length; t++) idx[t] = ck == T_NONE ? curveTarget(t, idxOf(t, target)) : -1;
     }
@@ -60,6 +64,7 @@ public final class Curve {
     /** The param index this curve moves on a clip of `type`, or -1. */
     public int paramIdx(int type) { return idx[type]; }
     public boolean isVolume() { return chainKind == T_VOLUME; }
+    public boolean isFader() { return chainKind == T_FADER; }
     public boolean isChain() { return chainKind == T_DEPTH || chainKind == T_RATE; }
 
     /** Which params a curve may move: everything continuous. Switches and counts are read as whole numbers, and the
@@ -118,6 +123,7 @@ public final class Curve {
     public String problem(int type, int k, int n) {
         if (isChain()) return chainTo <= k || chainTo >= n ? "curve " + (k + 1) + " can only move a later curve (c" + (k + 2) + " on), not " + target : null;
         if (isVolume()) return null;
+        if (isFader()) return "curve on `fader`: the fader is a track's, so only a lane can move it";
         int pi = idxOf(type, target);
         if (pi < 0) return "curve on `" + target + "`: " + TYPE_NAMES[type] + " has no such param";
         return curveTarget(type, pi) < 0 ? "curve on `" + target + "`: a curve cannot move that param (a switch, a count or a harmonic control)" : null;
@@ -130,7 +136,20 @@ public final class Curve {
         public final int track; public final double start, dur; public final Curve curve;
         public Lane(int track, double start, double dur, Curve curve) { this.track = track; this.start = start; this.dur = Math.max(0.001, dur); this.curve = curve; }
         public double end() { return start + dur; }
-        public boolean covers(Clip c) { return (track < 0 || track == c.track) && c.start < end() && c.end() > start && (curve.isVolume() || curve.paramIdx(c.type) >= 0); }
+        public boolean covers(Clip c) { return !curve.isFader() && (track < 0 || track == c.track) && c.start < end() && c.end() > start && (curve.isVolume() || curve.paramIdx(c.type) >= 0); }
+        /** A fader lane's gain at timeline time t: 1 outside its stretch, never below 0. */
+        public double faderAt(double t) {
+            if (t < start || t >= end()) return 1;
+            return Math.max(0, 1 + curve.depth * curve.at(curve.phase((t - start) / (curve.len > 0 ? curve.len : dur))));
+        }
+        /** A fader lane that turns a stretch of a track by `db` (0.02 s ramps inside its ends, so nothing clicks): the
+         *  stretch should begin a ramp before the first note it is for. */
+        public static Lane trim(int track, double start, double dur, double db) {
+            double e = Math.min(0.25, 0.02 / Math.max(0.001, dur));
+            return new Lane(track, start, dur, new Curve(FADER, Math.pow(10, db / 20) - 1, 0, false, LINEAR, new double[]{0, e, 1 - e, 1}, new double[]{0, 1, 1, 0}));
+        }
+        /** The dB a flat fader lane turns its track by (its depth at y = 1). */
+        public double trimDb() { return 20 * Math.log10(Math.max(1e-6, 1 + curve.depth)); }
         public String line() { return String.format(Locale.ROOT, "lane %s %.4f %.4f %s%n", track < 0 ? "all" : String.valueOf(track), start, dur, curve.token().substring(4)); }
         public static Lane parse(String[] t) {
             if (t.length < 5) throw new IllegalArgumentException("a lane line needs: lane track|all start dur curve");
@@ -140,6 +159,20 @@ public final class Curve {
                 return new Lane(t[1].equals("all") ? -1 : Integer.parseInt(t[1]), Double.parseDouble(t[2]), Double.parseDouble(t[3]), c);
             } catch (NumberFormatException e) { throw new IllegalArgumentException("bad number in lane line"); }
         }
+    }
+    /** The fader lanes by track (an `all` lane on every one), for Engine.faders; null when there are none. */
+    public static Lane[][] faders(List<Lane> lanes) {
+        Lane[][] out = null;
+        if (lanes != null) for (Lane l : lanes) {
+            if (!l.curve.isFader()) continue;
+            if (out == null) out = new Lane[TRACKS][];
+            for (int tr = 0; tr < TRACKS; tr++) {
+                if (l.track >= 0 && l.track != tr) continue;
+                out[tr] = out[tr] == null ? new Lane[]{l} : Arrays.copyOf(out[tr], out[tr].length + 1);
+                out[tr][out[tr].length - 1] = l;
+            }
+        }
+        return out;
     }
     /** Hangs each lane on the clips it covers (Clip.lanes), replacing what was there. Call after loading a project and
      *  after any edit that moves clips or lanes. */

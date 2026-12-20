@@ -2,7 +2,7 @@
 
 A timeline sound-effect workbench in plain Java. It began as SynthLab, a
 spellcasting-audio toy, and grew into a small DAW built for game sound: synth
-generators and recordings on twelve tracks, per-clip effects, a global musical key,
+generators and recordings on up to 32 tracks, per-clip effects, a global musical key,
 spectral (sines + residual) re-pitching of recordings, and a "forge" that
 promotes a finished sound into a key-set of files for a Minecraft mod.
 
@@ -152,8 +152,17 @@ The timeline began as a one-shot editor; these make it work for a piece (details
 - **double-click an empty track** places a note of the current instrument in that grid cell; **ctrl+↑/↓** transposes
   it (shift: an octave); notes show their note name
 - the panel warns when a clip's attack + release outlast it, the reason a short hit can peak 20 dB under its level
-- **big songs**: **Z** shows the whole song (again: back; **shift+Z**: the loop region or the selection); **`** makes
-  the lanes short enough to show all twelve tracks (again: full height), **alt+wheel** over the lanes sets their height
+- **big songs**: **Z** shows the whole song (again: back; **shift+Z**: the loop region or the selection); **`** folds
+  the parameter panel away so the lanes take its room (again: back); **shift+`** makes
+  the lanes short enough to show every track (again: full height), **alt+wheel** over the lanes sets their height
+- **tracks**: a project starts with 12 and takes up to 32. Right-click a track number: **add a track**, **insert**
+  one above, **move it up / down** (its name, fader, amp, compressor, guitarist and lanes go with it), remove an
+  empty one
+- **trims**: a clip's level drives its track's compressor and amp, so through a hot amp it barely changes the
+  loudness. To turn a section down, mark it as the loop region (or select its clips), right-click the track number
+  or a clip > **turn it up / down … after its amp**, and give the dB. The trim draws as a green line over that
+  stretch of the track (the middle is unity) with its dB; asking again over the same stretch changes it, 0 takes it
+  off. It is a lane on the track's fader, so the shapes panel's lanes list edits it like any other
 - **sections**: the loop region is a stretch of the song on every track, made of the clips that start in it.
   **ctrl+shift+A** selects them, **ctrl+shift+C** copies the section, **ctrl+shift+X** cuts it and closes the gap,
   **ctrl+shift+V** inserts it at the playhead with the rest of the song moving later, **ctrl+shift+D** repeats it
