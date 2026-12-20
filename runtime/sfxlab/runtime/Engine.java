@@ -100,6 +100,7 @@ public class Engine {
             double gl = 0.25 * p[NCOMMON + 7] * p[NCOMMON + 7];
             if (lt < gl) f0 *= Math.pow(v.legFrom / f0, 1 - lt / gl);
         }
+        if (v.hammered) pick *= HAMMER_PICK;   // a fingertip, not a pick
         v.lastF0 = f0;
         double k = 0.05 + 0.95 * damp;      // per-cycle high-freq loss
         double fb = 0.9 + 0.099 * sus;      // overall ring length
@@ -304,9 +305,27 @@ public class Engine {
         if (qv.ks == null) return;
         v.ks = qv.ks.clone(); v.ks2 = qv.ks2.clone(); v.kp = qv.kp; v.dcp = qv.dcp;
         v.ex = 0;
-        v.burst = c.p[NCOMMON + P_LEGATO_OFF] < 0.4 ? 0.12 : 0;
+        v.burst = c.p[NCOMMON + P_LEGATO_OFF] < 0.4 ? hammer(c, qv) : 0;
+        v.hammered = v.burst > 0;
         v.legFrom = qv.lastF0;
         qv.cutT = c.start;
+    }
+
+    /** How hard a hammered-on note strikes its string (2026-12-20). A hammer-on was a tap of 0.12 of a pick on
+     *  whatever the string still held, so a legato run was one string dying away: with `sustain` 0.9 each hammered
+     *  note began 8 dB under a picked one and the run lost 2-3 dB a note more (an amp's gate and a soft mix did the
+     *  rest: the line vanished). A finger landing on a string sets it going by itself: the hammer now makes up what the
+     *  string lacks of HAMMER_LEVEL of a pick's level, with a fingertip's duller strike (HAMMER_PICK of the `pick`),
+     *  so it still has no pick click. A string ringing above that level is carried on as before. */
+    static final double HAMMER_LEVEL = 0.6, HAMMER_PICK = 0.25;
+    /** About the peak a full pick's burst leaves in the string: its noise through the pick's low-pass (ksString). */
+    static double pickPeak(double pick) { double a = 0.05 + 0.95 * pick; return 2.5 * Math.sqrt(a / (2 - a) / 3); }
+    static double hammer(Clip c, Voice qv) {
+        int n = (int) Math.min(KSN - 1, Math.max(2, SR / Math.max(20, qv.lastF0)));
+        double pk = 0;
+        for (int i = 1; i <= n; i++) pk = Math.max(pk, Math.abs(qv.ks[(qv.kp - i + KSN) % KSN]));
+        double pick = c.p[NCOMMON + 2];
+        return Math.max(0, HAMMER_LEVEL * pickPeak(pick) - pk) / pickPeak(pick * HAMMER_PICK);
     }
 
     // ---- double-tracking (2026-12-15): an amp's `double` plays every clip on its track twice, as a second take: its

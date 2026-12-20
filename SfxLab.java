@@ -1975,6 +1975,10 @@ public class SfxLab extends JPanel {
     // ---- the guitar amp on a track (Amp, in the runtime). The dialog edits trackAmp[tr] in place: the engines read it
     // every sample, so a slider is heard as it moves. One undo step per dialog session that changes anything.
     final HashMap<Integer, JDialog> ampDialogs = new HashMap<>();
+    /** A tooltip per amp slider, in Amp.SPECS order (AmpCheck holds the two the same length: one short, and the dialog
+     *  could not open, so no amp could be added from the track menu, 2026-12-20). */
+    static final String[] AMP_HELP = {"how hard the amp clips; below 0 is the clean half", "low cut before the clipping: tighter chugs", "a 900 Hz push into the amp",
+                "", "below 0: the metal scoop", "", "upper mids after the clipping", "the speaker box", "silences the string ring between hits", "output", "0: the amp holds one level; 1: the level played into it comes back out (clip levels and envelopes are heard)", "0 off; a second take of every clip through its own amp, panned apart this far"};
     void ampDialog(int tr) {
         JDialog open = ampDialogs.get(tr);
         if (open != null && open.isDisplayable()) { open.toFront(); return; }
@@ -2012,8 +2016,7 @@ public class SfxLab extends JPanel {
         gc.gridx = 0; gc.gridy = 0; gc.gridwidth = 3; p.add(on, gc);
         gc.gridy = 1; p.add(preset, gc);
         gc.gridwidth = 1;
-        String[] help = {"how hard the amp clips", "low cut before the clipping: tighter chugs", "a 900 Hz push into the amp",
-                "", "below 0: the metal scoop", "", "upper mids after the clipping", "the speaker box", "silences the string ring between hits", "output", "0 off; a second take of every clip through its own amp, panned apart this far"};
+        String[] help = AMP_HELP;
         for (int i = 0; i < n; i++) {
             final int k = i;
             gc.gridy = i + 2; gc.gridx = 0; gc.weightx = 0;

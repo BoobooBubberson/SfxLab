@@ -223,6 +223,7 @@ public class AmpCheck {
             check("gain reads from -1: an amp line's gain=-0.5 is kept, gain=-7 clamps to -1",
                   Amp.parse(List.of("amp 0 gain=-0.5"))[0][Amp.GAIN] == -0.5 && Amp.parse(List.of("amp 0 gain=-7"))[0][Amp.GAIN] == -1);
         }
+        check("the amp window has a tooltip slot for every slider (one short and it cannot open)", SfxLab.AMP_HELP.length == Amp.SPECS.length);
         // ---- the pluck's sustainer (2026-12-20): a held note keeps its level without an amp in the loop
         {
             double[] sl = new double[6];
@@ -278,6 +279,15 @@ public class AmpCheck {
         double fH = pitchHz(hammer[0], 0.62, 0.72), fS = pitchHz(slide[0], 0.53, 0.58), want = 110 * Math.pow(2, 22 / 12.0), from = 110 * Math.pow(2, 19 / 12.0);
         check(String.format(Locale.ROOT, "the hammer-on sounds its own pitch (%.1f Hz, want %.1f)", fH, want), Math.abs(fH / want - 1) < 0.01);
         check(String.format(Locale.ROOT, "a slide is still on its way 30-80 ms in (%.1f Hz, between %.1f and %.1f)", fS, from, want), fS > from * 1.01 && fS < want * 0.99);
+        {   // a hammer-on onto a string that has died (2026-12-20): it sets the string going, it does not vanish
+            ArrayList<Clip> l = new ArrayList<>();
+            Clip a = pluck(5, 0.1, 0.4, 31, 0.8); set(a, "interval", 0); set(a, "sustain", 0.85); set(a, "damp", 0.3); l.add(a);
+            Clip b = pluck(5, 0.5, 0.4, 33, 0.8); set(b, "interval", 0); set(b, "sustain", 0.85); set(b, "damp", 0.3); set(b, "legato", 0.15); l.add(b);
+            double[] x = render(l, null, 1.0, true)[0];
+            double pkd = db(rms(x, 0.1, 0.16)), lft = db(rms(x, 0.44, 0.49)), hmd = db(rms(x, 0.5, 0.56));
+            check(String.format(Locale.ROOT, "a hammer-on onto a dead string still sounds: picked %.1f dB, the string before the hammer %.1f, the hammered note %.1f", pkd, lft, hmd),
+                  lft < pkd - 25 && hmd > pkd - 10 && hmd < pkd - 1);
+        }
         double[][] late = two.apply(0.2, 0.2);
         check("a legato note with nothing ringing before it is picked as usual", db(hf(late[0], 0.7, 0.715)) > db(onH) + 8);
         ArrayList<Clip> lg2 = new ArrayList<>();

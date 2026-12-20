@@ -259,6 +259,16 @@ crunch, fuzz and radio.
   thirds and full chords. Below 0 the input is turned down ahead of the clipping and the output back up: -1 is clean,
   -0.3 breaks up on the pick only (1.6 % at -12 dBFS, 5 % at -6), and how hard a note is played matters again. A
   cleaner tone is duller through the 4x12 (`cab` 1 cuts above 4.8 kHz to hide fizz): try `cab` 2
+- **notes ringing over each other through a driven amp turn to fuzz** (2026-12-20): the amp clips their sum, and two
+  notes clipped together make tones that belong to neither (a major third into gain 0.5: 13 % of the energy off both
+  notes' harmonics; an arpeggio left ringing the same). Turning the notes down only trades it for a clean tone. For a
+  line whose notes overlap, put the distortion on the notes: the pluck's own `drive` (0.3-0.6) clips each string
+  alone, and the amp at `gain` -0.5 is then the cab and tone stack. A single note sounds and sustains as it does
+  through the driven amp; overlapping notes stay as clear as clean ones (0.2 % off the harmonics). Power chords want
+  the amp's own clipping. Audition: `projects/lead_drive_audition.sfx`
+- **hammer-ons** (2026-12-20) strike the string with a fingertip: up to 0.6 of a pick's level, duller. Before, a legato
+  note only carried the string on, so on a short-ringing string (`sustain` 0.9, no `even ring`) a legato run faded
+  note by note. All of a pluck's energy is its pick (or hammer, `sustainer`, `feedback`): nothing else feeds a string
 - **a held note that stays rich: the pluck's `sustainer`** (2026-12-20), not `feedback`. Feedback is one loop through
   the amp's clipping for the whole track: on a note held past a beat it hands the note to whichever harmonic the loop
   favours (2-2.6 kHz: a squeal) and the level climbs. `sustainer` is inside each string: a share of what comes round is
