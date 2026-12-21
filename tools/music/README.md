@@ -275,6 +275,12 @@ crunch, fuzz and radio.
   clipped at the level the pick left, so the string makes up its own losses, settles there and has its top put back
   every trip. Low values lengthen the ring; from about 0.5 a note holds as long as its clip. Shape the held note with
   the envelope (`decay`, `sus level`) and the amp's `dynamics`. Audition: `projects/sustainer_audition.sfx`
+- **a whistle on some notes of a pluck: `even pick`** (2026-12-21). The pick is a burst of noise, so each harmonic's
+  share of it is chance: about one note in seven gets one harmonic far above its neighbours, and at 1-3 kHz on a
+  long-ringing string (`sustain` 0.9, low `damp`) it rings through the note as a whistle, louder after `drive` or an
+  amp. `even pick` moves every harmonic toward its fair share (0.7: the outliers gone, notes still differ a little;
+  1: every note the same tone). `pick pos` decides which harmonics are loud at all: at 0.13 the 11th sits on a peak
+  of its comb, as loud as the 3rd; a softer `pick` or more `damp` is what turns that region down
 - **a note's level and envelope through a driven amp: `dynamics`** (2026-12-20). The clipping holds the output at one
   level, so a note half as loud comes out 1 dB quieter and a decay, or a filter closing, only cleans the tone up. At
   `dynamics` 1 the level played into the amp is put back on what comes out (half as loud in: 6 dB down out), at the

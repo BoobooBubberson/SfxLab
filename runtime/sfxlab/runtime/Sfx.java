@@ -261,7 +261,13 @@ public final class Sfx {
                 // its upper harmonics put back every trip, so a held note stays as rich as a short one. Low settings
                 // only lengthen the ring (the losses still win); from about 0.5 a note holds as long as its clip.
                 // Each string has its own, so notes do not crowd each other out as they do sharing an amp's feedback
-                new PSpec("sustainer", 0, 1, 0)),
+                new PSpec("sustainer", 0, 1, 0),
+                // 2026-12-21, 0 off: the pick is a burst of noise, so how much of each harmonic a note gets is chance:
+                // about one note in seven has one harmonic far above its neighbours, and at 1-3 kHz on a string that
+                // rings long that is a whistle through the note (louder after `drive` or an amp). This moves every
+                // harmonic toward its fair share of the pick (1: all the way, every note the same tone, the brightness
+                // still `pick`'s; around 0.7 the whistles are gone and notes still differ a little). Engine.evenBurst
+                new PSpec("even pick", 0, 1, 0)),
         withLfo(new PSpec("loop", 0, 1, 0), new PSpec("start", 0, 1, 0),
                 new PSpec("pitch mode", 0, 1, 0),   // 0 tape (pitch = speed), 1 keep len (granular)
                 new PSpec("speed", 0, 3, 1)),        // keep len: time-stretch (0 freezes); tape: extra rate

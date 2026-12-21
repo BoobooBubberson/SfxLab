@@ -240,6 +240,62 @@ public class AmpCheck {
             check("sustainer: both render paths agree", same(render(List.of(sb), null, 2.2, true), render(List.of(sb), null, 2.2, false))
                   && !same(render(List.of(sa), null, 2.2, true), render(List.of(sb), null, 2.2, true)));
         }
+        // ---- a seek forgets the second takes (2026-12-21): playing a doubled chord again from its start re-picked the
+        // old take's ringing string with new noise, so the doubled side differed on every pass
+        {
+            double[] dp2 = Amp.defaults(); dp2[Amp.DOUBLE] = 1;
+            double[][] am = new double[Sfx.TRACKS][]; am[0] = dp2;
+            Clip c = pluck(0, 0.5, 0.4, 12, 0.5);
+            Engine e = new Engine(); e.amps = am;
+            int n = (int) (0.3 * Sfx.SR);
+            double[][] pass = new double[3][n];
+            double[] bl = new double[Sfx.BLOCK], br = new double[Sfx.BLOCK];
+            for (int r = 0; r < 3; r++) {
+                e.t = 0.5; e.voices.clear();   // as the lab seeks
+                for (int i = 0; i < n; i += Sfx.BLOCK) { int m = Math.min(Sfx.BLOCK, n - i); e.renderBlock(List.of(c), null, null, null, bl, br, m); System.arraycopy(br, 0, pass[r], i, m); }
+            }
+            double d = 0, sg = 0;
+            for (int i = 0; i < n; i++) { d += Math.pow(pass[2][i] - pass[1][i], 2); sg += pass[1][i] * pass[1][i]; }
+            double rel = 10 * Math.log10(d / sg + 1e-30);
+            check(String.format("a doubled chord played again from its start: the second take's side differs from the pass before by %.0f dB of its level (under -30: the same take)", rel), rel < -30);
+        }
+        // ---- even pick (2026-12-21): the share of the pick each harmonic gets, levelled
+        {
+            int seeds = 16, H = 12;
+            double[] spread = new double[2], level = new double[2];
+            for (int k = 0; k < 2; k++) {
+                double[][] hl = new double[seeds][H + 1];
+                for (int sd = 0; sd < seeds; sd++) {
+                    Clip c = new Clip("gtr", Sfx.PLUCK, 0, 0, 0.6, 9000 + 77 * sd);
+                    c.p[Sfx.P_PITCH] = 12; c.p[Sfx.P_LEVEL] = 0.5; c.p[Sfx.P_REL] = 0.05;
+                    set(c, "damp", 0.25); set(c, "sustain", 0.9); set(c, "pick", 0.45); set(c, "interval", 0); set(c, "even_pick", k);
+                    double[] x = render(List.of(c), null, 0.6, true)[0];
+                    double pf0 = pitchHz(x, 0.1, 0.4);
+                    level[k] += db(rms(x, 0.05, 0.4)) / seeds;
+                    int i0 = (int) (0.1 * Sfx.SR), m = (int) (0.3 * Sfx.SR);
+                    for (int h = 2; h <= H; h++) {
+                        double best = 0;
+                        for (int q = -4; q <= 4; q++) {   // the pitch is an estimate: the partial's peak within 1 %
+                            double w = 2 * Math.PI * h * pf0 * (1 + 0.0025 * q) / Sfx.SR, re = 0, im = 0;
+                            for (int i = 0; i < m; i++) { double win = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / m); re += x[i0 + i] * win * Math.cos(w * i); im += x[i0 + i] * win * Math.sin(w * i); }
+                            best = Math.max(best, Math.hypot(re, im));
+                        }
+                        hl[sd][h] = db(best);
+                    }
+                }
+                for (int h = 2; h <= H; h++) {
+                    double mean = 0, var = 0;
+                    for (int sd = 0; sd < seeds; sd++) mean += hl[sd][h] / seeds;
+                    for (int sd = 0; sd < seeds; sd++) var += Math.pow(hl[sd][h] - mean, 2) / seeds;
+                    spread[k] += Math.sqrt(var) / (H - 1);
+                }
+            }
+            check(String.format("even pick: over %d picks a harmonic's level varies by %.1f dB (std) at 0, %.1f dB at 1; the note %.1f dB louder",
+                  seeds, spread[0], spread[1], level[1] - level[0]), spread[0] > 3.5 && spread[1] < 1.5 && Math.abs(level[1] - level[0]) < 1.5);
+            Clip ea = pluck(0, 0, 1, 12, 0.5), eb = pluck(0, 0, 1, 12, 0.5); set(eb, "even_pick", 0.7);
+            check("even pick: both render paths agree, both strings of an interval", same(render(List.of(eb), null, 1.2, true), render(List.of(eb), null, 1.2, false))
+                  && !same(render(List.of(ea), null, 1.2, true), render(List.of(eb), null, 1.2, true)));
+        }
         // ---- dynamics (2026-12-20): the level played into a driven amp, put back on what comes out
         {
             double[] out = new double[4];

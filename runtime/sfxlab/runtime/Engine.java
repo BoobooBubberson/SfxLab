@@ -61,8 +61,15 @@ public class Engine {
         double N = Math.max(2, Math.min(KSN - 3, SR / f));
         double ex = 0;
         if (lt * f < 1.0) {
-            v.ex += (0.05 + 0.95 * pick) * ((v.rng.nextDouble() * 2 - 1) - v.ex);
-            ex = v.ex * v.burst;
+            if (v.evp > 0) {   // even pick: the burst made whole at the note's start, its harmonics levelled
+                float[] pb = buf == v.ks2 ? v.pb2 : v.pb;
+                if (pb == null) { pb = evenBurst(v.rng, f, pick, v.evp); if (buf == v.ks2) v.pb2 = pb; else v.pb = pb; }
+                int i = (int) (lt * SR + 1e-6);
+                ex = i < pb.length ? pb[i] * v.burst : 0;
+            } else {
+                v.ex += (0.05 + 0.95 * pick) * ((v.rng.nextDouble() * 2 - 1) - v.ex);
+                ex = v.ex * v.burst;
+            }
         }
         if (beta > 0 && exh != null) {
             exh[v.kp] = (float) ex;
@@ -88,6 +95,45 @@ public class Engine {
         return s;
     }
 
+    /** `even pick` (2026-12-21): the pick's burst for a string at f, with its harmonics levelled. The burst is one
+     *  period of low-passed noise, and what the string keeps of it is the burst's content at each of its harmonics:
+     *  a random amount (Rayleigh: one harmonic in ten lands at 1.5 times its fair share or more, one in fifty at 2),
+     *  so every note has its own tone, and now and then one harmonic far above its neighbours. Where that falls at
+     *  1-3 kHz on a string that rings long it is heard as a whistle through the note, more so after a drive or an amp.
+     *  Here each harmonic's level is moved toward what the pick's low-pass would give it on average (amt 1: all the
+     *  way, every note the same spectrum; the phases stay the noise's, so notes still differ in shape), the burst's
+     *  energy kept. Up to 12 kHz: past it the string's own losses leave nothing to hear. */
+    static float[] evenBurst(Random rng, double f, double pick, double amt) {
+        double N = Math.max(2, Math.min(KSN - 3, SR / f));
+        int M = (int) Math.ceil(N);
+        double a = 0.05 + 0.95 * pick, lp = 0;
+        double[] e = new double[M];
+        for (int i = 0; i < M; i++) { lp += a * ((rng.nextDouble() * 2 - 1) - lp); e[i] = lp; }
+        int H = (int) Math.min((N - 1) / 2, 12000 / (SR / N));
+        if (H < 1) { float[] o = new float[M]; for (int i = 0; i < M; i++) o[i] = (float) e[i]; return o; }
+        double[] xr = new double[H + 1], xi = new double[H + 1], tg = new double[H + 1], cw = new double[H + 1], sw = new double[H + 1];
+        for (int pass = 0; pass < 2; pass++) {   // the harmonics of N samples are not quite orthogonal over M: a second pass settles it
+            double sx = 0, st = 0;
+            for (int h = 1; h <= H; h++) {
+                double w = 2 * Math.PI * h / N;
+                if (pass == 0) { cw[h] = Math.cos(w); sw[h] = Math.sin(w); tg[h] = a / Math.sqrt(1 - 2 * (1 - a) * cw[h] + (1 - a) * (1 - a)); }
+                double c = 1, sn = 0, re = 0, im = 0;
+                for (int i = 0; i < M; i++) { re += e[i] * c; im -= e[i] * sn; double c2 = c * cw[h] - sn * sw[h]; sn = sn * cw[h] + c * sw[h]; c = c2; }
+                xr[h] = re; xi[h] = im; sx += re * re + im * im; st += tg[h] * tg[h];
+            }
+            double g = Math.sqrt(sx / st);
+            for (int h = 1; h <= H; h++) {
+                double mag = Math.sqrt(xr[h] * xr[h] + xi[h] * xi[h]);
+                if (mag < 1e-12) continue;
+                double k = (Math.pow(g * tg[h] / mag, amt) - 1) * 2 / M, dr = xr[h] * k, di = xi[h] * k;
+                double c = 1, sn = 0;
+                for (int i = 0; i < M; i++) { e[i] += dr * c - di * sn; double c2 = c * cw[h] - sn * sw[h]; sn = sn * cw[h] + c * sw[h]; c = c2; }
+            }
+        }
+        float[] o = new float[M];
+        for (int i = 0; i < M; i++) o[i] = (float) e[i];
+        return o;
+    }
     /** `sustainer`: the level the string is held at, as a share of the peak its pick left. */
     static final double RG_A = 0.45;
     static final double EVEN_HZ = 82.4069;   // `even ring`'s reference string: the low E
@@ -118,6 +164,7 @@ public class Engine {
             fb = v.evFb; k = v.evK;
         }
         { double sn = p[NCOMMON + 9]; v.rg = 0.25 * sn * sn; }
+        v.evp = p[NCOMMON + 10];
         double inj = 0;
         if (fbk > 0.001) {   // the string hears its track's amp (none: nothing), in phase with itself: up to 0.5
                              // the held note sustains as it is; past 0.5 the string hears its octave louder
@@ -362,7 +409,16 @@ public class Engine {
         if (v == null) { v = new Voice(s); v.take = 1; v.tune = (twinHash(c.seed, 2) * 2 - 1) * 0.06; v.holdRel = legatoNext(cs, c); voices2.put(s, v); }
         return v;
     }
-    /** Forgets the twins the engine is past or before (a seek), as the lab forgets voices. */
+    /** Where the clock stood after the last sample rendered. Whoever owns the engine seeks by setting t and clearing
+     *  voices; the second takes live here, so a seek is noticed here: t is not where rendering left it. Until
+     *  2026-12-21 a second take only went by pruneTwins, which keeps one that is sounding (or starts within 50 ms):
+     *  playing a chord again from its start (or looping from it) found the old take, its string still ringing and its
+     *  noise generator moved on, and picked it again on top: the doubled side sounded different on every pass. */
+    double tSeen = Double.NaN;
+    void seekCheck() {
+        if (t != tSeen) { voices2.clear(); twins.clear(); tSeen = t; }
+    }
+    /** Forgets the twins the engine is past or before, as the lab forgets voices. */
     void pruneTwins(double time) {
         if (twins.isEmpty()) return;
         twins.entrySet().removeIf(en -> {
@@ -496,6 +552,7 @@ public class Engine {
     public final double[] o1 = new double[6];
     /** Render one sample of the mix into out[0..1] and advance time. */
     public void render(List<Clip> cs, Clip solo, boolean[] mute, double[] tvol, double[] out) {
+        seekCheck();
         double mixL = 0, mixR = 0, sendL = 0, sendR = 0, rvInL = 0, rvInR = 0;
         double[][] am = anyAmp() ? amps : null;
         boolean[] bo = buses();
@@ -545,6 +602,7 @@ public class Engine {
      *  per-sample mix, sends and effects run afterwards in clip order, so the output is bit-identical
      *  to the sample-by-sample path; otherwise it falls back to that path. */
     public void renderBlock(List<Clip> cs, Clip solo, boolean[] mute, double[] tvol, double[] outL, double[] outR, int n) {
+        seekCheck();
         boolean duck = false; int live = 0;
         for (Clip c : cs) {
             if (solo != null ? c != solo : (mute != null && mute[c.track])) continue;
@@ -1343,5 +1401,6 @@ public class Engine {
         out[0] = ftanh((mixL + dl + wetL * 0.9) * 1.1) * 0.85;
         out[1] = ftanh((mixR + dr + wetR * 0.9) * 1.1) * 0.85;
         t += 1.0 / SR;
+        tSeen = t;
     }
 }

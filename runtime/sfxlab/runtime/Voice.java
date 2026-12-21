@@ -31,6 +31,7 @@ public class Voice {
     public boolean legChecked;          // a pluck's legato handover is done (or not wanted)
     public double legFrom = -1, lastF0 = -1, cutT = -1;   // legato: the pitch it came from; the last pitch; cut from (s)                                // the pick's burst, kept for `pick pos` (made when first used)
     public boolean hammered;   // a legato pluck struck by a finger (Engine.hammer)
+    public double evp; public float[] pb, pb2;   // `even pick`: its amount, and each string's burst (Engine.evenBurst)
     public double rg, rgPk;   // `sustainer`: its share of the string's loop, and the peak the pick left
     double evF = -1, evFbIn, evKIn, evAmt, evFb, evK;   // `even ring`: the losses it last worked out, and from what
     double fbF = -1, fbDb, fb0, fb1, fb2, fa1, fa2, fx1, fx2, fy1, fy2;   // `feedback`: the peak the string hears its amp through
