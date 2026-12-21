@@ -26,6 +26,44 @@ public class GuitarCheck {
     }
     static Clip perf(Guitarist.Performer pf, Clip c) { return pf.performed(c); }
 
+    /** Anchor and wander (2026-12-21): where the pick lands on the string, per note. */
+    static void anchorWander() {
+            int PP = Sfx.idxOf(Sfx.PLUCK, "pick_pos");
+            java.util.function.BiFunction<Double, Integer, Clip> pn = (st, pt) -> { Clip c = note(0, st, 0.2, pt); c.p[PP] = 0.1; return c; };
+            Clip open = pn.apply(0.0, -5), f12 = pn.apply(0.5, 31), top = pn.apply(4.0, 41), plain = note(0, 4.5, 0.2, -5);
+            ArrayList<Clip> ac = new ArrayList<>(List.of(open, f12, top, plain));
+            for (int i = 0; i < 3; i++) { Clip c = pn.apply(1.0, new int[]{-5, 2, 7}[i]); ac.add(c); }   // E5: frets 0 2 2
+            Guitarist.Performer p0 = new Guitarist.Performer(); p0.perform(ac, on(0, Guitarist.defaults()), 120, 0);
+            check("anchor and wander 0: every note keeps its pick pos", ac.stream().allMatch(c -> p0.performed(c).p[PP] == c.p[PP]));
+            double[] ga = Guitarist.defaults(); ga[Guitarist.ANCHOR] = 1;
+            Guitarist.Performer pa = new Guitarist.Performer(); pa.perform(ac, on(0, ga), 120, 0);
+            double[] cp = ac.subList(4, 7).stream().mapToDouble(c -> pa.performed(c).p[PP]).toArray();
+            check(String.format("anchor 1: an open string keeps its pick pos (%.3f), the note at its 12th fret is picked twice as far along (%.3f)", pa.performed(open).p[PP], pa.performed(f12).p[PP]),
+                  pa.performed(open).p[PP] == 0.1 && Math.abs(pa.performed(f12).p[PP] - 0.2) < 1e-9);
+            check(String.format("a chord's strings each by their own fret (022: %.3f %.3f %.3f)", cp[0], cp[1], cp[2]),
+                  cp[0] == 0.1 && Math.abs(cp[1] - 0.1 * Math.pow(2, 2 / 12.0)) < 1e-9 && cp[1] == cp[2]);
+            check("never past the middle of the string, a pluck without a pick pos stays without, the written notes are untouched",
+                  pa.performed(top).p[PP] <= 0.5 && pa.performed(top).p[PP] > 0.3 && pa.performed(plain).p[PP] == 0 && f12.p[PP] == 0.1);
+            double[] gw = Guitarist.defaults(); gw[Guitarist.WANDER] = 1;
+            ArrayList<Clip> wc = new ArrayList<>();
+            for (int i = 0; i < 64; i++) for (int pt : new int[]{-5, 2, 7}) wc.add(pn.apply(i * 0.5, pt));
+            Guitarist.Performer pw = new Guitarist.Performer(), pw2 = new Guitarist.Performer();
+            pw.perform(wc, on(0, gw), 120, 0); pw2.perform(wc, on(0, gw), 120, 0);
+            double lo = 9, hi = 0, step = 0; boolean shared = true, same = true;
+            for (int i = 0; i < 64; i++) {
+                double b = pw.performed(wc.get(3 * i)).p[PP];
+                lo = Math.min(lo, b); hi = Math.max(hi, b);
+                if (i > 0) step = Math.max(step, Math.abs(Math.log(b / pw.performed(wc.get(3 * i - 3)).p[PP]) / Math.log(2)));
+                for (int k = 0; k < 3; k++) { shared &= pw.performed(wc.get(3 * i + k)).p[PP] == b; same &= pw2.performed(wc.get(3 * i + k)).p[PP] == pw.performed(wc.get(3 * i + k)).p[PP]; }
+            }
+            check(String.format("wander 1: over 64 strokes the pick lands from %.3f to %.3f around 0.100, never more than half an octave off", lo, hi),
+                  lo < 0.085 && hi > 0.118 && lo >= 0.1 / Math.sqrt(2) - 1e-9 && hi <= 0.1 * Math.sqrt(2) + 1e-9);
+            check(String.format("a chord's strings share the stroke's place, the same every time it is performed, a stroke moves at most %.2f octave", step), shared && same && step < 0.5);
+            String ln2 = Guitarist.line(0, gw);
+            check("the settings are saved and read back, and absent in an old line they are 0", ln2.contains("anchor=0") && Guitarist.parse(List.of(ln2.trim()))[0][Guitarist.WANDER] == 1
+                  && Guitarist.parse(List.of("guitar 0 strum=5"))[0][Guitarist.ANCHOR] == 0);
+    }
+
     /** Legato (2026-12-19): the guitarist hammers on along a fast run on one string; everything else is picked. */
     static void legato() {
             int LG = Sfx.idxOf(Sfx.OSC, "legato");
@@ -176,6 +214,8 @@ public class GuitarCheck {
         ArrayList<Clip> lg = new ArrayList<>(List.of(l1, l2));
         Guitarist.Performer plg = new Guitarist.Performer(); plg.perform(lg, on(0, gs), 120, 0);
         check("a legato line: the note before reaches the legato note", plg.performed(l1).end() >= plg.performed(l2).start);
+
+        anchorWander();
 
         // ---- format, and a score player's one call
         double[] gp = Guitarist.defaults(); gp[Guitarist.STRUM] = 9; gp[Guitarist.TUNING] = 2;

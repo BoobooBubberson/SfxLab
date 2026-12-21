@@ -363,6 +363,14 @@ is the guitarist's performance (runtime `Guitarist`, so the mod's score player c
 - `ring` 0 as written, 1 every note rings until its string is played again (palm-muted notes never ring on)
 - `scratch` a muted strum ("chk") where a chord lets go at least a sixteenth before the next; it mutes the chord
 - `tuning` 0 standard, 1 drop D, 2 D standard, 3 drop C
+- `anchor` and `wander` (2026-12-21; plucks with a `pick pos`): where the pick lands, note by note. At `anchor` 0
+  the pick is at `pick pos` of whatever length of string sounds, so the same harmonics are loud on every note (at
+  0.13: the 4th and the 11th). At 1 the picking hand stays put, `pick pos` of the open string from the bridge, and a
+  note fretted higher is picked further along its shorter string (12th fret: twice as far), so the comb stays put in
+  Hz on each string and the notes move through it. Turning it up moves the whole part's tone, so set `pick pos`
+  again afterwards (lower). `wander` lets the hand drift over a few bars and land a little differently each stroke
+  (1: up to half an octave of position either way; a chord's strings share the stroke). Both are for tone: they do
+  not cure a whistling harmonic (`even pick` does)
 
 Chords count as one when their notes start within 30 ms. Seven-note stacks and notes no string reaches play as written.
 

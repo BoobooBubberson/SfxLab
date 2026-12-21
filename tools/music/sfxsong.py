@@ -317,7 +317,7 @@ class Song:
             self.comps = {}
         self.comps[track] = kw
 
-    GUITAR_KEYS = ("strum", "pattern", "accent", "ring", "scratch", "tuning")
+    GUITAR_KEYS = ("strum", "pattern", "accent", "ring", "scratch", "tuning", "legato", "anchor", "wander")
 
     def guitar(self, track, **kw):
         """A guitarist on a track (Guitarist.java): chords written as stacked notes are fitted to strings, strummed

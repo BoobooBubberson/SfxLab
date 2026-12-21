@@ -2224,7 +2224,7 @@ public class SfxLab extends JPanel {
         final boolean[] undone = {false}, sync = {false};
         Runnable before = () -> { if (!undone[0]) { pushUndo(""); undone[0] = true; } };
         Runnable edited = () -> { markEdit(); repaint(); };
-        String[] units = {" ms", "", "", "", "", "", " beat"};
+        String[] units = {" ms", "", "", "", "", "", " beat", "", ""};
         Runnable fromModel = () -> {
             sync[0] = true;
             double[] a = trackGuitar[tr] != null ? trackGuitar[tr] : Guitarist.defaults();
@@ -2245,7 +2245,9 @@ public class SfxLab extends JPanel {
         String[] help = {"time between strings in a strummed chord", "pendulum: down on the beat, up between; downs: every chord a down-stroke",
                 "how much quieter each string of a strum is than the one before", "0: as written; 1: notes ring until their string plays again",
                 "a muted strum (chk) where a chord lets go before the next", "the open strings the notes are fitted to",
-                "0: every note picked. Above: single notes this close together (0.25: sixteenths and faster) on one string are hammered on, not picked; chords, new strings and repeated notes stay picked"};
+                "0: every note picked. Above: single notes this close together (0.25: sixteenths and faster) on one string are hammered on, not picked; chords, new strings and repeated notes stay picked",
+                "plucks with a pick pos. 0: the pick at pick pos of the sounding string, the same harmonics loud on every note. 1: the picking hand stays put (pick pos of the open string): higher frets are picked further along the string, so the tone moves with the fret",
+                "plucks with a pick pos: the picking hand drifts along the string over a few bars and lands a little differently each stroke"};
         for (int i = 0; i < n; i++) {
             final int k = i;
             gc.gridy = i + 1; gc.gridx = 0; gc.weightx = 0;

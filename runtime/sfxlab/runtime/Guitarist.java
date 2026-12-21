@@ -23,6 +23,14 @@ import static sfxlab.runtime.Sfx.*;
  *              pulled off: not picked (its pick layer is left out), it carries on from that string's note alone, so
  *              chords and other strings ring on under the run. A chord, a note on a new string, and the same note
  *              again are always picked. Notes written legato (the lab's B) stay as written
+ *    anchor    (2026-12-21, plucks with a `pick pos`) 0: the pick is at the instrument's `pick pos` of whatever length
+ *              of string sounds, so the same harmonics are loud on every note. 1: the picking hand stays where it is,
+ *              `pick pos` of the open string from the bridge: fretting higher leaves a shorter string under the same
+ *              hand, so the pick is further along it (an octave up: twice) and the comb stays put in Hz on each
+ *              string, a formant the notes move through
+ *    wander    (the same notes) the hand does not stay exactly put: it drifts along the string over a few bars and
+ *              lands a little differently each stroke, up to half an octave of `pick pos` either way at 1. A chord's
+ *              strings share the stroke's place
  *
  *  Settings per track as `guitar <track> key=value...` (0-based); older builds skip the line. A Performer keeps the
  *  performed clips the same objects from call to call (the engine's voices are keyed by clip), updated in place. */
@@ -35,8 +43,10 @@ public final class Guitarist {
         new PSpec("scratch", 0, 1, 0),
         new PSpec("tuning", 0, 3, 0),
         new PSpec("legato", 0, 1, 0),
+        new PSpec("anchor", 0, 1, 0),
+        new PSpec("wander", 0, 1, 0),
     };
-    public static final int STRUM = 0, PATTERN = 1, ACCENT = 2, RING = 3, SCRATCH = 4, TUNING = 5, LEGATO = 6;
+    public static final int STRUM = 0, PATTERN = 1, ACCENT = 2, RING = 3, SCRATCH = 4, TUNING = 5, LEGATO = 6, ANCHOR = 7, WANDER = 8;
     static final double HAMMER = 0.15;       // the `legato` a hammered note is given (under 0.4: no slide)
     static final double STRIKE_S = 0.1;      // a noise layer shorter than this is the pick: a hammered note has none
     public static final String[] TUNING_NAMES = {"standard", "drop D", "D standard", "drop C"};
@@ -44,6 +54,18 @@ public final class Guitarist {
     /** Open strings, low to high, in semitones from A2 (the pitch param's zero). */
     static final int[][] TUNINGS = {{-5, 0, 5, 10, 14, 19}, {-7, 0, 5, 10, 14, 19}, {-7, -2, 3, 8, 12, 17}, {-9, -2, 3, 8, 12, 17}};
     static final int FRETS = 22;
+    static final int PICK_POS = NCOMMON + 5;   // the pluck's `pick pos`
+    static final double SPECS_PICK_MAX = 0.5;  // its top: the middle of the string
+    static final double WANDER_OCT = 0.5;      // `wander` 1: the pick up to this many octaves of position either way
+    static final double DRIFT_BEATS = 8;       // the hand's drift: a new place to head for every this many beats
+    /** Where the hand has drifted to at t, -1..1: smooth between a place hashed for each DRIFT_BEATS on the track. */
+    static double drift(int track, double t, double beat) {
+        double x = t / (DRIFT_BEATS * beat);
+        long i = (long) Math.floor(x);
+        double f = x - i; f = f * f * (3 - 2 * f);
+        double a = h01(track * 7919L + i, 43) * 2 - 1, b = h01(track * 7919L + i + 1, 43) * 2 - 1;
+        return a + (b - a) * f;
+    }
     static final double CHORD_WIN = 0.03;   // notes starting this close together are one chord
 
     public static boolean discrete(int i) { return i == PATTERN || i == TUNING; }
@@ -243,6 +265,7 @@ public final class Guitarist {
             IdentityHashMap<Clip, ArrayList<Clip>> clicks = new IdentityHashMap<>();   // a performed note's pick layers
             for (int s = 0; s < open.length; s++) onString.add(new ArrayList<>());
             double legT = g.length > LEGATO ? g[LEGATO] * beat : 0;
+            double anchor = g.length > ANCHOR ? g[ANCHOR] : 0, wander = g.length > WANDER ? g[WANDER] : 0;
             List<Voiced> prevVs = null;
             for (int ci = 0; ci < chords.size(); ci++) {
                 ArrayList<Clip> all = chords.get(ci), ch = new ArrayList<>(), riders = new ArrayList<>();
@@ -290,11 +313,17 @@ public final class Guitarist {
                 if (up) Collections.reverse(order);
                 double at = 0;
                 int nStr = order.size();
+                // where this stroke's pick lands, in octaves of `pick pos` off the hand's place: the drift, and the stroke's own
+                double strokeOct = wander > 0 ? wander * WANDER_OCT * (0.7 * drift(ch.get(0).track, t0, beat) + 0.3 * (h01(ch.get(0).seed, 41) * 2 - 1)) : 0;
                 for (int i = 0; i < nStr; i++) {
                     Voiced v = order.get(i);
                     Clip src = v.c();
                     Clip d = copyOf(src);
                     live.put(src, Boolean.TRUE);
+                    if (src.type == PLUCK && (anchor > 0 || wander > 0) && src.p[PICK_POS] > 0) {
+                        double oct = strokeOct + (v.string() >= 0 ? anchor * v.fret() / 12.0 : 0);
+                        d.p[PICK_POS] = Math.min(SPECS_PICK_MAX, src.p[PICK_POS] * Math.pow(2, oct));
+                    }
                     if (nStr > 1) {
                         if (i > 0) at += strum * (0.75 + 0.5 * h01(src.seed, 7 + i));
                         double lv = Math.pow(1 - 0.12 * accent, i) * (up ? 0.85 : 1);
