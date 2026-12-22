@@ -322,6 +322,11 @@ folded to mono (the thickness stays); without one they are spread left to right.
 
 ## Track compressor (2026-12-19)
 
+`master glue=-12 ratio=1 attack=30 release=200 volume=0 warmth=0 ceiling=-1 recovery=120` (`Song.master(**kw)`; in the lab,
+click MIX) is the whole mix's last stage (Master.java): a glue compressor from `glue` dBFS (off at `ratio` 1), `volume` dB,
+`warmth` 0..1 (the old output curve mixed in), and a look-ahead limiter under `ceiling` dBFS with `recovery` ms. Without
+the line the mix goes through the old curve, tanh(1.1 x) * 0.85.
+
 `comp <track> thresh=-24 ratio=4 attack=10 release=150 makeup=6` (`Song.comp(track, **kw)`; in the lab, right-click
 a track > add a compressor: a small window with presets and a live reduction readout; the track shows a CMP tag).
 It works on the track's summed clips, like the amp. `thresh` dBFS, `ratio`, `attack` / `release` in ms, `makeup` in

@@ -25,6 +25,47 @@ public class Engine {
     public double t = 0;
     public double key = 0;   // global transposition, semitones (see KEY_*)
     public double inPeak = 0;   // loudest master input since last read (>1 = the tanh limiter is squashing)
+    /** The master stage's settings (Master), or null: the old output curve, to the bit. */
+    public double[] master;
+    public Master.State masterSt;      // null until a master plays
+    /** Comparing the two by ear (the lab): 1 plays the master, 2 the old curve, both as loud as the quieter of them; 0 plays the master. */
+    public int masterAB;
+    double[] masterWas; double mFade = -1, abM, abO, abG = 1; final double[] mOut = new double[2];
+    /** How late the output is, samples: an export drops as many from its start. */
+    public int latency() { return master != null ? Master.LOOK - 1 : 0; }
+
+    /** The end of the chain: the master, or the old curve. Turning the master on or off while it plays (or comparing)
+     *  crosses over in 10 ms. */
+    void finish(double l, double r, double[] out) {
+        double[] m = master;
+        double to = m != null && masterAB != 2 ? 1 : 0;
+        if (mFade < 0) mFade = to;                         // the first sample: nothing to cross from
+        else if (mFade < to) { if (masterSt != null && masterSt.filled()) mFade = Math.min(to, mFade + 1 / (0.01 * SR)); }   // once its look-ahead holds the music, not the silence it began with
+        else if (mFade > to) mFade = Math.max(to, mFade - 1 / (0.01 * SR));
+        if (m == null && mFade == 0) {
+            masterSt = null; masterWas = null;
+            inPeak = Math.max(inPeak, Math.max(Math.abs(l), Math.abs(r)));   // pre-limiter level, for the SAT meter
+            out[0] = ftanh(l * 1.1) * 0.85;
+            out[1] = ftanh(r * 1.1) * 0.85;
+            return;
+        }
+        if (m != null) masterWas = m;
+        if (masterSt == null) { masterSt = new Master.State(); abM = abO = 0; abG = 1; }
+        masterSt.process(masterWas, l, r, mOut);
+        inPeak = Math.max(inPeak, masterSt.inPeak); masterSt.inPeak = 0;   // what reaches the limiter
+        double oL = Master.old(l), oR = Master.old(r), gM = 1, gO = 1;
+        final double k = 1 / (3.0 * SR);
+        abM += (mOut[0] * mOut[0] + mOut[1] * mOut[1] - abM) * k;
+        abO += (oL * oL + oR * oR - abO) * k;
+        if (masterAB != 0) {
+            double q = abM > 1e-9 && abO > 1e-9 ? abM / abO : 1;    // power: over 1, the master is the louder
+            abG += (Math.sqrt(q) - abG) * 0.0005;
+            gM = Math.min(1, 1 / abG); gO = Math.min(1, abG);
+        } else abG = abM > 1e-9 && abO > 1e-9 ? Math.sqrt(abM / abO) : 1;
+        out[0] = mOut[0] * gM * mFade + oL * gO * (1 - mFade);
+        out[1] = mOut[1] * gM * mFade + oR * gO * (1 - mFade);
+    }
+
     public final HashMap<Clip, Voice> voices = new HashMap<>();
     // sidechain: per-track peak envelope of the previous sample's output
     public final double[] trackEnv = new double[TRACKS], trackAbs = new double[TRACKS];
@@ -1380,7 +1421,7 @@ public class Engine {
             o[0] = sL; o[1] = sR;
     }
 
-    /** The shared tail of a sample: sidechain envelopes, the ping-pong delay, the room, the limiter; advances time. */
+    /** The shared tail of a sample: sidechain envelopes, the ping-pong delay, the room, the master (or the old curve); advances time. */
     public void post(double mixL, double mixR, double sendL, double sendR, double rvInL, double rvInR, double[] out) {
         // sidechain envelopes: fast up, slow down, ready for the next sample
         for (int tr = 0; tr < TRACKS; tr++) {
@@ -1423,9 +1464,7 @@ public class Engine {
             apR[i] = (ap + 1) % b.length;
             wetR = o - wetR * 0.5;
         }
-        inPeak = Math.max(inPeak, Math.max(Math.abs(mixL + dl + wetL * 0.9), Math.abs(mixR + dr + wetR * 0.9)));   // pre-limiter level, for the SAT meter
-        out[0] = ftanh((mixL + dl + wetL * 0.9) * 1.1) * 0.85;
-        out[1] = ftanh((mixR + dr + wetR * 0.9) * 1.1) * 0.85;
+        finish(mixL + dl + wetL * 0.9, mixR + dr + wetR * 0.9, out);
         t += 1.0 / SR;
         tSeen = t;
     }

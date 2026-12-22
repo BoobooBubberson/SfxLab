@@ -289,6 +289,9 @@ import static sfxlab.runtime.BenchMixer.*;
  *          compressor, amp, fader and trims, -48 to +6 dB with a tick at 0, a held peak, and the highest since play as a
  *          number. MIX, left of the ruler, is the level into the limiter (over 0 dB is SAT) and the loudness coming out in
  *          LUFS: the last 3 s / since play began. A click on it starts the peaks and the loudness again.
+ *   MASTER (2026-12-21)  the MIX box opens the master stage: a glue compressor, volume, warmth and a look-ahead limiter
+ *          (runtime Master, the `master` line). A project without one goes through the old tanh curve as ever. The window
+ *          compares the two equally loud. With one, SAT stays dark and `lim` shows what the limiter takes off.
  *   VERSIONS (2026-12-21)  every save is written beside the file and swapped in whole, and the one it replaces is kept in
  *          .history/ (the last 20 of each project, family and the bank; the workspace every ten minutes, and whenever an
  *          open or a clear replaces it). file > earlier versions opens one under the song's own name.
@@ -1763,7 +1766,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; int[] ids; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; int[] ids; double[] master; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1778,6 +1781,7 @@ public class SfxLab extends JPanel {
         s.tvol = trackVol.clone(); s.mute = mute.clone();
         s.amps = copyAmps(trackAmp);
         s.comps = copyAmps(trackComp);
+        s.master = master == null ? null : master.clone();
         s.guitars = copyAmps(trackGuitar);
         s.markers = new ArrayList<>();
         for (Marker m : markers) s.markers.add(new Marker(m.t, m.name));
@@ -1822,6 +1826,8 @@ public class SfxLab extends JPanel {
         System.arraycopy(s.mute, 0, mute, 0, TRACKS);
         if (s.amps != null) trackAmp = copyAmps(s.amps);
         if (s.comps != null) trackComp = copyAmps(s.comps);
+        master = s.master == null ? null : s.master.clone();
+        if (master == null) masterAB = 0;
         if (s.guitars != null) trackGuitar = copyAmps(s.guitars);
         markers.clear();
         for (Marker m : s.markers) markers.add(new Marker(m.t, m.name));
@@ -2251,6 +2257,128 @@ public class SfxLab extends JPanel {
         dlg.setVisible(true);
     }
 
+    // ---- the master stage (Master, in the runtime): one for the project, a small window like the compressor's
+    volatile double[] master = null;      // null: the old output curve
+    volatile int masterAB = 0;            // Engine.masterAB, while the window compares
+    JDialog masterDlg;
+    static String masterVal(int i, double v) {
+        return switch (i) {
+            case Master.RATIO -> v <= 1.0001 ? "off" : String.format(Locale.ROOT, "%.1f : 1", v);
+            case Master.WARMTH -> String.format(Locale.ROOT, "%.0f%%", 100 * v);
+            case Master.GLUE, Master.VOLUME, Master.CEIL -> String.format(Locale.ROOT, "%+.1f dB", v);
+            default -> String.format(Locale.ROOT, "%.0f ms", v);
+        };
+    }
+    static boolean masterLog(int i) { return i == Master.ATTACK || i == Master.RELEASE || i == Master.RECOVERY; }
+    static final String[] MASTER_LABEL = {"glue from", "glue ratio", "glue attack", "glue release", "volume", "warmth", "ceiling", "recovery"};
+    static final String[] MASTER_HELP = {"the level above which the glue turns the whole mix down", "how hard: 1 is off, 2 is gentle, 4 is a lot for a whole mix",
+            "how fast it clamps down: 20-30 ms lets the drums through", "how fast it lets go: near the length of a beat it breathes with the song",
+            "the whole mix's volume; it also pushes it into the limiter", "how much of the old output curve is mixed in: rounder and dirtier when loud",
+            "no sample leaves above it; -1 leaves room for an ogg", "how fast the limiter lets go after a peak: short is louder, too short distorts the bass"};
+    /** Turns the master on (as a preset, or the defaults) or off. */
+    void setMaster(double[] p) { pushUndo(""); master = p == null ? null : p.clone(); if (p == null) masterAB = 0; markEdit(); }
+    void masterDialog() {
+        if (masterDlg != null && masterDlg.isDisplayable()) { masterDlg.toFront(); return; }
+        JDialog dlg = masterDlg = new JDialog(SwingUtilities.getWindowAncestor(this), "Master: the whole mix");
+        JPanel p = new JPanel(new GridBagLayout());
+        p.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(2, 4, 2, 4); gc.anchor = GridBagConstraints.WEST; gc.fill = GridBagConstraints.HORIZONTAL;
+        JCheckBox on = new JCheckBox("master on (off: the old output curve)");
+        JComboBox<String> preset = new JComboBox<>();
+        preset.addItem("preset…");
+        for (Object[] pr : Master.PRESETS) preset.addItem((String) pr[0]);
+        int n = Master.SPECS.length;
+        JSlider[] sl = new JSlider[n];
+        JLabel[] val = new JLabel[n];
+        JLabel meter = new JLabel("glue -     limiter -");
+        meter.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+        JRadioButton[] ab = {new JRadioButton("the master", true), new JRadioButton("the master, matched"), new JRadioButton("the old curve, matched")};
+        final boolean[] undone = {false}, sync = {false};
+        final double[][] shown = {null};
+        Runnable fromModel = () -> {
+            sync[0] = true;
+            double[] m = shown[0] = master, a = m != null ? m : Master.defaults();
+            on.setSelected(m != null);
+            for (int i = 0; i < n; i++) {
+                PSpec sp = Master.SPECS[i];
+                double u = masterLog(i) ? Math.log(a[i] / sp.min()) / Math.log(sp.max() / sp.min()) : (a[i] - sp.min()) / (sp.max() - sp.min());
+                sl[i].setValue((int) Math.round(u * 1000));
+                val[i].setText(masterVal(i, a[i]));
+                sl[i].setEnabled(m != null);
+            }
+            for (JRadioButton b : ab) b.setEnabled(m != null);
+            ab[masterAB].setSelected(true);
+            sync[0] = false;
+        };
+        gc.gridx = 0; gc.gridy = 0; gc.gridwidth = 3; p.add(on, gc);
+        gc.gridy = 1; p.add(preset, gc);
+        gc.gridwidth = 1;
+        for (int i = 0; i < n; i++) {
+            final int k = i;
+            gc.gridy = i + 2; gc.gridx = 0; gc.weightx = 0;
+            JLabel lb = new JLabel(MASTER_LABEL[i]);
+            lb.setToolTipText(MASTER_HELP[i]);
+            p.add(lb, gc);
+            gc.gridx = 1; gc.weightx = 1;
+            sl[i] = new JSlider(0, 1000, 0);
+            sl[i].setPreferredSize(new Dimension(220, sl[i].getPreferredSize().height));
+            sl[i].setToolTipText(MASTER_HELP[i]);
+            val[i] = new JLabel("0");
+            val[i].setPreferredSize(new Dimension(64, 16));
+            sl[i].addChangeListener(e -> {
+                double[] m = master;
+                if (sync[0] || m == null) return;
+                PSpec sp = Master.SPECS[k];
+                double u = sl[k].getValue() / 1000.0;
+                double v = masterLog(k) ? sp.min() * Math.pow(sp.max() / sp.min(), u) : sp.min() + (sp.max() - sp.min()) * u;
+                if (!undone[0]) { pushUndo(""); undone[0] = true; }
+                m[k] = v;
+                val[k].setText(masterVal(k, v));
+                markEdit(); repaint();
+                if (!sl[k].getValueIsAdjusting()) undone[0] = false;   // each drag is its own undo step
+            });
+            p.add(sl[i], gc);
+            gc.gridx = 2; gc.weightx = 0;
+            p.add(val[i], gc);
+        }
+        gc.gridx = 0; gc.gridwidth = 3;
+        gc.gridy = n + 2; p.add(meter, gc);
+        JPanel abp = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
+        abp.add(new JLabel("hear"));
+        ButtonGroup bg = new ButtonGroup();
+        for (int i = 0; i < 3; i++) { final int k = i; bg.add(ab[i]); abp.add(ab[i]); ab[i].addActionListener(e -> { masterAB = k; repaint(); }); }
+        gc.gridy = n + 3; p.add(abp, gc);
+        gc.gridy = n + 4;
+        p.add(new JLabel("<html><body style='width:380px;color:#888'>The louder of two always seems the better one: <b>matched</b> plays the master and the "
+                + "old curve equally loud, so switch between those two to judge the sound. A limiter that dips 1 to 3 dB on the loudest hits is "
+                + "working; one that sits at 6 and more is squashing: turn the volume, or the track that sets it off, down.</body></html>"), gc);
+        on.addActionListener(e -> { if (!sync[0]) { setMaster(on.isSelected() ? Master.defaults() : null); fromModel.run(); repaint(); } });
+        preset.addActionListener(e -> {
+            if (sync[0] || preset.getSelectedIndex() <= 0) return;
+            setMaster((double[]) Master.PRESETS[preset.getSelectedIndex() - 1][1]);
+            sync[0] = true; preset.setSelectedIndex(0); sync[0] = false;
+            fromModel.run(); repaint();
+        });
+        fromModel.run();
+        final double[] hold = {0};
+        javax.swing.Timer tm = new javax.swing.Timer(60, e -> {
+            if (shown[0] != master) fromModel.run();   // an undo, another project
+            Engine en = liveEng; Master.State st = en == null ? null : en.masterSt;
+            hold[0] = Math.min(st != null && master != null ? st.glue : 0, hold[0] + 0.2);
+            meter.setText(master == null ? "glue -     limiter -" : String.format(Locale.ROOT, "glue %5.1f dB     limiter %5.1f dB now, %5.1f at most since play", hold[0], limDb(mLim), limDb(mLimMax)));
+        });
+        tm.start();
+        dlg.setContentPane(p);
+        dlg.pack();
+        dlg.setLocationRelativeTo(this);
+        dlg.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { masterDlg = null; masterAB = 0; tm.stop(); repaint(); } });
+        dlg.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dlg.setFocusableWindowState(false);
+        dlg.setVisible(true);
+    }
+    static double limDb(float g) { double d = 20 * Math.log10(Math.max(1e-3, g)); return d > -0.05 ? 0 : d; }
+
     // ---- the guitarist on a track (Guitarist, in the runtime): a small window like the amp's, never taking the keyboard
     final HashMap<Integer, JDialog> guitarDialogs = new HashMap<>();
     void guitarDialog(int tr) {
@@ -2370,6 +2498,8 @@ public class SfxLab extends JPanel {
         for (int i = 0; i < TRACKS; i++) if (amps[i] != null) sb.append(Amp.line(i, amps[i]));
         double[][] cps = trackComp;
         for (int i = 0; i < TRACKS; i++) if (cps[i] != null) sb.append(Comp.line(i, cps[i]));
+        double[] ms = master;
+        if (ms != null) sb.append(Master.line(ms));
         double[][] gts = trackGuitar;
         for (int i = 0; i < TRACKS; i++) if (gts[i] != null) sb.append(Guitarist.line(i, gts[i]));
         for (Marker m : markers) sb.append(String.format(Locale.ROOT, "marker %.4f %s%n", m.t, m.name));
@@ -2469,6 +2599,7 @@ public class SfxLab extends JPanel {
     void loadMusic(List<String> lines) {
         trackAmp = Amp.parse(lines);
         trackComp = Comp.parse(lines);
+        master = Master.parse(lines); if (master == null) masterAB = 0;
         trackGuitar = Guitarist.parse(lines);
         nTracks = MIN_TRACKS;   // as many as the file has `track` lines for (fitTracks: and as its clips need)
         for (String line : lines) {
@@ -2849,6 +2980,8 @@ public class SfxLab extends JPanel {
         add.accept(new String[]{"tl", "song", "shift+\\", "every solo off"}, () -> soloSelected(true));
         add.accept(new String[]{"tl", "mouse", "track number, M", "click: mute · the bar: volume"}, null);
         add.accept(new String[]{"tl", "mouse", "track S", "click: solo · ctrl-click: only this one"}, null);
+        add.accept(new String[]{"tl", "song", "", "the master stage: volume, glue, warmth, limiter…"}, this::masterDialog);
+        add.accept(new String[]{"tl", "mouse", "MIX", "click: the master stage"}, null);
         add.accept(new String[]{"tl", "mouse", "MIX meter", "click: start its peaks and loudness again"}, null);
         add.accept(new String[]{"tl", "mouse", "r-click", "clip, lane, track, ruler and marker menus"}, null);
         add.accept(new String[]{"any", "mouse", "slider", "drag · wheel: fine · dbl-click: type"}, null);
@@ -2931,7 +3064,7 @@ public class SfxLab extends JPanel {
         if (inSteps()) return "steps · click a cell: hit / clear · drag paints · r-click drag erases · shift-click: ghost → accent → normal · row name: hear · G step · ctrl+G leaves";
         if (inRoll() && my >= tracksY() && my < tracksY() + rollH())
             return "roll · click: a note (drag: its length) · drag a note: move · its ends: resize · r-click: delete · shift: select · ↑↓ transpose · ` taller · ESC leaves";
-        if (my >= rulerY() && my < videoY() && mx < tlX() - 4) return "the mix · its level into the limiter (over 0 dB: SAT) and highest peak · LUFS: the last 3 s / since play · click: start again";
+        if (my >= rulerY() && my < videoY() && mx < tlX() - 4) return masterBox().contains(mx, my) ? "the master stage: volume, glue, warmth, limiter · click opens it (r-click anywhere here too)" : "the mix · its level into the limiter and highest peak · lim: what the master's limiter takes off · LUFS: the last 3 s / since play · click: start again · MIX: the master";
         if (my >= rulerY() && my < videoY()) return "ruler · click / drag: scrub · shift-drag: loop region · dbl-click: loop the bar · r-click: region menu, delete a marker";
         if (!inRoll() && my >= tracksY() && my < tracksY() + tracksH()) {
             int tr = trackAt(my);
@@ -3770,29 +3903,34 @@ public class SfxLab extends JPanel {
     volatile float[] cachePk = null, renderPk = null;   // the meters of a render: per block, every track's peak and the mix's
     volatile double cacheKey = 0, cacheProg = -1;
     volatile boolean cacheCancel = false;
-    boolean cacheValid() { float[] c = cache; return c != null && cacheSeq == editSeq && cacheKey == keyOff && cacheSolo == soloMask; }
+    boolean cacheValid() { float[] c = cache; return c != null && cacheSeq == editSeq && cacheKey == keyOff && cacheSolo == soloMask && masterAB == 0; }
     /** The mix as the exporter renders it, interleaved stereo floats from 0 s; null when cancelled. */
     float[] renderMix(List<Clip> cs, double[] tvol, boolean[] mu, double key) {
         double end = timelineEnd(cs) + 1.5;
         int total = (int) (end * SR);
-        float[] mix = new float[total * 2], pk = new float[(total / BLOCK + 1) * (TRACKS + 1)];
+        double[] ms = master == null ? null : master.clone();
+        float[] mix = new float[total * 2], pk = new float[(total / BLOCK + 1) * PK_ROW];
         Engine e = new Engine();
         e.key = key;
         e.amps = copyAmps(trackAmp);
         e.comps = copyAmps(trackComp);
         e.faders = trackFaders;
+        e.master = ms;
+        int late = e.latency();   // the limiter's look-ahead: taken off, so the render lies where the song does
         cs = performed(cs);
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
-        for (int i = 0; i < total; i += BLOCK) {
+        for (int i = 0; i < total + late; i += BLOCK) {
             if (cacheCancel) return null;
             if ((i & 1023) == 0) e.voices.keySet().removeIf(c -> e.t < c.start || e.t >= c.end() + 0.01);
-            int n = Math.min(BLOCK, total - i);
+            int n = Math.min(BLOCK, total + late - i);
             e.renderBlock(cs, null, mu, tvol, bl, br, n);
-            for (int k = 0; k < n; k++) { mix[(i + k) * 2] = (float) bl[k]; mix[(i + k) * 2 + 1] = (float) br[k]; }
-            int pi = i / BLOCK * (TRACKS + 1);
+            for (int k = 0; k < n; k++) { int o = i + k - late; if (o >= 0) { mix[o * 2] = (float) bl[k]; mix[o * 2 + 1] = (float) br[k]; } }
+            if (i / BLOCK * PK_ROW + PK_ROW > pk.length) break;
+            int pi = i / BLOCK * PK_ROW;
             for (int k = 0; k < TRACKS; k++) { pk[pi + k] = (float) e.trackPeak[k]; e.trackPeak[k] = 0; }
             pk[pi + TRACKS] = (float) e.inPeak; e.inPeak = 0;
+            pk[pi + TRACKS + 1] = e.masterSt != null ? (float) e.masterSt.limMin : 1; if (e.masterSt != null) e.masterSt.limMin = 1;
             cacheProg = i / (double) total;
         }
         renderPk = pk;
@@ -9859,6 +9997,7 @@ public class SfxLab extends JPanel {
         Arrays.fill(mute, false);
         trackAmp = new double[TRACKS][];
         trackComp = new double[TRACKS][];
+        master = null; masterAB = 0;
         trackGuitar = new double[TRACKS][];
         markers.clear(); video = null;
         loopOn = false; sel = null; seekTo = 0;
@@ -9900,9 +10039,10 @@ public class SfxLab extends JPanel {
 
     // ---- meters (2026-12-21). The audio thread leaves each track's level (after its compressor, amp, fader and trims) and the
     // mix's (going into the limiter, where over 0 dB is SAT) here every block; the window only draws them.
-    static final int M_MIX = TRACKS;
+    static final int M_MIX = TRACKS, PK_ROW = TRACKS + 2;   // a render keeps a row a block: the tracks' peaks, the mix's, the limiter's lowest gain
     final float[] mLvl = new float[TRACKS + 1], mHold = new float[TRACKS + 1], mMax = new float[TRACKS + 1];   // now (falling 30 dB/s), held 1.5 s, the highest since play
     final int[] mHoldN = new int[TRACKS + 1];
+    volatile float mLim = 1, mLimMax = 1;   // the master's limiter: its gain now (let go of slowly, to be read) and its lowest since play
     final Loudness loud = new Loudness();
     volatile boolean metersMoving, meterReset;
     boolean meterWas;
@@ -9913,11 +10053,17 @@ public class SfxLab extends JPanel {
      *  moves the meters but is not the song, so the peaks and the loudness stay the song's. */
     void meterBlock(Engine e, boolean cached, int at, boolean on, boolean preview, double[] l, double[] r) {
         boolean song = on && !preview;
-        if (meterReset || song && !meterWas) { meterReset = false; Arrays.fill(mMax, 0); loud.reset(); }
+        if (meterReset || song && !meterWas) { meterReset = false; Arrays.fill(mMax, 0); mLimMax = 1; loud.reset(); }
         meterWas = on ? song : false;
         float[] pk = cached ? cachePk : null;
-        int row = Math.max(0, at + BLOCK / 2) / BLOCK * (TRACKS + 1);
+        int row = Math.max(0, at + BLOCK / 2) / BLOCK * PK_ROW;
         boolean moving = false;
+        float lg = 1;
+        if (cached) { if (pk != null && row + TRACKS + 1 < pk.length) lg = pk[row + TRACKS + 1]; }
+        else if (e.masterSt != null) { lg = (float) e.masterSt.limMin; e.masterSt.limMin = 1; }
+        if (!on) lg = 1;
+        mLim = Math.min(lg, 1 - (1 - mLim) * 0.985f);
+        if (song && lg < mLimMax) mLimMax = lg;
         for (int i = 0; i <= TRACKS; i++) {
             float v = 0;
             if (cached) { if (pk != null && row + i < pk.length) v = pk[row + i]; }
@@ -9932,7 +10078,7 @@ public class SfxLab extends JPanel {
             if (song && v > mMax[i]) mMax[i] = v;
             if (mHold[i] > M_FLOOR) moving = true;
         }
-        if (cached && on && mLvl[M_MIX] > 1) clipAt = System.currentTimeMillis();   // SAT, as live
+        if (cached && on && mLvl[M_MIX] > 1 && master == null) clipAt = System.currentTimeMillis();   // SAT, as live
         metersMoving = moving;
         if (song) loud.add(l, r, l.length, monoOut);
     }
@@ -10054,12 +10200,16 @@ public class SfxLab extends JPanel {
         }
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
     }
+    Rectangle masterBox() { return new Rectangle(5, rulerY(), 23, 10); }
     /** The mix's meter, left of the ruler: the level into the limiter, its highest peak, and the loudness that comes out. */
     void paintMixMeter(Graphics2D g) {
         int W = tlX(), y = rulerY();
         boolean wide = W > 100;
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
-        g.setColor(Color.GRAY); g.drawString("MIX", 6, y + 8);
+        Rectangle mb = masterBox();
+        g.setColor(master != null ? new Color(90, 200, 160) : new Color(48, 48, 48)); g.fillRect(mb.x, mb.y, mb.width, mb.height);
+        g.setColor(master != null ? Color.BLACK : Color.LIGHT_GRAY); g.drawString("MIX", mb.x + 3, y + 8);
+        if (wide && master != null) { g.setColor(mLim < 0.5 ? M_RED : mLim < 0.99 ? M_AMBER : Color.GRAY); g.drawString(String.format(Locale.ROOT, "lim %.1f", limDb(mLim)), 36, y + 8); }
         String db = dbText(mMax[M_MIX]);
         g.setColor(mMax[M_MIX] > 1 ? M_RED : Color.GRAY);
         g.drawString(db, W - 8 - g.getFontMetrics().stringWidth(db), y + 8);
@@ -10138,6 +10288,7 @@ public class SfxLab extends JPanel {
             eng.amps = bm ? null : trackAmp; jamEng.amps = trackAmp;
             eng.comps = bm ? null : trackComp; jamEng.comps = trackComp;
             eng.faders = bm ? null : trackFaders;
+            eng.master = bm ? null : master; eng.masterAB = bm ? 0 : masterAB; jamEng.master = master;
 
             double gTarget = pl && !seekWait ? 1 : 0;
             boolean render = pl || gain > 0;   // a stopped transport keeps rendering only while the fade-out is audible
@@ -10159,7 +10310,7 @@ public class SfxLab extends JPanel {
             else { Arrays.fill(eng.trackPeak, 0); metersMoving = false; }   // the bench has its own level bars
             if (render && pl && !bm && so == null && metronome && bpm > 0) addClick(t0, bufL, bufR, BLOCK);
             Clip ac = audClip;
-            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audEng.comps = trackComp; audList = List.of(ac); }
+            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audEng.comps = trackComp; audEng.master = master; audList = List.of(ac); }
             if (audEng != null) {
                 audEng.key = keyOff;
                 audEng.renderBlock(audList, null, null, null, audL, audR, BLOCK);
@@ -10192,7 +10343,7 @@ public class SfxLab extends JPanel {
                 else { playing = false; solo = null; }
             }
             playPos = eng.t;
-            if (eng.inPeak > 1) clipAt = System.currentTimeMillis();
+            if (eng.inPeak > 1 && (bm || master == null)) clipAt = System.currentTimeMillis();
             eng.inPeak = 0;
             if (pl && line.available() >= line.getBufferSize() && System.currentTimeMillis() - startedAt > 500) xrunAt = System.currentTimeMillis();   // the buffer ran dry: a dropout
             if (jamOn) {   // jamming: keep the output queue short, so a key is heard soon after it is pressed
@@ -10259,11 +10410,12 @@ public class SfxLab extends JPanel {
         boolean[] mu = mute.clone();
         double[][] am = copyAmps(trackAmp), cm = copyAmps(trackComp);
         Curve.Lane[][] fd = trackFaders;
+        double[] ms = master == null ? null : master.clone();
         boolean fOgg = expOgg, fMono = expMono, fNorm = expNorm, fTrim = expTrim;
         new Thread(() -> {
             try {
                 Files.createDirectories(outFile.getParent());
-                double peak = renderFile(snap, tv, mu, am, cm, fd, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
+                double peak = renderFile(snap, tv, mu, am, cm, fd, ms, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
                 toast(String.format(Locale.ROOT, "exported %s (peak %.2f) → %s%s", outFile.getFileName(), peak, outFile.getParent(), soloMask != 0 ? "  · the whole song: solo is only for listening" : ""));
             } catch (Exception e) { toast("export failed: " + e); }
         }, "export").start();
@@ -10288,10 +10440,10 @@ public class SfxLab extends JPanel {
     }
     static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, double[][] comps, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
-        return renderFile(cs, tvol, mute, amps, comps, null, outFile, ogg, mono, normalize, trim, key);
+        return renderFile(cs, tvol, mute, amps, comps, null, null, outFile, ogg, mono, normalize, trim, key);
     }
-    /** The same, with the tracks' fader lanes (Curve.faders; null: none). */
-    static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, double[][] comps, Curve.Lane[][] faders, Path outFile,
+    /** The same, with the tracks' fader lanes (Curve.faders; null: none) and the master (null: the old curve). */
+    static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, double[][] comps, Curve.Lane[][] faders, double[] master, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
         double end = timelineEnd(cs) + 1.5;   // room for release + echo tail
         if (outFile.toAbsolutePath().getParent() != null) Files.createDirectories(outFile.toAbsolutePath().getParent());
@@ -10302,19 +10454,23 @@ public class SfxLab extends JPanel {
         e.amps = amps;
         e.comps = comps;
         e.faders = faders;
+        e.master = master;
+        int late = e.latency();   // the limiter's look-ahead, taken off: the file lies where the song does
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
         double peak = 0;
         int last = 0;
-        for (int i = 0; i < total; i += BLOCK) {   // blocks: the clips render in parallel, bit-identical to sample by sample
+        for (int i = 0; i < total + late; i += BLOCK) {   // blocks: the clips render in parallel, bit-identical to sample by sample
             if ((i & 1023) == 0) e.voices.keySet().removeIf(c -> e.t < c.start || e.t >= c.end() + 0.01);
-            int n = Math.min(BLOCK, total - i);
+            int n = Math.min(BLOCK, total + late - i);
             e.renderBlock(cs, null, mute, tvol, bl, br, n);
             for (int k = 0; k < n; k++) {
+                int o = i + k - late;
+                if (o < 0) continue;
                 double a = Math.max(Math.abs(bl[k]), Math.abs(br[k]));
                 peak = Math.max(peak, a);
-                if (a > 0.001) last = i + k;
-                mix[(i + k) * 2] = bl[k]; mix[(i + k) * 2 + 1] = br[k];
+                if (a > 0.001) last = o;
+                mix[o * 2] = bl[k]; mix[o * 2 + 1] = br[k];
             }
         }
         if (trim) total = Math.min(total, last + SR / 20);
@@ -10650,7 +10806,7 @@ public class SfxLab extends JPanel {
                     return;
                 }
                 if (benchOn) { if (my >= rulerY()) benchClick(e); return; }
-                if (!benchOn && mx < tlX() - 4 && my >= rulerY() && my < videoY()) { meterReset = true; wake(200); return; }
+                if (!benchOn && mx < tlX() - 4 && my >= rulerY() && my < videoY()) { if (masterBox().contains(mx, my) || SwingUtilities.isRightMouseButton(e)) masterDialog(); else { meterReset = true; wake(200); } return; }
                 if (my >= rulerY() && my < videoY()) {
                     if (SwingUtilities.isRightMouseButton(e)) {
                         Marker nm = nearestMarker(tOf(mx), 6 / pps);
@@ -11457,6 +11613,7 @@ public class SfxLab extends JPanel {
                 "root " + noteName(rootHz) + "   " + (keyOff != 0 ? String.format(Locale.ROOT, "KEY %+.0f (%s)  ", keyOff, noteName(rootHz * Math.pow(2, keyOff / 12))) : ""),
                 "");
         if (monoOut) tp = "MONO   " + tp;
+        if (!benchOn && masterAB != 0) tp = "COMPARING: " + (masterAB == 1 ? "master" : "old curve") + "   " + tp;
         if (!benchOn && soloMask != 0) tp = "SOLO   " + tp;
         if (!benchOn && cacheProg >= 0) tp = String.format(Locale.ROOT, "rendering %.0f%%   ", 100 * cacheProg) + tp;
         else if (!benchOn && cacheValid()) tp = "RENDERED   " + tp;
@@ -12743,7 +12900,7 @@ public class SfxLab extends JPanel {
             List<Clip> cs = parseProject(proj, new boolean[1], tv, mu);
             double[][] amps = Amp.parse(Files.readAllLines(proj));
             cs = Guitarist.performProject(Files.readAllLines(proj), cs);
-            double peak = renderFile(cs, tv, mu, amps, Comp.parse(Files.readAllLines(proj)), Curve.faders(SfxFormat.parseLanes(Files.readAllLines(proj))), outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
+            double peak = renderFile(cs, tv, mu, amps, Comp.parse(Files.readAllLines(proj)), Curve.faders(SfxFormat.parseLanes(Files.readAllLines(proj))), Master.parse(Files.readAllLines(proj)), outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
             System.out.printf(Locale.ROOT, "rendered %d clips, %.2fs -> %s (peak %.3f%s)%n",
                     cs.size(), timelineEnd(cs) + 1.5, outw, peak, key != 0 ? String.format(Locale.ROOT, ", key %+.2f st", key) : "");
             return;

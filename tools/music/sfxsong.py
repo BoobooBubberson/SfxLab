@@ -311,6 +311,16 @@ class Song:
 
     COMP_KEYS = ("thresh", "ratio", "attack", "release", "makeup")
 
+    MASTER_KEYS = ("glue", "ratio", "attack", "release", "volume", "warmth", "ceiling", "recovery")
+
+    def master(self, **kw):
+        """The whole mix's last stage (Master.java): glue dBFS (-12) with ratio (1: off), attack and release ms (30, 200),
+        volume dB (0), warmth 0..1 (0), ceiling dBFS (-1), recovery ms (120). Without it: the old output curve."""
+        bad = [k for k in kw if k not in self.MASTER_KEYS]
+        if bad:
+            raise ValueError(f"master: unknown key(s) {bad}; known: {self.MASTER_KEYS}")
+        self.master_kw = kw
+
     def comp(self, track, **kw):
         """A compressor on a track (Comp.java): thresh dBFS (-24), ratio (4), attack and release ms (10, 150), makeup
         dB (6). It works on the whole track; on a track with an amp it comes before the amp (a sustain pedal)."""
@@ -350,6 +360,8 @@ class Song:
             out.write(f"track {i} {vol:.3f} {mute}" + (f" name={name.replace(' ', '_')}" if name else "") + "\n")
         for tr, kw in sorted(getattr(self, "amps", {}).items()):
             out.write(f"amp {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
+        if getattr(self, "master_kw", None) is not None:
+            out.write("master" + "".join(f" {k}={_fmt(v)}" for k, v in self.master_kw.items()) + "\n")
         for tr, kw in sorted(getattr(self, "comps", {}).items()):
             out.write(f"comp {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
         for tr, kw in sorted(getattr(self, "guitars", {}).items()):

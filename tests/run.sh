@@ -16,6 +16,7 @@
 #   CompCheck  the track compressor: format, bit-identity when off, the curve, attack and release, before an amp, the lab
 #   TrackCheck more tracks (a project's own count; move, insert, remove a track whole) and trims: fader lanes after the amp
 #   MixCheck   track solo, the track and mix meters, loudness (LUFS), safer saves and the versions they keep
+#   MasterCheck the master stage: glue, volume, warmth, the look-ahead limiter; exports in place, comparing, the lab
 #   jit-size   no runtime method near HotSpot's 8000-bytecode compile limit (past it a method only ever runs interpreted)
 #   golden.sh  the reference renders, bit-identical to tests/golden.md5 (--bless accepts new ones)
 # Both run in a scratch workspace, .build/test/ws: the frozen family and project files in tests/fixtures/ (so
@@ -49,6 +50,7 @@ echo "== OscCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -Dosc
 echo "== CompCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" CompCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== TrackCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" TrackCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== MixCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" MixCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+echo "== MasterCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" MasterCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 # HotSpot never JIT-compiles a method past 8000 bytecodes (it stays in the interpreter, 6-7x slower: Engine.clipSample
 # reached 8451 on 2026-12-08 and the game's score stuttered until it was split). Fail well before the cliff.
 echo "== jit-size"; big=$(for c in "$CLS"/sfxlab/runtime/*.class; do javap -c -p "$c" | awk -v C="$(basename "$c" .class)" '/^  [a-zA-Z].*\(/ {name=$0} /^ *[0-9]+: / {split($1,a,":"); last[name]=a[1]} END {for (n in last) if (last[n] > 7000) print "FAIL " C ": " last[n] " bytecodes (limit 8000, guard 7000):" n}'; done)
