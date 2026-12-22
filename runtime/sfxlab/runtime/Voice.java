@@ -59,6 +59,7 @@ public class Voice {
     public final double[] apx = new double[2 * PH_MAX], apy = new double[2 * PH_MAX];   // phaser all-pass states
     public double phFbL, phFbR; public double phAng, lfoAng;   // accumulated phaser / clip-LFO angles (cycles) for live clips                              // phaser feedback
     public double lo1, b1, lo2, b2;                          // stereo SVF state
+    public double pdG = -1, pdNorm, pdXL, pdXR, pdFL, pdFR; public boolean pdOn;   // `post drive`: its gain and makeup, the last input and its integral
     public double lo3, b3, lo4, b4;                          // the second filter's
     public double fu = Double.NaN, ffS, fu2 = Double.NaN, ffS2;   // each filter's coefficient, kept while its cutoff stands still
     public double[] pc, cph, cdm, crm; public boolean[] cacc; public double cvol;   // curves: the curved params (timeline clips), each curve's accumulated cycles, the depth / rate factors chained onto it this sample, whether its rate is being moved; the volume factor

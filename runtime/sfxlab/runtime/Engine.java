@@ -915,6 +915,9 @@ public class Engine {
             sL = mode == 0 ? v.lo1 : mode == 1 ? v.b1 : mode == 2 ? hi1 : v.lo1 + hi1;   // 3: notch, what the band-pass leaves
             sR = mode == 0 ? v.lo2 : mode == 1 ? v.b2 : mode == 2 ? hi2 : v.lo2 + hi2;
 
+            if (p[lb + 26] > 0) { postDrive(v, p[lb + 26], sL, sR, o); sL = o[0]; sR = o[1]; }
+            else v.pdOn = false;
+
             // The second filter, in series: the same state-variable filter with its own mode, cutoff and resonance.
             // Off (the default) it is skipped whole. Its cutoff is its own slider plus the key, plus as much of the
             // first filter's movement (sweep, LFO, envelope) as `cut 2 follow` asks for.
@@ -958,6 +961,27 @@ public class Engine {
             }
             o[0] = sL; o[1] = sR; o[2] = sL * p[P_ECHO]; o[3] = sR * p[P_ECHO]; o[4] = sL * p[lb + 6]; o[5] = sR * p[lb + 6];
             return true;
+    }
+
+    /** `post drive` (2026-12-21): a tanh between filter 1 and filter 2, ahead of the envelope, so a note's distortion does
+     *  not change with its level. The gain is POST_C * (100^d - 1): nothing at 0, so the slider starts from the clean sound
+     *  (0.1 a shade, 0.25 warm, 0.5 growling, 1 a square), where `drive`'s 1 + 24 d is already 3.4x at 0.1. The makeup holds
+     *  a signal at POST_REF (about an osc's RMS) where it was, so turning it up changes the tone more than the loudness.
+     *  Aliasing: the output is the mean of the curve between two samples (first-order antiderivative), 6-8 dB less
+     *  folded-back fizz than the plain tanh on a bright input. */
+    static final double POST_C = 0.6, POST_REF = 0.35;
+    static double logCosh(double u) { u = Math.abs(u); return u + Math.log1p(Math.exp(-2 * u)) - LN2; }
+    static void postDrive(Voice v, double d, double l, double r, double[] o) {
+        double g = POST_C * (Math.pow(100, d) - 1);
+        if (!v.pdOn) { v.pdXL = l; v.pdXR = r; }
+        if (!v.pdOn || g != v.pdG) {   // just switched on, or moved by a curve: the last sample's integral at the new gain
+            v.pdOn = true; v.pdG = g; v.pdNorm = POST_REF / ftanh(g * POST_REF);
+            v.pdFL = logCosh(g * v.pdXL); v.pdFR = logCosh(g * v.pdXR);
+        }
+        double fl = logCosh(g * l), fr = logCosh(g * r), dl = g * (l - v.pdXL), dr = g * (r - v.pdXR);
+        o[0] = v.pdNorm * (Math.abs(dl) > 1e-5 ? (fl - v.pdFL) / dl : ftanh(0.5 * g * (l + v.pdXL)));
+        o[1] = v.pdNorm * (Math.abs(dr) > 1e-5 ? (fr - v.pdFR) / dr : ftanh(0.5 * g * (r + v.pdXR)));
+        v.pdXL = l; v.pdXR = r; v.pdFL = fl; v.pdFR = fr;
     }
 
     /** Tables of what the generators used to work out every sample from inputs that never change, built with the same

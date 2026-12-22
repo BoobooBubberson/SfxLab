@@ -28,6 +28,7 @@ public class OscCheck {
         }
         return new double[][]{L, R};
     }
+    static double[] osc1(Object[] kv, String k, double v) { Clip c = osc(0, 1, 0, kv); set(c, k, v); return one(c); }
     static double[] one(Clip c) { return render(List.of(c), null, c.dur, true)[0]; }
     /** The level (dB) of the component at f over [a, b) seconds, Hann-windowed. */
     static double at(double[] x, double f, double a, double b) {
@@ -58,6 +59,36 @@ public class OscCheck {
               && r0.p[Sfx.NCOMMON + Sfx.OS_W2] == 2 && r0.p[Sfx.NCOMMON + Sfx.OS_WIDTH] == 0.2 && r0.p[Sfx.NCOMMON + Sfx.OS_MIX] == 0.4 && r0.p[Sfx.NCOMMON + Sfx.OS_SYNC] == 1
               && r0.p[Sfx.NCOMMON + Sfx.OS_NOISE] == 0.3 && r0.p[Sfx.NCOMMON + Sfx.OS_KTRK] == 0.7 && r0.p[Sfx.NCOMMON + Sfx.OS_ITV] == 7 && r0.p[Sfx.NCOMMON + Sfx.OS_DET] == 12);
         check("osc has at most 52 params: the amp column fits under the last sliders of the fourth column", Sfx.nParams(Sfx.OSC) > 48 && Sfx.nParams(Sfx.OSC) <= 52);
+
+        // ---- post drive (2026-12-21): distortion after the filter
+        {
+            Object[] dull = {"cutoff", 0.35, "resonance", 0.3, "level", 0.1};   // a saw at 110 Hz under a 276 Hz low-pass
+            double[] off = one(osc(0, 1, 0, dull)), pre = osc1(dull, "drive", 0.35), post = osc1(dull, "post_drive", 0.6);
+            double fh = 15 * hz(0), a0 = at(off, hz(0), .2, .8), a1 = at(pre, hz(0), .2, .8), a2 = at(post, hz(0), .2, .8);
+            double t0 = at(off, fh, .2, .8) - a0, tp = at(pre, fh, .2, .8) - a1, tq = at(post, fh, .2, .8) - a2;
+            check(String.format("post drive: harmonic 15 under a shut filter at %.0f dB clean, %.0f with drive, %.0f with post drive (the filter does not take it away)", t0, tp, tq), tq > t0 + 15 && tq > tp + 10);
+            StringBuilder sb = new StringBuilder(); boolean ok = true; double base = rmsOf(off, .2, .8);
+            for (double d : new double[]{0.001, 0.1, 0.25, 0.5, 0.75, 1}) { double g = 20 * Math.log10(rmsOf(osc1(dull, "post_drive", d), .2, .8) / base); sb.append(String.format(" %.1f", g)); ok &= Math.abs(g) < 5; if (d == 0.001) ok &= Math.abs(g) < 0.1; }
+            check("post drive: loudness against clean at 0.001 0.1 0.25 0.5 0.75 1:" + sb + " dB", ok);
+            double[] loud = osc1(dull, "post_drive", 0.6), soft = one(osc(0, 1, 0, "cutoff", 0.35, "resonance", 0.3, "level", 0.01, "post_drive", 0.6));
+            double hl = at(loud, fh, .2, .8) - at(loud, hz(0), .2, .8), hs = at(soft, fh, .2, .8) - at(soft, hz(0), .2, .8);
+            check(String.format("post drive: a quiet note has the same tone as a loud one (%.1f, %.1f dB)", hl, hs), Math.abs(hl - hs) < 1);
+            double[] trim = one(osc(0, 1, 0, "cutoff", 0.35, "resonance", 0.3, "post_drive", 0.6, "filter_2", 1, "cutoff_2", 0.45));
+            check(String.format("filter 2 comes after it and trims its top (harmonic 15 %.0f dB)", at(trim, fh, .2, .8) - at(trim, hz(0), .2, .8)), at(trim, fh, .2, .8) - at(trim, hz(0), .2, .8) < tq - 10);
+            boolean paths = true, live = true, finite = true;
+            for (int ty : new int[]{Sfx.CLOUD, Sfx.TONE, Sfx.NOISE, Sfx.SPARKLE, Sfx.PLUCK, Sfx.ARC, Sfx.OSC}) {
+                Clip c = new Clip("x", ty, 0, 0, 0.5, 77), z = new Clip("x", ty, 0, 0, 0.5, 77);
+                c.p[Sfx.P_CUT] = z.p[Sfx.P_CUT] = 0.5; set(c, "post_drive", 0.7);
+                double[][] x = render(List.of(c), null, 0.5, true);
+                paths &= same(x, render(List.of(c), null, 0.5, false)); live &= !same(x, render(List.of(z), null, 0.5, true));
+                for (double s : x[0]) finite &= Math.abs(s) < 1;
+            }
+            check("post drive: works on every synth type, both render paths agree to the bit", paths && live && finite);
+            Clip sw = SfxFormat.parseProject(List.of("clip o 9 0 0.0 1.0 5 cutoff=0.4 level=0.1 wave_1=3 crv=post_drive/1/0/-/0:0;0.3:0;0.6:1;1:0"), new boolean[1], null, null).get(0);
+            double[] s = one(sw); double jump = 0, plainJ = 0;
+            for (int i = 100; i < s.length - 100; i++) { double j = Math.abs(s[i] - s[i - 1]); if (i < 0.29 * Sfx.SR) plainJ = Math.max(plainJ, j); if (i > 0.29 * Sfx.SR && i < 0.36 * Sfx.SR) jump = Math.max(jump, j); }
+            check(String.format("a curve can bring it in mid-note without a click (largest step %.4f, %.4f before)", jump, plainJ), jump < plainJ * 1.4);
+        }
 
         // ---- the waves
         double f = hz(0);

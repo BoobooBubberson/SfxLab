@@ -10914,7 +10914,7 @@ public class SfxLab extends JPanel {
         TIPS.put("env curve", "Bends the whole level envelope: above 0 percussive (drops fast, long tail), below 0 swelling.");
         TIPS.put("env>cut", "How far the envelope pushes the filter's cutoff, in cutoff-slider units (0.125 = one octave). The filter opens with each note and closes as the mod envelope falls; negative closes it on the hit instead. The cutoff tops out at 1, so a fully open filter has nowhere to open to.");
         TIPS.put("env>fm", "Tones only: how much the FM depth follows the envelope. 1 = bright on the strike, pure as it fades; 0 = a steady FM depth. Needs fm depth above 0.");
-        TIPS.put("mod decay", "The filter and FM follow the 'mod envelope'. At 0 that is simply the level envelope. Above 0 it is its own shape: up with the attack, then falling to nothing at this speed, so the note can dull before it fades. Only matters when env→cutoff or env→FM is in use.");
+        TIPS.put("mod decay", "The filter and FM follow the 'mod envelope'. At 0 that is simply the level envelope. Above 0 it is its own shape: up with the attack, then falling to nothing at this speed, so the note can dull before it fades. On anything but tones that means the filter only. Only matters when env→cutoff or env→FM is in use.");
         TIPS.put("cutoff", "The filter's frequency, 40 Hz (0) to 10 kHz (1); 0.125 is one octave. The sweep, the LFO, the envelope and curves all add to it.");
         TIPS.put("cutoff swp", "A straight glide of the cutoff over the clip's length: ends this far from where it started (0.125 = one octave).");
         TIPS.put("resonance", "A peak at the cutoff frequency: 0 smooth, high values ring and whistle.");
@@ -10922,6 +10922,8 @@ public class SfxLab extends JPanel {
         TIPS.put("filter 2", "A second filter after the first. Off costs nothing. A high-pass here with a low-pass on the first gives a band with an upper and a lower cutoff; two of the same kind at the same cutoff give a steeper slope.");
         TIPS.put("cutoff 2", "The second filter's frequency, on the same scale as cutoff. It stays where you put it unless 'f2 follow' or a curve moves it.");
         TIPS.put("res 2", "The second filter's resonance.");
+        TIPS.put("drive", "Distortion BEFORE the filter: it makes harmonics over the whole spectrum, and the filter then takes the top off. It gets strong early (0.02 to 0.1 is the gentle range). For a filter that growls, see post drive.");
+        TIPS.put("post drive", "Distortion AFTER the filter (and before filter 2): only what the filter lets through is distorted, so a low cutoff still sounds full and a moving or resonant filter growls. 0.1 a shade, 0.25 warm, 0.5 growling, 1 crushed; the loudness stays about the same. Too fizzy: set filter 2 to LP and trim the top there.");
         TIPS.put("cut 2 follow", "How much of the first filter's movement (sweep, LFO, envelope) the second filter shares. 1: the two cutoffs move as one band.");
         TIPS.put("pitch swp", "A straight glide of the pitch over the clip's length, in semitones.");
         TIPS.put("pan swp", "A straight glide of the pan over the clip's length.");

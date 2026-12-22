@@ -209,6 +209,10 @@ public final class Sfx {
         new PSpec("cutoff 2", 0, 1, 0.2),       // the same scale as `cutoff` (40 Hz .. 10 kHz); moved by the key like the first when the clip is filter-keyed
         new PSpec("res 2", 0, 1, 0),
         new PSpec("cut 2 follow", 0, 1, 0),     // how much of the first filter's movement (sweep, LFO, envelope) the second's cutoff shares: 1 = the band moves as one
+        // 2026-12-21, 0 off: a second distortion, AFTER the filter (`drive` is ahead of it). `drive` makes harmonics over the whole
+        // spectrum for the filter to take away again; this one distorts only what the filter let through, so a resonant sweep
+        // growls and a shut filter still sounds full. It sits before filter 2, which can then trim its top. Engine.postDrive
+        new PSpec("post drive", 0, 1, 0),
     };
     public static final int N_TAIL = TAIL_SPECS.length;
     /** Index of a tail param for a given type (j = offset within TAIL_SPECS). */
