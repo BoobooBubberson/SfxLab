@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chord waveforms</title>
+<meta name="claude:search" content="An interactive chord visualizer that turns musical notes into sine waves. Pick a root on a piano keyboard and a chord type to see each note's waveform, their sum, a frequency and ratio table, an overtone spectrum and a Lissajous phase portrait, and hear the chord played. Compare equal, just and Pythagorean tuning, explore two-tone interference and beats, and stack perfect fifths around a pitch circle to see the Pythagorean comma. Works like an oscilloscope or music-theory waveform explorer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precise, curious bench tool for a mathematician learning harmony
+   IDEA: an oscilloscope on a workbench next to a keyboard
+   PICTURE: stacked note traces and their sum on a deep teal scope screen
+   COLOUR+TYPE: white ground, deep teal instrument panels, one colour per note, coral accent; Space Grotesk + Inter
+   LAYOUT: title + key figures, scope, keyboard + controls, then ratios / spectrum / phase portrait / notes */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1416);--ink:light-dark(#0f1e21,#e6efee);--mut:light-dark(#4a5c5f,#9db0b2);--line:light-dark(#dde5e4,#22343a);--chip:light-dark(#eef3f2,#14252a);--scope:light-dark(#0e3b43,#0a2d34);--acc:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:22px;margin-bottom:12px}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.fig{position:relative;min-height:340px}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>.top{padding-bottom:18px}.top p{margin:8px 0 0;color:var(--mut);max-width:68ch}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:18px}.stat b{display:block;font:600 24px/1.2 "Space Grotesk",sans-serif}.stat span{color:var(--mut);font-size:14px}</style>
+<header class="band top"><div class="wrap">
+<h1>Chord waveforms</h1>
+<p>Every note is a sine wave and a chord is their sum. Pick a root on the keyboard and a chord type, then compare equal temperament with just and Pythagorean tuning.</p>
+<div class="stats">
+<div class="stat"><b id="sName">C major</b><span id="sNotes">C4 · E4 · G4</span></div>
+<div class="stat"><b id="sPer" class="num">—</b><span id="sPerL">Repeat period of the sum</span></div>
+<div class="stat"><b id="sFund" class="num">—</b><span id="sFundL">Shared fundamental</span></div>
+</div></div></header>
+
+<style>.scopeband{background:var(--scope);color:#e9f4f3}.scopeband .fig{min-height:clamp(360px,54vh,520px)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:14px;color:#cfe3e1;font-size:14px}
+.play{background:var(--acc);color:#1d0d08;border:0;border-radius:999px;padding:10px 22px;min-height:44px;font-weight:600;font-size:16px}
+.bar label{display:flex;align-items:center;gap:10px}.bar input[type=range]{width:min(240px,46vw);accent-color:var(--acc);height:44px}
+.tgs{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tg{border:1px solid rgba(255,255,255,.4);background:transparent;color:#e9f4f3;border-radius:999px;padding:6px 14px;min-height:44px;font-size:14px}
+.tg[aria-pressed=true]{background:#e9f4f3;color:#0e3b43;border-color:#e9f4f3}#hint{flex-basis:100%}</style>
+<section class="band scopeband"><div class="wrap">
+<div class="fig"><canvas id="scope" role="img" aria-label="Waveform of each note and of their sum"></canvas></div>
+<div class="bar"><button class="play" id="play">▶ Play chord</button>
+<label>Time window <input type="range" id="win" min="0" max="100" value="55"> <span class="num" id="winV">30 ms</span></label>
+<span class="tgs"><span>Axis</span><button class="tg" data-ax="ms">Milliseconds</button><button class="tg" data-ax="cyc">Cycles of lowest note</button></span>
+<button class="tg" id="cycT">Cycle ticks</button>
+<span id="hint"></span></div>
+</div></section>
+
+<style>.kb{position:relative;height:150px;min-width:640px;user-select:none;-webkit-user-select:none}
+.kw,.kb2{position:absolute;top:0;padding:0;border-radius:0 0 8px 8px}
+.kw{bottom:0;border:1px solid var(--line);background:light-dark(#fff,#e8eeee);color:#4a5c5f;font-size:12px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.kb2{height:60%;background:#1b2427;border:1px solid #000;z-index:2;border-radius:0 0 6px 6px}
+.dot{position:absolute;left:50%;width:14px;height:14px;border-radius:50%;transform:translateX(-50%);border:1.5px solid rgba(0,0,0,.35)}
+.kw .dot{bottom:32px}.kb2 .dot{bottom:10px}.root{box-shadow:inset 0 -5px 0 var(--acc)}
+.ctl{display:grid;gap:12px;margin-top:20px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{color:var(--mut);font-size:14px;width:76px;flex:none}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tip{color:var(--mut);font-size:14px;margin:4px 0 0}
+@media(max-width:600px){.lab{width:100%}}</style>
+<section class="band"><div class="wrap">
+<div class="scroll"><div class="kb" id="kb"></div></div>
+<div class="ctl">
+<div class="row"><span class="lab">Chord</span><div class="row" id="chords"></div></div>
+<div class="row"><span class="lab">Tuning</span><div class="row" data-k="tuning"></div></div>
+<div class="row"><span class="lab">Timbre</span><div class="row" data-k="timbre"></div></div>
+<div class="row"><span class="lab">Phase</span><div class="row" data-k="phase"></div></div>
+</div>
+<p class="tip" id="tip">Click a key to set the root. Choose Custom to toggle any notes (up to six).</p>
+</div></section>
+
+<style>.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px 40px}
+.panel{background:var(--scope);border-radius:10px}.panel .fig{min-height:260px}
+.cap{color:var(--mut);font-size:14px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--mut);font-size:13px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;border:1px solid rgba(0,0,0,.3)}
+.liss{aspect-ratio:1;max-width:360px}.liss .fig{min-height:0;height:100%}
+.notes p{margin:0 0 12px;max-width:62ch}.notes b{font-weight:600}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" style="padding-top:8px"><div class="wrap grid">
+<div><h2>Frequencies and ratios</h2>
+<table class="stack"><thead><tr><th>Note</th><th>Frequency</th><th>Equal</th><th>Just</th><th>Pythagorean</th></tr></thead><tbody id="tb"></tbody></table>
+<p class="cap">Cents above the lowest note (100¢ = one equal-tempered semitone). The lowest note is always tuned to the piano (A4 = 440 Hz); the Frequency column follows the tuning you picked. Just uses common 5-limit ratios (5/4, 6/5, 3/2, 9/5…); Pythagorean builds every interval from stacked 3/2 fifths.</p></div>
+<div><h2>Spectrum</h2><div class="panel"><div class="fig"><canvas id="spec" role="img" aria-label="Spectrum of the chord on a log-frequency axis"></canvas></div></div><p class="cap" id="specCap"></p></div>
+<div><h2>Phase portrait</h2><div class="panel liss"><div class="fig"><canvas id="liss" role="img" aria-label="Lissajous figure of the two lowest notes"></canvas></div></div><p class="cap" id="lissCap"></p></div>
+<div class="notes"><h2>What you're seeing</h2>
+<p><b>Superposition.</b> The air pressure at your ear is the bottom trace on the scope: the plain sum of the note traces above it.</p>
+<p><b>Simple ratios repeat sooner.</b> In just intonation every note is root × p/q, so the sum is periodic with frequency root × gcd(p)/lcm(q). A major triad is 4:5:6 and repeats every 4 cycles of its root; a minor triad is 10:12:15 and needs 10.</p>
+<p><b>Equal temperament never repeats.</b> Its semitone is 2<sup>1/12</sup>, which is irrational. The fifth (1.4983) sits 2 cents flat of 3/2 and the major third (1.2599) 14 cents sharp of 5/4, so the sum drifts instead of locking.</p>
+<p><b>Overtones and beats.</b> Real instruments add harmonics at 2f, 3f, 4f… When harmonics of two notes land close but not equal, you hear beating at their difference frequency. Helmholtz and later Plomp and Levelt built theories of dissonance on this roughness.</p>
+<p><b>Phase changes the picture far more than the sound.</b> Notes at different frequencies slide past each other continuously, so a fixed offset only decides where along that slide the sum starts; the ear mostly tracks which frequencies are present and how strong. Phase matters when two components share a frequency exactly: try the interference lab below.</p>
+</div>
+</div></section>
+
+<style>.lab2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 40px;align-items:start}
+.sl{display:grid;gap:2px;margin:12px 0}.sl input{width:100%;accent-color:var(--acc);height:44px}
+.sl span{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--mut)}.sl b{color:var(--ink);font-weight:600}
+.btn{border:1px solid var(--ink);background:transparent;border-radius:999px;padding:8px 18px;min-height:44px;font-weight:600;font-size:15px}
+.sep{border-top:1px solid var(--line)}
+@media(max-width:820px){.lab2{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band sep" id="interference"><div class="wrap lab2">
+<div><h2>Interference lab</h2>
+<p class="tip">Two sine tones near A3. With no detune, phase decides everything: at 180° they cancel to silence. Add even a fraction of a hertz and the offset only shifts <em>when</em> the cancellation happens, because the relative phase now rotates at the difference frequency. That rotation is the beat.</p>
+<div class="sl"><span>Phase offset of tone B <b id="phV" class="num">180°</b></span><input type="range" id="ph" min="0" max="360" value="180" aria-label="Phase offset of tone B"></div>
+<div class="sl"><span>Detune of tone B <b id="dtV" class="num">0.00 Hz</b></span><input type="range" id="dt" min="0" max="100" value="0" aria-label="Detune of tone B"></div>
+<div class="row"><button class="btn" id="ilPlay">▶ Play both</button></div>
+<p class="tip" id="ilR"></p>
+</div>
+<div><div class="panel"><div class="fig" style="min-height:320px"><canvas id="il" role="img" aria-label="Two tones, their sum, and the loudness envelope of the sum"></canvas></div></div>
+<p class="cap">Top: a 15 ms close-up of each tone and their sum. Bottom: the loudness envelope of the sum over 3 seconds; dashed lines mark one tone alone. For tones at different frequencies the average power is the sum of their powers at any phase offset, because sinusoids of different frequencies are orthogonal.</p></div>
+</div></section>
+
+<section class="band sep" id="fifths"><div class="wrap">
+<h2>Stacking fifths</h2>
+<p class="tip" style="max-width:72ch">Climb by perfect fifths (×3/2) and fold each result back into one octave. Twelve fifths almost return to C but overshoot by the Pythagorean comma. Equal temperament spreads that error out by flattening every fifth about 2 cents. The Pythagorean tuning option above is built from exactly these stacked fifths.</p>
+<div class="lab2" style="margin-top:18px">
+<div><div class="panel liss"><div class="fig"><canvas id="clock" role="img" aria-label="Stacked fifths plotted around a pitch circle"></canvas></div></div>
+<p class="cap">One trip round the circle is one octave; ticks are the 12 equal-tempered notes. Coral is the starting C, yellow the latest fifth.</p></div>
+<div>
+<div class="sl"><span>Fifths stacked <b id="nfV" class="num">12</b></span><input type="range" id="nf" min="0" max="53" value="12" aria-label="Number of fifths stacked"></div>
+<div class="stats" id="fStats"></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="fScale">▶ Play as a scale</button><button class="btn" id="fComma">▶ Hear C against the last note</button></div>
+<div class="panel" style="margin-top:20px"><div class="fig" style="min-height:220px"><canvas id="dev" role="img" aria-label="Distance of each stacked fifth from C"></canvas></div></div>
+<p class="cap" id="devCap"></p>
+</div></div></div></section>
+
+<style>.lat2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px 40px;align-items:start;margin-top:18px}
+#lat{cursor:pointer}.latf{min-height:400px}@media(max-width:820px){.lat2{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.latf{min-height:250px}}</style>
+<section class="band sep" id="lattice"><div class="wrap">
+<h2>Just-intonation lattice</h2>
+<p class="tip" style="max-width:74ch">Every just ratio built from fifths and major thirds gets a point. One step right multiplies by 3/2, up-right by 5/4, down-right by 6/5, and octaves are folded away. Major triads become upward triangles (coral) and minor triads downward ones (blue). Click points to build a chord; dashed yellow rings mark the chord selected in the tool at the top, with 1/1 on its lowest note.</p>
+<div class="lat2">
+<div class="panel"><div class="fig latf"><canvas id="lat" role="img" aria-label="Lattice of just ratios arranged by fifths and thirds"></canvas></div></div>
+<div><div class="row" id="latP"></div>
+<div class="stats" id="latS"></div>
+<div class="row" style="margin-top:16px"><button class="btn" id="latPlay">▶ Play lattice chord</button></div>
+<p class="cap" id="latC"></p>
+<p class="cap">Euler (1739) scored chords by Γ = 1 + Σ(p − 1) over the prime factors p of the lowest common multiple of the terms: lower is smoother. It gives major (4:5:6) and minor (10:12:15) the same Γ = 9, a reminder that simplicity of ratio is only part of how a chord feels. Playback uses pure sines with aligned phases.</p></div>
+</div></div></section>
+
+<script>{
+const NM=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const JU=[[1,1],[16,15],[9,8],[6,5],[5,4],[4,3],[45,32],[3,2],[8,5],[5,3],[9,5],[15,8]];
+const CH=[['note','Single note',[0]],['oct','Octave',[0,12]],['fifth','Fifth',[0,7]],['maj','Major',[0,4,7]],['min','Minor',[0,3,7]],['dim','Diminished',[0,3,6]],['aug','Augmented',[0,4,8]],['sus2','Sus2',[0,2,7]],['sus4','Sus4',[0,5,7]],['maj7','Major 7',[0,4,7,11]],['dom7','Dominant 7',[0,4,7,10]],['min7','Minor 7',[0,3,7,10]],['custom','Custom',null]];
+const PY=[[1,1],[2187,2048],[9,8],[32,27],[81,64],[4,3],[729,512],[3,2],[128,81],[27,16],[16,9],[243,128]];
+const OPT={tuning:[['et','Equal temperament'],['just','Just intonation'],['py','Pythagorean']],timbre:[['sine','Pure sine'],['rich','With overtones']],phase:[['aligned','Aligned'],['alt','Alternating 180°'],['random','Random']]};
+const COL=['#ff6f59','#ffc845','#5ee0b8','#7cc4ff','#ff8fd0','#c9a8ff'];
+const LO=48,HI=83,WI=[0,2,4,5,7,9,11],RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TXT='rgba(233,244,243,.72)';
+let S={root:60,chord:'maj',custom:[60,64,67],tuning:'et',timbre:'sine',phase:'aligned',win:55,axis:'ms',cyc:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('chordwave')||'{}'))}catch(e){}
+if(!CH.some(c=>c[0]===S.chord))S.chord='maj';
+if(!Array.isArray(S.custom)||!S.custom.length)S.custom=[60,64,67];
+const save=()=>{try{localStorage.setItem('chordwave',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const nn=m=>NM[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const winMs=()=>2*Math.pow(60,S.win/100);
+const fms=v=>v<10?v.toFixed(2):v<100?v.toFixed(1):v.toFixed(0);
+let PH={};const ph=nt=>S.phase==='random'?(PH[nt.m]??=Math.random()*2*Math.PI):S.phase==='alt'?Math.PI*(nt.i%2):0;
+function frac(T,d){const o=Math.floor(d/12),r=T[d%12];const p=r[0]*2**o,q=r[1],g=gcd(p,q);return [p/g,q/g]}
+function notes(){
+  const ms=S.chord==='custom'?[...S.custom].sort((a,b)=>a-b):CH.find(c=>c[0]===S.chord)[2].map(i=>S.root+i);
+  const b=ms[0],fb=440*2**((b-69)/12);
+  return ms.map((m,i)=>{const d=m-b,J=frac(JU,d),Y=frac(PY,d),C=S.tuning==='just'?J:S.tuning==='py'?Y:null,et=2**(d/12);
+    return {m,i,J,Y,et,p:C?C[0]:0,q:C?C[1]:0,f:fb*(C?C[0]/C[1]:et),c:COL[i%COL.length]}});
+}
+function period(N){if(S.tuning==='et')return null;let l=1;for(const n of N)l=l*n.q/gcd(l,n.q);return {F:N[0].f/l,cyc:l}}
+function w(f,t,p){if(S.timbre!=='rich')return Math.sin(2*Math.PI*f*t+p);let s=0;for(let k=1;k<=8;k++)s+=Math.sin(k*(2*Math.PI*f*t+p))/k;return s/1.85}
+function cv(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1,W=Math.max(1,r.width),H=Math.max(1,r.height);
+  if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);return [x,W,H]}
+
+const t0=0;
+function drawScope(){
+  const [x,W,H]=cv($('scope')),N=notes(),n=N.length,ms=winMs(),T=ms/1000,pr=period(N),cy=S.axis==='cyc',f0=N[0].f;
+  const AX=cy&&S.cyc&&n>1?64:32,G=W<520?42:64,R=W-8,h=H-AX,u=n>1?h/(n+2.2):h,top=n>1?u*2.2:0,X=t=>G+(t-t0)/T*(R-G);
+  const L=N.map(nt=>({y:top+u*(n-1-nt.i+.5),a:u*.38,c:nt.c,lab:nn(nt.m),nt,f:nt.f,p:ph(nt),fn:t=>w(nt.f,t,ph(nt)),lw:1.8}));
+  if(n>1)L.unshift({y:u*1.1,a:u*1.0,c:'#ffffff',lab:'Sum',fn:t=>N.reduce((s,nt)=>s+w(nt.f,t,ph(nt)),0)/n,lw:2.4});
+  x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;
+  L.forEach(l=>{x.beginPath();x.moveTo(G,l.y);x.lineTo(R,l.y);x.stroke()});
+  if(n>1){x.strokeStyle='rgba(255,255,255,.28)';x.beginPath();x.moveTo(0,top);x.lineTo(W,top);x.stroke()}
+  const marks=[];
+  if(S.cyc)[...L].reverse().forEach(l=>{if(!l.f||1/l.f/T*(R-G)<6)return;const o=l.p/(2*Math.PI);x.strokeStyle=l.c;x.globalAlpha=.42;x.lineWidth=1;
+    for(let k=Math.ceil(t0*l.f+o-1e-9);;k++){const t=(k-o)/l.f;if(t>t0+T+1e-12)break;const px=X(t);x.beginPath();x.moveTo(px,0);x.lineTo(px,h+8);x.stroke();
+      if(l.nt.i>0)marks.push({px,c:l.c,v:t*f0,txt:S.tuning!=='et'&&o===0?(()=>{const nu=k*l.nt.q,de=l.nt.p,g=gcd(nu,de);return de/g===1?String(nu/g):nu/g+'/'+de/g})():(t*f0).toFixed(2)})}
+    x.globalAlpha=1});
+  if(pr&&1/pr.F>=T/16){const P=1/pr.F;x.setLineDash([5,5]);x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=1.2;
+    for(let t=Math.ceil(t0/P)*P;t<=t0+T+1e-12;t+=P){const px=X(t);x.beginPath();x.moveTo(px,0);x.lineTo(px,h+8);x.stroke()}x.setLineDash([])}
+  L.forEach(l=>{x.strokeStyle=l.c;x.lineWidth=l.lw;x.beginPath();
+    for(let px=G;px<=R;px+=.5){const y=l.y-l.a*l.fn(t0+(px-G)/(R-G)*T);px===G?x.moveTo(px,y):x.lineTo(px,y)}x.stroke();
+    x.fillStyle=l.c;x.font='600 13px Inter,sans-serif';x.textBaseline='middle';x.textAlign='left';x.fillText(l.lab,8,l.y)});
+  x.strokeStyle='rgba(255,255,255,.4)';x.beginPath();x.moveTo(G,h+2);x.lineTo(R,h+2);x.stroke();
+  const span=cy?T*f0:ms,sc=cy?1/f0:.001,mx=W<520?4:7;
+  const st=(cy?[.25,.5,1,2,5,10,20,50,100,200,500]:[.1,.2,.5,1,2,5,10,20,50,100]).find(s=>span/s<=mx)||1000;
+  x.fillStyle='rgba(233,244,243,.45)';if((st/4)/span*(R-G)>=5)for(let v=0;v<=span+1e-9;v+=st/4)x.fillRect(X(v*sc),h+2,1,3);
+  x.fillStyle=TXT;x.font='12px Inter,sans-serif';x.textAlign='center';
+  for(let v=0;v<=span+1e-9;v+=st){const px=X(v*sc);if(px>R-14)continue;x.fillRect(px,h+2,1,7);x.fillText(+v.toFixed(2),px,h+18)}
+  x.textAlign='left';x.fillText(cy?(W<520?'cyc':'cycles'):'ms',4,h+18);
+  if(cy&&AX>32){const ends=[-1e9,-1e9];x.textAlign='center';
+    marks.filter(m=>m.txt&&Math.abs(m.v/st-Math.round(m.v/st))>1e-6).sort((a,b)=>a.px-b.px).forEach(m=>{const wd=x.measureText(m.txt).width+8,l=m.px-wd/2;
+      if(l<G-6||m.px+wd/2>W-2)return;const r=ends.findIndex(e=>l>e);if(r<0)return;ends[r]=m.px+wd/2;x.fillStyle=m.c;x.fillText(m.txt,m.px,h+35+r*16)})}
+}
+
+function drawSpec(){
+  const [x,W,H]=cv($('spec')),N=notes(),K=S.timbre==='rich'?8:1,P=[];
+  N.forEach(nt=>{for(let k=1;k<=K;k++)P.push({f:nt.f*k,a:1/k,c:nt.c,m:nt.m,k})});
+  const lo=Math.log2(Math.min(...P.map(p=>p.f))/1.25),hi=Math.log2(Math.max(...P.map(p=>p.f))*1.25);
+  const L=14,R=W-14,B=H-30,Tp=26,X=f=>L+(Math.log2(f)-lo)/(hi-lo)*(R-L);
+  x.font='12px Inter,sans-serif';x.textAlign='center';x.textBaseline='top';
+  for(let o=0;o<10;o++){const f=440*2**((12*(o+1)-69)/12),lf=Math.log2(f);if(lf<lo||lf>hi)continue;const px=X(f);
+    x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1;x.beginPath();x.moveTo(px,Tp);x.lineTo(px,B);x.stroke();x.fillStyle=TXT;x.fillText('C'+o,px,B+9)}
+  x.strokeStyle='rgba(255,255,255,.3)';x.beginPath();x.moveTo(L,B);x.lineTo(R,B);x.stroke();
+  P.forEach(p=>{const px=X(p.f);x.strokeStyle=p.c;x.lineWidth=3;x.beginPath();x.moveTo(px,B);x.lineTo(px,B-p.a*(B-Tp));x.stroke()});
+  const pairs=[];
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j];if(a.m===b.m)continue;
+    const c=Math.abs(1200*Math.log2(a.f/b.f)),df=Math.abs(a.f-b.f);
+    if(c<1)pairs.push({t:1,a,b});else if(df<35)pairs.push({t:0,a,b,df,wt:a.a*b.a})}
+  pairs.forEach(p=>{const px=X((p.a.f+p.b.f)/2);x.beginPath();x.arc(px,13,5,0,2*Math.PI);
+    if(p.t){x.fillStyle='#fff';x.fill()}else{x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke()}});
+  const same=pairs.filter(p=>p.t).length,bt=pairs.filter(p=>!p.t).sort((a,b)=>b.wt-a.wt);
+  $('specCap').textContent=`Log-frequency axis, bar height = amplitude. ${same} exact coincidence${same===1?'':'s'} (filled dots), ${bt.length} near-miss${bt.length===1?'':'es'} that beat (rings).`+
+    (bt.length?' Strongest: '+bt.slice(0,3).map(p=>`${nn(p.a.m)}×${p.a.k} vs ${nn(p.b.m)}×${p.b.k} beating at ${p.df.toFixed(1)} Hz`).join('; ')+'.':'')+
+    (K===1?' Switch on overtones to see where harmonics collide.':'');
+}
+
+function drawLiss(){
+  const [x,W,H]=cv($('liss')),N=notes();
+  if(N.length<2){x.fillStyle=TXT;x.font='14px Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Needs two notes',W/2,H/2);
+    $('lissCap').textContent='Choose a chord with at least two notes.';return}
+  const a=N[0],b=N[1],just=S.tuning!=='et',cyc=just?Math.min(b.q,64):60,span=cyc/a.f,ns=Math.min(16000,Math.max(2000,cyc*240));
+  const c=Math.min(W,H)/2-14,cx=W/2,cy=H/2;
+  x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;x.beginPath();x.moveTo(cx-c,cy);x.lineTo(cx+c,cy);x.moveTo(cx,cy-c);x.lineTo(cx,cy+c);x.stroke();
+  x.strokeStyle='rgba(255,255,255,.88)';x.lineWidth=1.3;x.beginPath();
+  for(let i=0;i<=ns;i++){const t=i/ns*span,px=cx+c*w(a.f,t,ph(a)),py=cy-c*w(b.f,t,ph(b));i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  $('lissCap').textContent=`Horizontal: ${nn(a.m)}, vertical: ${nn(b.m)}. Ratio ${(b.f/a.f).toFixed(4)}`+
+    (!just?', irrational, so the curve never closes and slowly precesses (60 cycles shown).':
+     b.q<=64?` = ${b.p}/${b.q}, so the curve closes after ${b.q} cycle${b.q===1?'':'s'} of ${nn(a.m)}.`:
+     ` = ${b.p}/${b.q}: it closes only after ${b.q} cycles of ${nn(a.m)} (64 shown).`);
+}
+
+function drawAll(){drawScope();drawSpec();drawLiss();drawLat()}
+
+function upd(restart=true){
+  save();const N=notes(),b=N[0].m,on=new Map(N.map(n=>[n.m,n.c])),pr=period(N),ch=CH.find(c=>c[0]===S.chord);
+  const whites=[];for(let m=LO;m<=HI;m++)if(WI.includes(m%12))whites.push(m);
+  const ww=100/whites.length,dot=m=>on.has(m)?`<i class="dot" style="background:${on.get(m)}"></i>`:'';
+  let k='';whites.forEach((m,i)=>{k+=`<button class="kw${m===b?' root':''}" data-m="${m}" style="left:${i*ww}%;width:${ww}%" aria-label="${nn(m)}" aria-pressed="${on.has(m)}">${dot(m)}${m%12===0||on.has(m)?nn(m):''}</button>`});
+  for(let m=LO;m<=HI;m++)if(!WI.includes(m%12)){const i=whites.filter(v=>v<m).length;
+    k+=`<button class="kb2${m===b?' root':''}" data-m="${m}" style="left:${i*ww-ww*.3}%;width:${ww*.6}%" aria-label="${nn(m)}" aria-pressed="${on.has(m)}">${dot(m)}</button>`}
+  $('kb').innerHTML=k;
+  document.querySelectorAll('#chords [data-c]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.c===S.chord));
+  document.querySelectorAll('[data-k]').forEach(r=>r.querySelectorAll('[data-v]').forEach(e=>e.setAttribute('aria-pressed',S[r.dataset.k]===e.dataset.v)));
+  $('sName').textContent=S.chord==='custom'?'Custom chord':S.chord==='note'?nn(b):NM[b%12]+' '+ch[1].toLowerCase();
+  $('sNotes').textContent=N.map(n=>nn(n.m)).join(' · ');
+  if(pr){$('sPer').textContent=fms(1000/pr.F)+' ms';$('sPerL').textContent=`Sum repeats every ${pr.cyc} cycle${pr.cyc===1?'':'s'} of ${nn(b)}`;
+    $('sFund').textContent=pr.F.toFixed(2)+' Hz';$('sFundL').textContent='Shared fundamental, near '+nn(Math.round(69+12*Math.log2(pr.F/440)));
+    $('hint').textContent=(1/pr.F>=winMs()/16000?`White dashed lines mark each repeat of the sum, every ${pr.cyc} cycle${pr.cyc===1?'':'s'} of ${nn(b)}.`:'The sum repeats too often to mark at this zoom.')}
+  else{$('sPer').textContent='Never';$('sPerL').textContent='Irrational ratios never line up exactly';
+    $('sFund').textContent='—';$('sFundL').textContent='Shared fundamental (rational tunings only)';$('hint').textContent='Equal temperament: the sum never exactly repeats. Switch to just or Pythagorean to see it lock.'}
+  const cc=r=>(1200*Math.log2(r)).toFixed(1)+'¢';
+  $('tb').innerHTML=N.map(nt=>`<tr><td><span class="sw" style="background:${nt.c}"></span>${nn(nt.m)}</td><td class="num">${nt.f.toFixed(2)} Hz</td><td class="num">${cc(nt.et)}</td><td class="num">${nt.J[0]}/${nt.J[1]} · ${cc(nt.J[0]/nt.J[1])}</td><td class="num">${nt.Y[0]}/${nt.Y[1]} · ${cc(nt.Y[0]/nt.Y[1])}</td></tr>`).join('');
+  $('tip').textContent=S.chord==='custom'?'Custom: click keys to add or remove notes (up to six). The lowest note is the reference.':'Click a key to set the root. Choose Custom to toggle any notes (up to six).';
+  if(S.cyc)$('hint').textContent=(S.axis==='cyc'?'Coloured lines mark the start of each cycle of every note; the ruler labels where each lands, in cycles of the lowest note. ':'Coloured lines mark the start of each cycle of every note. ')+$('hint').textContent;
+  document.querySelectorAll('[data-ax]').forEach(e=>e.setAttribute('aria-pressed',e.dataset.ax===S.axis));$('cycT').setAttribute('aria-pressed',S.cyc);
+  drawAll();if(playing&&restart)startAudio();
+}
+
+let ac,mg,vs=[],playing=false;
+function actx(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=.22;mg.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+function osc(f,p=0,rich=S.timbre==='rich'){const o=ac.createOscillator(),K=rich?8:1,re=new Float32Array(K+1),im=new Float32Array(K+1);
+  for(let k=1;k<=K;k++){const a=rich?1/k/1.85:1;re[k]=a*Math.sin(k*p);im[k]=a*Math.cos(k*p)}
+  o.setPeriodicWave(ac.createPeriodicWave(re,im,{disableNormalization:true}));o.frequency.value=f;return o}
+function stopAudio(){if(!ac)return;const t=ac.currentTime;vs.forEach(v=>{v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.06);v.o.stop(t+.08)});vs=[]}
+function startAudio(){try{actx();stopAudio();const N=notes(),t=ac.currentTime;
+  vs=N.map(nt=>{const o=osc(nt.f,ph(nt)),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1/N.length,t+.05);o.connect(g).connect(mg);o.start(t);return {o,g}})}catch(e){}}
+function blip(){try{actx();const N=notes(),t=ac.currentTime;N.forEach(nt=>{const o=osc(nt.f,ph(nt)),g=ac.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1/N.length,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g).connect(mg);o.start(t);o.stop(t+1.25)})}catch(e){}}
+
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'■ Stop':'▶ Play chord';
+  playing?startAudio():stopAudio()});
+document.querySelectorAll('[data-ax]').forEach(e=>e.addEventListener('click',()=>{S.axis=e.dataset.ax;upd(false)}));
+$('cycT').addEventListener('click',()=>{S.cyc=!S.cyc;upd(false)});
+$('chords').innerHTML=CH.map(c=>`<button class="chip" data-c="${c[0]}">${c[1]}</button>`).join('');
+$('chords').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;
+  if(b.dataset.c==='custom'&&S.chord!=='custom')S.custom=notes().map(n=>n.m).filter(m=>m>=LO&&m<=HI);
+  if(!S.custom.length)S.custom=[S.root];S.chord=b.dataset.c;upd();if(!playing)blip()});
+document.querySelectorAll('[data-k]').forEach(r=>{const k=r.dataset.k;r.innerHTML=OPT[k].map(o=>`<button class="chip" data-v="${o[0]}">${o[1]}</button>`).join('');
+  r.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;S[k]=b.dataset.v;if(k==='phase')PH={};upd()})});
+$('kb').addEventListener('click',e=>{const kk=e.target.closest('[data-m]');if(!kk)return;const m=+kk.dataset.m;
+  if(S.chord==='custom'){const i=S.custom.indexOf(m);if(i>=0){if(S.custom.length>1)S.custom.splice(i,1)}else if(S.custom.length<6)S.custom.push(m)}else S.root=m;
+  upd();if(!playing)blip()});
+$('win').value=S.win;
+const wl=()=>{$('winV').textContent=fms(winMs())+' ms'};wl();
+$('win').addEventListener('input',e=>{S.win=+e.target.value;wl();upd(false)});
+/* interference lab */
+const ilF=220,IL={on:false,v:[]};
+const ilPh=()=>+$('ph').value*Math.PI/180,ilDf=()=>8*(+$('dt').value/100)**2;
+function drawIL(){
+  const [x,W,H]=cv($('il')),p=ilPh(),df=ilDf(),G=W<520?42:56,R=W-8,top=H*.56,ln=top/3,T=.015;
+  const A=t=>Math.sin(2*Math.PI*ilF*t),B=t=>Math.sin(2*Math.PI*(ilF+df)*t+p);
+  [['A',COL[0],A,.38],['B',COL[1],B,.38],['Sum','#fff',t=>(A(t)+B(t))/2,.45]].forEach(([lab,c,fn,a],i)=>{const y=ln*(i+.5);
+    x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;x.beginPath();x.moveTo(G,y);x.lineTo(R,y);x.stroke();
+    x.strokeStyle=c;x.lineWidth=i===2?2.2:1.6;x.beginPath();for(let px=G;px<=R;px+=.5){const yy=y-a*ln*fn((px-G)/(R-G)*T);px===G?x.moveTo(px,yy):x.lineTo(px,yy)}x.stroke();
+    x.fillStyle=c;x.font='600 13px Inter,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(lab,8,y)});
+  x.strokeStyle='rgba(255,255,255,.28)';x.beginPath();x.moveTo(0,top);x.lineTo(W,top);x.stroke();
+  const b0=top+12,b1=H-24,ec=(b0+b1)/2,ea=(b1-b0)/2,TE=3,env=t=>Math.abs(Math.cos((2*Math.PI*df*t+p)/2));
+  x.setLineDash([4,5]);x.strokeStyle='rgba(255,255,255,.35)';[ec-ea/2,ec+ea/2].forEach(y=>{x.beginPath();x.moveTo(G,y);x.lineTo(R,y);x.stroke()});x.setLineDash([]);
+  x.fillStyle='rgba(255,255,255,.8)';x.beginPath();
+  for(let px=G;px<=R;px++)x.lineTo(px,ec-ea*env((px-G)/(R-G)*TE));
+  for(let px=R;px>=G;px--)x.lineTo(px,ec+ea*env((px-G)/(R-G)*TE));x.closePath();x.fill();
+  x.fillStyle=TXT;x.font='600 13px Inter,sans-serif';x.textAlign='left';x.fillText('3 s',8,ec);
+  x.font='12px Inter,sans-serif';x.textAlign='center';for(let s=0;s<=TE;s++){const px=G+s/TE*(R-G);if(px<R-20)x.fillText(s+' s',px,H-11)}
+}
+function updIL(){
+  const p=ilPh(),df=ilDf(),amp=2*Math.abs(Math.cos(p/2));
+  $('phV').textContent=$('ph').value+'°';$('dtV').textContent=`${df.toFixed(2)} Hz (${(1200*Math.log2((ilF+df)/ilF)).toFixed(1)}¢)`;
+  $('ilR').textContent=df===0?(amp<.005?'Steady silence: the two tones cancel exactly.':`Steady tone at ${amp.toFixed(2)}× one tone's amplitude (${(20*Math.log10(amp)).toFixed(1)} dB).`)
+    :`Beats every ${(1/df).toFixed(2)} s. Average power is twice one tone's, whatever the phase offset.`;
+  drawIL();if(IL.on)ilStart();
+}
+function ilStop(){if(!ac)return;const t=ac.currentTime;IL.v.forEach(v=>{v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.06);v.o.stop(t+.08)});IL.v=[]}
+function ilStart(){try{actx();ilStop();const t=ac.currentTime+.02;
+  IL.v=[[ilF,0],[ilF+ilDf(),ilPh()]].map(([f,p])=>{const o=osc(f,p,false),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.06);o.connect(g).connect(mg);o.start(t);return {o,g}})}catch(e){}}
+$('ilPlay').addEventListener('click',()=>{IL.on=!IL.on;$('ilPlay').textContent=IL.on?'■ Stop':'▶ Play both';IL.on?ilStart():ilStop()});
+['ph','dt'].forEach(id=>$(id).addEventListener('input',updIL));
+
+/* stacking fifths */
+const L32=Math.log2(1.5),FN=['C','G','D','A','E','B','F♯','C♯','G♯','D♯','A♯','E♯','B♯'];
+const fc=k=>{const c=k*L32*1200;return c-1200*Math.floor(c/1200)};
+const fdev=k=>{const c=fc(k);return c>600?c-1200:c};
+const sup=n=>String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+const sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'¢';
+const REC=[];{let r=Infinity;for(let k=1;k<=53;k++){const v=Math.abs(fdev(k));if(v<r){r=v;REC.push(k)}}}
+function drawClock(){
+  const [x,W,H]=cv($('clock')),n=+$('nf').value,cx=W/2,cy=H/2,r=Math.min(W,H)/2-34;
+  const P=c=>{const a=-Math.PI/2+2*Math.PI*c/1200;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=1;x.beginPath();x.arc(cx,cy,r,0,2*Math.PI);x.stroke();
+  x.font='13px Inter,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  for(let i=0;i<12;i++){const a=-Math.PI/2+2*Math.PI*i/12,cs=Math.cos(a),sn=Math.sin(a);x.strokeStyle='rgba(255,255,255,.45)';
+    x.beginPath();x.moveTo(cx+(r-7)*cs,cy+(r-7)*sn);x.lineTo(cx+(r+7)*cs,cy+(r+7)*sn);x.stroke();x.fillStyle=TXT;x.fillText(NM[i],cx+(r+21)*cs,cy+(r+21)*sn)}
+  x.strokeStyle='rgba(255,255,255,.22)';x.beginPath();for(let k=0;k<=n;k++){const [px,py]=P(fc(k));k?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+  for(let k=0;k<=n;k++){const [px,py]=P(fc(k)),e=k===0||k===n;x.fillStyle=k===n&&k?COL[1]:k===0?COL[0]:'#fff';x.beginPath();x.arc(px,py,e?6:3.5,0,2*Math.PI);x.fill()}
+}
+function drawDev(){
+  const [x,W,H]=cv($('dev')),n=+$('nf').value,K=53,L=W<520?36:46,R=W-10,top=14,bot=H-26,mid=(top+bot)/2,bw=(R-L)/K;
+  const Y=v=>mid-Math.max(-120,Math.min(120,v))/120*(mid-top);
+  x.font='12px Inter,sans-serif';x.textBaseline='middle';x.textAlign='right';
+  [-100,-50,0,50,100].forEach(v=>{x.strokeStyle=v?'rgba(255,255,255,.1)':'rgba(255,255,255,.35)';x.lineWidth=1;x.beginPath();x.moveTo(L,Y(v));x.lineTo(R,Y(v));x.stroke();
+    x.fillStyle=TXT;x.fillText((v>0?'+':v<0?'−':'')+Math.abs(v),L-6,Y(v))});
+  x.textAlign='center';
+  for(let k=1;k<=K;k++){const v=fdev(k),rec=REC.includes(k),xx=L+(k-.5)*bw,y=Y(v);
+    x.globalAlpha=k<=n?1:.28;x.fillStyle=rec?COL[0]:'#fff';x.fillRect(xx-bw*.32,Math.min(y,mid),bw*.64,Math.max(1,Math.abs(y-mid)));x.globalAlpha=1;
+    if(rec&&k>=5){x.fillStyle=COL[0];x.fillText(k,xx,H-11)}}
+}
+function updFifths(){
+  const n=+$('nf').value,c=fc(n),st=Math.round(c/100),d=c-st*100,m=n+Math.floor(n*L32);
+  let best=null;for(let k=1;k<=n;k++){const v=fdev(k);if(!best||Math.abs(v)<Math.abs(best.v))best={k,v}}
+  $('nfV').textContent=n;
+  $('fStats').innerHTML=`<div class="stat"><b class="num">3${sup(n)}/2${sup(m)}</b><span>Ratio after ${n} fifth${n===1?'':'s'}, folded into one octave</span></div>`+
+    `<div class="stat"><b class="num">${sg(d)}</b><span>${n<=12?FN[n]+' lands this far from':'Distance from'} equal-tempered ${NM[st%12]}</span></div>`+
+    `<div class="stat"><b class="num">${best?sg(best.v):'—'}</b><span>${best?`Closest return to C: after ${best.k} fifth${best.k===1?'':'s'}`:'Closest return to C'}</span></div>`;
+  $('devCap').textContent=`Signed distance in cents of the k-th stacked fifth from C (k = 1 to 53 across), clipped at ±120¢; bars beyond the slider are dimmed. Coral bars set a new record for closeness: k = ${REC.join(', ')}. These are the denominators of the continued-fraction convergents of log₂(3/2) = [0; 1, 1, 2, 2, 3, 1, 5, …], which is why 12-, 41- and 53-note equal temperaments all have excellent fifths.`;
+  drawClock();drawDev();
+}
+$('nf').addEventListener('input',updFifths);
+const C4=440*2**(-9/12);
+$('fScale').addEventListener('click',()=>{try{actx();const n=+$('nf').value,cs=[...new Set(Array.from({length:n+1},(_,k)=>+fc(k).toFixed(6)))].sort((a,b)=>a-b);cs.push(1200);
+  const d=Math.min(.35,7/cs.length),t=ac.currentTime+.05;
+  cs.forEach((c,i)=>{const o=osc(C4*2**(c/1200)),g=ac.createGain(),s=t+i*d;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.5,s+.015);g.gain.exponentialRampToValueAtTime(.001,s+d*1.6);o.connect(g).connect(mg);o.start(s);o.stop(s+d*1.7)})}catch(e){}});
+$('fComma').addEventListener('click',()=>{try{actx();const n=+$('nf').value,t=ac.currentTime+.05;
+  [C4,C4*2**(fdev(n)/1200)].forEach(f=>{const o=osc(f),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.05);g.gain.setValueAtTime(.4,t+3);g.gain.linearRampToValueAtTime(0,t+3.3);o.connect(g).connect(mg);o.start(t);o.stop(t+3.35)})}catch(e){}});
+
+/* just-intonation lattice */
+const LA=[-3,3],LB=[-2,2],LK=(a,b)=>a+','+b;
+if(!Array.isArray(S.lat))S.lat=['0,0','1,0','0,1'];
+let LSEL=new Set(S.lat),latOn=false,LV=[],LGEO=null;
+function lfrac(a,b){let n=3**Math.max(a,0)*5**Math.max(b,0),d=3**Math.max(-a,0)*5**Math.max(-b,0);while(n/d>=2)d*=2;while(n/d<1)n*=2;const g=gcd(n,d);return [n/g,d/g]}
+const pv=(n,p)=>{let e=0;while(n>0&&n%p===0){n/=p;e++}return e},f35=(p,q)=>[pv(p,3)-pv(q,3),pv(p,5)-pv(q,5)];
+function drawLat(){
+  const [x,W,H]=cv($('lat')),N=notes(),ref=N[0].m,U=Math.max(20,Math.min((W-64)/8,(H-90)/3.46)),cx=W/2,cy=H/2-8,P=(a,b)=>[cx+(a+b/2)*U,cy-b*.866*U],r=Math.max(13,Math.min(24,U*.27));
+  const ring=new Set(N.map(n=>LK(...f35(n.J[0],n.J[1]))));
+  x.strokeStyle='rgba(255,255,255,.16)';x.lineWidth=1.2;
+  for(let a=LA[0];a<=LA[1];a++)for(let b=LB[0];b<=LB[1];b++){const [x0,y0]=P(a,b);
+    [[1,0],[0,1],[1,-1]].forEach(([da,db])=>{const a2=a+da,b2=b+db;if(a2>LA[1]||b2<LB[0]||b2>LB[1])return;const [x1,y1]=P(a2,b2);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke()})}
+  const inR=([i,j])=>i>=LA[0]&&i<=LA[1]&&j>=LB[0]&&j<=LB[1];
+  for(let a=LA[0];a<=LA[1];a++)for(let b=LB[0];b<=LB[1];b++)
+    [[[a,b],[a+1,b],[a,b+1],'rgba(255,111,89,.4)'],[[a,b],[a+1,b],[a+1,b-1],'rgba(124,196,255,.4)']].forEach(([p,q,t,c])=>{const V3=[p,q,t];
+      if(!V3.every(inR)||!V3.every(([i,j])=>LSEL.has(LK(i,j))))return;x.fillStyle=c;x.beginPath();V3.forEach(([i,j],k)=>{const [px,py]=P(i,j);k?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.fill()});
+  const nodes=[];x.textAlign='center';x.textBaseline='middle';
+  for(let a=LA[0];a<=LA[1];a++)for(let b=LB[0];b<=LB[1];b++){const [px,py]=P(a,b),[n,d]=lfrac(a,b),on=LSEL.has(LK(a,b)),st=Math.round(12*Math.log2(n/d));nodes.push({a,b,px,py});
+    x.fillStyle=on?'#f4fbfa':'#0e3b43';x.strokeStyle=on?'#f4fbfa':'rgba(255,255,255,.45)';x.lineWidth=1.5;x.beginPath();x.arc(px,py,r,0,7);x.fill();x.stroke();
+    if(ring.has(LK(a,b))){x.setLineDash([3,3]);x.strokeStyle='#ffc845';x.lineWidth=2;x.beginPath();x.arc(px,py,r+5,0,7);x.stroke();x.setLineDash([])}
+    x.fillStyle=on?'#0e3b43':'#e9f4f3';x.font='600 13px Inter,sans-serif';x.fillText(NM[(ref+st)%12],px,py);
+    if(U>=70){x.fillStyle='rgba(233,244,243,.7)';x.font='12px Inter,sans-serif';x.fillText(n+'/'+d,px,py+r+13)}}
+  LGEO={nodes,r};
+}
+function latInfo(){const fr=[...LSEL].map(k=>lfrac(...k.split(',').map(Number))).sort((p,q)=>p[0]/p[1]-q[0]/q[1]);if(!fr.length)return null;
+  let L=1;fr.forEach(([,d])=>L=L*d/gcd(L,d));let t=fr.map(([n,d])=>n*L/d);const g=t.reduce((p,q)=>gcd(p,q));t=t.map(v=>v/g);
+  let l=1;t.forEach(v=>l=l*v/gcd(l,v));let G=1,m=l;for(let p=2;p*p<=m;p++)while(m%p===0){G+=p-1;m/=p}if(m>1)G+=m-1;return {fr,t,G}}
+function latUpd(){S.lat=[...LSEL];save();const I=latInfo(),ref=notes()[0].m,nmF=([n,d])=>NM[(ref+Math.round(12*Math.log2(n/d)))%12];
+  document.querySelectorAll('#latP [data-lp]').forEach(b=>{const P=LP[+b.dataset.lp][1];b.setAttribute('aria-pressed',P.length===LSEL.size&&P.every(k=>LSEL.has(k)))});
+  if(!I){$('latS').innerHTML='<div class="stat"><b>—</b><span>Click points to build a chord</span></div>';$('latC').textContent=''}
+  else{$('latS').innerHTML=`<div class="stat"><b class="num">${I.t.join(' : ')}</b><span>Frequency ratio</span></div>`+
+    `<div class="stat"><b class="num">${I.t[0]} cycle${I.t[0]===1?'':'s'}</b><span>Sum repeats after this many cycles of ${nmF(I.fr[0])}</span></div>`+
+    `<div class="stat"><b class="num">Γ = ${I.G}</b><span>Euler's gradus suavitatis</span></div>`;
+    $('latC').textContent='Notes: '+I.fr.map(f=>{const c=1200*Math.log2(f[0]/f[1]),dv=c-100*Math.round(c/100);return `${nmF(f)} ${f[0]}/${f[1]} (${dv>=0?'+':'−'}${Math.abs(dv).toFixed(1)}¢ from equal)`}).join(' · ')+'.'}
+  drawLat();if(latOn)latStart()}
+function latStop(){if(!ac)return;const t=ac.currentTime;LV.forEach(v=>{v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.06);v.o.stop(t+.08)});LV=[]}
+function latStart(){try{actx();latStop();const f0=440*2**((notes()[0].m-69)/12),fr=[...LSEL].map(k=>lfrac(...k.split(',').map(Number))),t=ac.currentTime+.02;
+  LV=fr.map(([n,d])=>{const o=osc(f0*n/d,0,false),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1/Math.max(1,fr.length),t+.05);o.connect(g).connect(mg);o.start(t);return {o,g}})}catch(e){}}
+const LP=[['Major',['0,0','1,0','0,1']],['Minor',['0,0','1,0','1,-1']],['Major 7',['0,0','1,0','0,1','1,1']],['Minor 7',['0,0','1,-1','1,0','2,-1']],['Sus4',['-1,0','0,0','1,0']],['Clear',[]]];
+$('latP').innerHTML=LP.map((p,i)=>`<button class="chip" data-lp="${i}">${p[0]}</button>`).join('');
+$('latP').addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(!b)return;LSEL=new Set(LP[+b.dataset.lp][1]);latUpd()});
+$('lat').addEventListener('pointerdown',e=>{if(!LGEO)return;const rc=$('lat').getBoundingClientRect(),px=e.clientX-rc.left,py=e.clientY-rc.top;let best=null,bd=1e9;
+  LGEO.nodes.forEach(n=>{const d=Math.hypot(n.px-px,n.py-py);if(d<bd){bd=d;best=n}});if(!best||bd>LGEO.r+8)return;const k=LK(best.a,best.b);
+  if(LSEL.has(k))LSEL.delete(k);else if(LSEL.size<6)LSEL.add(k);latUpd()});
+$('latPlay').addEventListener('click',()=>{latOn=!latOn;$('latPlay').textContent=latOn?'■ Stop':'▶ Play lattice chord';latOn?latStart():latStop()});
+
+const ro=new ResizeObserver(()=>{drawAll();drawIL();drawClock();drawDev()});['scope','spec','liss','il','clock','dev','lat'].forEach(id=>ro.observe($(id)));
+updIL();updFifths();latUpd();
+upd();
+}</script>
+</body></html>
