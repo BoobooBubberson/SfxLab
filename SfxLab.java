@@ -292,6 +292,9 @@ import static sfxlab.runtime.BenchMixer.*;
  *   EQ (2026-12-21)  right-click a track number > add an equaliser: five handles over the track's live spectrum: a low cut, a
  *          low shelf, two bells (the wheel sets their width) and a high shelf (runtime Eq, `eq <track>` lines). It works
  *          after the track's compressor and amp, before its fader, and on what it sends to the echo and the room.
+ *   ECHO AND ROOM (2026-12-21)  in the MIX box's window, or ctrl+K "echo": the one echo and one room every sound's `echo` and
+ *          `reverb` feed (runtime Space, the `space` line): echo times in notes that follow the tempo, repeats, dark, thin,
+ *          a wait, length and damping for the room, and ducking for both. Off: the fixed ones, as ever.
  *   MASTER (2026-12-21)  the MIX box opens the master stage: a glue compressor, volume, warmth and a look-ahead limiter
  *          (runtime Master, the `master` line). A project without one goes through the old tanh curve as ever. The window
  *          compares the two equally loud. With one, SAT stays dark and `lim` shows what the limiter takes off.
@@ -1769,7 +1772,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; int[] ids; double[] master; double[][] eqs; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; int[] ids; double[] master, space; double[][] eqs; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1786,6 +1789,7 @@ public class SfxLab extends JPanel {
         s.comps = copyAmps(trackComp);
         s.eqs = copyAmps(trackEq);
         s.master = master == null ? null : master.clone();
+        s.space = space == null ? null : space.clone();
         s.guitars = copyAmps(trackGuitar);
         s.markers = new ArrayList<>();
         for (Marker m : markers) s.markers.add(new Marker(m.t, m.name));
@@ -1832,6 +1836,7 @@ public class SfxLab extends JPanel {
         if (s.comps != null) trackComp = copyAmps(s.comps);
         if (s.eqs != null) trackEq = copyAmps(s.eqs);
         master = s.master == null ? null : s.master.clone();
+        space = s.space == null ? null : s.space.clone();
         if (master == null) masterAB = 0;
         if (s.guitars != null) trackGuitar = copyAmps(s.guitars);
         markers.clear();
@@ -2262,6 +2267,166 @@ public class SfxLab extends JPanel {
         dlg.setVisible(true);
     }
 
+    // ---- the echo and the room (Space, in the runtime): one of each for the project, in one window
+    volatile double[] space = null;       // null: the fixed ones every project had
+    JDialog spaceDlg;
+    static final String[] SPACE_LABEL = {"left", "right", "repeats", "dark above", "thin below", "level", "duck", "wait", "length", "damping", "thin below", "level", "duck"};
+    static final String[] SPACE_HELP = {"when the left echo comes", "when the right echo comes; every repeat then changes sides", "how much of an echo comes back in the next",
+            "each repeat loses what is above this, so echoes sink behind the sound", "...and what is below this: echoes of low notes are mud", "how loud the echo is",
+            "the echo steps back while the sound itself plays and comes up in the gaps", "the gap before the room answers: 20-40 ms keeps a sound in front of its room",
+            "how long the room rings", "how much faster the highs die: more is a softer, darker room", "what is below this stays out of the room: keeps the bottom clear",
+            "how loud the room is", "the room steps back while the sound itself plays"};
+    static final String[] LENGTH_NAMES = {"1/32", "1/16 triplet", "1/16", "1/8 triplet", "dotted 1/16", "1/8", "1/4 triplet", "dotted 1/8", "1/4", "dotted 1/4", "1/2"};
+    static final double[] NOTE_Q = {1 / 8.0, 1 / 6.0, 1 / 4.0, 1 / 3.0, 3 / 8.0, 1 / 2.0, 2 / 3.0, 3 / 4.0, 1, 1.5, 2};   // in quarter notes
+    double quarterS() { return beatS() * meterDen / 4.0; }
+    /** Which note a time is at a tempo (seconds a quarter), or -1. */
+    static int noteOf(double sec, double quarter) {
+        for (int i = 0; i < NOTE_Q.length; i++) if (Math.abs(NOTE_Q[i] * quarter - sec) < 0.0004) return i;
+        return -1;
+    }
+    /** The echo keeps its notes when the tempo changes. */
+    void retimeEcho(double quarterWas) {
+        double[] s = space;
+        if (s == null || !(quarterWas > 0) || !hasTempo()) return;
+        double[] n = s.clone();
+        for (int i = Space.LEFT; i <= Space.RIGHT; i++) { int k = noteOf(s[i], quarterWas); if (k >= 0 && NOTE_Q[k] * quarterS() <= Space.SPECS[i].max()) n[i] = NOTE_Q[k] * quarterS(); }
+        space = n;
+    }
+    void setSpace(double[] p) { pushUndo(""); space = p == null ? null : p.clone(); markEdit(); }
+    static boolean spaceLog(int i) { return i <= Space.RIGHT || i == Space.DARK || i == Space.THIN || i == Space.LENGTH || i == Space.RTHIN; }
+    static double spaceU(int i, double v) { PSpec s = Space.SPECS[i]; return spaceLog(i) ? Math.log(v / s.min()) / Math.log(s.max() / s.min()) : (v - s.min()) / (s.max() - s.min()); }
+    static double spaceV(int i, double u) { PSpec s = Space.SPECS[i]; return spaceLog(i) ? s.min() * Math.pow(s.max() / s.min(), u) : s.min() + (s.max() - s.min()) * u; }
+    String spaceVal(int i, double v) {
+        return switch (i) {
+            case Space.LEFT, Space.RIGHT -> { int k = hasTempo() ? noteOf(v, quarterS()) : -1; yield String.format(Locale.ROOT, "%.0f ms", v * 1000) + (k >= 0 ? " = " + LENGTH_NAMES[k] : ""); }
+            case Space.DARK -> v > 17900 ? "off" : String.format(Locale.ROOT, "%.1f kHz", v / 1000);
+            case Space.THIN, Space.RTHIN -> v < 20.5 ? "off" : String.format(Locale.ROOT, "%.0f Hz", v);
+            case Space.ELEVEL, Space.RLEVEL -> String.format(Locale.ROOT, "%+.1f dB", v);
+            case Space.PRE -> String.format(Locale.ROOT, "%.0f ms", v);
+            case Space.LENGTH -> String.format(Locale.ROOT, "%.1f s", v);
+            default -> String.format(Locale.ROOT, "%.0f%%", 100 * v);
+        };
+    }
+    /** Ready-made echoes (times in quarter notes, or seconds when under 0) and rooms: the values of that half of SPECS. */
+    static final Object[][] ECHOES = {
+        {"as it always was", new double[]{-0.31, -0.37, 0.5, 18000, 20, 0, 0}},
+        {"slap: one quick answer", new double[]{-0.095, -0.12, 0.08, 6000, 150, 0, 0}},
+        {"dotted eighths: for a lead", new double[]{0.75, 0.75, 0.4, 4500, 250, -2, 0.5}},
+        {"wide: eighth and quarter", new double[]{0.5, 1, 0.35, 5000, 250, -2, 0.4}},
+        {"long and dark", new double[]{1, 1.5, 0.6, 2200, 300, -3, 0.6}},
+    };
+    static final Object[][] ROOMS = {
+        {"as it always was", new double[]{0, 1.18, 0.3, 20, 0, 0}},
+        {"small and tight", new double[]{5, 0.5, 0.35, 150, 0, 0}},
+        {"plate: bright, for voices", new double[]{25, 1.6, 0.15, 250, -1, 0.3}},
+        {"hall", new double[]{35, 2.8, 0.45, 200, -2, 0.35}},
+        {"huge and dark", new double[]{60, 6, 0.65, 250, -4, 0.5}},
+    };
+    double[] echoPreset(int k) {
+        double[] v = ((double[]) ECHOES[k][1]).clone();
+        for (int i = 0; i < 2; i++) v[i] = v[i] < 0 ? -v[i] : Math.min(2, v[i] * (hasTempo() ? quarterS() : 0.5));
+        return v;
+    }
+    void spaceDialog() {
+        if (spaceDlg != null && spaceDlg.isDisplayable()) { spaceDlg.toFront(); return; }
+        JDialog dlg = spaceDlg = new JDialog(SwingUtilities.getWindowAncestor(this), "Echo and room");
+        JPanel p = new JPanel(new GridBagLayout());
+        p.setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+        GridBagConstraints gc = new GridBagConstraints();
+        gc.insets = new Insets(2, 4, 2, 4); gc.anchor = GridBagConstraints.WEST; gc.fill = GridBagConstraints.HORIZONTAL;
+        JCheckBox on = new JCheckBox("on (off: the fixed echo and room every project had)");
+        int n = Space.SPECS.length;
+        JSlider[] sl = new JSlider[n];
+        JLabel[] val = new JLabel[n];
+        JComboBox<?>[] note = new JComboBox<?>[2];
+        final boolean[] undone = {false}, sync = {false};
+        final double[][] shown = {null}, kept = {null}; final double[] seenQ = {0};
+        Runnable fromModel = () -> {
+            sync[0] = true;
+            double[] m = shown[0] = space, a = m != null ? m : kept[0] != null ? kept[0] : Space.defaults();
+            if (m != null) kept[0] = m;
+            seenQ[0] = hasTempo() ? quarterS() : 0;
+            on.setSelected(m != null);
+            for (int i = 0; i < n; i++) { sl[i].setValue((int) Math.round(spaceU(i, a[i]) * 1000)); val[i].setText(spaceVal(i, a[i])); sl[i].setEnabled(m != null); }
+            for (int i = 0; i < 2; i++) { note[i].setEnabled(m != null && hasTempo()); note[i].setSelectedIndex(hasTempo() ? noteOf(a[i], quarterS()) + 1 : 0); }
+            sync[0] = false;
+        };
+        java.util.function.BiConsumer<Integer, double[]> put = (from, v) -> {   // a preset turns it on
+            double[] m = (space != null ? space : kept[0] != null ? kept[0] : Space.defaults()).clone();
+            System.arraycopy(v, 0, m, from, v.length);
+            setSpace(m); fromModel.run(); repaint();
+        };
+        gc.gridx = 0; gc.gridy = 0; gc.gridwidth = 4; p.add(on, gc);
+        int row = 1;
+        for (int i = 0; i < n; i++) {
+            final int k = i;
+            if (i == 0 || i == Space.ROOM) {
+                Object[][] pr = i == 0 ? ECHOES : ROOMS;
+                JComboBox<String> preset = new JComboBox<>();
+                preset.addItem("preset…");
+                for (Object[] x : pr) preset.addItem((String) x[0]);
+                preset.addActionListener(e -> {
+                    int s = preset.getSelectedIndex();
+                    if (sync[0] || s <= 0) return;
+                    put.accept(k, k == 0 ? echoPreset(s - 1) : (double[]) pr[s - 1][1]);
+                    preset.setSelectedIndex(0);
+                });
+                gc.gridy = row++; gc.gridx = 0; gc.gridwidth = 1; gc.weightx = 0;
+                JLabel h = new JLabel(i == 0 ? "ECHO" : "ROOM"); h.setFont(h.getFont().deriveFont(Font.BOLD));
+                p.add(h, gc);
+                gc.gridx = 1; gc.gridwidth = 3; p.add(preset, gc);
+            }
+            gc.gridy = row++; gc.gridwidth = 1; gc.gridx = 0; gc.weightx = 0;
+            JLabel lb = new JLabel(SPACE_LABEL[i]); lb.setToolTipText(SPACE_HELP[i]);
+            p.add(lb, gc);
+            gc.gridx = 1; gc.weightx = 1;
+            sl[i] = new JSlider(0, 1000, 0);
+            sl[i].setPreferredSize(new Dimension(220, sl[i].getPreferredSize().height));
+            sl[i].setToolTipText(SPACE_HELP[i]);
+            val[i] = new JLabel("0"); val[i].setPreferredSize(new Dimension(150, 16));
+            sl[i].addChangeListener(e -> {
+                double[] m = space;
+                if (sync[0] || m == null) return;
+                if (!undone[0]) { pushUndo(""); undone[0] = true; }
+                m[k] = spaceV(k, sl[k].getValue() / 1000.0);
+                val[k].setText(spaceVal(k, m[k]));
+                if (k < 2) { sync[0] = true; note[k].setSelectedIndex(hasTempo() ? noteOf(m[k], quarterS()) + 1 : 0); sync[0] = false; }
+                markEdit(); repaint();
+                if (!sl[k].getValueIsAdjusting()) undone[0] = false;
+            });
+            p.add(sl[i], gc);
+            gc.gridx = 2; gc.weightx = 0; p.add(val[i], gc);
+            if (i < 2) {
+                JComboBox<String> c = new JComboBox<>();
+                c.addItem("free");
+                for (String s : LENGTH_NAMES) c.addItem(s);
+                c.setToolTipText("in time with the song; it follows the tempo (ctrl+T)");
+                c.addActionListener(e -> {
+                    double[] m = space; int s = c.getSelectedIndex();
+                    if (sync[0] || m == null || s <= 0 || !hasTempo()) return;
+                    double[] q = m.clone(); q[k] = Math.min(2, NOTE_Q[s - 1] * quarterS());
+                    setSpace(q); fromModel.run(); repaint();
+                });
+                note[i] = c;
+                gc.gridx = 3; p.add(c, gc);
+            }
+        }
+        gc.gridx = 0; gc.gridy = row; gc.gridwidth = 4;
+        p.add(new JLabel("<html><body style='width:430px;color:#888'>There is one echo and one room, and every sound chooses how much of itself goes in: "
+                + "its own <b>echo</b> and <b>reverb</b> sliders. If nothing changes here, nothing is being sent.</body></html>"), gc);
+        on.addActionListener(e -> { if (!sync[0]) { setSpace(on.isSelected() ? (kept[0] != null ? kept[0] : Space.defaults()) : null); fromModel.run(); repaint(); } });
+        fromModel.run();
+        javax.swing.Timer tm = new javax.swing.Timer(100, e -> { if (shown[0] != space || seenQ[0] != (hasTempo() ? quarterS() : 0)) fromModel.run(); });   // an undo, a new tempo
+        tm.start();
+        dlg.setContentPane(p);
+        dlg.pack();
+        dlg.setLocationRelativeTo(this);
+        dlg.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { spaceDlg = null; tm.stop(); } });
+        dlg.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dlg.setFocusableWindowState(false);
+        dlg.setVisible(true);
+    }
+
     // ---- the master stage (Master, in the runtime): one for the project, a small window like the compressor's
     volatile double[] master = null;      // null: the old output curve
     volatile int masterAB = 0;            // Engine.masterAB, while the window compares
@@ -2354,6 +2519,8 @@ public class SfxLab extends JPanel {
         ButtonGroup bg = new ButtonGroup();
         for (int i = 0; i < 3; i++) { final int k = i; bg.add(ab[i]); abp.add(ab[i]); ab[i].addActionListener(e -> { masterAB = k; repaint(); }); }
         gc.gridy = n + 3; p.add(abp, gc);
+        JButton sp0 = new JButton("echo and room…"); sp0.addActionListener(e -> spaceDialog());
+        gc.gridy = n + 5; p.add(sp0, gc);
         gc.gridy = n + 4;
         p.add(new JLabel("<html><body style='width:380px;color:#888'>The louder of two always seems the better one: <b>matched</b> plays the master and the "
                 + "old curve equally loud, so switch between those two to judge the sound. A limiter that dips 1 to 3 dB on the loudest hits is "
@@ -2574,15 +2741,15 @@ public class SfxLab extends JPanel {
     }
 
     /** What a project's mix goes through besides its clips: everything a render needs from the file. */
-    record Chain(double[][] amps, double[][] comps, double[][] eqs, Curve.Lane[][] faders, double[] master) {
-        static final Chain NONE = new Chain(null, null, null, null, null);
+    record Chain(double[][] amps, double[][] comps, double[][] eqs, Curve.Lane[][] faders, double[] master, double[] space) {
+        static final Chain NONE = new Chain(null, null, null, null, null, null);
         static Chain of(List<String> lines) {
-            return new Chain(Amp.parse(lines), Comp.parse(lines), Eq.parse(lines), Curve.faders(SfxFormat.parseLanes(lines)), Master.parse(lines));
+            return new Chain(Amp.parse(lines), Comp.parse(lines), Eq.parse(lines), Curve.faders(SfxFormat.parseLanes(lines)), Master.parse(lines), Space.parse(lines));
         }
-        void into(Engine e) { e.amps = amps; e.comps = comps; e.eqs = eqs; e.faders = faders; e.master = master; }
+        void into(Engine e) { e.amps = amps; e.comps = comps; e.eqs = eqs; e.faders = faders; e.master = master; e.space = space; }
     }
     /** The project's as it stands, copied: edits while a render runs don't reach it. */
-    Chain chain() { return new Chain(copyAmps(trackAmp), copyAmps(trackComp), copyAmps(trackEq), trackFaders, master == null ? null : master.clone()); }
+    Chain chain() { return new Chain(copyAmps(trackAmp), copyAmps(trackComp), copyAmps(trackEq), trackFaders, master == null ? null : master.clone(), space == null ? null : space.clone()); }
 
     // ---- the guitarist on a track (Guitarist, in the runtime): a small window like the amp's, never taking the keyboard
     final HashMap<Integer, JDialog> guitarDialogs = new HashMap<>();
@@ -2707,6 +2874,8 @@ public class SfxLab extends JPanel {
         for (int i = 0; i < TRACKS; i++) if (eqs[i] != null) sb.append(Eq.line(i, eqs[i]));
         double[] ms = master;
         if (ms != null) sb.append(Master.line(ms));
+        double[] spc = space;
+        if (spc != null) sb.append(Space.line(spc));
         double[][] gts = trackGuitar;
         for (int i = 0; i < TRACKS; i++) if (gts[i] != null) sb.append(Guitarist.line(i, gts[i]));
         for (Marker m : markers) sb.append(String.format(Locale.ROOT, "marker %.4f %s%n", m.t, m.name));
@@ -2807,6 +2976,7 @@ public class SfxLab extends JPanel {
         trackAmp = Amp.parse(lines);
         trackComp = Comp.parse(lines);
         trackEq = Eq.parse(lines);
+        space = Space.parse(lines);
         master = Master.parse(lines); if (master == null) masterAB = 0;
         trackGuitar = Guitarist.parse(lines);
         nTracks = MIN_TRACKS;   // as many as the file has `track` lines for (fitTracks: and as its clips need)
@@ -3189,6 +3359,7 @@ public class SfxLab extends JPanel {
         add.accept(new String[]{"tl", "mouse", "track number, M", "click: mute · the bar: volume"}, null);
         add.accept(new String[]{"tl", "mouse", "track S", "click: solo · ctrl-click: only this one"}, null);
         add.accept(new String[]{"tl", "song", "", "equaliser on the selected track…"}, () -> eqDialog(sel != null ? sel.track : selTrack));
+        add.accept(new String[]{"tl", "song", "", "echo and room: times in notes, length, thinning, ducking…"}, this::spaceDialog);
         add.accept(new String[]{"tl", "song", "", "the master stage: volume, glue, warmth, limiter…"}, this::masterDialog);
         add.accept(new String[]{"tl", "mouse", "MIX", "click: the master stage"}, null);
         add.accept(new String[]{"tl", "mouse", "MIX meter", "click: start its peaks and loudness again"}, null);
@@ -3532,7 +3703,9 @@ public class SfxLab extends JPanel {
             loopA *= k; loopB *= k;
             lastNoteLen.replaceAll((nm, v) -> v * k);
         }
+        double quarterWas = hasTempo() ? quarterS() : 0;
         bpm = nb; meterNum = num; meterDen = den;
+        retimeEcho(quarterWas);
         markEdit();
         toast(hasTempo() ? String.format(Locale.ROOT, "tempo %s BPM, %d/%d · grid %s (G cycles)", fmtNum(nb), num, den, gridName(gridIdx)) : "no tempo: the ruler counts seconds");
     }
@@ -4115,7 +4288,7 @@ public class SfxLab extends JPanel {
     boolean cacheValid() { float[] c = cache; return c != null && cacheSeq == editSeq && cacheKey == keyOff && cacheSolo == soloMask && masterAB == 0; }
     /** The mix as the exporter renders it, interleaved stereo floats from 0 s; null when cancelled. */
     float[] renderMix(List<Clip> cs, double[] tvol, boolean[] mu, double key) {
-        double end = timelineEnd(cs) + 1.5;
+        double end = timelineEnd(cs) + Space.tail(space);
         int total = (int) (end * SR);
         double[] ms = master == null ? null : master.clone();
         float[] mix = new float[total * 2], pk = new float[(total / BLOCK + 1) * PK_ROW];
@@ -4126,6 +4299,7 @@ public class SfxLab extends JPanel {
         e.eqs = copyAmps(trackEq);
         e.faders = trackFaders;
         e.master = ms;
+        e.space = space == null ? null : space.clone();
         int late = e.latency();   // the limiter's look-ahead: taken off, so the render lies where the song does
         cs = performed(cs);
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
@@ -10209,7 +10383,7 @@ public class SfxLab extends JPanel {
         trackAmp = new double[TRACKS][];
         trackComp = new double[TRACKS][];
         trackEq = new double[TRACKS][];
-        master = null; masterAB = 0;
+        master = null; masterAB = 0; space = null;
         trackGuitar = new double[TRACKS][];
         markers.clear(); video = null;
         loopOn = false; sel = null; seekTo = 0;
@@ -10491,7 +10665,7 @@ public class SfxLab extends JPanel {
             else {
                 synchronized (lock) { snap.addAll(clips); }
                 so = solo; pl = playing;
-                end = so != null ? so.end() + 1.0 : timelineEnd(snap) + (loopOn ? 0 : 1.0);
+                end = so != null ? so.end() + 1.0 : timelineEnd(snap) + (loopOn ? 0 : space == null ? 1.0 : Space.tail(space));
                 if (so == null && loopOn && loopRegion() && eng.t < loopB) end = loopB;   // a region holds the playhead in it
             }
             final List<Clip> play = bm ? snap : livePerf.perform(snap, trackGuitar, bpm, editSeq);   // as the guitarists play it
@@ -10503,6 +10677,7 @@ public class SfxLab extends JPanel {
             eng.eqs = bm ? null : trackEq; jamEng.eqs = trackEq;
             eng.faders = bm ? null : trackFaders;
             eng.master = bm ? null : master; eng.masterAB = bm ? 0 : masterAB; jamEng.master = master;
+            eng.space = bm ? null : space; jamEng.space = space;
 
             double gTarget = pl && !seekWait ? 1 : 0;
             boolean render = pl || gain > 0;   // a stopped transport keeps rendering only while the fade-out is audible
@@ -10524,11 +10699,11 @@ public class SfxLab extends JPanel {
             else { Arrays.fill(eng.trackPeak, 0); metersMoving = false; }   // the bench has its own level bars
             if (render && pl && !bm && so == null && metronome && bpm > 0) addClick(t0, bufL, bufR, BLOCK);
             Clip ac = audClip;
-            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audEng.comps = trackComp; audEng.eqs = trackEq; audEng.master = master; audList = List.of(ac); }
+            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audEng.comps = trackComp; audEng.eqs = trackEq; audEng.master = master; audEng.space = space; audList = List.of(ac); }
             if (audEng != null) {
                 audEng.key = keyOff;
                 audEng.renderBlock(audList, null, null, null, audL, audR, BLOCK);
-                if (audEng.t > ac.dur + 0.8) { audEng = null; if (audClip == ac) audClip = null; }   // its echo and room have rung out
+                if (audEng.t > ac.dur + (space == null ? 0.8 : Space.tail(space))) { audEng = null; if (audClip == ac) audClip = null; }   // its echo and room have rung out
             }
             boolean jamming = jamBlock(jamEng, jamLive, jamHeld, jamL, jamR);
             boolean sounding = false;
@@ -10652,12 +10827,12 @@ public class SfxLab extends JPanel {
     }
     static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, double[][] comps, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
-        return renderFile(cs, tvol, mute, new Chain(amps, comps, null, null, null), outFile, ogg, mono, normalize, trim, key);
+        return renderFile(cs, tvol, mute, new Chain(amps, comps, null, null, null, null), outFile, ogg, mono, normalize, trim, key);
     }
     /** The same, with all a project's mix goes through. */
     static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, Chain chain, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
-        double end = timelineEnd(cs) + 1.5;   // room for release + echo tail
+        double end = timelineEnd(cs) + Space.tail(chain.space());   // room for release + echo tail
         if (outFile.toAbsolutePath().getParent() != null) Files.createDirectories(outFile.toAbsolutePath().getParent());
         int total = (int) (end * SR);
         double[] mix = new double[total * 2];
@@ -11774,7 +11949,11 @@ public class SfxLab extends JPanel {
 
     /** Over everything paintComponent draws: the hint line, a browser drag's drop marker and the F1 sheet. */
     @Override public void paint(Graphics g0) {
-        super.paint(g0);
+        try { super.paint(g0); }
+        catch (RuntimeException e) {   // a view that can't be drawn leaves its old picture up while the mouse works the new one (2026-12-21): back to the timeline
+            if (inRoll() || stepsOn) { rollTrack = -1; stepsOn = false; dragMode = DR_NONE; toast("that view could not be drawn, so it was closed: " + e); repaint(); }
+            throw e;
+        }
         Graphics2D g = (Graphics2D) g0;
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         int w = getWidth(), h = getHeight();
@@ -13110,7 +13289,7 @@ public class SfxLab extends JPanel {
             cs = Guitarist.performProject(Files.readAllLines(proj), cs);
             double peak = renderFile(cs, tv, mu, Chain.of(Files.readAllLines(proj)), outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
             System.out.printf(Locale.ROOT, "rendered %d clips, %.2fs -> %s (peak %.3f%s)%n",
-                    cs.size(), timelineEnd(cs) + 1.5, outw, peak, key != 0 ? String.format(Locale.ROOT, ", key %+.2f st", key) : "");
+                    cs.size(), timelineEnd(cs) + Space.tail(Space.parse(Files.readAllLines(proj))), outw, peak, key != 0 ? String.format(Locale.ROOT, ", key %+.2f st", key) : "");
             return;
         }
         if (args.length > 0 && args[0].equals("--check")) {

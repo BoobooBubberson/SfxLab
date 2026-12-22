@@ -33,6 +33,8 @@ choir grown from any recording, partials resynthesis, a bendable tuning) make un
 | `guitar_demo.py` | the track amp (2026-12-14/15): palm-muted E minor chugs, every hit a strummed three-string power chord, double-tracked by the amp's `double`; then a legato lick (picked notes, hammer-ons, a slide) into a held lead bent D to E that sustains on `feedback` (0.5 holds, 0.85 blooms into the octave) |
 | `guitarist_demo.py` | the guitarist (2026-12-15): Em C G D written as plain stacked notes in a strum rhythm, played by a guitarist on the track (strings, down/up strums, ring, chks); `--plain` writes the same notes without one, to compare |
 | `synth_guitar.py` | synth guitars (2026-12-19): electric guitar tones from `osc` clips through the track amp (`sg_rhythm`, `sg_chug`, `sg_crunch`, `sg_clean`, `sg_chorus`, `sg_lead`, `sg_scream`, `sg_fuzz`), each a layered instrument (the oscillators + a pick click). Writes the audition `projects/synth_guitar.sfx`: the pluck playing the first riff for comparison, each tone in turn, a legato lick, and the track compressor as a sustain pedal on the pluck; `add_tone()` / `play()` / `chord()` use them from another script |
+| `low_end.py` | a new kick, snare and split bass for `wip_v` (2026-12-21): `projects/wip_v_mix2.sfx` from `wip_v_mix1.sfx`, and `projects/low_end_audition.sfx`, old then new. Its header has what was measured |
+| `space_mix.py` | `projects/wip_v_mix3.sfx` from `wip_v_mix2.sfx` (2026-12-21): the echo and room set for the song, and `sg_lead` eased in the breakdown |
 | `rolling_bass.py` | rolling basses (2026-12-21): six short pieces (`projects/roll_1_psy` .. `roll_6_fingers`), each getting its roll another way: short notes and `env>cut`, acid slides into an amp at `cab` 0, a reese under a lane-steered phaser, vowel curves, one held note cut up by lanes, and string + sine + FM knock layers. Bars 1-8 of each build the sound in steps, a marker on each. Faders in `rolling_bass_faders.json`, set by measuring stems |
 | `post_drive_demo.py` | `post_drive` against `drive` on one acid line, loudness-matched, then a reese with it rising and roll_5's rumble without and with it |
 | `sfxsong.py` | the helper the three above use: `Song.clip()` in beats, keys checked per clip type against `Sfx.java`, slider ranges and short envelopes reported |
@@ -325,6 +327,11 @@ folded to mono (the thickness stays); without one they are spread left to right.
 `eq <track> lowcut=20 low=0 lowf=100 b1=0 b1f=350 b1q=1 b2=0 b2f=2500 b2q=1 high=0 highf=6000` (`Song.eq(track, **kw)`; in the
 lab, right-click a track number) is a track's equaliser (Eq.java), after its compressor and amp and before its fader: a low cut
 in Hz (20 off), a low shelf, two bells and a high shelf, gains in dB.
+
+`space echo_left=0.31 echo_right=0.37 repeats=0.5 echo_dark=18000 echo_thin=20 echo_level=0 echo_duck=0 room_pre=0
+room_length=1.18 room_damp=0.3 room_thin=20 room_level=0 room_duck=0` (`Song.space(**kw)`; in the lab, the MIX box) is the one
+echo and one room every clip's `echo` and `reverb` feed (Space.java). Times are seconds: `0.75 * song.spb` is a dotted eighth.
+Without the line: the fixed ones, as ever.
 
 `master glue=-12 ratio=1 attack=30 release=200 volume=0 warmth=0 ceiling=-1 recovery=120` (`Song.master(**kw)`; in the lab,
 click MIX) is the whole mix's last stage (Master.java): a glue compressor from `glue` dBFS (off at `ratio` 1), `volume` dB,

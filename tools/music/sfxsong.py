@@ -323,6 +323,18 @@ class Song:
             self.eqs = {}
         self.eqs[track] = kw
 
+    SPACE_KEYS = ("echo_left", "echo_right", "repeats", "echo_dark", "echo_thin", "echo_level", "echo_duck",
+                  "room_pre", "room_length", "room_damp", "room_thin", "room_level", "room_duck")
+
+    def space(self, **kw):
+        """The one echo and one room every clip's `echo` and `reverb` feed (Space.java). echo_left / echo_right in seconds
+        (0.31, 0.37; 0.75 * self.spb is a dotted eighth), repeats 0..0.9 (0.5), echo_dark / echo_thin Hz, room_pre ms, room_length s
+        (1.18), room_damp (0.3), room_thin Hz, echo_level / room_level dB, echo_duck / room_duck 0..1. Without it: the fixed ones."""
+        bad = [k for k in kw if k not in self.SPACE_KEYS]
+        if bad:
+            raise ValueError(f"space: unknown key(s) {bad}; known: {self.SPACE_KEYS}")
+        self.space_kw = kw
+
     MASTER_KEYS = ("glue", "ratio", "attack", "release", "volume", "warmth", "ceiling", "recovery")
 
     def master(self, **kw):
@@ -374,6 +386,8 @@ class Song:
             out.write(f"amp {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
         for tr, kw in sorted(getattr(self, "eqs", {}).items()):
             out.write(f"eq {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
+        if getattr(self, "space_kw", None) is not None:
+            out.write("space" + "".join(f" {k}={_fmt(v)}" for k, v in self.space_kw.items()) + "\n")
         if getattr(self, "master_kw", None) is not None:
             out.write("master" + "".join(f" {k}={_fmt(v)}" for k, v in self.master_kw.items()) + "\n")
         for tr, kw in sorted(getattr(self, "comps", {}).items()):

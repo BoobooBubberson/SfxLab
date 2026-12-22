@@ -170,6 +170,9 @@ The timeline began as a one-shot editor; these make it work for a piece (details
 - **a track's equaliser**: right-click a track number > **add an equaliser**. Its curve is drawn over the track's live
   spectrum (grey before, green after): drag the low cut, the low shelf, two bells and the high shelf; the wheel sets a
   bell's width, a double-click puts a band back to flat. It comes after the track's compressor and amp, before its fader
+- **echo and room**: click the **MIX** box > **echo and room…**. Echo times in notes that follow the tempo, how many repeats and
+  how dark; the room's length, the wait before it, and what stays out of it; both can step back while the sound itself
+  plays. Each sound's own `echo` and `reverb` sliders set how much of it goes in
 - **the master stage**: click **MIX**. Without one a song goes through the output curve it always had, which distorts
   the loud moments together. With one it gets a gentle **glue** compressor (off at ratio 1), a **volume**, **warmth** (how
   much of the old curve to mix in) and a look-ahead limiter that keeps every sample under the **ceiling**. The window
@@ -325,6 +328,7 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
 - `MixCheck`: track solo (what is heard, that it is no edit, moves and undo), the meters on both render paths and in a
   rendered mix, the loudness against reference tones, and saves: whole or not at all, versions kept and opened.
 - `EqCheck`: the track equaliser: off is bit-identical, its measured response against the drawn one, sends, both render paths, the lab.
+- `SpaceCheck`: the shared echo and room: off is bit-identical, the defaults against the fixed ones, times, decay, thinning, ducking, tempo, the lab.
 - `MasterCheck`: the master stage: off is the old curve, the limiter's ceiling without clipping, glue, warmth, exports that
   aren't late, switching and comparing while it plays, the lab.
 - `MusicCheck`: the timeline's music features headless: tempo, grid and loop region; plain projects loading exactly as the

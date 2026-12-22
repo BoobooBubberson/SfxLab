@@ -73,6 +73,10 @@ public class Engine {
     public static final double DK_ATT = 1 - Math.exp(-1.0 / (0.002 * SR)), DK_REL = 1 - Math.exp(-1.0 / (0.15 * SR));
     public final float[] dlyL = new float[(int) (0.31 * SR)], dlyR = new float[(int) (0.37 * SR)];
     public int dpL, dpR;
+    /** The echo and room as the project sets them (Space); null: the fixed ones below. */
+    public volatile double[] space;
+    public Space.State spaceSt;
+    final double[] spaceO = new double[2];
     // reverb: freeverb-lite — 6 damped combs + 2 allpasses per channel,
     // right channel offset for width. Fed by each clip's reverb send.
     public static final int[] COMB = {1116, 1188, 1277, 1356, 1422, 1491};
@@ -1440,6 +1444,16 @@ public class Engine {
             trackEnv[tr] += (a - trackEnv[tr]) * (a > trackEnv[tr] ? DK_ATT : DK_REL);
             trackAbs[tr] = 0;
         }
+        double[] sp = space;
+        if (sp != null) {   // the project's own echo and room
+            if (spaceSt == null) spaceSt = new Space.State();
+            spaceSt.process(sp, sendL, sendR, rvInL, rvInR, spaceO);
+            finish(mixL + spaceO[0], mixR + spaceO[1], out);
+            t += 1.0 / SR;
+            tSeen = t;
+            return;
+        }
+        spaceSt = null;
         // shared ping-pong delay; clips feed it via their echo send
         double dl = dlyL[dpL], dr = dlyR[dpR];
         dlyL[dpL] = (float) (sendL + dr * 0.5);

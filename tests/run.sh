@@ -17,6 +17,7 @@
 #   TrackCheck more tracks (a project's own count; move, insert, remove a track whole) and trims: fader lanes after the amp
 #   MixCheck   track solo, the track and mix meters, loudness (LUFS), safer saves and the versions they keep
 #   EqCheck    the track equaliser: off is off, the response it has against the one it draws, sends, the lab
+#   SpaceCheck the echo and room: off is off, the defaults, times, length, thinning, ducking, tempo, the lab
 #   MasterCheck the master stage: glue, volume, warmth, the look-ahead limiter; exports in place, comparing, the lab
 #   jit-size   no runtime method near HotSpot's 8000-bytecode compile limit (past it a method only ever runs interpreted)
 #   golden.sh  the reference renders, bit-identical to tests/golden.md5 (--bless accepts new ones)
@@ -52,6 +53,7 @@ echo "== CompCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp 
 echo "== TrackCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" TrackCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== MixCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" MixCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== EqCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" EqCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+echo "== SpaceCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" SpaceCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== MasterCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" MasterCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 # HotSpot never JIT-compiles a method past 8000 bytecodes (it stays in the interpreter, 6-7x slower: Engine.clipSample
 # reached 8451 on 2026-12-08 and the game's score stuttered until it was split). Fail well before the cliff.

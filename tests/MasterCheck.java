@@ -101,7 +101,7 @@ public class MasterCheck {
         double[] tv = new double[Sfx.TRACKS]; Arrays.fill(tv, 1);
         Path w0 = Files.createTempFile("m0", ".wav"), w1 = Files.createTempFile("m1", ".wav");
         SfxLab.renderFile(cs, tv, new boolean[Sfx.TRACKS], SfxLab.Chain.NONE, w0, false, false, false, false, 0);
-        SfxLab.renderFile(cs, tv, new boolean[Sfx.TRACKS], new SfxLab.Chain(null, null, null, null, wp), w1, false, false, false, false, 0);
+        SfxLab.renderFile(cs, tv, new boolean[Sfx.TRACKS], new SfxLab.Chain(null, null, null, null, wp, null), w1, false, false, false, false, 0);
         byte[] b0 = Files.readAllBytes(w0), b1 = Files.readAllBytes(w1); int lsb = 0;
         for (int i = 44; i + 1 < Math.min(b0.length, b1.length); i += 2) lsb = Math.max(lsb, Math.abs((short) (b0[i] & 255 | b0[i + 1] << 8) - (short) (b1[i] & 255 | b1[i + 1] << 8)));
         check("an export is as long, and nothing in it is late", b0.length == b1.length && lsb <= 1);
