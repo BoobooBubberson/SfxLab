@@ -498,6 +498,14 @@ public class Engine {
     // ---- track compressors (2026-12-19, see Comp): null = none anywhere. A track with an amp or a compressor is
     // summed into its bus first; the compressor works on the bus, before the amp if there is one
     public double[][] comps;
+    /** Each track's equaliser (Eq), null = none anywhere: after its compressor and amp, before its fader. */
+    public double[][] eqs;
+    public final Eq.State[] eqSt = new Eq.State[TRACKS];
+    void eq(int tr, double[] p, double[] x, int at, int chans) {
+        Eq.State s = eqSt[tr];
+        if (s == null) s = eqSt[tr] = new Eq.State();
+        s.process(p, x, at, chans);
+    }
     /** Fader lanes by track (2026-12-20, Curve.faders): null = none anywhere. A track with one is summed into its bus
      *  like an amped one, and the lane scales what leaves the track, after its compressor and amp. */
     public Curve.Lane[][] faders;
@@ -511,20 +519,20 @@ public class Engine {
     final boolean[] busOn = new boolean[TRACKS];
     /** Which tracks are summed into a bus (an amp, a compressor); null when none is. */
     boolean[] buses() {
-        double[][] a = amps, k = comps; Curve.Lane[][] fl = faders;
-        if (a == null && k == null && fl == null) return null;
+        double[][] a = amps, k = comps, q = eqs; Curve.Lane[][] fl = faders;
+        if (a == null && k == null && fl == null && q == null) return null;
         boolean any = false;
-        for (int tr = 0; tr < TRACKS; tr++) { busOn[tr] = a != null && a[tr] != null || k != null && k[tr] != null || fl != null && fl[tr] != null; any |= busOn[tr]; }
+        for (int tr = 0; tr < TRACKS; tr++) { busOn[tr] = a != null && a[tr] != null || k != null && k[tr] != null || q != null && q[tr] != null || fl != null && fl[tr] != null; any |= busOn[tr]; }
         return any ? busOn : null;
     }
 
     /** Runs every amped track's bus through its amp, into acc (mix L/R, echo L/R, room L/R). time: this sample's. */
     void runAmps(double time, double[] acc) {
-        double[][] a = amps, ks = comps; Curve.Lane[][] fl = faders;
+        double[][] a = amps, ks = comps, qs = eqs; Curve.Lane[][] fl = faders;
         long n = Math.round(time * SR);
         for (int tr = 0; tr < TRACKS; tr++) {
-            double[] p = a != null ? a[tr] : null, kp = ks != null ? ks[tr] : null;
-            if (p == null && kp == null && (fl == null || fl[tr] == null)) continue;
+            double[] p = a != null ? a[tr] : null, kp = ks != null ? ks[tr] : null, qp = qs != null ? qs[tr] : null;
+            if (p == null && kp == null && qp == null && (fl == null || fl[tr] == null)) continue;
             int b = 6 * tr;
             double fd = faderAt(fl, tr, time);
             if (kp != null) {   // the compressor: the bus and its sends, turned down and up together
@@ -540,6 +548,7 @@ public class Engine {
                 }
             }
             if (p == null) {   // no amp: the compressed bus is the track
+                if (qp != null) eq(tr, qp, bus, b, 6);
                 double f = (tvolOut != null ? tvolOut[tr] : 1) * fd;
                 for (int i = 0; i < 6; i++) acc[i] += bus[b + i] * f;
                 trackAbs[tr] = Math.max(trackAbs[tr], Math.max(Math.abs(bus[b] * f), Math.abs(bus[b + 1] * f)));
@@ -562,6 +571,7 @@ public class Engine {
                 rE = 0.5 * (rE + ampR[0]); rV = 0.5 * (rV + ampR[1]);
                 for (int i = 0; i < 6; i++) bus2[b + i] = 0;
             }
+            if (qp != null) { ampO[0] = oL; ampO[1] = oR; eq(tr, qp, ampO, 0, 2); oL = ampO[0]; oR = ampO[1]; }   // the sends below take what it leaves
             if (tvolOut != null) { oL *= tvolOut[tr]; oR *= tvolOut[tr]; }   // the fader, after the amp
             if (fd != 1) { oL *= fd; oR *= fd; }                             // and its lanes
             acc[0] += oL; acc[1] += oR;

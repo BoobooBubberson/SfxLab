@@ -167,6 +167,9 @@ The timeline began as a one-shot editor; these make it work for a piece (details
   trims (-48 to +6 dB, a tick at 0, a held peak), and the highest since play as a number. **MIX**, left of the ruler, is
   the level into the limiter (over 0 dB is SAT) and the loudness that comes out, in LUFS: the last 3 seconds / since
   play began. Click it to start the peaks and the loudness again
+- **a track's equaliser**: right-click a track number > **add an equaliser**. Its curve is drawn over the track's live
+  spectrum (grey before, green after): drag the low cut, the low shelf, two bells and the high shelf; the wheel sets a
+  bell's width, a double-click puts a band back to flat. It comes after the track's compressor and amp, before its fader
 - **the master stage**: click **MIX**. Without one a song goes through the output curve it always had, which distorts
   the loud moments together. With one it gets a gentle **glue** compressor (off at ratio 1), a **volume**, **warmth** (how
   much of the old curve to mix in) and a look-ahead limiter that keeps every sample under the **ceiling**. The window
@@ -321,6 +324,7 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
   pitch, the roll editing a hit whole, the jam keys, making one from stacked clips, filling layers in, taking one off.
 - `MixCheck`: track solo (what is heard, that it is no edit, moves and undo), the meters on both render paths and in a
   rendered mix, the loudness against reference tones, and saves: whole or not at all, versions kept and opened.
+- `EqCheck`: the track equaliser: off is bit-identical, its measured response against the drawn one, sends, both render paths, the lab.
 - `MasterCheck`: the master stage: off is the old curve, the limiter's ceiling without clipping, glue, warmth, exports that
   aren't late, switching and comparing while it plays, the lab.
 - `MusicCheck`: the timeline's music features headless: tempo, grid and loop region; plain projects loading exactly as the

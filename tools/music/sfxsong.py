@@ -311,6 +311,18 @@ class Song:
 
     COMP_KEYS = ("thresh", "ratio", "attack", "release", "makeup")
 
+    EQ_KEYS = ("lowcut", "low", "lowf", "b1", "b1f", "b1q", "b2", "b2f", "b2q", "high", "highf")
+
+    def eq(self, track, **kw):
+        """An equaliser on a track (Eq.java), after its compressor and amp: lowcut Hz (20: off), low / b1 / b2 / high dB (0) at
+        lowf / b1f / b2f / highf Hz, and the bells' widths b1q / b2q (1; higher is narrower)."""
+        bad = [k for k in kw if k not in self.EQ_KEYS]
+        if bad:
+            raise ValueError(f"eq: unknown key(s) {bad}; known: {self.EQ_KEYS}")
+        if not hasattr(self, "eqs"):
+            self.eqs = {}
+        self.eqs[track] = kw
+
     MASTER_KEYS = ("glue", "ratio", "attack", "release", "volume", "warmth", "ceiling", "recovery")
 
     def master(self, **kw):
@@ -360,6 +372,8 @@ class Song:
             out.write(f"track {i} {vol:.3f} {mute}" + (f" name={name.replace(' ', '_')}" if name else "") + "\n")
         for tr, kw in sorted(getattr(self, "amps", {}).items()):
             out.write(f"amp {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
+        for tr, kw in sorted(getattr(self, "eqs", {}).items()):
+            out.write(f"eq {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
         if getattr(self, "master_kw", None) is not None:
             out.write("master" + "".join(f" {k}={_fmt(v)}" for k, v in self.master_kw.items()) + "\n")
         for tr, kw in sorted(getattr(self, "comps", {}).items()):

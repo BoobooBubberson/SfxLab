@@ -289,6 +289,9 @@ import static sfxlab.runtime.BenchMixer.*;
  *          compressor, amp, fader and trims, -48 to +6 dB with a tick at 0, a held peak, and the highest since play as a
  *          number. MIX, left of the ruler, is the level into the limiter (over 0 dB is SAT) and the loudness coming out in
  *          LUFS: the last 3 s / since play began. A click on it starts the peaks and the loudness again.
+ *   EQ (2026-12-21)  right-click a track number > add an equaliser: five handles over the track's live spectrum: a low cut, a
+ *          low shelf, two bells (the wheel sets their width) and a high shelf (runtime Eq, `eq <track>` lines). It works
+ *          after the track's compressor and amp, before its fader, and on what it sends to the echo and the room.
  *   MASTER (2026-12-21)  the MIX box opens the master stage: a glue compressor, volume, warmth and a look-ahead limiter
  *          (runtime Master, the `master` line). A project without one goes through the old tanh curve as ever. The window
  *          compares the two equally loud. With one, SAT stays dark and `lim` shows what the limiter takes off.
@@ -1766,7 +1769,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; int[] ids; double[] master; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; int[] ids; double[] master; double[][] eqs; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1781,6 +1784,7 @@ public class SfxLab extends JPanel {
         s.tvol = trackVol.clone(); s.mute = mute.clone();
         s.amps = copyAmps(trackAmp);
         s.comps = copyAmps(trackComp);
+        s.eqs = copyAmps(trackEq);
         s.master = master == null ? null : master.clone();
         s.guitars = copyAmps(trackGuitar);
         s.markers = new ArrayList<>();
@@ -1826,6 +1830,7 @@ public class SfxLab extends JPanel {
         System.arraycopy(s.mute, 0, mute, 0, TRACKS);
         if (s.amps != null) trackAmp = copyAmps(s.amps);
         if (s.comps != null) trackComp = copyAmps(s.comps);
+        if (s.eqs != null) trackEq = copyAmps(s.eqs);
         master = s.master == null ? null : s.master.clone();
         if (master == null) masterAB = 0;
         if (s.guitars != null) trackGuitar = copyAmps(s.guitars);
@@ -2379,6 +2384,206 @@ public class SfxLab extends JPanel {
     }
     static double limDb(float g) { double d = 20 * Math.log10(Math.max(1e-3, g)); return d > -0.05 ? 0 : d; }
 
+    // ---- a track's equaliser (Eq, in the runtime): its curve over the track's live spectrum, five handles to drag
+    volatile double[][] trackEq = new double[TRACKS][];     // null where a track has none
+    final HashMap<Integer, JDialog> eqDialogs = new HashMap<>();
+    void eqDialog(int tr) {
+        JDialog open = eqDialogs.get(tr);
+        if (open != null && open.isDisplayable()) { open.toFront(); return; }
+        JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(this), "Equaliser — track " + (tr + 1) + (trackName[tr] != null ? " " + trackName[tr] : ""));
+        eqDialogs.put(tr, dlg);
+        EqPane pane = new EqPane(this, tr);
+        JCheckBox on = new JCheckBox("on", trackEq[tr] != null);
+        on.setToolTipText("off and on again to hear what it does; its settings come back");
+        on.addActionListener(e -> pane.turn(on.isSelected()));
+        JButton flat = new JButton("flat");
+        flat.addActionListener(e -> pane.change(Eq.defaults()));
+        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        top.add(on); top.add(flat);
+        top.add(new JLabel("drag a handle · wheel: a bell's width · double-click: that band flat"));
+        JPanel p = new JPanel(new BorderLayout());
+        p.add(top, BorderLayout.NORTH); p.add(pane, BorderLayout.CENTER);
+        javax.swing.Timer tm = new javax.swing.Timer(50, e -> { on.setSelected(trackEq[tr] != null); pane.tick(); });
+        tm.start();
+        dlg.setContentPane(p);
+        dlg.pack();
+        dlg.setLocationRelativeTo(this);
+        dlg.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { eqDialogs.remove(tr); tm.stop(); pane.untap(); } });
+        dlg.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dlg.setFocusableWindowState(false);
+        dlg.setVisible(true);
+    }
+    static class EqPane extends JPanel {
+        final SfxLab lab; final int tr;
+        static final int N = 4096;
+        static final double F0 = 25, F1 = 18000, DB = 18;
+        static final String[] NAMES = {"low cut", "low shelf", "bell 1", "bell 2", "high shelf"};
+        static final int[] FREQ = {Eq.CUT, Eq.LOWF, Eq.B1F, Eq.B2F, Eq.HIGHF}, GAIN = {-1, Eq.LOW, Eq.B1, Eq.B2, Eq.HIGH}, Q = {-1, -1, Eq.B1Q, Eq.B2Q, -1};
+        static final Color[] COL = {new Color(150, 150, 150), new Color(240, 130, 90), new Color(240, 200, 90), new Color(110, 210, 140), new Color(110, 170, 250)};
+        final double[] specIn = new double[240], specOut = new double[240];
+        double[] last;                      // the settings while it is off
+        int drag = -1, over = -1; boolean undone;
+        Eq.State tapped;
+        EqPane(SfxLab lab, int tr) {
+            this.lab = lab; this.tr = tr;
+            setPreferredSize(new Dimension(640, 330)); setBackground(new Color(14, 14, 16));
+            Arrays.fill(specIn, -120); Arrays.fill(specOut, -120);
+            MouseAdapter m = new MouseAdapter() {
+                @Override public void mousePressed(MouseEvent e) {
+                    drag = over = near(e.getX(), e.getY()); undone = false;
+                    if (drag >= 0 && e.getClickCount() == 2) {
+                        double[] p = cur().clone(), d = Eq.defaults();
+                        if (drag == 0) p[Eq.CUT] = d[Eq.CUT]; else p[GAIN[drag]] = 0;
+                        if (Q[drag] >= 0) p[Q[drag]] = d[Q[drag]];
+                        drag = -1; change(p);
+                    }
+                }
+                @Override public void mouseDragged(MouseEvent e) { if (drag >= 0) move(drag, e.getX(), e.getY()); }
+                @Override public void mouseReleased(MouseEvent e) { drag = -1; }
+                @Override public void mouseMoved(MouseEvent e) { int o = near(e.getX(), e.getY()); if (o != over) { over = o; repaint(); } }
+                @Override public void mouseWheelMoved(MouseWheelEvent e) {
+                    int b = near(e.getX(), e.getY()); if (b < 0 || Q[b] < 0) return;
+                    double[] p = cur().clone();
+                    p[Q[b]] = Math.max(0.3, Math.min(8, p[Q[b]] * Math.pow(1.12, -e.getPreciseWheelRotation())));
+                    lab.pushUndo("eq q " + tr + " " + b); put(p); over = b;
+                }
+            };
+            addMouseListener(m); addMouseMotionListener(m); addMouseWheelListener(m);
+        }
+        double[] cur() { double[] p = lab.trackEq[tr]; return p != null ? p : last != null ? last : Eq.defaults(); }
+        void put(double[] p) { double[][] a = copyAmps(lab.trackEq); a[tr] = p; lab.trackEq = a; lab.markEdit(); lab.repaint(); repaint(); }
+        void change(double[] p) { lab.pushUndo(""); put(p); }
+        void turn(boolean on) {
+            if (on == (lab.trackEq[tr] != null)) return;
+            double[] p = cur();
+            if (!on) last = p;
+            change(on ? p.clone() : null);
+        }
+        int plotH() { return getHeight() - 22; }
+        double xOf(double hz) { return getWidth() * Math.log(hz / F0) / Math.log(F1 / F0); }
+        double hzOf(double x) { return F0 * Math.pow(F1 / F0, x / getWidth()); }
+        double yOf(double db) { return plotH() * (0.5 - db / (2 * DB)); }
+        Point handle(double[] p, int b) {
+            if (b == 0) return new Point((int) Math.max(8, xOf(Math.max(F0, p[Eq.CUT]))), (int) yOf(-14));
+            return new Point((int) xOf(p[FREQ[b]]), (int) yOf(p[GAIN[b]]));
+        }
+        int near(int x, int y) {
+            double[] p = cur(); int best = -1; double bd = 18 * 18;
+            for (int b = 0; b < 5; b++) { Point h = handle(p, b); double d = h.distanceSq(x, y); if (d < bd) { bd = d; best = b; } }
+            return best;
+        }
+        void move(int b, int x, int y) {
+            double[] p = cur().clone();
+            PSpec f = Eq.SPECS[FREQ[b]];
+            p[FREQ[b]] = b == 0 && x < 10 ? 20 : Math.max(f.min(), Math.min(f.max(), hzOf(x)));
+            if (b > 0) { double db = (0.5 - y / (double) plotH()) * 2 * DB; p[GAIN[b]] = Math.abs(db) < 0.25 ? 0 : Math.max(-15, Math.min(15, db)); }
+            if (!undone) { lab.pushUndo(""); undone = true; }
+            put(p);
+        }
+        void untap() { if (tapped != null) { tapped.tapOut = null; tapped.tapIn = null; tapped = null; } }
+        void tick() {
+            Engine e = lab.liveEng; Eq.State s = e == null || lab.trackEq[tr] == null ? null : e.eqSt[tr];
+            if (s != tapped) { untap(); tapped = s; }
+            if (s != null && s.tapIn == null) { s.tapOut = new float[N]; s.tapPos = 0; s.tapIn = new float[N]; }
+            boolean live = s != null && lab.playing;
+            spectrum(live ? s.tapIn : null, s == null ? 0 : s.tapPos, specIn);
+            spectrum(live ? s.tapOut : null, s == null ? 0 : s.tapPos, specOut);
+            repaint();
+        }
+        /** The spectrum of a ring into third-octave-smooth columns, falling back slowly so it can be read. */
+        void spectrum(float[] ring, int pos, double[] col) {
+            double[] re = new double[N], im = new double[N];
+            if (ring != null) for (int i = 0; i < N; i++) re[i] = ring[(pos + i) % N] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+            if (ring != null) fft(re, im);
+            for (int c = 0; c < col.length; c++) {
+                double v = -120;
+                if (ring != null) {
+                    double hz = F0 * Math.pow(F1 / F0, (c + 0.5) / col.length), a = hz / 1.09 * N / SR, b = hz * 1.09 * N / SR;
+                    int k0 = Math.max(1, (int) Math.round(a)), k1 = Math.min(N / 2 - 1, Math.max(k0, (int) Math.round(b)));
+                    double sum = 0; for (int k = k0; k <= k1; k++) sum += re[k] * re[k] + im[k] * im[k];
+                    v = 10 * Math.log10(sum / ((double) N * N) * 8 + 1e-12);
+                }
+                col[c] = v > col[c] ? col[c] + (v - col[c]) * 0.6 : Math.max(v, col[c] - 1.6);
+            }
+        }
+        static void fft(double[] re, double[] im) {
+            int n = re.length;
+            for (int i = 1, j = 0; i < n; i++) {
+                int bit = n >> 1; for (; (j & bit) != 0; bit >>= 1) j ^= bit; j ^= bit;
+                if (i < j) { double t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+            }
+            for (int len = 2; len <= n; len <<= 1)
+                for (int k = 0; k < len / 2; k++) {
+                    double c = Math.cos(-2 * Math.PI * k / len), s = Math.sin(-2 * Math.PI * k / len);
+                    for (int i = k; i < n; i += len) {
+                        int j = i + len / 2;
+                        double x = re[j] * c - im[j] * s, y = re[j] * s + im[j] * c;
+                        re[j] = re[i] - x; im[j] = im[i] - y; re[i] += x; im[i] += y;
+                    }
+                }
+        }
+        void shape(Graphics2D g, double[] col, Color fill, Color edge) {
+            java.awt.geom.Path2D.Double path = new java.awt.geom.Path2D.Double();
+            int h = plotH(), w = getWidth();
+            path.moveTo(0, h);
+            for (int c = 0; c < col.length; c++) path.lineTo((c + 0.5) * w / col.length, h - Math.max(0, (col[c] + 80) / 70) * h);   // -80 .. -10 dB
+            path.lineTo(w, h); path.closePath();
+            if (fill != null) { g.setColor(fill); g.fill(path); }
+            if (edge != null) { g.setColor(edge); g.draw(path); }
+        }
+        @Override protected void paintComponent(Graphics g0) {
+            super.paintComponent(g0);
+            Graphics2D g = (Graphics2D) g0;
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth(), h = plotH(); boolean on = lab.trackEq[tr] != null; double[] p = cur();
+            g.clipRect(0, 0, w, getHeight());
+            shape(g, specIn, null, new Color(90, 90, 90));
+            shape(g, specOut, new Color(60, 130, 110, 110), null);
+            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 10));
+            for (int hz : new int[]{50, 100, 200, 500, 1000, 2000, 5000, 10000}) {
+                int x = (int) xOf(hz);
+                g.setColor(new Color(42, 42, 46)); g.drawLine(x, 0, x, h);
+                g.setColor(Color.GRAY); g.drawString(hz >= 1000 ? hz / 1000 + "k" : "" + hz, x + 3, h - 4);
+            }
+            for (int db = -12; db <= 12; db += 6) {
+                int y = (int) yOf(db);
+                g.setColor(db == 0 ? new Color(80, 80, 84) : new Color(34, 34, 38)); g.drawLine(0, y, w, y);
+                g.setColor(Color.GRAY); g.drawString((db > 0 ? "+" : "") + db, 3, y - 2);
+            }
+            java.awt.geom.Path2D.Double c = new java.awt.geom.Path2D.Double();
+            for (int x = 0; x <= w; x += 2) { double y = yOf(Math.max(-40, Eq.response(p, hzOf(x)))); if (x == 0) c.moveTo(x, y); else c.lineTo(x, y); }
+            g.setStroke(new BasicStroke(2f)); g.setColor(on ? Color.WHITE : new Color(110, 110, 110)); g.draw(c); g.setStroke(new BasicStroke(1f));
+            for (int b = 0; b < 5; b++) {
+                Point q = handle(p, b);
+                g.setColor(COL[b]); int r = b == over || b == drag ? 8 : 6;
+                g.fillOval(q.x - r, q.y - r, 2 * r, 2 * r);
+                g.setColor(Color.BLACK); g.drawString(b == 0 ? "c" : "" + b, q.x - 3, q.y + 4);
+            }
+            g.setColor(new Color(26, 26, 28)); g.fillRect(0, h, w, getHeight() - h);
+            int b = drag >= 0 ? drag : over;
+            g.setColor(b >= 0 ? COL[b] : Color.GRAY);
+            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+            g.drawString(b < 0 ? (on ? "grey: the track before · green: after" : "off · drag a handle to start") : text(p, b), 8, getHeight() - 7);
+        }
+        static String text(double[] p, int b) {
+            double f = p[FREQ[b]];
+            String hz = f >= 1000 ? String.format(Locale.ROOT, "%.2f kHz", f / 1000) : String.format(Locale.ROOT, "%.0f Hz", f);
+            if (b == 0) return "low cut  " + (f <= 20.01 ? "off" : hz);
+            return NAMES[b] + "  " + hz + String.format(Locale.ROOT, "  %+.1f dB", p[GAIN[b]]) + (Q[b] >= 0 ? String.format(Locale.ROOT, "  q %.1f", p[Q[b]]) : "");
+        }
+    }
+
+    /** What a project's mix goes through besides its clips: everything a render needs from the file. */
+    record Chain(double[][] amps, double[][] comps, double[][] eqs, Curve.Lane[][] faders, double[] master) {
+        static final Chain NONE = new Chain(null, null, null, null, null);
+        static Chain of(List<String> lines) {
+            return new Chain(Amp.parse(lines), Comp.parse(lines), Eq.parse(lines), Curve.faders(SfxFormat.parseLanes(lines)), Master.parse(lines));
+        }
+        void into(Engine e) { e.amps = amps; e.comps = comps; e.eqs = eqs; e.faders = faders; e.master = master; }
+    }
+    /** The project's as it stands, copied: edits while a render runs don't reach it. */
+    Chain chain() { return new Chain(copyAmps(trackAmp), copyAmps(trackComp), copyAmps(trackEq), trackFaders, master == null ? null : master.clone()); }
+
     // ---- the guitarist on a track (Guitarist, in the runtime): a small window like the amp's, never taking the keyboard
     final HashMap<Integer, JDialog> guitarDialogs = new HashMap<>();
     void guitarDialog(int tr) {
@@ -2498,6 +2703,8 @@ public class SfxLab extends JPanel {
         for (int i = 0; i < TRACKS; i++) if (amps[i] != null) sb.append(Amp.line(i, amps[i]));
         double[][] cps = trackComp;
         for (int i = 0; i < TRACKS; i++) if (cps[i] != null) sb.append(Comp.line(i, cps[i]));
+        double[][] eqs = trackEq;
+        for (int i = 0; i < TRACKS; i++) if (eqs[i] != null) sb.append(Eq.line(i, eqs[i]));
         double[] ms = master;
         if (ms != null) sb.append(Master.line(ms));
         double[][] gts = trackGuitar;
@@ -2599,6 +2806,7 @@ public class SfxLab extends JPanel {
     void loadMusic(List<String> lines) {
         trackAmp = Amp.parse(lines);
         trackComp = Comp.parse(lines);
+        trackEq = Eq.parse(lines);
         master = Master.parse(lines); if (master == null) masterAB = 0;
         trackGuitar = Guitarist.parse(lines);
         nTracks = MIN_TRACKS;   // as many as the file has `track` lines for (fitTracks: and as its clips need)
@@ -2980,6 +3188,7 @@ public class SfxLab extends JPanel {
         add.accept(new String[]{"tl", "song", "shift+\\", "every solo off"}, () -> soloSelected(true));
         add.accept(new String[]{"tl", "mouse", "track number, M", "click: mute · the bar: volume"}, null);
         add.accept(new String[]{"tl", "mouse", "track S", "click: solo · ctrl-click: only this one"}, null);
+        add.accept(new String[]{"tl", "song", "", "equaliser on the selected track…"}, () -> eqDialog(sel != null ? sel.track : selTrack));
         add.accept(new String[]{"tl", "song", "", "the master stage: volume, glue, warmth, limiter…"}, this::masterDialog);
         add.accept(new String[]{"tl", "mouse", "MIX", "click: the master stage"}, null);
         add.accept(new String[]{"tl", "mouse", "MIX meter", "click: start its peaks and loudness again"}, null);
@@ -3914,6 +4123,7 @@ public class SfxLab extends JPanel {
         e.key = key;
         e.amps = copyAmps(trackAmp);
         e.comps = copyAmps(trackComp);
+        e.eqs = copyAmps(trackEq);
         e.faders = trackFaders;
         e.master = ms;
         int late = e.latency();   // the limiter's look-ahead: taken off, so the render lies where the song does
@@ -3971,7 +4181,7 @@ public class SfxLab extends JPanel {
     void audition(Clip c) {
         if (!auditionOn || c == null || benchOn) return;
         Clip a = twin(c);
-        a.start = 0; a.dur = Math.min(c.dur, 2.5); a.track = 0;
+        a.start = 0; a.dur = Math.min(c.dur, 2.5);   // on its own track: its amp, compressor and equaliser are how it sounds (until 2026-12-21 it was put on the first track, and heard through that one's)
         audClip = a; audGen++;
     }
 
@@ -4387,6 +4597,7 @@ public class SfxLab extends JPanel {
         m.addSeparator();
         m.add(item((trackAmp[tr] != null ? "guitar amp on" : "add a guitar amp") + "…", () -> ampDialog(tr)));
         m.add(item((trackGuitar[tr] != null ? "guitarist on" : "add a guitarist") + "…", () -> guitarDialog(tr)));
+        m.add(item((trackEq[tr] != null ? "equaliser on" : "add an equaliser") + "…", () -> eqDialog(tr)));
         m.add(item((trackComp[tr] != null ? "compressor on" : "add a compressor") + "…", () -> compDialog(tr)));
         m.addSeparator();
         double[] sp = trimSpan(tr, null);
@@ -4409,19 +4620,19 @@ public class SfxLab extends JPanel {
         synchronized (lock) { for (Clip c : clips) { c.track = to[c.track]; mapDuck(c, to); } }
         for (Clip in : insts.values()) mapDuck(in, to);
         double[] tv = trackVol.clone(); boolean[] mu = mute.clone(); String[] tn = trackName.clone();
-        double[][] am = trackAmp, cm = trackComp, gt = trackGuitar, nam = new double[TRACKS][], ncm = new double[TRACKS][], ngt = new double[TRACKS][];
+        double[][] am = trackAmp, cm = trackComp, gt = trackGuitar, qm = trackEq, nqm = new double[TRACKS][], nam = new double[TRACKS][], ncm = new double[TRACKS][], ngt = new double[TRACKS][];
         for (int i = 0; i < TRACKS; i++) {
             trackVol[to[i]] = tv[i]; mute[to[i]] = mu[i]; trackName[to[i]] = tn[i];
-            nam[to[i]] = am[i]; ncm[to[i]] = cm[i]; ngt[to[i]] = gt[i];
+            nam[to[i]] = am[i]; ncm[to[i]] = cm[i]; nqm[to[i]] = qm[i]; ngt[to[i]] = gt[i];
         }
-        trackAmp = nam; trackComp = ncm; trackGuitar = ngt;
+        trackAmp = nam; trackComp = ncm; trackEq = nqm; trackGuitar = ngt;
         int sm = 0; int[] id = new int[TRACKS];
         for (int i = 0; i < TRACKS; i++) { id[to[i]] = trackId[i]; if (soloed(i)) sm |= 1 << to[i]; }
         trackId = id; soloMask = sm;
         lanes.replaceAll(l -> l.track < 0 ? l : new Curve.Lane(to[l.track], l.start, l.dur, l.curve));
         if (rollTrack >= 0) rollTrack = to[rollTrack];
         selTrack = to[Math.max(0, Math.min(TRACKS - 1, selTrack))];
-        for (var dm : List.of(ampDialogs, compDialogs, guitarDialogs)) for (JDialog d : new ArrayList<>(dm.values())) d.dispose();   // each was opened on a track number
+        for (var dm : List.of(ampDialogs, compDialogs, eqDialogs, guitarDialogs)) for (JDialog d : new ArrayList<>(dm.values())) d.dispose();   // each was opened on a track number
     }
     static void mapDuck(Clip c, int[] to) {
         int di = c.p.length - N_TAIL + 10, from = (int) Math.round(c.p[di]);
@@ -4464,7 +4675,7 @@ public class SfxLab extends JPanel {
         if (!trackEmpty(tr)) { toast("track " + (tr + 1) + " still holds clips: move or delete them first"); return; }
         pushUndo("");
         lanes.removeIf(l -> l.track == tr);
-        trackAmp[tr] = null; trackComp[tr] = null; trackGuitar[tr] = null; trackName[tr] = null; trackVol[tr] = 1; mute[tr] = false; soloMask &= ~(1 << tr);
+        trackAmp[tr] = null; trackComp[tr] = null; trackEq[tr] = null; trackGuitar[tr] = null; trackName[tr] = null; trackVol[tr] = 1; mute[tr] = false; soloMask &= ~(1 << tr);
         int[] to = new int[TRACKS];
         for (int i = 0; i < TRACKS; i++) to[i] = i < tr ? i : i == tr ? nTracks - 1 : i < nTracks ? i - 1 : i;
         mapTracks(to);
@@ -9997,6 +10208,7 @@ public class SfxLab extends JPanel {
         Arrays.fill(mute, false);
         trackAmp = new double[TRACKS][];
         trackComp = new double[TRACKS][];
+        trackEq = new double[TRACKS][];
         master = null; masterAB = 0;
         trackGuitar = new double[TRACKS][];
         markers.clear(); video = null;
@@ -10186,6 +10398,7 @@ public class SfxLab extends JPanel {
             int ty = y + Math.min(25, trackH() - 15);
             if (trackAmp[tr] != null) { g.setColor(new Color(230, 150, 70)); g.drawString("AMP", 6, ty); }
             if (trackComp[tr] != null) { g.setColor(new Color(150, 200, 120)); g.drawString("CMP", 27, ty); }
+            if (trackEq[tr] != null) { g.setColor(new Color(110, 170, 250)); g.drawString("EQ", 69, ty); }
             if (trackGuitar[tr] != null) { g.setColor(new Color(150, 210, 120)); g.drawString("GTR", 48, ty); }
             String db = dbText(mMax[tr]);
             g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
@@ -10287,6 +10500,7 @@ public class SfxLab extends JPanel {
             eng.key = keyOff;
             eng.amps = bm ? null : trackAmp; jamEng.amps = trackAmp;
             eng.comps = bm ? null : trackComp; jamEng.comps = trackComp;
+            eng.eqs = bm ? null : trackEq; jamEng.eqs = trackEq;
             eng.faders = bm ? null : trackFaders;
             eng.master = bm ? null : master; eng.masterAB = bm ? 0 : masterAB; jamEng.master = master;
 
@@ -10310,7 +10524,7 @@ public class SfxLab extends JPanel {
             else { Arrays.fill(eng.trackPeak, 0); metersMoving = false; }   // the bench has its own level bars
             if (render && pl && !bm && so == null && metronome && bpm > 0) addClick(t0, bufL, bufR, BLOCK);
             Clip ac = audClip;
-            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audEng.comps = trackComp; audEng.master = master; audList = List.of(ac); }
+            if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audEng.comps = trackComp; audEng.eqs = trackEq; audEng.master = master; audList = List.of(ac); }
             if (audEng != null) {
                 audEng.key = keyOff;
                 audEng.renderBlock(audList, null, null, null, audL, audR, BLOCK);
@@ -10408,14 +10622,12 @@ public class SfxLab extends JPanel {
         synchronized (lock) { snap = performed(new ArrayList<>(clips)); }
         double[] tv = trackVol.clone();
         boolean[] mu = mute.clone();
-        double[][] am = copyAmps(trackAmp), cm = copyAmps(trackComp);
-        Curve.Lane[][] fd = trackFaders;
-        double[] ms = master == null ? null : master.clone();
+        Chain ch = chain();
         boolean fOgg = expOgg, fMono = expMono, fNorm = expNorm, fTrim = expTrim;
         new Thread(() -> {
             try {
                 Files.createDirectories(outFile.getParent());
-                double peak = renderFile(snap, tv, mu, am, cm, fd, ms, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
+                double peak = renderFile(snap, tv, mu, ch, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
                 toast(String.format(Locale.ROOT, "exported %s (peak %.2f) → %s%s", outFile.getFileName(), peak, outFile.getParent(), soloMask != 0 ? "  · the whole song: solo is only for listening" : ""));
             } catch (Exception e) { toast("export failed: " + e); }
         }, "export").start();
@@ -10431,7 +10643,7 @@ public class SfxLab extends JPanel {
      *  .ogg via ffmpeg/libvorbis. Returns the peak as written. */
     static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
-        return renderFile(cs, tvol, mute, null, outFile, ogg, mono, normalize, trim, key);
+        return renderFile(cs, tvol, mute, Chain.NONE, outFile, ogg, mono, normalize, trim, key);
     }
     /** The same, with the tracks' amps (null: none). */
     static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, Path outFile,
@@ -10440,10 +10652,10 @@ public class SfxLab extends JPanel {
     }
     static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, double[][] comps, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
-        return renderFile(cs, tvol, mute, amps, comps, null, null, outFile, ogg, mono, normalize, trim, key);
+        return renderFile(cs, tvol, mute, new Chain(amps, comps, null, null, null), outFile, ogg, mono, normalize, trim, key);
     }
-    /** The same, with the tracks' fader lanes (Curve.faders; null: none) and the master (null: the old curve). */
-    static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, double[][] amps, double[][] comps, Curve.Lane[][] faders, double[] master, Path outFile,
+    /** The same, with all a project's mix goes through. */
+    static double renderFile(List<Clip> cs, double[] tvol, boolean[] mute, Chain chain, Path outFile,
                              boolean ogg, boolean mono, boolean normalize, boolean trim, double key) throws Exception {
         double end = timelineEnd(cs) + 1.5;   // room for release + echo tail
         if (outFile.toAbsolutePath().getParent() != null) Files.createDirectories(outFile.toAbsolutePath().getParent());
@@ -10451,10 +10663,7 @@ public class SfxLab extends JPanel {
         double[] mix = new double[total * 2];
         Engine e = new Engine();
         e.key = key;
-        e.amps = amps;
-        e.comps = comps;
-        e.faders = faders;
-        e.master = master;
+        chain.into(e);
         int late = e.latency();   // the limiter's look-ahead, taken off: the file lies where the song does
         for (Clip c : cs) if (c.type == PARTIALS && c.file != null) partials(c, true);
         double[] bl = new double[BLOCK], br = new double[BLOCK];
@@ -12898,9 +13107,8 @@ public class SfxLab extends JPanel {
             Arrays.fill(tv, 1.0);
             boolean[] mu = new boolean[TRACKS];
             List<Clip> cs = parseProject(proj, new boolean[1], tv, mu);
-            double[][] amps = Amp.parse(Files.readAllLines(proj));
             cs = Guitarist.performProject(Files.readAllLines(proj), cs);
-            double peak = renderFile(cs, tv, mu, amps, Comp.parse(Files.readAllLines(proj)), Curve.faders(SfxFormat.parseLanes(Files.readAllLines(proj))), Master.parse(Files.readAllLines(proj)), outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
+            double peak = renderFile(cs, tv, mu, Chain.of(Files.readAllLines(proj)), outw, outw.toString().toLowerCase(Locale.ROOT).endsWith(".ogg"), mono, norm, trim, key);
             System.out.printf(Locale.ROOT, "rendered %d clips, %.2fs -> %s (peak %.3f%s)%n",
                     cs.size(), timelineEnd(cs) + 1.5, outw, peak, key != 0 ? String.format(Locale.ROOT, ", key %+.2f st", key) : "");
             return;

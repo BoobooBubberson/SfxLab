@@ -322,6 +322,10 @@ folded to mono (the thickness stays); without one they are spread left to right.
 
 ## Track compressor (2026-12-19)
 
+`eq <track> lowcut=20 low=0 lowf=100 b1=0 b1f=350 b1q=1 b2=0 b2f=2500 b2q=1 high=0 highf=6000` (`Song.eq(track, **kw)`; in the
+lab, right-click a track number) is a track's equaliser (Eq.java), after its compressor and amp and before its fader: a low cut
+in Hz (20 off), a low shelf, two bells and a high shelf, gains in dB.
+
 `master glue=-12 ratio=1 attack=30 release=200 volume=0 warmth=0 ceiling=-1 recovery=120` (`Song.master(**kw)`; in the lab,
 click MIX) is the whole mix's last stage (Master.java): a glue compressor from `glue` dBFS (off at `ratio` 1), `volume` dB,
 `warmth` 0..1 (the old output curve mixed in), and a look-ahead limiter under `ceiling` dBFS with `recovery` ms. Without
