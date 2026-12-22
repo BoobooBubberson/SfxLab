@@ -4,6 +4,8 @@ lab.cfg
 project.sfx
 bench.sfx
 regulator/.working/
+# what each save replaced, the last 20 of each file (file > earlier versions)
+.history/
 
 # caches, rebuilt on demand
 samples/.decoded/

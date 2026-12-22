@@ -99,6 +99,9 @@ key and gesture (type to filter it), and **ctrl+K** finds and runs any command o
 - drag clips to move or retrack, drag the right edge to resize, the left edge to trim, **X** splits at the playhead
 - **C** cycles a sample clip through choir and partials; **R** pins a recording's pitch to the root, **< >** transpose the whole project
 - **K** drops a marker; **V** attaches a reference video, **M** opens its monitor
+- **file ▾ > earlier versions** opens an older state of the song or the workspace. Saves replace a file whole or not at
+  all, and what a save replaces is kept in `.history/` (git-ignored): the last 20 of each project, family file and the
+  instrument bank, and the workspace every ten minutes and whenever an open or a clear replaces it
 - **S** stamps the timeline into `projects/<name>.sfx` (the workspace itself autosaves to `project.sfx`); **O** opens one; **N** clears
 - **E** exports the mix (wav or ogg, mono, normalize, trim); **F** opens the forge
 - **ctrl+Z / ctrl+Y** undo and redo; **G** toggles snap
@@ -158,6 +161,12 @@ The timeline began as a one-shot editor; these make it work for a piece (details
 - **tracks**: a project starts with 12 and takes up to 32. Right-click a track number: **add a track**, **insert**
   one above, **move it up / down** (its name, fader, amp, compressor, guitarist and lanes go with it), remove an
   empty one
+- **solo and meters**: each track's header has **M** and **S** boxes. **S** solos a track (ctrl-click: only that one; **\**
+  solos the selected track, **shift+\** lets all go); a muted track can be soloed. Solo is only for listening: it isn't
+  saved, and an export plays the whole song. Under the fader is the track's level after its compressor, amp, fader and
+  trims (-48 to +6 dB, a tick at 0, a held peak), and the highest since play as a number. **MIX**, left of the ruler, is
+  the level into the limiter (over 0 dB is SAT) and the loudness that comes out, in LUFS: the last 3 seconds / since
+  play began. Click it to start the peaks and the loudness again
 - **trims**: a clip's level drives its track's compressor and amp, so through a hot amp it barely changes the
   loudness. To turn a section down, mark it as the loop region (or select its clips), right-click the track number
   or a clip > **turn it up / down … after its amp**, and give the dB. The trim draws as a green line over that
@@ -305,6 +314,8 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
   from the bank, a drop on a lane), the key table behind the hint line, F1 and ctrl+K, and the menus' shortcut column.
 - `LayerCheck`: layered instruments: the bank's and the project's `layers` lines, a layer following its head's
   pitch, the roll editing a hit whole, the jam keys, making one from stacked clips, filling layers in, taking one off.
+- `MixCheck`: track solo (what is heard, that it is no edit, moves and undo), the meters on both render paths and in a
+  rendered mix, the loudness against reference tones, and saves: whole or not at all, versions kept and opened.
 - `MusicCheck`: the timeline's music features headless: tempo, grid and loop region; plain projects loading exactly as the
   runtime parses them; three pieces in `tests/fixtures/music/` turned into instruments and expanded back clip for clip
   (one rendered both ways, bit-identical); instrument edits reaching followers and sparing overrides; undo; the bank;

@@ -28,6 +28,7 @@ public class Engine {
     public final HashMap<Clip, Voice> voices = new HashMap<>();
     // sidechain: per-track peak envelope of the previous sample's output
     public final double[] trackEnv = new double[TRACKS], trackAbs = new double[TRACKS];
+    public final double[] trackPeak = new double[TRACKS];   // each track's highest sample since whoever meters it last zeroed it (after its fader)
     public static final double DK_ATT = 1 - Math.exp(-1.0 / (0.002 * SR)), DK_REL = 1 - Math.exp(-1.0 / (0.15 * SR));
     public final float[] dlyL = new float[(int) (0.31 * SR)], dlyR = new float[(int) (0.37 * SR)];
     public int dpL, dpR;
@@ -1384,6 +1385,7 @@ public class Engine {
         // sidechain envelopes: fast up, slow down, ready for the next sample
         for (int tr = 0; tr < TRACKS; tr++) {
             double a = trackAbs[tr];
+            if (a > trackPeak[tr]) trackPeak[tr] = a;
             trackEnv[tr] += (a - trackEnv[tr]) * (a > trackEnv[tr] ? DK_ATT : DK_REL);
             trackAbs[tr] = 0;
         }

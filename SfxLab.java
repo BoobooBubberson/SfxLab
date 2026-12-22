@@ -118,7 +118,7 @@ import static sfxlab.runtime.BenchMixer.*;
  * track numbers or PgUp / PgDn scrolls them; ` folds the parameter panel away so the lanes take its room, and back;
  * shift+` makes the lanes just short enough to show every track, and back;
  * alt+wheel over the lanes sets their height), drag clips to move (vertically to change track), drag
- * the right edge to resize. Click a track number to mute it; drag the little
+ * the right edge to resize. Click a track number (or its M) to mute it, S to solo it; drag the little
  * bar under the number for that track's volume (saved with the project,
  * honored by export). The playhead is the seeker: click/drag in the ruler or
  * empty track space to scrub it.
@@ -283,6 +283,15 @@ import static sfxlab.runtime.BenchMixer.*;
  *          It is a flat lane on the track's fader (`lane <track> <start> <dur> fader/...`, Curve.Lane.trim), drawn green
  *          over the stretch with its dB, the middle of the lane being unity; the shapes panel's lanes edit it, and any
  *          shape drawn on the `track fader` target is a fade or a swell of the whole track.
+ *   SOLO, METERS (2026-12-21)  the track header has M and S boxes: S solos (ctrl-click: only that one; \ the selected
+ *          track, shift+\ all off). While anything is soloed only that is heard, muted or not; it is for listening: not
+ *          saved, not an edit, and an export plays the whole song. Under each fader is the track's level after its
+ *          compressor, amp, fader and trims, -48 to +6 dB with a tick at 0, a held peak, and the highest since play as a
+ *          number. MIX, left of the ruler, is the level into the limiter (over 0 dB is SAT) and the loudness coming out in
+ *          LUFS: the last 3 s / since play began. A click on it starts the peaks and the loudness again.
+ *   VERSIONS (2026-12-21)  every save is written beside the file and swapped in whole, and the one it replaces is kept in
+ *          .history/ (the last 20 of each project, family and the bank; the workspace every ten minutes, and whenever an
+ *          open or a clear replaces it). file > earlier versions opens one under the song's own name.
  *   JAM (2026-12-07)  ctrl+J: the keyboard plays the instruments. Z X C V B N M , . / are ten pads (each an instrument
  *          or a layered set, `pads` line), A W S E D F T G Y H U J K O L P ; ' a piano keyboard for the keys instrument
  *          (`jamkeys` line; held keys sustain). R loop-records into the timeline, overdubbing pass by pass; see the
@@ -1646,6 +1655,37 @@ public class SfxLab extends JPanel {
     }
     /** The fader lanes by track (Curve.faders), for the engines; rebuilt on every edit. */
     volatile Curve.Lane[][] trackFaders;
+    // ---- track solo (2026-12-21): while any track is soloed only those are heard, muted or not. It is for listening: not
+    // saved, not an edit, not undone, and an export plays the whole song. (`solo` below is P's one-clip preview.)
+    volatile int soloMask = 0;            // bit i: track i
+    int[] trackId = new int[TRACKS];      // who each track is, through moves: undoing a move keeps the solo on its track
+    { for (int i = 0; i < TRACKS; i++) trackId[i] = i; }
+    boolean soloed(int tr) { return (soloMask >>> tr & 1) != 0; }
+    boolean heard(int tr) { int m = soloMask; return m != 0 ? (m >>> tr & 1) != 0 : !mute[tr]; }
+    /** The mutes as they are heard now, solos counted. */
+    boolean[] heardMute() {
+        int m = soloMask;
+        if (m == 0) return mute;
+        boolean[] h = new boolean[TRACKS];
+        for (int i = 0; i < TRACKS; i++) h[i] = (m >>> i & 1) == 0;
+        return h;
+    }
+    /** Solo a track or let it go; `only` lets every other one go (and lets the track go when it was the only one). */
+    void toggleSolo(int tr, boolean only) {
+        int b = 1 << tr;
+        soloMask = only ? (soloMask == b ? 0 : b) : soloMask ^ b;
+        wake(1000);
+        toast(soloMask == 0 ? "solo off" : "solo: " + soloNames());
+    }
+    String soloNames() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < TRACKS; i++) if (soloed(i)) sb.append(sb.length() > 0 ? ", " : "").append(i + 1).append(trackName[i] != null ? " " + trackName[i] : "");
+        return sb.toString();
+    }
+    void soloSelected(boolean clear) {
+        if (clear) { soloMask = 0; wake(1000); toast("solo off"); }
+        else toggleSolo(inRoll() ? rollTrack : sel != null ? sel.track : selTrack, false);
+    }
     final double[] trackVol = new double[TRACKS];
     /** Each track's guitar amp (Amp's settings), null where a track has none. Every engine the lab makes plays them;
      *  the sliders edit these arrays in place, so a change is heard on the next sample. */
@@ -1709,6 +1749,7 @@ public class SfxLab extends JPanel {
         return now < wakeUntil                                    // input within the last second, or a wake()
             || playing || benchPlaying || recOn || solo != null   // the transport: playhead, readout, meters
             || audClip != null || now - soundAt < 400             // an audition, a jam hit or a fade still sounding: the scope
+            || metersMoving                                       // a meter falling
             || cacheProg >= 0                                     // rendering: the progress readout
             || mix.driven                                         // the machine is writing the signals
             || now - msgAt < 3100                                 // a toast fading
@@ -1722,7 +1763,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; int[] ids; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1746,7 +1787,7 @@ public class SfxLab extends JPanel {
         s.bpm = bpm; s.mnum = meterNum; s.mden = meterDen; s.loopA = loopA; s.loopB = loopB;
         s.tnames = trackName.clone();
         s.lanes = new ArrayList<>(lanes);
-        s.ntr = nTracks;
+        s.ntr = nTracks; s.ids = trackId.clone();
         return s;
     }
     void pushUndo(String tag) {
@@ -1795,6 +1836,11 @@ public class SfxLab extends JPanel {
         if (s.layerLines != null) { projLayerLines.clear(); projLayerLines.addAll(s.layerLines); refreshLayers(); }
         lanes.clear(); if (s.lanes != null) lanes.addAll(s.lanes);
         nTracks = Math.max(MIN_TRACKS, s.ntr); clampTrackScroll();
+        if (s.ids != null) {
+            int m = 0;
+            for (int i = 0; i < TRACKS; i++) if (soloed(i)) for (int j = 0; j < nTracks; j++) if (s.ids[j] == trackId[i]) m |= 1 << j;
+            soloMask = m; trackId = s.ids.clone();
+        }
         if (rollTrack >= nTracks) rollTrack = -1;
         selTrack = Math.min(selTrack, nTracks - 1);
         sel = null; solo = null; multi.clear();
@@ -2690,6 +2736,7 @@ public class SfxLab extends JPanel {
         JPopupMenu m = new JPopupMenu();
         m.add(item("open a project…  (O)", this::openProject));
         m.add(item("save as…  (S)", this::stampProject));
+        m.add(item("earlier versions…", this::versionsDialog));
         m.add(item("export .wav…  (E)", this::exportWav));
         m.add(item("clear the workspace  (N)", this::clearWorkspace));
         m.addSeparator();
@@ -2798,11 +2845,16 @@ public class SfxLab extends JPanel {
         add.accept(new String[]{"tl", "mouse", "drag a clip", "move (up / down: track)"}, null);
         add.accept(new String[]{"tl", "mouse", "clip edges", "left: trim · right: resize"}, null);
         add.accept(new String[]{"tl", "mouse", "shift-drag", "the other snap"}, null);
-        add.accept(new String[]{"tl", "mouse", "track number", "click: mute · bar under it: volume"}, null);
+        add.accept(new String[]{"tl", "song", "\\", "solo the track, or let it go"}, () -> soloSelected(false));
+        add.accept(new String[]{"tl", "song", "shift+\\", "every solo off"}, () -> soloSelected(true));
+        add.accept(new String[]{"tl", "mouse", "track number, M", "click: mute · the bar: volume"}, null);
+        add.accept(new String[]{"tl", "mouse", "track S", "click: solo · ctrl-click: only this one"}, null);
+        add.accept(new String[]{"tl", "mouse", "MIX meter", "click: start its peaks and loudness again"}, null);
         add.accept(new String[]{"tl", "mouse", "r-click", "clip, lane, track, ruler and marker menus"}, null);
         add.accept(new String[]{"any", "mouse", "slider", "drag · wheel: fine · dbl-click: type"}, null);
         add.accept(new String[]{"any", "mouse", "r-click slider", "type a value, reset, push to the instrument"}, null);
         add.accept(new String[]{"tl", "files", "S", "save as: stamp the workspace to a .sfx"}, this::stampProject);
+        add.accept(new String[]{"tl", "files", "", "earlier versions of this song and the workspace…"}, this::versionsDialog);
         add.accept(new String[]{"tl", "files", "O", "open a project"}, this::openProject);
         add.accept(new String[]{"tl", "files", "N", "clear the workspace (ctrl+Z undoes)"}, this::clearWorkspace);
         add.accept(new String[]{"tl", "files", "E", "export a .wav"}, this::exportWav);
@@ -2879,10 +2931,11 @@ public class SfxLab extends JPanel {
         if (inSteps()) return "steps · click a cell: hit / clear · drag paints · r-click drag erases · shift-click: ghost → accent → normal · row name: hear · G step · ctrl+G leaves";
         if (inRoll() && my >= tracksY() && my < tracksY() + rollH())
             return "roll · click: a note (drag: its length) · drag a note: move · its ends: resize · r-click: delete · shift: select · ↑↓ transpose · ` taller · ESC leaves";
+        if (my >= rulerY() && my < videoY() && mx < tlX() - 4) return "the mix · its level into the limiter (over 0 dB: SAT) and highest peak · LUFS: the last 3 s / since play · click: start again";
         if (my >= rulerY() && my < videoY()) return "ruler · click / drag: scrub · shift-drag: loop region · dbl-click: loop the bar · r-click: region menu, delete a marker";
         if (!inRoll() && my >= tracksY() && my < tracksY() + tracksH()) {
             int tr = trackAt(my);
-            if (mx < tlX()) return "track " + (tr + 1) + " · click the number: mute · drag the bar: volume · r-click: name, amp, guitarist · wheel: scroll the tracks";
+            if (mx < tlX()) return "track " + (tr + 1) + " · M / number: mute · S: solo (ctrl: only this) · bar: volume · under it: level, 0 dB at the tick, its peak in dB · r-click: menu · wheel: scroll";
             Clip hit = null;
             synchronized (lock) { for (Clip c : clips) if (c.track == tr && clipRect(c).contains(mx, my)) hit = c; }
             if (hit != null) return "clip · drag: move (up / down: track) · edges: trim / resize · shift-drag: other snap · alt-click: one layer · r-click: menu · P plays";
@@ -3502,7 +3555,7 @@ public class SfxLab extends JPanel {
             if (lines.removeIf(l -> { String[] t = l.trim().split("\\s+"); return t.length > 1 && t[0].equals("inst") && t[1].equals(in.name); })) replaced++;
             lines.add(instLine(in).stripTrailing());
         }
-        Files.writeString(INST_BANK, String.join("\n", lines) + "\n");
+        saveVersioned(INST_BANK, String.join("\n", lines) + "\n");
         return replaced;
     }
     /** Puts a `layers` line in the bank (after its comment and kit lines), replacing any for the same head. */
@@ -3515,7 +3568,7 @@ public class SfxLab extends JPanel {
             while (at < lines.size() && (lines.get(at).startsWith("#") || lines.get(at).startsWith("kit ") || lines.get(at).startsWith("layers "))) at++;
             lines.add(at, "layers " + head + " " + String.join(" ", layers));
         }
-        Files.writeString(INST_BANK, String.join("\n", lines) + "\n");
+        saveVersioned(INST_BANK, String.join("\n", lines) + "\n");
     }
     /** Takes instruments (their `layers` lines too, and a kit's line, when `kit` isn't null) out of the bank file. */
     static void bankDelete(Collection<String> names, String kit) throws IOException {
@@ -3525,7 +3578,7 @@ public class SfxLab extends JPanel {
             String[] t = l.trim().split("\\s+");
             return t.length > 1 && ((t[0].equals("inst") || t[0].equals("layers")) && names.contains(t[1]) || kit != null && t[0].equals("kit") && t[1].equals(kit));
         });
-        Files.writeString(INST_BANK, String.join("\n", lines) + "\n");
+        saveVersioned(INST_BANK, String.join("\n", lines) + "\n");
     }
     /** Puts `kit` lines in the bank (after its comment lines), replacing any of the same name. */
     static void bankKitsWrite(List<String[]> kits) throws IOException {
@@ -3537,7 +3590,7 @@ public class SfxLab extends JPanel {
             while (at < lines.size() && (lines.get(at).startsWith("#") || lines.get(at).startsWith("kit "))) at++;
             lines.add(at, "kit " + k[0] + " " + k[1]);
         }
-        Files.writeString(INST_BANK, String.join("\n", lines) + "\n");
+        saveVersioned(INST_BANK, String.join("\n", lines) + "\n");
     }
     /** --bank: every instrument of each project (its `inst` lines, and every clip name of it: its most common type,
      *  each param the value most of those clips share) into the bank. */
@@ -3713,14 +3766,16 @@ public class SfxLab extends JPanel {
     // is edited (editSeq moves on every edit, a mute or a fader included) or the key changes, then it is live again.
     volatile float[] cache = null;
     volatile long cacheSeq = -1;
+    volatile int cacheSolo = 0;          // the solos it was rendered with
+    volatile float[] cachePk = null, renderPk = null;   // the meters of a render: per block, every track's peak and the mix's
     volatile double cacheKey = 0, cacheProg = -1;
     volatile boolean cacheCancel = false;
-    boolean cacheValid() { float[] c = cache; return c != null && cacheSeq == editSeq && cacheKey == keyOff; }
+    boolean cacheValid() { float[] c = cache; return c != null && cacheSeq == editSeq && cacheKey == keyOff && cacheSolo == soloMask; }
     /** The mix as the exporter renders it, interleaved stereo floats from 0 s; null when cancelled. */
     float[] renderMix(List<Clip> cs, double[] tvol, boolean[] mu, double key) {
         double end = timelineEnd(cs) + 1.5;
         int total = (int) (end * SR);
-        float[] mix = new float[total * 2];
+        float[] mix = new float[total * 2], pk = new float[(total / BLOCK + 1) * (TRACKS + 1)];
         Engine e = new Engine();
         e.key = key;
         e.amps = copyAmps(trackAmp);
@@ -3735,8 +3790,12 @@ public class SfxLab extends JPanel {
             int n = Math.min(BLOCK, total - i);
             e.renderBlock(cs, null, mu, tvol, bl, br, n);
             for (int k = 0; k < n; k++) { mix[(i + k) * 2] = (float) bl[k]; mix[(i + k) * 2 + 1] = (float) br[k]; }
+            int pi = i / BLOCK * (TRACKS + 1);
+            for (int k = 0; k < TRACKS; k++) { pk[pi + k] = (float) e.trackPeak[k]; e.trackPeak[k] = 0; }
+            pk[pi + TRACKS] = (float) e.inPeak; e.inPeak = 0;
             cacheProg = i / (double) total;
         }
+        renderPk = pk;
         return mix;
     }
     void renderThenPlay() {
@@ -3745,8 +3804,8 @@ public class SfxLab extends JPanel {
         if (cacheValid()) { togglePlay(); return; }
         List<Clip> cs = new ArrayList<>();
         synchronized (lock) { for (Clip c : clips) cs.add(copyClip(c)); }
-        double[] tv = trackVol.clone(); boolean[] mu = mute.clone();
-        double key = keyOff; long seq = editSeq;
+        double[] tv = trackVol.clone(); boolean[] mu = heardMute().clone();
+        double key = keyOff; long seq = editSeq; int sm = soloMask;
         playing = false; cacheCancel = false; cacheProg = 0;
         Thread th = new Thread(() -> {
             float[] buf = null;
@@ -3757,7 +3816,7 @@ public class SfxLab extends JPanel {
             SwingUtilities.invokeLater(() -> {
                 if (fb == null) { toast(cacheCancel ? "render cancelled" : "render failed"); return; }
                 if (editSeq != seq) { toast("edited while it rendered — shift+SPACE renders again"); return; }
-                cache = fb; cacheSeq = seq; cacheKey = key;
+                cachePk = renderPk; cache = fb; cacheSeq = seq; cacheKey = key; cacheSolo = sm;
                 toast("rendered: SPACE plays the render until you edit (then it plays live again)");
                 if (!playing) togglePlay();
             });
@@ -4184,6 +4243,8 @@ public class SfxLab extends JPanel {
             toast(selection().size() + " selected");
         }));
         m.add(item(mute[tr] ? "unmute" : "mute", () -> { pushUndo(""); mute[tr] = !mute[tr]; markEdit(); }));
+        m.add(item(soloed(tr) ? "solo off" : "solo  (\\)", () -> toggleSolo(tr, false)));
+        m.add(item("solo only this one", () -> { soloMask = 0; toggleSolo(tr, true); }));
         m.add(item("spread the drums: one track each", this::spreadDrums));
         m.addSeparator();
         m.add(item((trackAmp[tr] != null ? "guitar amp on" : "add a guitar amp") + "…", () -> ampDialog(tr)));
@@ -4216,6 +4277,9 @@ public class SfxLab extends JPanel {
             nam[to[i]] = am[i]; ncm[to[i]] = cm[i]; ngt[to[i]] = gt[i];
         }
         trackAmp = nam; trackComp = ncm; trackGuitar = ngt;
+        int sm = 0; int[] id = new int[TRACKS];
+        for (int i = 0; i < TRACKS; i++) { id[to[i]] = trackId[i]; if (soloed(i)) sm |= 1 << to[i]; }
+        trackId = id; soloMask = sm;
         lanes.replaceAll(l -> l.track < 0 ? l : new Curve.Lane(to[l.track], l.start, l.dur, l.curve));
         if (rollTrack >= 0) rollTrack = to[rollTrack];
         selTrack = to[Math.max(0, Math.min(TRACKS - 1, selTrack))];
@@ -4262,7 +4326,7 @@ public class SfxLab extends JPanel {
         if (!trackEmpty(tr)) { toast("track " + (tr + 1) + " still holds clips: move or delete them first"); return; }
         pushUndo("");
         lanes.removeIf(l -> l.track == tr);
-        trackAmp[tr] = null; trackComp[tr] = null; trackGuitar[tr] = null; trackName[tr] = null; trackVol[tr] = 1; mute[tr] = false;
+        trackAmp[tr] = null; trackComp[tr] = null; trackGuitar[tr] = null; trackName[tr] = null; trackVol[tr] = 1; mute[tr] = false; soloMask &= ~(1 << tr);
         int[] to = new int[TRACKS];
         for (int i = 0; i < TRACKS; i++) to[i] = i < tr ? i : i == tr ? nTracks - 1 : i < nTracks ? i - 1 : i;
         mapTracks(to);
@@ -4735,7 +4799,7 @@ public class SfxLab extends JPanel {
             if (r.x + r.width < tlX() || r.x > w - 12) continue;
             Color tc = TYPE_COLORS[c.type];
             boolean s = selSet.contains(c);
-            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), s ? 230 : mute[c.track] ? 60 : 170));
+            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), s ? 230 : !heard(c.track) ? 60 : 170));
             g.fillRect(r.x, r.y, r.width, r.height);
             g.setColor(s ? Color.WHITE : tc.darker());
             g.drawRect(r.x, r.y, r.width, r.height);
@@ -6548,7 +6612,7 @@ public class SfxLab extends JPanel {
             g.fillRect(2, y + 1, tlX() - 6, rh - 2);
             String nm = ls.isEmpty() ? "·" : shortDrum(ls.get(0).name) + (ls.size() > 1 ? "+" : "");
             g.setColor(ls.isEmpty() ? Color.GRAY : Color.LIGHT_GRAY);
-            g.drawString(PAD_CHARS.charAt(i) + " " + (nm.length() > 6 ? nm.substring(0, 5) + "…" : nm), 5, y + rh / 2 + 4);
+            g.drawString(PAD_CHARS.charAt(i) + " " + (nm.length() > 16 ? nm.substring(0, 15) + "…" : nm), 5, y + rh / 2 + 4);
         }
         if (!hasTempo()) {
             g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
@@ -6851,7 +6915,7 @@ public class SfxLab extends JPanel {
                     Family chk = parseFamily(Arrays.asList(text.split("\n")));
                     if (chk.spells().size() != sps.size() || chk.palette().layers.size() != b.layers.size()) throw new IOException("re-read mismatch");
                     for (int i = 0; i < sps.size(); i++) if (chk.spells().get(i).bench.layers.size() != sps.get(i).bench.layers.size()) throw new IOException("re-read mismatch in spell " + sps.get(i).id);
-                    Files.writeString(out, text);
+                    safeWrite(out, text);
                     for (Path p : used) Files.delete(p);
                     try { Files.deleteIfExists(d.resolve("spells")); Files.delete(d); } catch (IOException ignored) {}   // only if nothing else is in there
                     System.err.println("migrated family " + n + ": " + used.size() + " files → regulator/" + n + ".sfx");
@@ -7102,7 +7166,7 @@ public class SfxLab extends JPanel {
         try {
             String txt = familyText();
             Files.createDirectories(REG_DIR);
-            Files.writeString(familyFile(family), txt);
+            saveVersioned(familyFile(family), txt);
             savedText = txt; unsaved = false; benchDirty = false;
             Files.deleteIfExists(workingFile(family));
             toast("saved " + relPath(familyFile(family)));
@@ -7340,9 +7404,9 @@ public class SfxLab extends JPanel {
                 String txt = familyText();
                 unsaved = !txt.equals(savedText);
                 Path w = workingFile(family);
-                if (unsaved) { Files.createDirectories(WORKING_DIR); Files.writeString(w, txt); }
+                if (unsaved) { Files.createDirectories(WORKING_DIR); safeWrite(w, txt); }
                 else Files.deleteIfExists(w);   // edited back to the saved state
-            } else Files.writeString(BENCH_FILE, benchText(bench, rootHz));
+            } else safeWrite(BENCH_FILE, benchText(bench, rootHz));
             benchDirty = false;
             if (!quiet) toast(family != null ? "working copy saved (S writes " + relPath(familyFile(family)) + ")" : "saved " + relPath(BENCH_FILE));
         } catch (Exception e) { toast("bench save failed: " + e); }
@@ -7404,7 +7468,7 @@ public class SfxLab extends JPanel {
             String old = family;
             family = name;
             String txt = familyText();
-            Files.writeString(f, txt);
+            saveVersioned(f, txt);
             savedText = txt; unsaved = false;
             if (old != null) Files.deleteIfExists(workingFile(old));   // its edits went into the new family
             Files.deleteIfExists(workingFile(name));
@@ -9595,17 +9659,128 @@ public class SfxLab extends JPanel {
     void saveCfg() {
         try {
             Files.createDirectories(DIR);
-            Files.writeString(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%nshapes=%d%nroll_row_h=%d%nroll_place=%d%nroll_tall=%d%nroll_fold=%d%nlane_h=%d%ninst_browser=%d%nparam_fold=%d%n",
+            safeWrite(CFG_FILE, String.format("export_dir=%s%nexport_ogg=%d%nexport_mono=%d%nexport_norm=%d%nexport_trim=%d%nforge_mirror=%s%nbrowser=%d%nbench=%d%nbpanel=%d%nbench_name=%s%nfamily=%s%nbpanel_fold=%s%nmono_out=%d%nmod_dir=%s%njam_latency_ms=%d%njam_offset_ms=%d%nshapes=%d%nroll_row_h=%d%nroll_place=%d%nroll_tall=%d%nroll_fold=%d%nlane_h=%d%ninst_browser=%d%nparam_fold=%d%n",
                     exportDir, expOgg ? 1 : 0, expMono ? 1 : 0, expNorm ? 1 : 0, expTrim ? 1 : 0, forgeMirror, browserOn ? 1 : 0,
                     benchOn ? 1 : 0, bpanelOn ? 1 : 0, benchName != null ? benchName : "", family != null ? family : "", panelFold, monoOut ? 1 : 0, modDir, jamLatMs, jamOffMs, shapesOn ? 1 : 0, rowH, rollDbl ? 2 : 1, rollTall ? 1 : 0, rollFold ? 1 : 0, laneH, instBrowserOn ? 1 : 0, paramFold ? 1 : 0));
         } catch (IOException e) { toast("cfg save failed: " + e); }
+    }
+
+    // ---- safer saves (2026-12-21). A save used to write straight over the old file: a crash or a full disk part way
+    // left half a song. Now the text goes to a temporary file beside it, is flushed to the disk, and takes the old
+    // file's place in one step. The file it replaces is kept under .history/<path>/<when it was saved>.sfx, the last
+    // KEEP_VERSIONS of each: every save of a project (S), a family and the instrument bank; the workspace's autosave
+    // keeps one every WS_GAP_MS at most, and always the one an open or a clear is about to replace.
+    static final Path HISTORY_DIR = DIR.resolve(".history");
+    static final int KEEP_VERSIONS = 20;
+    static final long WS_GAP_MS = 10 * 60 * 1000;
+    static final java.time.format.DateTimeFormatter VERSION_NAME = java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS", Locale.ROOT);
+    boolean wsKeep = false;        // the next autosave replaces another piece of work: keep it whatever the gap
+    long wsSeq = -1;               // editSeq when the workspace was last opened or cleared: unchanged, there is nothing of its own to keep
+
+    static void safeWrite(Path f, String text) throws IOException { safeWrite(f, text.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+    static void safeWrite(Path f, byte[] data) throws IOException {
+        Path t = Files.exists(f) ? f.toRealPath() : f.toAbsolutePath();   // through a link, to the file itself
+        Path tmp = t.resolveSibling("." + t.getFileName() + ".tmp");
+        try {
+            try (var ch = java.nio.channels.FileChannel.open(tmp, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE)) {
+                var bb = java.nio.ByteBuffer.wrap(data);
+                while (bb.hasRemaining()) ch.write(bb);
+                ch.force(true);
+            }
+            try { Files.move(tmp, t, StandardCopyOption.ATOMIC_MOVE); }
+            catch (AtomicMoveNotSupportedException e) { Files.move(tmp, t, StandardCopyOption.REPLACE_EXISTING); }
+        } finally { Files.deleteIfExists(tmp); }
+    }
+    /** A deliberate save: the version it replaces is kept. */
+    static void saveVersioned(Path f, String text) throws IOException { keepVersion(f, text, 0); safeWrite(f, text); }
+    static Path versionsDir(Path f) {
+        Path a = f.toAbsolutePath().normalize(), d = DIR.toAbsolutePath().normalize();
+        String rel = (a.startsWith(d) ? d.relativize(a) : a.getFileName()).toString();
+        return HISTORY_DIR.resolve(rel.replaceFirst("\\.sfx$", ""));
+    }
+    /** A file's kept versions, oldest first. */
+    static List<Path> versions(Path f) throws IOException {
+        Path d = versionsDir(f);
+        if (!Files.isDirectory(d)) return new ArrayList<>();
+        try (var st = Files.list(d)) {
+            return new ArrayList<>(st.filter(p -> p.getFileName().toString().matches("\\d{8}-\\d{6}-\\d{3}\\.sfx")).sorted().toList());
+        }
+    }
+    /** Copies f as it is on disk into its history before `next` replaces it. Nothing to do when they are the same, or when
+     *  the newest version kept is less than gapMs older than f. Never stops a save: a history that can't be written is logged. */
+    static void keepVersion(Path f, String next, long gapMs) {
+        try {
+            if (!Files.exists(f)) return;
+            byte[] old = Files.readAllBytes(f);
+            if (old.length == 0 || Arrays.equals(old, next.getBytes(java.nio.charset.StandardCharsets.UTF_8))) return;
+            var when = Files.getLastModifiedTime(f);
+            List<Path> vs = versions(f);
+            if (!vs.isEmpty()) {
+                Path last = vs.get(vs.size() - 1);
+                if (gapMs > 0 && when.toMillis() - Files.getLastModifiedTime(last).toMillis() < gapMs) return;
+                if (Arrays.equals(old, Files.readAllBytes(last))) return;
+            }
+            Path d = versionsDir(f);
+            Files.createDirectories(d);
+            Path v;
+            for (long ms = when.toMillis(); Files.exists(v = d.resolve(VERSION_NAME.format(java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault())) + ".sfx")); ms++) {}
+            safeWrite(v, old);
+            Files.setLastModifiedTime(v, when);
+            vs.add(v);
+            Collections.sort(vs);
+            for (int i = 0; i < vs.size() - KEEP_VERSIONS; i++) Files.deleteIfExists(vs.get(i));
+        } catch (Exception e) { System.err.println("no version kept of " + f + ": " + e); }
+    }
+    /** An open or a clear is about to replace the workspace: if it was edited since the last one, its last state is kept. */
+    void keepWorkspace() {
+        if (Boolean.getBoolean("sfxlab.noautosave") || editSeq == wsSeq) return;
+        if (dirty) saveProject(true);
+        wsKeep = true;
+    }
+    /** What "earlier versions" offers: this song's and the workspace's, newest first. */
+    List<Path> versionList() throws IOException {
+        List<Path> out = versions(PROJECT_FILE);
+        if (lastStampName != null) out.addAll(versions(PROJECTS_DIR.resolve(lastStampName)));
+        out.sort(Comparator.comparing((Path p) -> p.getFileName().toString()).reversed());
+        return out;
+    }
+    static String versionLabel(Path v) {
+        try {
+            long clips; try (var ls = Files.lines(v)) { clips = ls.filter(l -> l.startsWith("clip ")).count(); }
+            String from = v.getParent().equals(versionsDir(PROJECT_FILE)) ? "workspace autosave" : v.getParent().getFileName().toString();
+            return String.format(Locale.ROOT, "%-18s %-28s %6d clips", java.time.format.DateTimeFormatter.ofPattern("EEE d MMM  HH:mm", Locale.ROOT)
+                    .format(Files.getLastModifiedTime(v).toInstant().atZone(java.time.ZoneId.systemDefault())), from, clips);
+        } catch (Exception e) { return v.getFileName().toString(); }
+    }
+    /** Opens a kept version as the song it was: S saves it back under the song's name (the one it replaces is kept in turn). */
+    void loadVersion(Path v) {
+        String name = lastStampName; long q = editSeq;
+        loadProjectFile(v);
+        if (editSeq == q) return;   // it didn't open; the toast says why
+        lastStampName = name;
+        toast("opened the version of " + versionLabel(v).trim().replaceAll("\\s+", " ") + " · ctrl+Z goes back · S saves it");
+    }
+    void versionsDialog() {
+        try {
+            List<Path> vs = versionList();
+            if (vs.isEmpty()) { toast("no earlier versions yet: each save (S) keeps the one it replaces"); return; }
+            JList<String> li = new JList<>(vs.stream().map(SfxLab::versionLabel).toArray(String[]::new));
+            li.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
+            li.setSelectionMode(ListSelectionModel.SINGLE_SELECTION); li.setSelectedIndex(0); li.setVisibleRowCount(16);
+            if (JOptionPane.showConfirmDialog(this, new JScrollPane(li), "Open an earlier version", JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION || li.getSelectedIndex() < 0) return;
+            loadVersion(vs.get(li.getSelectedIndex()));
+        } catch (IOException e) { toast("couldn't list the versions: " + e); }
     }
 
     /** Autosave of the workspace — always project.sfx, never a named stamp. */
     void saveProject(boolean quiet) {
         try {
             Files.createDirectories(DIR);
-            Files.writeString(PROJECT_FILE, projectText());
+            String txt = projectText();
+            keepVersion(PROJECT_FILE, txt, wsKeep ? 0 : WS_GAP_MS);
+            safeWrite(PROJECT_FILE, txt);
+            wsKeep = false;
             dirty = false;
             if (!quiet) toast("workspace autosaved — S stamps it to a named .sfx");
         } catch (Exception e) { toast("save failed: " + e); }
@@ -9632,7 +9807,7 @@ public class SfxLab extends JPanel {
             return;
         try {
             Files.createDirectories(PROJECTS_DIR);
-            Files.writeString(f, projectText());
+            saveVersioned(f, projectText());
             lastStampName = name;
             toast("saved " + name);
         } catch (Exception e) { toast("save failed: " + e); }
@@ -9648,8 +9823,9 @@ public class SfxLab extends JPanel {
             boolean[] mu = new boolean[TRACKS];
             LinkedHashMap<String, Clip> in = new LinkedHashMap<>();
             List<Clip> cs = parseProject(Files.readAllLines(f), lp, tv, mu, in);
+            keepWorkspace();
             pushUndo("");
-            playing = false; solo = null;
+            playing = false; solo = null; soloMask = 0;
             synchronized (lock) { clips.clear(); clips.addAll(cs); }
             insts.clear(); insts.putAll(in);
             drumRefSeen.clear();
@@ -9661,7 +9837,7 @@ public class SfxLab extends JPanel {
             sel = null; seekTo = 0;
             String fn = f.getFileName().toString();
             if (!fn.equals(PROJECT_FILE.getFileName().toString())) lastStampName = fn;
-            markEdit();
+            markEdit(); wsSeq = editSeq;
             toast("opened " + fn + " into the workspace (" + cs.size() + " clips)");
         } catch (Exception e) { toast("open failed: " + e); }
     }
@@ -9675,8 +9851,9 @@ public class SfxLab extends JPanel {
 
     /** N: clear the workspace for the next sound. Undoable, so no confirm nag. */
     void clearWorkspace() {
+        keepWorkspace();
         pushUndo("");
-        playing = false; solo = null;
+        playing = false; solo = null; soloMask = 0;
         synchronized (lock) { clips.clear(); }
         Arrays.fill(trackVol, 1.0);
         Arrays.fill(mute, false);
@@ -9694,7 +9871,7 @@ public class SfxLab extends JPanel {
         lanes.clear();
         nTracks = MIN_TRACKS; trackScroll = 0; selTrack = Math.min(selTrack, nTracks - 1);
         lastStampName = null;
-        markEdit();
+        markEdit(); wsSeq = editSeq;
         toast("workspace cleared (ctrl+Z undoes)");
     }
 
@@ -9720,6 +9897,179 @@ public class SfxLab extends JPanel {
         synchronized (lock) { clips.add(c); }
         return c;
     }
+
+    // ---- meters (2026-12-21). The audio thread leaves each track's level (after its compressor, amp, fader and trims) and the
+    // mix's (going into the limiter, where over 0 dB is SAT) here every block; the window only draws them.
+    static final int M_MIX = TRACKS;
+    final float[] mLvl = new float[TRACKS + 1], mHold = new float[TRACKS + 1], mMax = new float[TRACKS + 1];   // now (falling 30 dB/s), held 1.5 s, the highest since play
+    final int[] mHoldN = new int[TRACKS + 1];
+    final Loudness loud = new Loudness();
+    volatile boolean metersMoving, meterReset;
+    boolean meterWas;
+    static final float M_FALL = (float) Math.pow(10, -30 / 20.0 * BLOCK / SR), M_FLOOR = (float) Math.pow(10, -48 / 20.0);
+    static final int M_HOLD = (int) (1.5 * SR / BLOCK);
+
+    /** One block (the audio thread). cached: a render is playing, its meters were taken with it. preview: P's single clip, which
+     *  moves the meters but is not the song, so the peaks and the loudness stay the song's. */
+    void meterBlock(Engine e, boolean cached, int at, boolean on, boolean preview, double[] l, double[] r) {
+        boolean song = on && !preview;
+        if (meterReset || song && !meterWas) { meterReset = false; Arrays.fill(mMax, 0); loud.reset(); }
+        meterWas = on ? song : false;
+        float[] pk = cached ? cachePk : null;
+        int row = Math.max(0, at + BLOCK / 2) / BLOCK * (TRACKS + 1);
+        boolean moving = false;
+        for (int i = 0; i <= TRACKS; i++) {
+            float v = 0;
+            if (cached) { if (pk != null && row + i < pk.length) v = pk[row + i]; }
+            else if (i < TRACKS) { v = (float) e.trackPeak[i]; }
+            else v = (float) e.inPeak;
+            if (i < TRACKS) e.trackPeak[i] = 0;
+            if (!on) v = 0;
+            mLvl[i] = Math.max(v, mLvl[i] * M_FALL);
+            if (v > 0 && v >= mHold[i]) { mHold[i] = v; mHoldN[i] = M_HOLD; }
+            else if (mHoldN[i] > 0) mHoldN[i]--;
+            else mHold[i] *= M_FALL;
+            if (song && v > mMax[i]) mMax[i] = v;
+            if (mHold[i] > M_FLOOR) moving = true;
+        }
+        if (cached && on && mLvl[M_MIX] > 1) clipAt = System.currentTimeMillis();   // SAT, as live
+        metersMoving = moving;
+        if (song) loud.add(l, r, l.length, monoOut);
+    }
+
+    /** Loudness as broadcast and streaming measure it (ITU-R BS.1770: K-weighted, gated), in LUFS: the last 3 seconds, and the
+     *  whole since reset(). One thread feeds it, any may read shortT and whole. -inf until there is enough to say. */
+    static final class Loudness {
+        volatile double shortT = Double.NEGATIVE_INFINITY, whole = Double.NEGATIVE_INFINITY;
+        static final int SUB = SR / 10, NBIN = 1000;       // 100 ms steps; the gate's histogram: 0.1 LU bins up from -70 LUFS
+        static final double[] SH = new double[5], HP = new double[5];   // b0 b1 b2 a1 a2: the head's shelf, then the low cut
+        static {
+            double k = Math.tan(Math.PI * 1681.974450955533 / SR), q = 0.7071752369554196, vh = Math.pow(10, 3.999843853973347 / 20), vb = Math.pow(vh, 0.4996667741545416), a0 = 1 + k / q + k * k;
+            SH[0] = (vh + vb * k / q + k * k) / a0; SH[1] = 2 * (k * k - vh) / a0; SH[2] = (vh - vb * k / q + k * k) / a0; SH[3] = 2 * (k * k - 1) / a0; SH[4] = (1 - k / q + k * k) / a0;
+            k = Math.tan(Math.PI * 38.13547087602444 / SR); q = 0.5003270373238773; a0 = 1 + k / q + k * k;
+            HP[0] = 1; HP[1] = -2; HP[2] = 1; HP[3] = 2 * (k * k - 1) / a0; HP[4] = (1 - k / q + k * k) / a0;
+        }
+        final double[] z = new double[8], ring = new double[30], bE = new double[NBIN];
+        final long[] bN = new long[NBIN];
+        double sum; int n; long subs;
+        void reset() {
+            Arrays.fill(z, 0); Arrays.fill(ring, 0); Arrays.fill(bE, 0); Arrays.fill(bN, 0);
+            sum = 0; n = 0; subs = 0; shortT = whole = Double.NEGATIVE_INFINITY;
+        }
+        double biq(double[] c, int o, double x) {   // transposed direct form II
+            double y = c[0] * x + z[o];
+            z[o] = c[1] * x - c[3] * y + z[o + 1];
+            z[o + 1] = c[2] * x - c[4] * y;
+            if (Math.abs(z[o]) < 1e-25) z[o] = 0;
+            if (Math.abs(z[o + 1]) < 1e-25) z[o + 1] = 0;
+            return y;
+        }
+        static double lufs(double e) { return e > 0 ? -0.691 + 10 * Math.log10(e) : Double.NEGATIVE_INFINITY; }
+        void add(double[] l, double[] r, int len, boolean mono) {
+            for (int i = 0; i < len; i++) {
+                double a = l[i], b = r[i];
+                if (mono) a = b = 0.5 * (a + b);
+                a = biq(HP, 2, biq(SH, 0, a)); b = biq(HP, 6, biq(SH, 4, b));
+                sum += a * a + b * b;
+                if (++n == SUB) { step(sum / SUB); sum = 0; n = 0; }
+            }
+        }
+        void step(double e) {
+            ring[(int) (subs++ % 30)] = e;
+            if (subs < 4) return;
+            double m = 0, s = 0;
+            for (int k = 1; k <= 4; k++) m += ring[(int) ((subs - k) % 30)] / 4;
+            int have = (int) Math.min(30, subs);
+            for (int k = 1; k <= have; k++) s += ring[(int) ((subs - k) % 30)] / have;
+            shortT = lufs(s);
+            double lm = lufs(m);
+            if (lm < -70) return;                          // the absolute gate
+            int bin = Math.min(NBIN - 1, (int) ((lm + 70) * 10));
+            bE[bin] += m; bN[bin]++;
+            double te = 0; long tn = 0;
+            for (int k = 0; k < NBIN; k++) { te += bE[k]; tn += bN[k]; }
+            int from = Math.max(0, (int) ((lufs(te / tn) - 10 + 70) * 10));   // the relative gate: 10 LU under the mean
+            te = 0; tn = 0;
+            for (int k = from; k < NBIN; k++) { te += bE[k]; tn += bN[k]; }
+            whole = lufs(te / tn);
+        }
+    }
+
+    // ---- the track header: number and name, M and S; the amp / compressor / guitarist tags and the peak; the fader; the level
+    static final int HEAD_W = 136;
+    static final Color M_GREEN = new Color(80, 190, 120), M_AMBER = new Color(230, 180, 70), M_RED = new Color(255, 80, 80);
+    Rectangle headBox(int tr, int i) {   // 0: mute, 1: solo
+        return new Rectangle(tlX() - 38 + 16 * i, laneY(tr) + (slimLanes() ? 1 : 3), 14, slimLanes() ? Math.min(12, laneH - 3) : 12);
+    }
+    static String dbText(float v) { return v <= M_FLOOR / 4 ? "" : String.format(Locale.ROOT, "%+.1f", 20 * Math.log10(v)); }
+    static int meterX(float v, int w) { return v <= M_FLOOR ? 0 : (int) Math.round(w * Math.min(1, (20 * Math.log10(v) + 48) / 54)); }   // -48 .. +6 dB
+    void paintMeter(Graphics2D g, int i, int x, int y, int w, int h) {
+        g.setColor(new Color(38, 38, 38)); g.fillRect(x, y, w, h);
+        int v = meterX(mLvl[i], w), a = meterX((float) Math.pow(10, -6 / 20.0), w), o = meterX(1, w);
+        g.setColor(M_GREEN); g.fillRect(x, y, Math.min(v, a), h);
+        if (v > a) { g.setColor(M_AMBER); g.fillRect(x + a, y, Math.min(v, o) - a, h); }
+        if (v > o) { g.setColor(M_RED); g.fillRect(x + o, y, v - o, h); }
+        g.setColor(new Color(120, 120, 120)); g.fillRect(x + o, y, 1, h);
+        int hx = meterX(mHold[i], w);
+        if (hx > 0) { g.setColor(mHold[i] > 1 ? M_RED : Color.LIGHT_GRAY); g.fillRect(x + Math.min(w - 2, hx), y, 2, h); }
+    }
+    void paintHead(Graphics2D g, int tr) {
+        int y = laneY(tr), W = tlX();
+        boolean slim = slimLanes(), on = heard(tr);
+        int fs = slim ? Math.max(8, Math.min(10, laneH - 5)) : 10, base = slim ? y + (laneH - 3 + fs) / 2 : y + 13;
+        Color nc = mute[tr] && !soloed(tr) ? new Color(180, 60, 60) : on ? Color.LIGHT_GRAY : new Color(85, 85, 85);
+        g.setColor(nc);
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, slim ? fs : 12));
+        g.drawString(String.valueOf(tr + 1), 5, base);
+        if (trackName[tr] != null) {
+            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, fs));
+            int room = Math.max(1, (W - 42 - 23) / Math.max(1, g.getFontMetrics().charWidth('m')));
+            g.drawString(trackName[tr].length() > room ? trackName[tr].substring(0, room - 1) + "…" : trackName[tr], 23, base);
+        }
+        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
+        for (int i = 0; i < 2; i++) {
+            Rectangle b = headBox(tr, i);
+            boolean lit = i == 0 ? mute[tr] : soloed(tr);
+            g.setColor(lit ? (i == 0 ? new Color(180, 60, 60) : new Color(235, 200, 70)) : new Color(38, 38, 38));
+            g.fillRect(b.x, b.y, b.width, b.height);
+            g.setColor(lit ? Color.BLACK : new Color(130, 130, 130));
+            if (b.height >= 10) g.drawString(i == 0 ? "M" : "S", b.x + 5, b.y + b.height / 2 + 4);
+        }
+        if (slim) paintMeter(g, tr, 5, y + laneH - 3, W - 47, 2);
+        else {
+            int ty = y + Math.min(25, trackH() - 15);
+            if (trackAmp[tr] != null) { g.setColor(new Color(230, 150, 70)); g.drawString("AMP", 6, ty); }
+            if (trackComp[tr] != null) { g.setColor(new Color(150, 200, 120)); g.drawString("CMP", 27, ty); }
+            if (trackGuitar[tr] != null) { g.setColor(new Color(150, 210, 120)); g.drawString("GTR", 48, ty); }
+            String db = dbText(mMax[tr]);
+            g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
+            g.setColor(mMax[tr] > 1 ? M_RED : Color.GRAY);
+            g.drawString(db, W - 8 - g.getFontMetrics().stringWidth(db), ty);
+            Rectangle vr = tvolRect(tr);
+            g.setColor(new Color(70, 70, 70));
+            g.drawRect(vr.x, vr.y, vr.width, vr.height);
+            g.setColor(on ? new Color(90, 200, 160) : mute[tr] ? new Color(120, 60, 60) : new Color(60, 90, 80));
+            g.fillRect(vr.x + 1, vr.y + 1, (int) (trackVol[tr] / TVOL_MAX * (vr.width - 1)), vr.height - 1);
+            paintMeter(g, tr, vr.x, y + trackH() - 6, vr.width + 1, 4);
+        }
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+    }
+    /** The mix's meter, left of the ruler: the level into the limiter, its highest peak, and the loudness that comes out. */
+    void paintMixMeter(Graphics2D g) {
+        int W = tlX(), y = rulerY();
+        boolean wide = W > 100;
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
+        g.setColor(Color.GRAY); g.drawString("MIX", 6, y + 8);
+        String db = dbText(mMax[M_MIX]);
+        g.setColor(mMax[M_MIX] > 1 ? M_RED : Color.GRAY);
+        g.drawString(db, W - 8 - g.getFontMetrics().stringWidth(db), y + 8);
+        paintMeter(g, M_MIX, 6, y + 11, W - 13, 5);
+        double s = loud.shortT, a = loud.whole;
+        g.setColor(Color.GRAY);
+        g.drawString(wide ? "LUFS " + lufsText(s) + " / " + lufsText(a) : lufsText(a), 6, y + 26);
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+    }
+    static String lufsText(double v) { return v < -70 ? "-" : String.format(Locale.ROOT, "%.1f", v); }
 
     /** One block of jam mode's own engine (the audio thread): queued hits start at its clock, a held one sustains
      *  (its length grows ahead of the release ramp) until its key's release sets its end one release-time out, and
@@ -9803,8 +10153,10 @@ public class SfxLab extends JPanel {
                 wasCache = true;
             } else if (render) {
                 if (wasCache) { eng.voices.clear(); wasCache = false; }   // back to live: voices start afresh at the playhead
-                eng.renderBlock(play, so, bm ? null : mute, bm ? null : trackVol, bufL, bufR, BLOCK);
+                eng.renderBlock(play, so, bm ? null : heardMute(), bm ? null : trackVol, bufL, bufR, BLOCK);
             }
+            if (!bm) meterBlock(eng, render && cb != null, (int) Math.round(t0 * SR), render && pl, so != null, bufL, bufR);
+            else { Arrays.fill(eng.trackPeak, 0); metersMoving = false; }   // the bench has its own level bars
             if (render && pl && !bm && so == null && metronome && bpm > 0) addClick(t0, bufL, bufR, BLOCK);
             Clip ac = audClip;
             if (ac != null && audGen != audSeen) { audSeen = audGen; audEng = new Engine(); audEng.amps = trackAmp; audEng.comps = trackComp; audList = List.of(ac); }
@@ -9912,7 +10264,7 @@ public class SfxLab extends JPanel {
             try {
                 Files.createDirectories(outFile.getParent());
                 double peak = renderFile(snap, tv, mu, am, cm, fd, outFile, fOgg, fMono, fNorm, fTrim, keyOff);
-                toast(String.format(Locale.ROOT, "exported %s (peak %.2f) → %s", outFile.getFileName(), peak, outFile.getParent()));
+                toast(String.format(Locale.ROOT, "exported %s (peak %.2f) → %s%s", outFile.getFileName(), peak, outFile.getParent(), soloMask != 0 ? "  · the whole song: solo is only for listening" : ""));
             } catch (Exception e) { toast("export failed: " + e); }
         }, "export").start();
     }
@@ -9994,7 +10346,7 @@ public class SfxLab extends JPanel {
     // =====================================================================
     // UI
     // =====================================================================
-    int tlX() { return 56; }
+    int tlX() { return inRoll() ? 56 : HEAD_W; }                  // the track headers' width; in the roll, its keyboard's
     int paletteY() { return 40; }
     int rulerY() { return 74; }
     int rulerH() { return 30; }                                   // tick row + marker row
@@ -10213,6 +10565,7 @@ public class SfxLab extends JPanel {
             case KeyEvent.VK_BACK_QUOTE -> { if (inRoll()) setRollTall(!rollTall); else if (inSteps() || benchOn || jamOn) { if (!inSteps()) toggleFitLanes(); } else if (e.isShiftDown()) toggleFitLanes(); else toggleParamFold(); }
             case KeyEvent.VK_COMMA -> { if (e.isShiftDown()) setKey(keyOff - 1); }
             case KeyEvent.VK_PERIOD -> { if (e.isShiftDown()) setKey(keyOff + 1); }
+            case KeyEvent.VK_BACK_SLASH -> soloSelected(e.isShiftDown());
             case KeyEvent.VK_SLASH -> { if (e.isShiftDown()) setKey(0); }
             case KeyEvent.VK_T -> { if (e.isControlDown()) tempoDialog(); else cycleKeyed(); }
             case KeyEvent.VK_F -> showForge();
@@ -10297,6 +10650,7 @@ public class SfxLab extends JPanel {
                     return;
                 }
                 if (benchOn) { if (my >= rulerY()) benchClick(e); return; }
+                if (!benchOn && mx < tlX() - 4 && my >= rulerY() && my < videoY()) { meterReset = true; wake(200); return; }
                 if (my >= rulerY() && my < videoY()) {
                     if (SwingUtilities.isRightMouseButton(e)) {
                         Marker nm = nearestMarker(tOf(mx), 6 / pps);
@@ -10323,8 +10677,9 @@ public class SfxLab extends JPanel {
                     if (tr >= nTracks) { if (!e.isShiftDown()) { sel = null; multi.clear(); } return; }   // under the last lane (the panel folded): nothing there
                     if (mx < tlX()) {
                         if (SwingUtilities.isRightMouseButton(e)) { trackMenu(tr, mx, my); return; }
-                        // track header: volume bar at the bottom, number = mute toggle
-                        if (!slimLanes() && my - laneY(tr) > trackH() - 16) {
+                        // track header: M and S, the volume bar at the bottom, the number and name = mute too
+                        if (headBox(tr, 1).contains(mx, my)) { toggleSolo(tr, e.isControlDown() || e.isAltDown()); return; }
+                        if (!headBox(tr, 0).contains(mx, my) && !slimLanes() && my - laneY(tr) > trackH() - 16) {
                             pendingSnap = snapshot();
                             dragMode = DR_TVOL; dragTrack = tr; setTrackVol(mx);
                         } else {
@@ -10476,7 +10831,7 @@ public class SfxLab extends JPanel {
         return m != null ? m.t : Math.round(t / g) * g;
     }
 
-    Rectangle tvolRect(int tr) { return new Rectangle(8, laneY(tr) + trackH() - 13, 42, 7); }
+    Rectangle tvolRect(int tr) { return new Rectangle(6, laneY(tr) + trackH() - 14, tlX() - 14, 6); }
 
     void setTrackVol(int mx) {
         if (dragTrack < 0) return;
@@ -11102,6 +11457,7 @@ public class SfxLab extends JPanel {
                 "root " + noteName(rootHz) + "   " + (keyOff != 0 ? String.format(Locale.ROOT, "KEY %+.0f (%s)  ", keyOff, noteName(rootHz * Math.pow(2, keyOff / 12))) : ""),
                 "");
         if (monoOut) tp = "MONO   " + tp;
+        if (!benchOn && soloMask != 0) tp = "SOLO   " + tp;
         if (!benchOn && cacheProg >= 0) tp = String.format(Locale.ROOT, "rendering %.0f%%   ", 100 * cacheProg) + tp;
         else if (!benchOn && cacheValid()) tp = "RENDERED   " + tp;
         boolean clipping = System.currentTimeMillis() - clipAt < 1000, xrun = System.currentTimeMillis() - xrunAt < 1000;
@@ -11137,6 +11493,7 @@ public class SfxLab extends JPanel {
 
         if (benchOn) paintBench(g, w);
         else {
+        paintMixMeter(g);
         // ---- ruler
         g.setColor(new Color(60, 60, 60));
         g.drawLine(tlX(), videoY() - 2, w - 12, videoY() - 2);
@@ -11204,44 +11561,7 @@ public class SfxLab extends JPanel {
             int y = laneY(tr);
             g.setColor(tr % 2 == 0 ? new Color(16, 16, 16) : new Color(23, 23, 23));
             g.fillRect(tlX(), y, w - 12 - tlX(), trackH());
-            g.setColor(mute[tr] ? new Color(180, 60, 60) : Color.GRAY);
-            if (slimLanes()) {   // one small line: the number and the name; the volume bar comes back with taller lanes
-                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, Math.max(8, Math.min(10, laneH - 5))));
-                String tn = (tr + 1) + (mute[tr] ? "×" : " ") + (trackName[tr] != null ? trackName[tr] : "");
-                g.drawString(tn.length() > 8 ? tn.substring(0, 8) : tn, 4, y + (laneH + g.getFont().getSize()) / 2 - 1);
-                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-                continue;
-            }
-            g.drawString((tr + 1) + (mute[tr] ? "×" : ""), 20, y + 18);
-            if (trackName[tr] != null) {
-                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 9));
-                String tn = trackName[tr].length() > 9 ? trackName[tr].substring(0, 8) + "…" : trackName[tr];
-                g.drawString(tn, 4, y + 28);
-                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-            }
-            Rectangle vr = tvolRect(tr);
-            g.setColor(new Color(70, 70, 70));
-            g.drawRect(vr.x, vr.y, vr.width, vr.height);
-            g.setColor(mute[tr] ? new Color(120, 60, 60) : new Color(90, 200, 160));
-            g.fillRect(vr.x + 1, vr.y + 1, (int) (trackVol[tr] / TVOL_MAX * (vr.width - 1)), vr.height - 1);
-            if (trackGuitar[tr] != null) {   // a guitarist plays the track: a small tag over the amp's
-                g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
-                g.setColor(new Color(150, 210, 120));
-                g.drawString("GTR", 34, y + 9);
-                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-            }
-            if (trackAmp[tr] != null) {   // the track plays through a guitar amp: a small tag beside the number
-                g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
-                g.setColor(new Color(230, 150, 70));
-                g.drawString("AMP", 34, y + 18);
-                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-            }
-            if (trackComp[tr] != null) {   // and through a compressor
-                g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
-                g.setColor(new Color(150, 200, 120));
-                g.drawString("CMP", 34, y + 28);
-                g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-            }
+            paintHead(g, tr);
         }
 
         paintGridLines(g, w);
@@ -11270,7 +11590,7 @@ public class SfxLab extends JPanel {
             if (r.x + r.width < tlX() || r.x > w - 12) continue;
             Color tc = TYPE_COLORS[c.type];
             boolean isSel = selSet.contains(c);
-            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), mute[c.track] ? 40 : isSel ? 120 : 70));
+            g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), !heard(c.track) ? 40 : isSel ? 120 : 70));
             int arc = Math.min(8, Math.min(r.width, r.height) / 2);
             g.fillRoundRect(r.x, r.y, r.width, r.height, arc, arc);
             if (sampled(c) && r.width > 12 && r.height > 12) drawWave(g, c, r, tc, w);
