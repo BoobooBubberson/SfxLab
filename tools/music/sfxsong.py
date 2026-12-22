@@ -203,6 +203,10 @@ class Song:
         self.inst_curves = getattr(self, "inst_curves", {})
         self.inst_curves[name] = crv
 
+    def marker(self, beat, name):
+        """A named marker on the lab's timeline (no sound); spaces become underscores."""
+        self.markers = getattr(self, "markers", []) + [(beat * self.spb, name.replace(" ", "_"))]
+
     def lane(self, track, beat, beats, crv):
         """A lane: a curve() in timeline time over beats [beat, beat + beats), for every clip on `track` (None: on
         every track) that has the param. A filter opening across a section, a fade, a swell. A curve on "fader"
@@ -293,7 +297,7 @@ class Song:
                 for k in common:
                     del c[6][k]
 
-    AMP_KEYS = ("gain", "tight", "boost", "bass", "mid", "treble", "presence", "cab", "gate", "level", "double")
+    AMP_KEYS = ("gain", "tight", "boost", "bass", "mid", "treble", "presence", "cab", "gate", "level", "dynamics", "double")
 
     def amp(self, track, **kw):
         """A guitar amp on a track (Amp.java): every clip on it is summed into one amp and cab. Keys default to Amp's
@@ -352,6 +356,8 @@ class Song:
             out.write(f"guitar {tr}" + "".join(f" {k}={_fmt(v)}" for k, v in kw.items()) + "\n")
         for tr, start, dur, crv in self.lanes:
             out.write(f"lane {tr} {start:.4f} {dur:.4f} {crv}\n")
+        for t, name in getattr(self, "markers", []):
+            out.write(f"marker {t:.4f} {name}\n")
         for name, (typ, kw) in self.insts.items():
             params = "".join(f" {k}={_fmt(v)}" for k, v in kw.items())
             out.write(f"inst {name} {TYPES[typ]}{params}{getattr(self, 'inst_curves', {}).get(name, '')}\n")

@@ -1,0 +1,1763 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Roll 1: psy' - the kick takes the beat, the bass the three sixteenths after it
+loop 0
+root 110.0000
+tempo 145 4/4
+track 0 0.778 0 name=kick
+track 1 0.892 0 name=bass
+track 2 0.637 0 name=bite
+track 3 0.529 0 name=steps
+track 4 0.407 0 name=hats
+track 5 0.530 0 name=clap
+track 6 0.890 0 name=squelch
+amp 2 tight=0 boost=0 bass=0 mid=0 treble=0 presence=0 cab=0 gate=0 gain=0.6 level=1.5
+lane 1 13.2414 13.2414 cutoff/0.1/0/-/0:0;0.85:1;1:0.2
+lane 1 13.2414 13.2414 mod_decay/0.05/0/-/0:0;0.85:1;1:0
+lane 2 13.2414 13.2414 cutoff/0.22/0/-/0:0;0.85:1;1:0.2
+lane 2 13.2414 13.2414 mod_decay/0.05/0/-/0:0;0.85:1;1:0
+lane 1 26.4828 13.2414 cutoff/0.1/0/-/0:0;0.85:1;1:0.2
+lane 1 26.4828 13.2414 mod_decay/0.05/0/-/0:0;0.85:1;1:0
+lane 2 26.4828 13.2414 cutoff/0.22/0/-/0:0;0.85:1;1:0.2
+lane 2 26.4828 13.2414 mod_decay/0.05/0/-/0:0;0.85:1;1:0
+lane 1 39.7241 13.2414 cutoff/0.1/0/-/0:0;0.85:1;1:0.2
+lane 1 39.7241 13.2414 mod_decay/0.05/0/-/0:0;0.85:1;1:0
+lane 2 39.7241 13.2414 cutoff/0.22/0/-/0:0;0.85:1;1:0.2
+lane 2 39.7241 13.2414 mod_decay/0.05/0/-/0:0;0.85:1;1:0
+lane 6 26.4828 26.4828 cutoff/0.25/0.5172/lh/0:0;0.2:0.7;0.4:0.2;0.6:1;0.8:0.45;1:0.45
+marker 0.0000 s1_saw
+marker 3.3103 s2_shut_filter
+marker 6.6207 s3_filter_opens
+marker 9.9310 s4_short_notes_and_a_kick
+marker 13.2414 groove_the_filter_opens
+marker 26.4828 groove_roots_move
+marker 39.7241 last_turn
+inst s1_saw 9 wave_1=0 attack=0.001 release=0.012 level=0.8
+inst s2_shut_filter 9 wave_1=0 attack=0.001 release=0.012 level=0.8 cutoff=0.2135 resonance=0.25
+inst s3_filter_opens 9 wave_1=0 attack=0.001 release=0.012 level=0.8 cutoff=0.2135 resonance=0.25 env>cut=0.42 mod_decay=0.04
+inst psy_bass 9 wave_1=0 attack=0.001 release=0.012 level=0.8 cutoff=0.2135 resonance=0.25 env>cut=0.42 mod_decay=0.04 decay=0.09 sus_level=0.3
+inst psy_bite 9 wave_1=0 wave_2=1 width=0.25 mix=0.5 attack=0.001 release=0.012 level=0.6 cutoff=0.3928 resonance=0.45 env>cut=0.38 mod_decay=0.03 filter_2=3 cutoff_2=0.3319 decay=0.05 sus_level=0.1
+inst psy_squelch 9 wave_1=1 width=0.15 attack=0.001 release=0.05 level=0.5 filter=1 cutoff=0.4574 resonance=0.9 env>cut=0.3 mod_decay=0.05 decay=0.08 sus_level=0 echo=0.35
+inst kick 1 level=0.5 pitch=-13.65 pitch_swp=-1.5 timbre=2 interval=0 decay=0.32 sus_level=0 fm_ratio=1 fm_depth=0.8 mod_decay=0.008 drive=0.08 attack=0.001 keyed=0 release=0.06 len=0.9
+inst kick_thump 2 level=0.16 color=0.6 filter=0 cutoff=0.12 resonance=0.6 env>cut=0.4 mod_decay=0.03 decay=0.05 sus_level=0 attack=0.001 keyed=0 release=0.045 len=0.15
+inst snare 1 level=1 pitch=8.5259 pitch_swp=-1 timbre=2 interval=0 bank=1 stretch=-0.126 tilt=-1 decay=0.06 sus_level=0 attack=0.001 keyed=0 release=0.06 len=0.25
+inst snare_snappy 2 level=1 color=0 filter=2 cutoff=0.6894 decay=0.075 sus_level=0 attack=0.001 keyed=0 release=0.06 len=0.3
+inst hat 1 level=1 pitch=10.8028 interval=6.8188 timbre=1 filter=2 cutoff=0.8554 resonance=0.3 attack=0.001 decay=0.018 sus_level=0 pan=-0.2 keyed=0 release=0.024 len=0.08
+inst hat_b 1 level=1 pitch=20.9815 interval=6.0002 timbre=1 filter=2 cutoff=0.8554 resonance=0.3 attack=0.001 decay=0.018 sus_level=0 pan=-0.2 keyed=0 release=0.024 len=0.08
+inst hat_c 1 level=1 pitch=27.5455 interval=6.8045 timbre=1 filter=2 cutoff=0.8554 resonance=0.3 attack=0.001 decay=0.018 sus_level=0 pan=-0.2 keyed=0 release=0.024 len=0.08
+inst open_hat 1 level=1 pitch=10.8028 interval=6.8188 timbre=1 filter=2 cutoff=0.8429 resonance=0.3 attack=0.001 decay=0.18 sus_level=0 pan=-0.15 keyed=0 release=0.06 len=0.6
+inst open_hat_b 1 level=1 pitch=20.9815 interval=6.0002 timbre=1 filter=2 cutoff=0.8429 resonance=0.3 attack=0.001 decay=0.18 sus_level=0 pan=-0.15 keyed=0 release=0.06 len=0.6
+inst open_hat_c 1 level=1 pitch=27.5455 interval=6.8045 timbre=1 filter=2 cutoff=0.8429 resonance=0.3 attack=0.001 decay=0.18 sus_level=0 pan=-0.15 keyed=0 release=0.06 len=0.6
+inst clap 8 level=1 pitch=-1.65 snap=0 burst=3 jitter=0.15 color=0 filter=1 cutoff=0.6002 resonance=0.3 release=0.002 attack=0.001 keyed=0 len=0.044
+inst clap_tail 2 level=1 color=0.05 filter=1 cutoff=0.6002 resonance=0.3 attack=0.036 decay=0.11 sus_level=0 reverb=0.25 keyed=0 release=0.06 len=0.45
+inst tom 1 level=1 pitch=3.0248 pitch_swp=-3.5 timbre=2 interval=0 fm_ratio=1 fm_depth=0.6 mod_decay=0.008 decay=0.2 sus_level=0 attack=0.001 keyed=0 release=0.06 len=0.6
+inst rim 1 level=1 pitch=24.5804 interval=0 timbre=2 fm_ratio=3.66 fm_depth=2 mod_decay=0.005 decay=0.012 sus_level=0 filter=2 cutoff=0.3649 attack=0.001 keyed=0 release=0.015 len=0.05
+inst cowbell 1 level=0.845 pitch=27.5455 interval=6.8 timbre=1 filter=1 cutoff=0.756 resonance=0.25 decay=0.02 sus_level=0.25 release=0.25 pan=0.15 attack=0.001 keyed=0 len=0.4
+inst shaker 2 level=1 color=0 filter=2 cutoff=0.8917 decay=0.012 sus_level=0 pan=0.35 attack=0.001 keyed=0 release=0.012 len=0.04
+inst crash 1 level=0.385 pitch=10.8028 interval=6.8188 timbre=1 filter=2 cutoff=0.8099 resonance=0.15 attack=0.001 decay=0.8 sus_level=0 pan=0.25 keyed=0 release=0.06 len=3
+inst crash_b 1 level=0.385 pitch=20.9815 interval=6.0002 timbre=1 filter=2 cutoff=0.8099 resonance=0.15 attack=0.001 decay=0.8 sus_level=0 pan=0.25 keyed=0 release=0.06 len=3
+inst crash_c 1 level=0.385 pitch=27.5455 interval=6.8045 timbre=1 filter=2 cutoff=0.8099 resonance=0.15 attack=0.001 decay=0.8 sus_level=0 pan=0.25 keyed=0 release=0.06 len=3
+inst crash_splash 2 level=0.63 color=0 filter=2 cutoff=0.9075 decay=0.5 sus_level=0 pan=0.25 reverb=0.3 attack=0.001 keyed=0 release=0.06 len=2
+clip s1_saw 9 3 0.1034 0.0890 1207 pitch=-15 level=0.64
+clip s1_saw 9 3 0.2069 0.0890 1207 pitch=-15 level=0.72
+clip s1_saw 9 3 0.3103 0.0890 1207 pitch=-15 level=0.8
+clip s1_saw 9 3 0.5172 0.0890 1207 pitch=-15 level=0.64
+clip s1_saw 9 3 0.6207 0.0890 1207 pitch=-15 level=0.72
+clip s1_saw 9 3 0.7241 0.0890 1207 pitch=-15 level=0.8
+clip s1_saw 9 3 0.9310 0.0890 1207 pitch=-15 level=0.64
+clip s1_saw 9 3 1.0345 0.0890 1207 pitch=-15 level=0.72
+clip s1_saw 9 3 1.1379 0.0890 1207 pitch=-15 level=0.8
+clip s1_saw 9 3 1.3448 0.0890 1207 pitch=-15 level=0.64
+clip s1_saw 9 3 1.4483 0.0890 1207 pitch=-15 level=0.72
+clip s1_saw 9 3 1.5517 0.0890 1207 pitch=-15 level=0.8
+clip s1_saw 9 3 1.7586 0.0890 1207 pitch=-15 level=0.64
+clip s1_saw 9 3 1.8621 0.0890 1207 pitch=-15 level=0.72
+clip s1_saw 9 3 1.9655 0.0890 1207 pitch=-15 level=0.8
+clip s1_saw 9 3 2.1724 0.0890 1207 pitch=-15 level=0.64
+clip s1_saw 9 3 2.2759 0.0890 1207 pitch=-15 level=0.72
+clip s1_saw 9 3 2.3793 0.0890 1207 pitch=-15 level=0.8
+clip s1_saw 9 3 2.5862 0.0890 1207 pitch=-15 level=0.64
+clip s1_saw 9 3 2.6897 0.0890 1207 pitch=-15 level=0.72
+clip s1_saw 9 3 2.7931 0.0890 1207 pitch=-15 level=0.8
+clip s1_saw 9 3 3.0000 0.0890 1207 pitch=-15 level=0.64
+clip s1_saw 9 3 3.1034 0.0890 1207 pitch=-15 level=0.72
+clip s1_saw 9 3 3.2069 0.0890 1207 pitch=-15 level=0.8
+clip s2_shut_filter 9 3 3.4138 0.0890 1207 pitch=-15 level=0.64
+clip s2_shut_filter 9 3 3.5172 0.0890 1207 pitch=-15 level=0.72
+clip s2_shut_filter 9 3 3.6207 0.0890 1207 pitch=-15 level=0.8
+clip s2_shut_filter 9 3 3.8276 0.0890 1207 pitch=-15 level=0.64
+clip s2_shut_filter 9 3 3.9310 0.0890 1207 pitch=-15 level=0.72
+clip s2_shut_filter 9 3 4.0345 0.0890 1207 pitch=-15 level=0.8
+clip s2_shut_filter 9 3 4.2414 0.0890 1207 pitch=-15 level=0.64
+clip s2_shut_filter 9 3 4.3448 0.0890 1207 pitch=-15 level=0.72
+clip s2_shut_filter 9 3 4.4483 0.0890 1207 pitch=-15 level=0.8
+clip s2_shut_filter 9 3 4.6552 0.0890 1207 pitch=-15 level=0.64
+clip s2_shut_filter 9 3 4.7586 0.0890 1207 pitch=-15 level=0.72
+clip s2_shut_filter 9 3 4.8621 0.0890 1207 pitch=-15 level=0.8
+clip s2_shut_filter 9 3 5.0690 0.0890 1207 pitch=-15 level=0.64
+clip s2_shut_filter 9 3 5.1724 0.0890 1207 pitch=-15 level=0.72
+clip s2_shut_filter 9 3 5.2759 0.0890 1207 pitch=-15 level=0.8
+clip s2_shut_filter 9 3 5.4828 0.0890 1207 pitch=-15 level=0.64
+clip s2_shut_filter 9 3 5.5862 0.0890 1207 pitch=-15 level=0.72
+clip s2_shut_filter 9 3 5.6897 0.0890 1207 pitch=-15 level=0.8
+clip s2_shut_filter 9 3 5.8966 0.0890 1207 pitch=-15 level=0.64
+clip s2_shut_filter 9 3 6.0000 0.0890 1207 pitch=-15 level=0.72
+clip s2_shut_filter 9 3 6.1034 0.0890 1207 pitch=-15 level=0.8
+clip s2_shut_filter 9 3 6.3103 0.0890 1207 pitch=-15 level=0.64
+clip s2_shut_filter 9 3 6.4138 0.0890 1207 pitch=-15 level=0.72
+clip s2_shut_filter 9 3 6.5172 0.0890 1207 pitch=-15 level=0.8
+clip s3_filter_opens 9 3 6.7241 0.0890 1207 pitch=-15 level=0.64
+clip s3_filter_opens 9 3 6.8276 0.0890 1207 pitch=-15 level=0.72
+clip s3_filter_opens 9 3 6.9310 0.0890 1207 pitch=-15 level=0.8
+clip s3_filter_opens 9 3 7.1379 0.0890 1207 pitch=-15 level=0.64
+clip s3_filter_opens 9 3 7.2414 0.0890 1207 pitch=-15 level=0.72
+clip s3_filter_opens 9 3 7.3448 0.0890 1207 pitch=-15 level=0.8
+clip s3_filter_opens 9 3 7.5517 0.0890 1207 pitch=-15 level=0.64
+clip s3_filter_opens 9 3 7.6552 0.0890 1207 pitch=-15 level=0.72
+clip s3_filter_opens 9 3 7.7586 0.0890 1207 pitch=-15 level=0.8
+clip s3_filter_opens 9 3 7.9655 0.0890 1207 pitch=-15 level=0.64
+clip s3_filter_opens 9 3 8.0690 0.0890 1207 pitch=-15 level=0.72
+clip s3_filter_opens 9 3 8.1724 0.0890 1207 pitch=-15 level=0.8
+clip s3_filter_opens 9 3 8.3793 0.0890 1207 pitch=-15 level=0.64
+clip s3_filter_opens 9 3 8.4828 0.0890 1207 pitch=-15 level=0.72
+clip s3_filter_opens 9 3 8.5862 0.0890 1207 pitch=-15 level=0.8
+clip s3_filter_opens 9 3 8.7931 0.0890 1207 pitch=-15 level=0.64
+clip s3_filter_opens 9 3 8.8966 0.0890 1207 pitch=-15 level=0.72
+clip s3_filter_opens 9 3 9.0000 0.0890 1207 pitch=-15 level=0.8
+clip s3_filter_opens 9 3 9.2069 0.0890 1207 pitch=-15 level=0.64
+clip s3_filter_opens 9 3 9.3103 0.0890 1207 pitch=-15 level=0.72
+clip s3_filter_opens 9 3 9.4138 0.0890 1207 pitch=-15 level=0.8
+clip s3_filter_opens 9 3 9.6207 0.0890 1207 pitch=-15 level=0.64
+clip s3_filter_opens 9 3 9.7241 0.0890 1207 pitch=-15 level=0.72
+clip s3_filter_opens 9 3 9.8276 0.0890 1207 pitch=-15 level=0.8
+clip kick 1 0 9.9310 0.2000 8796160702328195631 level=0.506 fm_depth=0.8 pitch=-13.6445 release=0.06
+clip kick_thump 2 0 9.9310 0.1500 608267674140871495 level=0.1619 env>cut=0.4 release=0.045
+clip psy_bass 9 1 10.0345 0.0890 1207 pitch=-15 level=0.64
+clip psy_bass 9 1 10.1379 0.0890 1207 pitch=-15 level=0.72
+clip psy_bass 9 1 10.2414 0.0890 1207 pitch=-15 level=0.8
+clip kick 1 0 10.3448 0.2000 6476112672641483151 level=0.4853 fm_depth=0.7874 pitch=-13.6547 release=0.06
+clip kick_thump 2 0 10.3448 0.1500 4079200808668649162 level=0.1553 env>cut=0.3968 release=0.045
+clip psy_bass 9 1 10.4483 0.0890 1207 pitch=-15 level=0.64
+clip psy_bass 9 1 10.5517 0.0890 1207 pitch=-15 level=0.72
+clip psy_bass 9 1 10.6552 0.0890 1207 pitch=-15 level=0.8
+clip kick 1 0 10.7586 0.2000 5625070085932211336 level=0.5107 fm_depth=0.8 pitch=-13.6615 release=0.06
+clip kick_thump 2 0 10.7586 0.1500 5584219406734736990 level=0.1634 env>cut=0.4 release=0.045
+clip psy_bass 9 1 10.8621 0.0890 1207 pitch=-15 level=0.64
+clip psy_bass 9 1 10.9655 0.0890 1207 pitch=-15 level=0.72
+clip psy_bass 9 1 11.0690 0.0890 1207 pitch=-15 level=0.8
+clip kick 1 0 11.1724 0.2000 6325094918904331529 level=0.5098 fm_depth=0.8 pitch=-13.6413 release=0.06
+clip kick_thump 2 0 11.1724 0.1500 8526170069477619026 level=0.1631 env>cut=0.4 release=0.045
+clip psy_bass 9 1 11.2759 0.0890 1207 pitch=-15 level=0.64
+clip psy_bass 9 1 11.3793 0.0890 1207 pitch=-15 level=0.72
+clip psy_bass 9 1 11.4828 0.0890 1207 pitch=-15 level=0.8
+clip kick 1 0 11.5862 0.2000 5048280705008111775 level=0.5092 fm_depth=0.8 pitch=-13.6429 release=0.06
+clip kick_thump 2 0 11.5862 0.1500 8993736746093790343 level=0.163 env>cut=0.4 release=0.045
+clip psy_bass 9 1 11.6897 0.0890 1207 pitch=-15 level=0.64
+clip psy_bass 9 1 11.7931 0.0890 1207 pitch=-15 level=0.72
+clip psy_bass 9 1 11.8966 0.0890 1207 pitch=-15 level=0.8
+clip kick 1 0 12.0000 0.2000 1383374335536139112 level=0.5123 fm_depth=0.8 pitch=-13.6609 release=0.06
+clip kick_thump 2 0 12.0000 0.1500 2877106150513112065 level=0.1639 env>cut=0.4 release=0.045
+clip psy_bass 9 1 12.1034 0.0890 1207 pitch=-15 level=0.64
+clip psy_bass 9 1 12.2069 0.0890 1207 pitch=-15 level=0.72
+clip psy_bass 9 1 12.3103 0.0890 1207 pitch=-15 level=0.8
+clip kick 1 0 12.4138 0.2000 5075934447466768393 level=0.4949 fm_depth=0.7956 pitch=-13.663 release=0.06
+clip kick_thump 2 0 12.4138 0.1500 9210088152644961619 level=0.1584 env>cut=0.3989 release=0.045
+clip psy_bass 9 1 12.5172 0.0890 1207 pitch=-15 level=0.64
+clip psy_bass 9 1 12.6207 0.0890 1207 pitch=-15 level=0.72
+clip psy_bass 9 1 12.7241 0.0890 1207 pitch=-15 level=0.8
+clip kick 1 0 12.8276 0.2000 6263263642592408412 level=0.4953 fm_depth=0.796 pitch=-13.6633 release=0.06
+clip kick_thump 2 0 12.8276 0.1500 3021343852273502575 level=0.1585 env>cut=0.399 release=0.045
+clip psy_bass 9 1 12.9310 0.0890 1207 pitch=-15 level=0.64
+clip psy_bass 9 1 13.0345 0.0890 1207 pitch=-15 level=0.72
+clip psy_bass 9 1 13.1379 0.0890 1207 pitch=-15 level=0.8
+clip kick 1 0 13.2414 0.2000 4299197406068683179 level=0.4872 fm_depth=0.7889 pitch=-13.6369 release=0.06
+clip kick_thump 2 0 13.2414 0.1500 3919758627481980450 level=0.1559 env>cut=0.3972 release=0.045
+clip hat 1 4 13.2414 0.0800 2357154428309090728 level=0.4111 cutoff=0.8252 pitch=10.808 release=0.024
+clip hat_b 1 4 13.2414 0.0800 1877471734712786874 level=0.4111 cutoff=0.8252 pitch=20.9738 release=0.024
+clip hat_c 1 4 13.2414 0.0800 6930008030624954808 level=0.4111 cutoff=0.8252 pitch=27.5441 release=0.024
+clip psy_bass 9 1 13.3448 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 13.3448 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 13.4483 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 13.4483 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 13.4483 0.4288 4346569624133007652 level=0.6805 cutoff=0.8284 pitch=10.7949 release=0.015
+clip open_hat_b 1 4 13.4483 0.4288 5470582950609680012 level=0.6805 cutoff=0.8284 pitch=20.9863 release=0.015
+clip open_hat_c 1 4 13.4483 0.4288 170831157403338830 level=0.6805 cutoff=0.8284 pitch=27.5465 release=0.015
+clip psy_bass 9 1 13.5517 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 13.5517 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 13.6552 0.2000 8848246629269716159 level=0.4878 fm_depth=0.7895 pitch=-13.6356 release=0.06
+clip kick_thump 2 0 13.6552 0.1500 2253708421212940286 level=0.1561 env>cut=0.3974 release=0.045
+clip clap 8 5 13.6552 0.0440 669247072828096065 level=0.9899
+clip clap_tail 2 5 13.6552 0.4500 4330919415598338847 level=0.9899 decay=0.1097 release=0.06
+clip psy_bass 9 1 13.7586 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 13.7586 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 13.8621 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 13.8621 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 13.8621 0.1184 3360450752530837459 level=0.6861 cutoff=0.8286 pitch=10.7964 release=0.015
+clip open_hat_b 1 4 13.8621 0.1184 5887851220472339815 level=0.6861 cutoff=0.8286 pitch=20.9934 release=0.015
+clip open_hat_c 1 4 13.8621 0.1184 4762520447561237308 level=0.6861 cutoff=0.8286 pitch=27.5321 release=0.015
+clip hat 1 4 13.8621 0.0800 3160076416258237103 level=0.4039 cutoff=0.825 pitch=10.7892 release=0.024
+clip hat_b 1 4 13.8621 0.0800 4044612473084619635 level=0.4039 cutoff=0.825 pitch=20.9887 release=0.024
+clip hat_c 1 4 13.8621 0.0800 5098165789695690026 level=0.4039 cutoff=0.825 pitch=27.5505 release=0.024
+clip psy_bass 9 1 13.9655 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 13.9655 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 13.9655 0.0800 8299714962116406839 level=0.4214 cutoff=0.8256 pitch=10.8163 release=0.024
+clip hat_b 1 4 13.9655 0.0800 5704235302282502702 level=0.4214 cutoff=0.8256 pitch=20.9805 release=0.024
+clip hat_c 1 4 13.9655 0.0800 122137016038667548 level=0.4214 cutoff=0.8256 pitch=27.5581 release=0.024
+clip kick 1 0 14.0690 0.2000 1623727774637758673 level=0.4873 fm_depth=0.7891 pitch=-13.6454 release=0.06
+clip kick_thump 2 0 14.0690 0.1500 130460031099975741 level=0.1559 env>cut=0.3973 release=0.045
+clip psy_bass 9 1 14.1724 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 14.1724 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 14.2759 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 14.2759 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 14.2759 0.4288 1345264541664378230 level=0.6495 cutoff=0.8272 pitch=10.7922 release=0.015
+clip open_hat_b 1 4 14.2759 0.4288 219348516881036171 level=0.6495 cutoff=0.8272 pitch=20.9768 release=0.015
+clip open_hat_c 1 4 14.2759 0.4288 1866819847439227084 level=0.6495 cutoff=0.8272 pitch=27.5439 release=0.015
+clip psy_bass 9 1 14.3793 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 14.3793 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 14.4828 0.2000 6049979243938789143 level=0.5042 fm_depth=0.8 pitch=-13.6393 release=0.06
+clip kick_thump 2 0 14.4828 0.1500 410053423686389862 level=0.1613 env>cut=0.4 release=0.045
+clip clap 8 5 14.4828 0.0440 1002179196669799693 level=1
+clip clap_tail 2 5 14.4828 0.4500 58975257937236229 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 14.5862 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 14.5862 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 14.6897 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 14.6897 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 14.6897 0.1184 4733059235976719030 level=0.6751 cutoff=0.8282 pitch=10.8084 release=0.015
+clip open_hat_b 1 4 14.6897 0.1184 1926984801093422628 level=0.6751 cutoff=0.8282 pitch=20.9864 release=0.015
+clip open_hat_c 1 4 14.6897 0.1184 5129203870265526221 level=0.6751 cutoff=0.8282 pitch=27.5343 release=0.015
+clip hat 1 4 14.6897 0.0800 7102397190176088983 level=0.4136 cutoff=0.8253 pitch=10.8013 release=0.024
+clip hat_b 1 4 14.6897 0.0800 4495435840049715448 level=0.4136 cutoff=0.8253 pitch=20.985 release=0.024
+clip hat_c 1 4 14.6897 0.0800 5864123959075767449 level=0.4136 cutoff=0.8253 pitch=27.5529 release=0.024
+clip psy_bass 9 1 14.7931 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 14.7931 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 14.7931 0.0800 5575139139312367096 level=0.4044 cutoff=0.825 pitch=10.8085 release=0.024
+clip hat_b 1 4 14.7931 0.0800 794305383470658021 level=0.4044 cutoff=0.825 pitch=20.9857 release=0.024
+clip hat_c 1 4 14.7931 0.0800 4147834115142337999 level=0.4044 cutoff=0.825 pitch=27.5598 release=0.024
+clip kick 1 0 14.8966 0.2000 4903594994538824490 level=0.4918 fm_depth=0.7929 pitch=-13.6585 release=0.06
+clip kick_thump 2 0 14.8966 0.1500 9051660013572582063 level=0.1574 env>cut=0.3982 release=0.045
+clip hat 1 4 14.8966 0.0800 8096718427045980939 level=0.4174 cutoff=0.8254 pitch=10.7923 release=0.024
+clip hat_b 1 4 14.8966 0.0800 6534042194277240791 level=0.4174 cutoff=0.8254 pitch=20.9941 release=0.024
+clip hat_c 1 4 14.8966 0.0800 6429309264625474216 level=0.4174 cutoff=0.8254 pitch=27.5585 release=0.024
+clip psy_bass 9 1 15.0000 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 15.0000 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 15.1034 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 15.1034 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 15.1034 0.4288 968579804134545426 level=0.6853 cutoff=0.8285 pitch=10.8031 release=0.015
+clip open_hat_b 1 4 15.1034 0.4288 113894041259273233 level=0.6853 cutoff=0.8285 pitch=20.9843 release=0.015
+clip open_hat_c 1 4 15.1034 0.4288 4690389769117091434 level=0.6853 cutoff=0.8285 pitch=27.5405 release=0.015
+clip psy_bass 9 1 15.2069 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 15.2069 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 15.3103 0.2000 1586553807355398435 level=0.4916 fm_depth=0.7928 pitch=-13.6593 release=0.06
+clip kick_thump 2 0 15.3103 0.1500 8449994896955223415 level=0.1573 env>cut=0.3982 release=0.045
+clip clap 8 5 15.3103 0.0440 4180946750732202806 level=1
+clip clap_tail 2 5 15.3103 0.4500 2783797211999301660 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 15.4138 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 15.4138 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 15.5172 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 15.5172 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 15.5172 0.1184 8371258773731534853 level=0.6847 cutoff=0.8285 pitch=10.8051 release=0.015
+clip open_hat_b 1 4 15.5172 0.1184 9115549584897657896 level=0.6847 cutoff=0.8285 pitch=20.9704 release=0.015
+clip open_hat_c 1 4 15.5172 0.1184 5263892752164426335 level=0.6847 cutoff=0.8285 pitch=27.5317 release=0.015
+clip hat 1 4 15.5172 0.0800 2227702246397149318 level=0.4037 cutoff=0.825 pitch=10.7969 release=0.024
+clip hat_b 1 4 15.5172 0.0800 3762906005202835894 level=0.4037 cutoff=0.825 pitch=20.9806 release=0.024
+clip hat_c 1 4 15.5172 0.0800 4570215343930988725 level=0.4037 cutoff=0.825 pitch=27.535 release=0.024
+clip psy_bass 9 1 15.6207 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 15.6207 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 15.6207 0.0800 2524953316531047173 level=0.4143 cutoff=0.8253 pitch=10.8155 release=0.024
+clip hat_b 1 4 15.6207 0.0800 8372603099676733832 level=0.4143 cutoff=0.8253 pitch=20.9893 release=0.024
+clip hat_c 1 4 15.6207 0.0800 354873965388991446 level=0.4143 cutoff=0.8253 pitch=27.5362 release=0.024
+clip kick 1 0 15.7241 0.2000 1770021812562193955 level=0.5028 fm_depth=0.8 pitch=-13.6451 release=0.06
+clip kick_thump 2 0 15.7241 0.1500 1263402432052861438 level=0.1609 env>cut=0.4 release=0.045
+clip psy_bass 9 1 15.8276 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 15.8276 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 15.9310 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 15.9310 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 15.9310 0.4288 842161334630777098 level=0.6766 cutoff=0.8282 pitch=10.8176 release=0.015
+clip open_hat_b 1 4 15.9310 0.4288 6953390155162282248 level=0.6766 cutoff=0.8282 pitch=20.9963 release=0.015
+clip open_hat_c 1 4 15.9310 0.4288 1073862534311770821 level=0.6766 cutoff=0.8282 pitch=27.5345 release=0.015
+clip psy_bass 9 1 16.0345 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 16.0345 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 16.1379 0.2000 8687294605101429730 level=0.4855 fm_depth=0.7875 pitch=-13.6594 release=0.06
+clip kick_thump 2 0 16.1379 0.1500 7327416494417913665 level=0.1554 env>cut=0.3969 release=0.045
+clip clap 8 5 16.1379 0.0440 194101665279289688 level=0.9744
+clip clap_tail 2 5 16.1379 0.4500 4449427047547022937 level=0.9744 decay=0.1093 release=0.06
+clip psy_bass 9 1 16.2414 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 16.2414 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 16.3448 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 16.3448 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 16.3448 0.1184 888181077631830768 level=0.6587 cutoff=0.8276 pitch=10.8037 release=0.015
+clip open_hat_b 1 4 16.3448 0.1184 1529047927919846441 level=0.6587 cutoff=0.8276 pitch=20.9755 release=0.015
+clip open_hat_c 1 4 16.3448 0.1184 6048492506347172835 level=0.6587 cutoff=0.8276 pitch=27.5522 release=0.015
+clip hat 1 4 16.3448 0.0800 6973565229872604826 level=0.4087 cutoff=0.8251 pitch=10.8035 release=0.024
+clip hat_b 1 4 16.3448 0.0800 2346917650327909441 level=0.4087 cutoff=0.8251 pitch=20.9933 release=0.024
+clip hat_c 1 4 16.3448 0.0800 6666632155042875649 level=0.4087 cutoff=0.8251 pitch=27.5483 release=0.024
+clip psy_bass 9 1 16.4483 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 16.4483 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 16.4483 0.0800 7147553969928888339 level=0.4197 cutoff=0.8255 pitch=10.8082 release=0.024
+clip hat_b 1 4 16.4483 0.0800 4225335430507071424 level=0.4197 cutoff=0.8255 pitch=20.9903 release=0.024
+clip hat_c 1 4 16.4483 0.0800 2433339469790384235 level=0.4197 cutoff=0.8255 pitch=27.549 release=0.024
+clip kick 1 0 16.5517 0.2000 3544478724945445372 level=0.5112 fm_depth=0.8 pitch=-13.6637 release=0.06
+clip kick_thump 2 0 16.5517 0.1500 3264867846062152118 level=0.1636 env>cut=0.4 release=0.045
+clip hat 1 4 16.5517 0.0800 3188874570643815650 level=0.426 cutoff=0.8257 pitch=10.8014 release=0.024
+clip hat_b 1 4 16.5517 0.0800 7029197576748424405 level=0.426 cutoff=0.8257 pitch=20.9914 release=0.024
+clip hat_c 1 4 16.5517 0.0800 2155390127814354633 level=0.426 cutoff=0.8257 pitch=27.5328 release=0.024
+clip psy_bass 9 1 16.6552 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 16.6552 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 16.7586 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 16.7586 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 16.7586 0.4288 7873720406880277871 level=0.6772 cutoff=0.8282 pitch=10.8083 release=0.015
+clip open_hat_b 1 4 16.7586 0.4288 1515226768355851903 level=0.6772 cutoff=0.8282 pitch=20.9785 release=0.015
+clip open_hat_c 1 4 16.7586 0.4288 2741391263930044160 level=0.6772 cutoff=0.8282 pitch=27.546 release=0.015
+clip psy_bass 9 1 16.8621 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 16.8621 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 16.9655 0.2000 4509150937563964433 level=0.4861 fm_depth=0.788 pitch=-13.665 release=0.06
+clip kick_thump 2 0 16.9655 0.1500 3610658686473879070 level=0.1555 env>cut=0.397 release=0.045
+clip clap 8 5 16.9655 0.0440 1696364293405320100 level=1
+clip clap_tail 2 5 16.9655 0.4500 1712392732690399846 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 17.0690 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 17.0690 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 17.1724 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 17.1724 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 17.1724 0.1184 4847545078889305944 level=0.6853 cutoff=0.8285 pitch=10.8004 release=0.015
+clip open_hat_b 1 4 17.1724 0.1184 990072869759995869 level=0.6853 cutoff=0.8285 pitch=20.9679 release=0.015
+clip open_hat_c 1 4 17.1724 0.1184 6937589870738901011 level=0.6853 cutoff=0.8285 pitch=27.5519 release=0.015
+clip hat 1 4 17.1724 0.0800 4969376000327015354 level=0.4255 cutoff=0.8257 pitch=10.8133 release=0.024
+clip hat_b 1 4 17.1724 0.0800 3848327685293489002 level=0.4255 cutoff=0.8257 pitch=20.9818 release=0.024
+clip hat_c 1 4 17.1724 0.0800 1594985968921651222 level=0.4255 cutoff=0.8257 pitch=27.5527 release=0.024
+clip psy_bass 9 1 17.2759 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 17.2759 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 17.2759 0.0800 7700128319047397017 level=0.4267 cutoff=0.8258 pitch=10.7894 release=0.024
+clip hat_b 1 4 17.2759 0.0800 1570592960934864761 level=0.4267 cutoff=0.8258 pitch=20.9841 release=0.024
+clip hat_c 1 4 17.2759 0.0800 1460137301434496429 level=0.4267 cutoff=0.8258 pitch=27.5381 release=0.024
+clip kick 1 0 17.3793 0.2000 3881781066284136684 level=0.5106 fm_depth=0.8 pitch=-13.6375 release=0.06
+clip kick_thump 2 0 17.3793 0.1500 6097714542241614858 level=0.1634 env>cut=0.4 release=0.045
+clip psy_bass 9 1 17.4828 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 17.4828 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 17.5862 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 17.5862 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 17.5862 0.4288 3439416887135134020 level=0.6759 cutoff=0.8282 pitch=10.7963 release=0.015
+clip open_hat_b 1 4 17.5862 0.4288 3366074786536811719 level=0.6759 cutoff=0.8282 pitch=20.9852 release=0.015
+clip open_hat_c 1 4 17.5862 0.4288 7130004651408799624 level=0.6759 cutoff=0.8282 pitch=27.5588 release=0.015
+clip psy_bass 9 1 17.6897 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 17.6897 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 17.7931 0.2000 3402967353590799817 level=0.5093 fm_depth=0.8 pitch=-13.6432 release=0.06
+clip kick_thump 2 0 17.7931 0.1500 7575913592341030273 level=0.163 env>cut=0.4 release=0.045
+clip clap 8 5 17.7931 0.0440 4436110664883525390 level=0.9786
+clip clap_tail 2 5 17.7931 0.4500 549366418377602524 level=0.9786 decay=0.1094 release=0.06
+clip psy_bass 9 1 17.8966 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 17.8966 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 18.0000 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 18.0000 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 18.0000 0.1184 3584155878143565593 level=0.6524 cutoff=0.8273 pitch=10.801 release=0.015
+clip open_hat_b 1 4 18.0000 0.1184 4441786925173657035 level=0.6524 cutoff=0.8273 pitch=20.9696 release=0.015
+clip open_hat_c 1 4 18.0000 0.1184 564864888389923420 level=0.6524 cutoff=0.8273 pitch=27.5334 release=0.015
+clip hat 1 4 18.0000 0.0800 4880229927880477095 level=0.4166 cutoff=0.8254 pitch=10.8046 release=0.024
+clip hat_b 1 4 18.0000 0.0800 6243993475532868504 level=0.4166 cutoff=0.8254 pitch=20.9835 release=0.024
+clip hat_c 1 4 18.0000 0.0800 5194510617555690501 level=0.4166 cutoff=0.8254 pitch=27.5599 release=0.024
+clip psy_bass 9 1 18.1034 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 18.1034 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 18.1034 0.0800 471371944079311307 level=0.422 cutoff=0.8256 pitch=10.7904 release=0.024
+clip hat_b 1 4 18.1034 0.0800 4393243568690672067 level=0.422 cutoff=0.8256 pitch=20.9833 release=0.024
+clip hat_c 1 4 18.1034 0.0800 4447864876785646058 level=0.422 cutoff=0.8256 pitch=27.5341 release=0.024
+clip kick 1 0 18.2069 0.2000 5252377122199856320 level=0.4897 fm_depth=0.7911 pitch=-13.6409 release=0.06
+clip kick_thump 2 0 18.2069 0.1500 1652485532887102189 level=0.1567 env>cut=0.3978 release=0.045
+clip hat 1 4 18.2069 0.0800 4624493851973745193 level=0.4031 cutoff=0.8249 pitch=10.793 release=0.024
+clip hat_b 1 4 18.2069 0.0800 562532480048081957 level=0.4031 cutoff=0.8249 pitch=20.9844 release=0.024
+clip hat_c 1 4 18.2069 0.0800 3266362952403937110 level=0.4031 cutoff=0.8249 pitch=27.5581 release=0.024
+clip psy_bass 9 1 18.3103 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 18.3103 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 18.4138 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 18.4138 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 18.4138 0.4288 8668081798333822649 level=0.6791 cutoff=0.8283 pitch=10.8052 release=0.015
+clip open_hat_b 1 4 18.4138 0.4288 3546933495246852090 level=0.6791 cutoff=0.8283 pitch=20.9931 release=0.015
+clip open_hat_c 1 4 18.4138 0.4288 2782293702440621638 level=0.6791 cutoff=0.8283 pitch=27.54 release=0.015
+clip psy_bass 9 1 18.5172 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 18.5172 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 18.6207 0.2000 345552840723543970 level=0.5053 fm_depth=0.8 pitch=-13.6648 release=0.06
+clip kick_thump 2 0 18.6207 0.1500 2462162119891284816 level=0.1617 env>cut=0.4 release=0.045
+clip clap 8 5 18.6207 0.0440 3207790606586162080 level=0.9711
+clip clap_tail 2 5 18.6207 0.4500 363320326569400730 level=0.9711 decay=0.1092 release=0.06
+clip psy_bass 9 1 18.7241 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 18.7241 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 18.8276 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 18.8276 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 18.8276 0.1184 3894555693821690217 level=0.659 cutoff=0.8276 pitch=10.7963 release=0.015
+clip open_hat_b 1 4 18.8276 0.1184 6091158087705297302 level=0.659 cutoff=0.8276 pitch=20.9958 release=0.015
+clip open_hat_c 1 4 18.8276 0.1184 9019966258547664106 level=0.659 cutoff=0.8276 pitch=27.558 release=0.015
+clip hat 1 4 18.8276 0.0800 7275371547411570806 level=0.4189 cutoff=0.8255 pitch=10.8084 release=0.024
+clip hat_b 1 4 18.8276 0.0800 6201319500742428258 level=0.4189 cutoff=0.8255 pitch=20.9934 release=0.024
+clip hat_c 1 4 18.8276 0.0800 4211128600116248 level=0.4189 cutoff=0.8255 pitch=27.5551 release=0.024
+clip psy_bass 9 1 18.9310 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 18.9310 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 18.9310 0.0800 9214745523593852951 level=0.4073 cutoff=0.8251 pitch=10.7894 release=0.024
+clip hat_b 1 4 18.9310 0.0800 7339163189107757678 level=0.4073 cutoff=0.8251 pitch=20.988 release=0.024
+clip hat_c 1 4 18.9310 0.0800 7689359565224847675 level=0.4073 cutoff=0.8251 pitch=27.5565 release=0.024
+clip kick 1 0 19.0345 0.2000 9170839489382774256 level=0.4915 fm_depth=0.7927 pitch=-13.6384 release=0.06
+clip kick_thump 2 0 19.0345 0.1500 7964794949743965019 level=0.1573 env>cut=0.3982 release=0.045
+clip psy_bass 9 1 19.1379 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 19.1379 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 19.2414 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 19.2414 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 19.2414 0.4288 7598385176763102378 level=0.6471 cutoff=0.8271 pitch=10.791 release=0.015
+clip open_hat_b 1 4 19.2414 0.4288 1665787882501166797 level=0.6471 cutoff=0.8271 pitch=20.9932 release=0.015
+clip open_hat_c 1 4 19.2414 0.4288 4551434230542627596 level=0.6471 cutoff=0.8271 pitch=27.538 release=0.015
+clip psy_bass 9 1 19.3448 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 19.3448 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 19.4483 0.2000 1829898479754666622 level=0.513 fm_depth=0.8 pitch=-13.6577 release=0.06
+clip kick_thump 2 0 19.4483 0.1500 1354264912780427960 level=0.1642 env>cut=0.4 release=0.045
+clip psy_bite 9 2 19.4483 0.0890 1207 pitch=9 level=0.55
+clip clap 8 5 19.4483 0.0440 3206177132231808779 level=1
+clip clap_tail 2 5 19.4483 0.4500 3018553995049307514 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 19.5517 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 19.5517 0.0890 1207 pitch=-3 level=0.48
+clip psy_bite 9 2 19.5517 0.0890 1207 pitch=-3 level=0.55
+clip psy_bass 9 1 19.6552 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 19.6552 0.0890 1207 pitch=-3 level=0.54
+clip psy_bite 9 2 19.6552 0.0890 1207 pitch=9 level=0.55
+clip open_hat 1 4 19.6552 0.1184 741638022361550621 level=0.6856 cutoff=0.8286 pitch=10.7941 release=0.015
+clip open_hat_b 1 4 19.6552 0.1184 7403771374885464325 level=0.6856 cutoff=0.8286 pitch=20.979 release=0.015
+clip open_hat_c 1 4 19.6552 0.1184 7194959600623705865 level=0.6856 cutoff=0.8286 pitch=27.5567 release=0.015
+clip hat 1 4 19.6552 0.0800 2133158231906970908 level=0.421 cutoff=0.8256 pitch=10.8023 release=0.024
+clip hat_b 1 4 19.6552 0.0800 113262136627861542 level=0.421 cutoff=0.8256 pitch=20.9908 release=0.024
+clip hat_c 1 4 19.6552 0.0800 8215957275805193797 level=0.421 cutoff=0.8256 pitch=27.5453 release=0.024
+clip psy_bass 9 1 19.7586 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 19.7586 0.0890 1207 pitch=-3 level=0.6
+clip psy_bite 9 2 19.7586 0.0890 1207 pitch=21 level=0.55
+clip hat 1 4 19.7586 0.0800 4067835045317512711 level=0.4194 cutoff=0.8255 pitch=10.7948 release=0.024
+clip hat_b 1 4 19.7586 0.0800 6163188448482340202 level=0.4194 cutoff=0.8255 pitch=20.9762 release=0.024
+clip hat_c 1 4 19.7586 0.0800 8450387615756854572 level=0.4194 cutoff=0.8255 pitch=27.5436 release=0.024
+clip kick 1 0 19.8621 0.2000 7547589540681528205 level=0.5148 fm_depth=0.8 pitch=-13.6633 release=0.06
+clip kick_thump 2 0 19.8621 0.1500 3483316876767980499 level=0.1647 env>cut=0.4 release=0.045
+clip hat 1 4 19.8621 0.0800 4243135841479585326 level=0.4103 cutoff=0.8252 pitch=10.8052 release=0.024
+clip hat_b 1 4 19.8621 0.0800 3697198691671565766 level=0.4103 cutoff=0.8252 pitch=20.9768 release=0.024
+clip hat_c 1 4 19.8621 0.0800 3572298535665179899 level=0.4103 cutoff=0.8252 pitch=27.5552 release=0.024
+clip psy_bass 9 1 19.9655 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 19.9655 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 20.0690 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 20.0690 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 20.0690 0.4288 5634714269543967410 level=0.6757 cutoff=0.8282 pitch=10.7886 release=0.015
+clip open_hat_b 1 4 20.0690 0.4288 5493785462427039133 level=0.6757 cutoff=0.8282 pitch=20.979 release=0.015
+clip open_hat_c 1 4 20.0690 0.4288 3109238308190696883 level=0.6757 cutoff=0.8282 pitch=27.539 release=0.015
+clip psy_bass 9 1 20.1724 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 20.1724 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 20.2759 0.2000 1607446298065258599 level=0.4937 fm_depth=0.7946 pitch=-13.6568 release=0.06
+clip kick_thump 2 0 20.2759 0.1500 4949440218687246477 level=0.158 env>cut=0.3986 release=0.045
+clip clap 8 5 20.2759 0.0440 7892109448628566560 level=1
+clip clap_tail 2 5 20.2759 0.4500 377672250947222078 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 20.3793 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 20.3793 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 20.4828 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 20.4828 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 20.4828 0.1184 4777147380832446694 level=0.678 cutoff=0.8283 pitch=10.8002 release=0.015
+clip open_hat_b 1 4 20.4828 0.1184 4006633566726486510 level=0.678 cutoff=0.8283 pitch=20.99 release=0.015
+clip open_hat_c 1 4 20.4828 0.1184 2845865856079874300 level=0.678 cutoff=0.8283 pitch=27.5604 release=0.015
+clip hat 1 4 20.4828 0.0800 643089079966452848 level=0.4215 cutoff=0.8256 pitch=10.7978 release=0.024
+clip hat_b 1 4 20.4828 0.0800 2831629947470837866 level=0.4215 cutoff=0.8256 pitch=20.9838 release=0.024
+clip hat_c 1 4 20.4828 0.0800 6699844875622915951 level=0.4215 cutoff=0.8256 pitch=27.5469 release=0.024
+clip psy_bass 9 1 20.5862 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 20.5862 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 20.5862 0.0800 2078357004156820462 level=0.4048 cutoff=0.825 pitch=10.7937 release=0.024
+clip hat_b 1 4 20.5862 0.0800 785929275624841607 level=0.4048 cutoff=0.825 pitch=20.9812 release=0.024
+clip hat_c 1 4 20.5862 0.0800 8410552895572428845 level=0.4048 cutoff=0.825 pitch=27.5461 release=0.024
+clip kick 1 0 20.6897 0.2000 4747319588910052199 level=0.4907 fm_depth=0.792 pitch=-13.6362 release=0.06
+clip kick_thump 2 0 20.6897 0.1500 2470731391956949181 level=0.157 env>cut=0.398 release=0.045
+clip psy_bass 9 1 20.7931 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 20.7931 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 20.8966 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 20.8966 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 20.8966 0.4288 7021614739276428124 level=0.6622 cutoff=0.8277 pitch=10.8125 release=0.015
+clip open_hat_b 1 4 20.8966 0.4288 686873388575801154 level=0.6622 cutoff=0.8277 pitch=20.9765 release=0.015
+clip open_hat_c 1 4 20.8966 0.4288 2851857248924671262 level=0.6622 cutoff=0.8277 pitch=27.5597 release=0.015
+clip psy_bass 9 1 21.0000 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 21.0000 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 21.1034 0.2000 6552816738128969456 level=0.5089 fm_depth=0.8 pitch=-13.6476 release=0.06
+clip kick_thump 2 0 21.1034 0.1500 3289822074635710794 level=0.1629 env>cut=0.4 release=0.045
+clip clap 8 5 21.1034 0.0440 6490631224507122737 level=1
+clip clap_tail 2 5 21.1034 0.4500 3223437346585296290 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 21.2069 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 21.2069 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 21.3103 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 21.3103 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 21.3103 0.1184 3196635577997964404 level=0.6501 cutoff=0.8272 pitch=10.8039 release=0.015
+clip open_hat_b 1 4 21.3103 0.1184 2224730083171924847 level=0.6501 cutoff=0.8272 pitch=20.9671 release=0.015
+clip open_hat_c 1 4 21.3103 0.1184 55588668765829349 level=0.6501 cutoff=0.8272 pitch=27.5516 release=0.015
+clip hat 1 4 21.3103 0.0800 3509161517260456016 level=0.4166 cutoff=0.8254 pitch=10.7962 release=0.024
+clip hat_b 1 4 21.3103 0.0800 7812376212228887822 level=0.4166 cutoff=0.8254 pitch=20.991 release=0.024
+clip hat_c 1 4 21.3103 0.0800 1478628506483499693 level=0.4166 cutoff=0.8254 pitch=27.5444 release=0.024
+clip psy_bass 9 1 21.4138 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 21.4138 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 21.4138 0.0800 6281970903944296425 level=0.4254 cutoff=0.8257 pitch=10.7978 release=0.024
+clip hat_b 1 4 21.4138 0.0800 792685323808753238 level=0.4254 cutoff=0.8257 pitch=20.9953 release=0.024
+clip hat_c 1 4 21.4138 0.0800 5916076003015878468 level=0.4254 cutoff=0.8257 pitch=27.553 release=0.024
+clip kick 1 0 21.5172 0.2000 3739379646907980403 level=0.5147 fm_depth=0.8 pitch=-13.643 release=0.06
+clip kick_thump 2 0 21.5172 0.1500 6178036573960284092 level=0.1647 env>cut=0.4 release=0.045
+clip hat 1 4 21.5172 0.0800 2292582613971285027 level=0.4193 cutoff=0.8255 pitch=10.8061 release=0.024
+clip hat_b 1 4 21.5172 0.0800 4126780704115027573 level=0.4193 cutoff=0.8255 pitch=20.9814 release=0.024
+clip hat_c 1 4 21.5172 0.0800 9179540756689060048 level=0.4193 cutoff=0.8255 pitch=27.5339 release=0.024
+clip psy_bass 9 1 21.6207 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 21.6207 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 21.7241 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 21.7241 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 21.7241 0.4288 720611197174893699 level=0.6724 cutoff=0.8281 pitch=10.8119 release=0.015
+clip open_hat_b 1 4 21.7241 0.4288 261221459337633340 level=0.6724 cutoff=0.8281 pitch=20.9895 release=0.015
+clip open_hat_c 1 4 21.7241 0.4288 6009390347329638803 level=0.6724 cutoff=0.8281 pitch=27.5427 release=0.015
+clip psy_bass 9 1 21.8276 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 21.8276 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 21.9310 0.2000 7710343001032376149 level=0.4896 fm_depth=0.7911 pitch=-13.6452 release=0.06
+clip kick_thump 2 0 21.9310 0.1500 410153983309868877 level=0.1567 env>cut=0.3978 release=0.045
+clip clap 8 5 21.9310 0.0440 1036541384844388287 level=0.9857
+clip clap_tail 2 5 21.9310 0.4500 4508781345542399866 level=0.9857 decay=0.1096 release=0.06
+clip psy_bass 9 1 22.0345 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 22.0345 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 22.1379 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 22.1379 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 22.1379 0.1184 1456359689303777999 level=0.6659 cutoff=0.8278 pitch=10.8078 release=0.015
+clip open_hat_b 1 4 22.1379 0.1184 4852615491344013207 level=0.6659 cutoff=0.8278 pitch=20.9868 release=0.015
+clip open_hat_c 1 4 22.1379 0.1184 6535151144957085513 level=0.6659 cutoff=0.8278 pitch=27.5474 release=0.015
+clip hat 1 4 22.1379 0.0800 602300704781041966 level=0.4256 cutoff=0.8257 pitch=10.8133 release=0.024
+clip hat_b 1 4 22.1379 0.0800 1642972043072678812 level=0.4256 cutoff=0.8257 pitch=20.9738 release=0.024
+clip hat_c 1 4 22.1379 0.0800 4101981065710809141 level=0.4256 cutoff=0.8257 pitch=27.532 release=0.024
+clip psy_bass 9 1 22.2414 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 22.2414 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 22.2414 0.0800 685238193292642674 level=0.4253 cutoff=0.8257 pitch=10.8159 release=0.024
+clip hat_b 1 4 22.2414 0.0800 352011464467689551 level=0.4253 cutoff=0.8257 pitch=20.9905 release=0.024
+clip hat_c 1 4 22.2414 0.0800 674463380781652937 level=0.4253 cutoff=0.8257 pitch=27.5341 release=0.024
+clip kick 1 0 22.3448 0.2000 4460618189666612102 level=0.5121 fm_depth=0.8 pitch=-13.6589 release=0.06
+clip kick_thump 2 0 22.3448 0.1500 6730411381821746868 level=0.1639 env>cut=0.4 release=0.045
+clip psy_bass 9 1 22.4483 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 22.4483 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 22.5517 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 22.5517 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 22.5517 0.4288 1688177583854507886 level=0.6518 cutoff=0.8273 pitch=10.7909 release=0.015
+clip open_hat_b 1 4 22.5517 0.4288 2067543168495525546 level=0.6518 cutoff=0.8273 pitch=20.9948 release=0.015
+clip open_hat_c 1 4 22.5517 0.4288 7373287291464865909 level=0.6518 cutoff=0.8273 pitch=27.5321 release=0.015
+clip psy_bass 9 1 22.6552 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 22.6552 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 22.7586 0.2000 7783122478818707470 level=0.4965 fm_depth=0.797 pitch=-13.6523 release=0.06
+clip kick_thump 2 0 22.7586 0.1500 4854495461092601190 level=0.1589 env>cut=0.3993 release=0.045
+clip clap 8 5 22.7586 0.0440 6621742017971364614 level=0.9893
+clip clap_tail 2 5 22.7586 0.4500 7499864708265980921 level=0.9893 decay=0.1097 release=0.06
+clip psy_bass 9 1 22.8621 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 22.8621 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 22.9655 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 22.9655 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 22.9655 0.1184 1195051156668086337 level=0.6771 cutoff=0.8282 pitch=10.8059 release=0.015
+clip open_hat_b 1 4 22.9655 0.1184 2190719517538648241 level=0.6771 cutoff=0.8282 pitch=20.9758 release=0.015
+clip open_hat_c 1 4 22.9655 0.1184 443270578576257641 level=0.6771 cutoff=0.8282 pitch=27.5449 release=0.015
+clip hat 1 4 22.9655 0.0800 6534195627521665534 level=0.4258 cutoff=0.8257 pitch=10.8169 release=0.024
+clip hat_b 1 4 22.9655 0.0800 8394947832991240158 level=0.4258 cutoff=0.8257 pitch=20.9851 release=0.024
+clip hat_c 1 4 22.9655 0.0800 5852745450082781383 level=0.4258 cutoff=0.8257 pitch=27.5562 release=0.024
+clip psy_bass 9 1 23.0690 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 23.0690 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 23.0690 0.0800 8253717285246932048 level=0.4043 cutoff=0.825 pitch=10.8119 release=0.024
+clip hat_b 1 4 23.0690 0.0800 5132722544145488401 level=0.4043 cutoff=0.825 pitch=20.988 release=0.024
+clip hat_c 1 4 23.0690 0.0800 5924360126269698657 level=0.4043 cutoff=0.825 pitch=27.5338 release=0.024
+clip kick 1 0 23.1724 0.2000 2192280169558144482 level=0.4981 fm_depth=0.7984 pitch=-13.6469 release=0.06
+clip kick_thump 2 0 23.1724 0.1500 5238723525302893485 level=0.1594 env>cut=0.3996 release=0.045
+clip hat 1 4 23.1724 0.0800 7813606136097194135 level=0.4214 cutoff=0.8256 pitch=10.7953 release=0.024
+clip hat_b 1 4 23.1724 0.0800 6748376830262713684 level=0.4214 cutoff=0.8256 pitch=20.9719 release=0.024
+clip hat_c 1 4 23.1724 0.0800 7328035523541294684 level=0.4214 cutoff=0.8256 pitch=27.5389 release=0.024
+clip psy_bass 9 1 23.2759 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 23.2759 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 23.3793 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 23.3793 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 23.3793 0.4288 8950539687367035619 level=0.6695 cutoff=0.828 pitch=10.7911 release=0.015
+clip open_hat_b 1 4 23.3793 0.4288 2335291281868431895 level=0.6695 cutoff=0.828 pitch=20.9749 release=0.015
+clip open_hat_c 1 4 23.3793 0.4288 3151856112654141807 level=0.6695 cutoff=0.828 pitch=27.5431 release=0.015
+clip psy_bass 9 1 23.4828 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 23.4828 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 23.5862 0.2000 8722711562162827138 level=0.4889 fm_depth=0.7905 pitch=-13.6463 release=0.06
+clip kick_thump 2 0 23.5862 0.1500 2316518578812335617 level=0.1565 env>cut=0.3976 release=0.045
+clip clap 8 5 23.5862 0.0440 6419911169865611515 level=1
+clip clap_tail 2 5 23.5862 0.4500 5849935327424370035 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 23.6897 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 23.6897 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 23.7931 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 23.7931 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 23.7931 0.1184 165660195436138821 level=0.6553 cutoff=0.8274 pitch=10.8083 release=0.015
+clip open_hat_b 1 4 23.7931 0.1184 2945959124693205969 level=0.6553 cutoff=0.8274 pitch=20.995 release=0.015
+clip open_hat_c 1 4 23.7931 0.1184 6966312792649991281 level=0.6553 cutoff=0.8274 pitch=27.5374 release=0.015
+clip hat 1 4 23.7931 0.0800 9113669323691764979 level=0.4169 cutoff=0.8254 pitch=10.812 release=0.024
+clip hat_b 1 4 23.7931 0.0800 4937246948693552651 level=0.4169 cutoff=0.8254 pitch=20.9899 release=0.024
+clip hat_c 1 4 23.7931 0.0800 7478467433583971601 level=0.4169 cutoff=0.8254 pitch=27.5325 release=0.024
+clip psy_bass 9 1 23.8966 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 23.8966 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 23.8966 0.0800 9021433259766260565 level=0.4104 cutoff=0.8252 pitch=10.7918 release=0.024
+clip hat_b 1 4 23.8966 0.0800 8164106207632431558 level=0.4104 cutoff=0.8252 pitch=20.9881 release=0.024
+clip hat_c 1 4 23.8966 0.0800 9214227369641866649 level=0.4104 cutoff=0.8252 pitch=27.5454 release=0.024
+clip kick 1 0 24.0000 0.2000 2105763619091024818 level=0.5051 fm_depth=0.8 pitch=-13.6486 release=0.06
+clip kick_thump 2 0 24.0000 0.1500 7391988619652637802 level=0.1616 env>cut=0.4 release=0.045
+clip psy_bass 9 1 24.1034 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 24.1034 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 24.2069 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 24.2069 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 24.2069 0.4288 4626003779771225833 level=0.6716 cutoff=0.828 pitch=10.8085 release=0.015
+clip open_hat_b 1 4 24.2069 0.4288 5976527235252295157 level=0.6716 cutoff=0.828 pitch=20.9813 release=0.015
+clip open_hat_c 1 4 24.2069 0.4288 3089113131830620133 level=0.6716 cutoff=0.828 pitch=27.5593 release=0.015
+clip psy_bass 9 1 24.3103 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 24.3103 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 24.4138 0.2000 3018229522760790695 level=0.5089 fm_depth=0.8 pitch=-13.6596 release=0.06
+clip kick_thump 2 0 24.4138 0.1500 8218688852660087845 level=0.1629 env>cut=0.4 release=0.045
+clip clap 8 5 24.4138 0.0440 9085415694238016969 level=0.99
+clip clap_tail 2 5 24.4138 0.4500 3785599263669626299 level=0.99 decay=0.1097 release=0.06
+clip psy_bass 9 1 24.5172 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 24.5172 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 24.6207 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 24.6207 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 24.6207 0.1184 183038930646126248 level=0.6572 cutoff=0.8275 pitch=10.8108 release=0.015
+clip open_hat_b 1 4 24.6207 0.1184 3378735154255418435 level=0.6572 cutoff=0.8275 pitch=20.995 release=0.015
+clip open_hat_c 1 4 24.6207 0.1184 4789738424988441705 level=0.6572 cutoff=0.8275 pitch=27.5582 release=0.015
+clip hat 1 4 24.6207 0.0800 7255615831981037113 level=0.4033 cutoff=0.8249 pitch=10.7957 release=0.024
+clip hat_b 1 4 24.6207 0.0800 4543135905003241913 level=0.4033 cutoff=0.8249 pitch=20.9872 release=0.024
+clip hat_c 1 4 24.6207 0.0800 7224682563653442714 level=0.4033 cutoff=0.8249 pitch=27.5325 release=0.024
+clip psy_bass 9 1 24.7241 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 24.7241 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 24.7241 0.0800 1805908524539087839 level=0.415 cutoff=0.8253 pitch=10.8066 release=0.024
+clip hat_b 1 4 24.7241 0.0800 5029829484199642724 level=0.415 cutoff=0.8253 pitch=20.9952 release=0.024
+clip hat_c 1 4 24.7241 0.0800 5893671042924325647 level=0.415 cutoff=0.8253 pitch=27.5478 release=0.024
+clip kick 1 0 24.8276 0.2000 8174166176656619655 level=0.5145 fm_depth=0.8 pitch=-13.6448 release=0.06
+clip kick_thump 2 0 24.8276 0.1500 3379986459840096480 level=0.1646 env>cut=0.4 release=0.045
+clip hat 1 4 24.8276 0.0800 4767489719732094647 level=0.429 cutoff=0.8258 pitch=10.8017 release=0.024
+clip hat_b 1 4 24.8276 0.0800 3468931013084483827 level=0.429 cutoff=0.8258 pitch=20.9775 release=0.024
+clip hat_c 1 4 24.8276 0.0800 3901163231347940494 level=0.429 cutoff=0.8258 pitch=27.551 release=0.024
+clip psy_bass 9 1 24.9310 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 24.9310 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 25.0345 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 25.0345 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 25.0345 0.4288 7042459561426603414 level=0.6522 cutoff=0.8273 pitch=10.8153 release=0.015
+clip open_hat_b 1 4 25.0345 0.4288 5660431704644320288 level=0.6522 cutoff=0.8273 pitch=20.9702 release=0.015
+clip open_hat_c 1 4 25.0345 0.4288 5155972305545385907 level=0.6522 cutoff=0.8273 pitch=27.5544 release=0.015
+clip psy_bass 9 1 25.1379 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 25.1379 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 25.2414 0.2000 7949925292310495459 level=0.5116 fm_depth=0.8 pitch=-13.6498 release=0.06
+clip kick_thump 2 0 25.2414 0.1500 242249070864424569 level=0.1637 env>cut=0.4 release=0.045
+clip clap 8 5 25.2414 0.0440 428836441848309563 level=1
+clip clap_tail 2 5 25.2414 0.4500 1347413358355420855 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 25.3448 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 25.3448 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 25.4483 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 25.4483 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 25.4483 0.1184 5033013671049167365 level=0.6857 cutoff=0.8286 pitch=10.8136 release=0.015
+clip open_hat_b 1 4 25.4483 0.1184 4385713807844162015 level=0.6857 cutoff=0.8286 pitch=20.9791 release=0.015
+clip open_hat_c 1 4 25.4483 0.1184 8169040485642348597 level=0.6857 cutoff=0.8286 pitch=27.5598 release=0.015
+clip hat 1 4 25.4483 0.0800 5941015683353253255 level=0.4103 cutoff=0.8252 pitch=10.7928 release=0.024
+clip hat_b 1 4 25.4483 0.0800 4464958177345210931 level=0.4103 cutoff=0.8252 pitch=20.9783 release=0.024
+clip hat_c 1 4 25.4483 0.0800 6976672289615582154 level=0.4103 cutoff=0.8252 pitch=27.5457 release=0.024
+clip psy_bass 9 1 25.5517 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 25.5517 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 25.5517 0.0800 728854113618753440 level=0.4189 cutoff=0.8255 pitch=10.8098 release=0.024
+clip hat_b 1 4 25.5517 0.0800 55208936053544466 level=0.4189 cutoff=0.8255 pitch=20.9943 release=0.024
+clip hat_c 1 4 25.5517 0.0800 2066293253098416010 level=0.4189 cutoff=0.8255 pitch=27.5326 release=0.024
+clip kick 1 0 25.6552 0.2000 8014436260022251693 level=0.4929 fm_depth=0.7939 pitch=-13.6507 release=0.06
+clip kick_thump 2 0 25.6552 0.1500 6439741096100977256 level=0.1577 env>cut=0.3985 release=0.045
+clip psy_bass 9 1 25.7586 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 25.7586 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 25.8621 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 25.8621 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 25.8621 0.4288 4370712824025807901 level=0.6684 cutoff=0.8279 pitch=10.7913 release=0.015
+clip open_hat_b 1 4 25.8621 0.4288 2991711969022754235 level=0.6684 cutoff=0.8279 pitch=20.9684 release=0.015
+clip open_hat_c 1 4 25.8621 0.4288 2089626447912637767 level=0.6684 cutoff=0.8279 pitch=27.549 release=0.015
+clip psy_bass 9 1 25.9655 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 25.9655 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 26.0690 0.2000 1649224718413517826 level=0.5156 fm_depth=0.8 pitch=-13.6476 release=0.06
+clip kick_thump 2 0 26.0690 0.1500 2956924719948622459 level=0.165 env>cut=0.4 release=0.045
+clip psy_bite 9 2 26.0690 0.0890 1207 pitch=9 level=0.55
+clip clap 8 5 26.0690 0.0440 624632705983183014 level=1
+clip clap_tail 2 5 26.0690 0.4500 3817094798565841061 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 26.1724 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 26.1724 0.0890 1207 pitch=-3 level=0.48
+clip psy_bite 9 2 26.1724 0.0890 1207 pitch=-3 level=0.55
+clip psy_bass 9 1 26.2759 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 26.2759 0.0890 1207 pitch=-3 level=0.54
+clip psy_bite 9 2 26.2759 0.0890 1207 pitch=9 level=0.55
+clip open_hat 1 4 26.2759 0.1184 8274887411810437135 level=0.6782 cutoff=0.8283 pitch=10.8167 release=0.015
+clip open_hat_b 1 4 26.2759 0.1184 4172053077192217064 level=0.6782 cutoff=0.8283 pitch=20.9922 release=0.015
+clip open_hat_c 1 4 26.2759 0.1184 8894505719024373097 level=0.6782 cutoff=0.8283 pitch=27.5417 release=0.015
+clip hat 1 4 26.2759 0.0800 541840606626397191 level=0.4154 cutoff=0.8254 pitch=10.7975 release=0.024
+clip hat_b 1 4 26.2759 0.0800 2052211312431717016 level=0.4154 cutoff=0.8254 pitch=20.9668 release=0.024
+clip hat_c 1 4 26.2759 0.0800 2533734015305638263 level=0.4154 cutoff=0.8254 pitch=27.5322 release=0.024
+clip psy_bass 9 1 26.3793 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 26.3793 0.0890 1207 pitch=-3 level=0.6
+clip psy_bite 9 2 26.3793 0.0890 1207 pitch=21 level=0.55
+clip hat 1 4 26.3793 0.0800 2342519507010391533 level=0.4281 cutoff=0.8258 pitch=10.7953 release=0.024
+clip hat_b 1 4 26.3793 0.0800 673541240007498147 level=0.4281 cutoff=0.8258 pitch=20.9931 release=0.024
+clip hat_c 1 4 26.3793 0.0800 1258028644503525219 level=0.4281 cutoff=0.8258 pitch=27.5581 release=0.024
+clip kick 1 0 26.4828 0.2000 1243690994995149302 level=0.4993 fm_depth=0.7994 pitch=-13.6443 release=0.06
+clip kick_thump 2 0 26.4828 0.1500 4899764428427902148 level=0.1598 env>cut=0.3999 release=0.045
+clip hat 1 4 26.4828 0.0800 2640286554980951244 level=0.428 cutoff=0.8258 pitch=10.8172 release=0.024
+clip hat_b 1 4 26.4828 0.0800 9091566558381947829 level=0.428 cutoff=0.8258 pitch=20.9734 release=0.024
+clip hat_c 1 4 26.4828 0.0800 8984166518570877584 level=0.428 cutoff=0.8258 pitch=27.5407 release=0.024
+clip psy_bass 9 1 26.5862 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 26.5862 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 26.6897 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 26.6897 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 26.6897 0.4288 8745399899010283984 level=0.6495 cutoff=0.8272 pitch=10.7944 release=0.015
+clip open_hat_b 1 4 26.6897 0.4288 4416297812064478207 level=0.6495 cutoff=0.8272 pitch=20.9848 release=0.015
+clip open_hat_c 1 4 26.6897 0.4288 2938709418274121767 level=0.6495 cutoff=0.8272 pitch=27.5442 release=0.015
+clip psy_squelch 9 6 26.6897 0.2069 7813281014184567501 pitch=16
+clip psy_bass 9 1 26.7931 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 26.7931 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 26.8966 0.2000 1569373051056840971 level=0.4858 fm_depth=0.7878 pitch=-13.6589 release=0.06
+clip kick_thump 2 0 26.8966 0.1500 6480348846857446848 level=0.1554 env>cut=0.3969 release=0.045
+clip clap 8 5 26.8966 0.0440 8675270039254939984 level=1
+clip clap_tail 2 5 26.8966 0.4500 8846435031736648454 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 27.0000 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 27.0000 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 27.1034 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 27.1034 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 27.1034 0.1184 1538134947434203132 level=0.6836 cutoff=0.8285 pitch=10.7967 release=0.015
+clip open_hat_b 1 4 27.1034 0.1184 8394633310560348943 level=0.6836 cutoff=0.8285 pitch=20.9859 release=0.015
+clip open_hat_c 1 4 27.1034 0.1184 5805938673096142312 level=0.6836 cutoff=0.8285 pitch=27.5389 release=0.015
+clip hat 1 4 27.1034 0.0800 5492766082774524056 level=0.4239 cutoff=0.8257 pitch=10.8149 release=0.024
+clip hat_b 1 4 27.1034 0.0800 8920750829789489803 level=0.4239 cutoff=0.8257 pitch=20.9955 release=0.024
+clip hat_c 1 4 27.1034 0.0800 5471022338488105582 level=0.4239 cutoff=0.8257 pitch=27.5494 release=0.024
+clip psy_bass 9 1 27.2069 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 27.2069 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 27.2069 0.0800 3272647111837840316 level=0.4237 cutoff=0.8256 pitch=10.8148 release=0.024
+clip hat_b 1 4 27.2069 0.0800 6955686473989569810 level=0.4237 cutoff=0.8256 pitch=20.9809 release=0.024
+clip hat_c 1 4 27.2069 0.0800 5686626536266531003 level=0.4237 cutoff=0.8256 pitch=27.5557 release=0.024
+clip psy_squelch 9 6 27.2069 0.2069 8378308050785365554 pitch=19
+clip kick 1 0 27.3103 0.2000 5047883397381198102 level=0.4893 fm_depth=0.7908 pitch=-13.6359 release=0.06
+clip kick_thump 2 0 27.3103 0.1500 1830960320766736712 level=0.1566 env>cut=0.3977 release=0.045
+clip psy_bass 9 1 27.4138 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 27.4138 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 27.5172 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 27.5172 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 27.5172 0.4288 1821917656306253795 level=0.6671 cutoff=0.8279 pitch=10.7956 release=0.015
+clip open_hat_b 1 4 27.5172 0.4288 4462524340552445299 level=0.6671 cutoff=0.8279 pitch=20.9951 release=0.015
+clip open_hat_c 1 4 27.5172 0.4288 3783780640844806809 level=0.6671 cutoff=0.8279 pitch=27.5363 release=0.015
+clip psy_squelch 9 6 27.5172 0.2069 4973492152032735815 pitch=16
+clip psy_bass 9 1 27.6207 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 27.6207 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 27.7241 0.2000 5875719046043626912 level=0.5107 fm_depth=0.8 pitch=-13.6416 release=0.06
+clip kick_thump 2 0 27.7241 0.1500 1612312388708417588 level=0.1634 env>cut=0.4 release=0.045
+clip clap 8 5 27.7241 0.0440 8865266306405503008 level=0.9697
+clip clap_tail 2 5 27.7241 0.4500 6916916223225160632 level=0.9697 decay=0.1091 release=0.06
+clip psy_bass 9 1 27.8276 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 27.8276 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 27.9310 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 27.9310 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 27.9310 0.1184 8437502414544281348 level=0.6731 cutoff=0.8281 pitch=10.8012 release=0.015
+clip open_hat_b 1 4 27.9310 0.1184 6918137778257789067 level=0.6731 cutoff=0.8281 pitch=20.9776 release=0.015
+clip open_hat_c 1 4 27.9310 0.1184 3715281488552269949 level=0.6731 cutoff=0.8281 pitch=27.5493 release=0.015
+clip hat 1 4 27.9310 0.0800 9204763302335308977 level=0.407 cutoff=0.8251 pitch=10.7916 release=0.024
+clip hat_b 1 4 27.9310 0.0800 3020384345964318854 level=0.407 cutoff=0.8251 pitch=20.9679 release=0.024
+clip hat_c 1 4 27.9310 0.0800 889230295786549806 level=0.407 cutoff=0.8251 pitch=27.5413 release=0.024
+clip psy_bass 9 1 28.0345 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 28.0345 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 28.0345 0.0800 1186597969043686424 level=0.4066 cutoff=0.8251 pitch=10.8069 release=0.024
+clip hat_b 1 4 28.0345 0.0800 1723717674891410250 level=0.4066 cutoff=0.8251 pitch=20.9731 release=0.024
+clip hat_c 1 4 28.0345 0.0800 6335829678002414654 level=0.4066 cutoff=0.8251 pitch=27.5429 release=0.024
+clip kick 1 0 28.1379 0.2000 5216967886637033039 level=0.4962 fm_depth=0.7967 pitch=-13.6494 release=0.06
+clip kick_thump 2 0 28.1379 0.1500 3926416395480705221 level=0.1588 env>cut=0.3992 release=0.045
+clip hat 1 4 28.1379 0.0800 6955947848502188266 level=0.4091 cutoff=0.8251 pitch=10.8132 release=0.024
+clip hat_b 1 4 28.1379 0.0800 4727068253330704837 level=0.4091 cutoff=0.8251 pitch=20.9818 release=0.024
+clip hat_c 1 4 28.1379 0.0800 3964440772355029470 level=0.4091 cutoff=0.8251 pitch=27.552 release=0.024
+clip psy_bass 9 1 28.2414 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 28.2414 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 28.3448 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 28.3448 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 28.3448 0.4288 2546990778707978092 level=0.6724 cutoff=0.8281 pitch=10.7909 release=0.015
+clip open_hat_b 1 4 28.3448 0.4288 6590197599083321541 level=0.6724 cutoff=0.8281 pitch=20.9908 release=0.015
+clip open_hat_c 1 4 28.3448 0.4288 6378974055119698750 level=0.6724 cutoff=0.8281 pitch=27.5551 release=0.015
+clip psy_bass 9 1 28.4483 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 28.4483 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 28.4483 0.2069 3308190476289030054 pitch=9
+clip kick 1 0 28.5517 0.2000 8453046255290572954 level=0.4984 fm_depth=0.7987 pitch=-13.6401 release=0.06
+clip kick_thump 2 0 28.5517 0.1500 8362022902766408043 level=0.1595 env>cut=0.3997 release=0.045
+clip clap 8 5 28.5517 0.0440 5488292425183899969 level=0.9969
+clip clap_tail 2 5 28.5517 0.4500 6364205338882171430 level=0.9969 decay=0.1099 release=0.06
+clip psy_bass 9 1 28.6552 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 28.6552 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 28.7586 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 28.7586 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 28.7586 0.1184 853711285008279415 level=0.6774 cutoff=0.8283 pitch=10.7887 release=0.015
+clip open_hat_b 1 4 28.7586 0.1184 1248236994117696268 level=0.6774 cutoff=0.8283 pitch=20.9888 release=0.015
+clip open_hat_c 1 4 28.7586 0.1184 6124204724272437785 level=0.6774 cutoff=0.8283 pitch=27.5562 release=0.015
+clip hat 1 4 28.7586 0.0800 7333074147110188892 level=0.4198 cutoff=0.8255 pitch=10.817 release=0.024
+clip hat_b 1 4 28.7586 0.0800 2654742810257209003 level=0.4198 cutoff=0.8255 pitch=20.991 release=0.024
+clip hat_c 1 4 28.7586 0.0800 8428540226420288747 level=0.4198 cutoff=0.8255 pitch=27.5391 release=0.024
+clip psy_squelch 9 6 28.7586 0.2069 447527098804233869 pitch=19
+clip psy_bass 9 1 28.8621 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 28.8621 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 28.8621 0.0800 2123495287666273507 level=0.429 cutoff=0.8258 pitch=10.791 release=0.024
+clip hat_b 1 4 28.8621 0.0800 3728066237279701920 level=0.429 cutoff=0.8258 pitch=20.9871 release=0.024
+clip hat_c 1 4 28.8621 0.0800 2408788983065013832 level=0.429 cutoff=0.8258 pitch=27.5421 release=0.024
+clip kick 1 0 28.9655 0.2000 5277473818787133582 level=0.4983 fm_depth=0.7986 pitch=-13.6426 release=0.06
+clip kick_thump 2 0 28.9655 0.1500 4122152677633616791 level=0.1595 env>cut=0.3996 release=0.045
+clip psy_bass 9 1 29.0690 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 29.0690 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 29.1724 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 29.1724 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 29.1724 0.4288 2097844589526334761 level=0.6786 cutoff=0.8283 pitch=10.8157 release=0.015
+clip open_hat_b 1 4 29.1724 0.4288 7657770449477160092 level=0.6786 cutoff=0.8283 pitch=20.9689 release=0.015
+clip open_hat_c 1 4 29.1724 0.4288 2268370191804002494 level=0.6786 cutoff=0.8283 pitch=27.534 release=0.015
+clip psy_bass 9 1 29.2759 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 29.2759 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 29.2759 0.2069 4644155596077610576 pitch=9
+clip kick 1 0 29.3793 0.2000 8512340580507887448 level=0.5062 fm_depth=0.8 pitch=-13.6428 release=0.06
+clip kick_thump 2 0 29.3793 0.1500 1723672347175226651 level=0.162 env>cut=0.4 release=0.045
+clip clap 8 5 29.3793 0.0440 3175851772290317358 level=1
+clip clap_tail 2 5 29.3793 0.4500 4696735818216863345 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 29.4828 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 29.4828 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 29.5862 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 29.5862 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 29.5862 0.1184 3086106746214279426 level=0.6641 cutoff=0.8278 pitch=10.8104 release=0.015
+clip open_hat_b 1 4 29.5862 0.1184 3168401182685507869 level=0.6641 cutoff=0.8278 pitch=20.983 release=0.015
+clip open_hat_c 1 4 29.5862 0.1184 728747739205715033 level=0.6641 cutoff=0.8278 pitch=27.5526 release=0.015
+clip hat 1 4 29.5862 0.0800 5044533196564578353 level=0.427 cutoff=0.8258 pitch=10.792 release=0.024
+clip hat_b 1 4 29.5862 0.0800 4657413165195143455 level=0.427 cutoff=0.8258 pitch=20.989 release=0.024
+clip hat_c 1 4 29.5862 0.0800 1013955074189219837 level=0.427 cutoff=0.8258 pitch=27.542 release=0.024
+clip psy_squelch 9 6 29.5862 0.2069 5552865026377447976 pitch=19
+clip psy_bass 9 1 29.6897 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 29.6897 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 29.6897 0.0800 3587206767672895216 level=0.4206 cutoff=0.8255 pitch=10.7955 release=0.024
+clip hat_b 1 4 29.6897 0.0800 795963086781272362 level=0.4206 cutoff=0.8255 pitch=20.9862 release=0.024
+clip hat_c 1 4 29.6897 0.0800 3223574625545117045 level=0.4206 cutoff=0.8255 pitch=27.5446 release=0.024
+clip kick 1 0 29.7931 0.2000 7936090974868331596 level=0.5079 fm_depth=0.8 pitch=-13.6632 release=0.06
+clip kick_thump 2 0 29.7931 0.1500 4002753114701909283 level=0.1625 env>cut=0.4 release=0.045
+clip hat 1 4 29.7931 0.0800 1055190665685606162 level=0.4076 cutoff=0.8251 pitch=10.8035 release=0.024
+clip hat_b 1 4 29.7931 0.0800 5408982424427116780 level=0.4076 cutoff=0.8251 pitch=20.9868 release=0.024
+clip hat_c 1 4 29.7931 0.0800 1875610538597746924 level=0.4076 cutoff=0.8251 pitch=27.5361 release=0.024
+clip psy_bass 9 1 29.8966 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 29.8966 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 30.0000 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 30.0000 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 30.0000 0.4288 8331790207435002927 level=0.6713 cutoff=0.828 pitch=10.7983 release=0.015
+clip open_hat_b 1 4 30.0000 0.4288 3907718216451398513 level=0.6713 cutoff=0.828 pitch=20.9853 release=0.015
+clip open_hat_c 1 4 30.0000 0.4288 3023668505058102917 level=0.6713 cutoff=0.828 pitch=27.5503 release=0.015
+clip psy_squelch 9 6 30.0000 0.2069 8462749229654283734 pitch=9
+clip psy_bass 9 1 30.1034 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 30.1034 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 30.2069 0.2000 18713414056752073 level=0.5091 fm_depth=0.8 pitch=-13.6607 release=0.06
+clip kick_thump 2 0 30.2069 0.1500 2709506375169188082 level=0.1629 env>cut=0.4 release=0.045
+clip clap 8 5 30.2069 0.0440 3085692146969602133 level=0.976
+clip clap_tail 2 5 30.2069 0.4500 8804088302020861566 level=0.976 decay=0.1093 release=0.06
+clip psy_bass 9 1 30.3103 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 30.3103 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 30.4138 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 30.4138 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 30.4138 0.1184 2855949003352317323 level=0.6601 cutoff=0.8276 pitch=10.814 release=0.015
+clip open_hat_b 1 4 30.4138 0.1184 5803390231599550591 level=0.6601 cutoff=0.8276 pitch=20.9805 release=0.015
+clip open_hat_c 1 4 30.4138 0.1184 1267955132864124394 level=0.6601 cutoff=0.8276 pitch=27.5588 release=0.015
+clip hat 1 4 30.4138 0.0800 3075068676614368498 level=0.4229 cutoff=0.8256 pitch=10.8084 release=0.024
+clip hat_b 1 4 30.4138 0.0800 2200305161007245107 level=0.4229 cutoff=0.8256 pitch=20.9737 release=0.024
+clip hat_c 1 4 30.4138 0.0800 4784445455076375615 level=0.4229 cutoff=0.8256 pitch=27.5554 release=0.024
+clip psy_bass 9 1 30.5172 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 30.5172 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 30.5172 0.0800 3757041869948573175 level=0.4108 cutoff=0.8252 pitch=10.8092 release=0.024
+clip hat_b 1 4 30.5172 0.0800 8960798776189629667 level=0.4108 cutoff=0.8252 pitch=20.9934 release=0.024
+clip hat_c 1 4 30.5172 0.0800 1272089070429707047 level=0.4108 cutoff=0.8252 pitch=27.5324 release=0.024
+clip psy_squelch 9 6 30.5172 0.2069 4477611073559370548 pitch=12
+clip kick 1 0 30.6207 0.2000 7508780459105353560 level=0.4925 fm_depth=0.7936 pitch=-13.6468 release=0.06
+clip kick_thump 2 0 30.6207 0.1500 1766000258254338482 level=0.1576 env>cut=0.3984 release=0.045
+clip psy_bass 9 1 30.7241 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 30.7241 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 30.8276 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 30.8276 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 30.8276 0.4288 2722361895524111699 level=0.6517 cutoff=0.8273 pitch=10.7995 release=0.015
+clip open_hat_b 1 4 30.8276 0.4288 1370363923278159053 level=0.6517 cutoff=0.8273 pitch=20.9833 release=0.015
+clip open_hat_c 1 4 30.8276 0.4288 4432859286427726075 level=0.6517 cutoff=0.8273 pitch=27.5444 release=0.015
+clip psy_squelch 9 6 30.8276 0.2069 7222016759925218785 pitch=9
+clip psy_bass 9 1 30.9310 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 30.9310 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 31.0345 0.2000 3012749418667367922 level=0.4962 fm_depth=0.7968 pitch=-13.6417 release=0.06
+clip kick_thump 2 0 31.0345 0.1500 7916912948412402626 level=0.1588 env>cut=0.3992 release=0.045
+clip clap 8 5 31.0345 0.0440 2019947570962075508 level=0.9692
+clip clap_tail 2 5 31.0345 0.4500 7493301126776700621 level=0.9692 decay=0.1091 release=0.06
+clip psy_bass 9 1 31.1379 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 31.1379 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 31.2414 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 31.2414 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 31.2414 0.1184 650840667501387221 level=0.6513 cutoff=0.8273 pitch=10.7904 release=0.015
+clip open_hat_b 1 4 31.2414 0.1184 3217054733900100033 level=0.6513 cutoff=0.8273 pitch=20.967 release=0.015
+clip open_hat_c 1 4 31.2414 0.1184 164154392098784269 level=0.6513 cutoff=0.8273 pitch=27.5379 release=0.015
+clip hat 1 4 31.2414 0.0800 3744719357616015308 level=0.4102 cutoff=0.8252 pitch=10.8117 release=0.024
+clip hat_b 1 4 31.2414 0.0800 7731283920445389024 level=0.4102 cutoff=0.8252 pitch=20.968 release=0.024
+clip hat_c 1 4 31.2414 0.0800 3119171029276945461 level=0.4102 cutoff=0.8252 pitch=27.5353 release=0.024
+clip psy_bass 9 1 31.3448 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 31.3448 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 31.3448 0.0800 2561399265076039825 level=0.4213 cutoff=0.8256 pitch=10.8028 release=0.024
+clip hat_b 1 4 31.3448 0.0800 6747885451446034685 level=0.4213 cutoff=0.8256 pitch=20.9819 release=0.024
+clip hat_c 1 4 31.3448 0.0800 4703958853195509057 level=0.4213 cutoff=0.8256 pitch=27.5583 release=0.024
+clip kick 1 0 31.4483 0.2000 8477986320023867784 level=0.5113 fm_depth=0.8 pitch=-13.6501 release=0.06
+clip kick_thump 2 0 31.4483 0.1500 8710267809702245064 level=0.1636 env>cut=0.4 release=0.045
+clip hat 1 4 31.4483 0.0800 4538199847485756735 level=0.4039 cutoff=0.825 pitch=10.8011 release=0.024
+clip hat_b 1 4 31.4483 0.0800 781079232018303562 level=0.4039 cutoff=0.825 pitch=20.9879 release=0.024
+clip hat_c 1 4 31.4483 0.0800 653185260095789857 level=0.4039 cutoff=0.825 pitch=27.5586 release=0.024
+clip psy_bass 9 1 31.5517 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 31.5517 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 31.6552 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 31.6552 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 31.6552 0.4288 4530919154294312884 level=0.6757 cutoff=0.8282 pitch=10.7998 release=0.015
+clip open_hat_b 1 4 31.6552 0.4288 1628707308165378967 level=0.6757 cutoff=0.8282 pitch=20.9926 release=0.015
+clip open_hat_c 1 4 31.6552 0.4288 7065737471727616798 level=0.6757 cutoff=0.8282 pitch=27.5402 release=0.015
+clip psy_bass 9 1 31.7586 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 31.7586 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 31.7586 0.2069 3034835170849870567 pitch=16
+clip kick 1 0 31.8621 0.2000 9175364235591942131 level=0.5071 fm_depth=0.8 pitch=-13.6495 release=0.06
+clip kick_thump 2 0 31.8621 0.1500 6934019916879453955 level=0.1623 env>cut=0.4 release=0.045
+clip clap 8 5 31.8621 0.0440 8967384227220967911 level=0.9786
+clip clap_tail 2 5 31.8621 0.4500 6679076963890913584 level=0.9786 decay=0.1094 release=0.06
+clip psy_bass 9 1 31.9655 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 31.9655 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 32.0690 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 32.0690 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 32.0690 0.1184 8743504446533445828 level=0.6514 cutoff=0.8273 pitch=10.8158 release=0.015
+clip open_hat_b 1 4 32.0690 0.1184 5179651115076165222 level=0.6514 cutoff=0.8273 pitch=20.9795 release=0.015
+clip open_hat_c 1 4 32.0690 0.1184 9026588054370341639 level=0.6514 cutoff=0.8273 pitch=27.5563 release=0.015
+clip hat 1 4 32.0690 0.0800 3223546313030436031 level=0.4156 cutoff=0.8254 pitch=10.8081 release=0.024
+clip hat_b 1 4 32.0690 0.0800 8994377870652630303 level=0.4156 cutoff=0.8254 pitch=20.9887 release=0.024
+clip hat_c 1 4 32.0690 0.0800 3663042135365663868 level=0.4156 cutoff=0.8254 pitch=27.536 release=0.024
+clip psy_squelch 9 6 32.0690 0.2069 4039671158446646851 pitch=12
+clip psy_bass 9 1 32.1724 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 32.1724 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 32.1724 0.0800 1727334363791526150 level=0.4035 cutoff=0.825 pitch=10.8058 release=0.024
+clip hat_b 1 4 32.1724 0.0800 51268769504632106 level=0.4035 cutoff=0.825 pitch=20.9724 release=0.024
+clip hat_c 1 4 32.1724 0.0800 4280067159343927340 level=0.4035 cutoff=0.825 pitch=27.5367 release=0.024
+clip kick 1 0 32.2759 0.2000 7656698288547944616 level=0.4927 fm_depth=0.7938 pitch=-13.6412 release=0.06
+clip kick_thump 2 0 32.2759 0.1500 7644795220501760767 level=0.1577 env>cut=0.3984 release=0.045
+clip psy_bass 9 1 32.3793 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 32.3793 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 32.4828 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 32.4828 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 32.4828 0.4288 450812646650611203 level=0.679 cutoff=0.8283 pitch=10.8051 release=0.015
+clip open_hat_b 1 4 32.4828 0.4288 6905272707481685880 level=0.679 cutoff=0.8283 pitch=20.9937 release=0.015
+clip open_hat_c 1 4 32.4828 0.4288 1755552631302419419 level=0.679 cutoff=0.8283 pitch=27.5386 release=0.015
+clip psy_bass 9 1 32.5862 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 32.5862 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 32.5862 0.2069 2354191331812888869 pitch=16
+clip kick 1 0 32.6897 0.2000 3434703422302735565 level=0.5055 fm_depth=0.8 pitch=-13.6412 release=0.06
+clip kick_thump 2 0 32.6897 0.1500 2169407715139191806 level=0.1618 env>cut=0.4 release=0.045
+clip psy_bite 9 2 32.6897 0.0890 1207 pitch=9 level=0.55
+clip clap 8 5 32.6897 0.0440 5483477692253695068 level=1
+clip clap_tail 2 5 32.6897 0.4500 2617983742839538807 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 32.7931 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 32.7931 0.0890 1207 pitch=-3 level=0.48
+clip psy_bite 9 2 32.7931 0.0890 1207 pitch=-3 level=0.55
+clip psy_bass 9 1 32.8966 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 32.8966 0.0890 1207 pitch=-3 level=0.54
+clip psy_bite 9 2 32.8966 0.0890 1207 pitch=9 level=0.55
+clip open_hat 1 4 32.8966 0.1184 6694841994058940501 level=0.6664 cutoff=0.8278 pitch=10.7899 release=0.015
+clip open_hat_b 1 4 32.8966 0.1184 7506288065404526794 level=0.6664 cutoff=0.8278 pitch=20.9847 release=0.015
+clip open_hat_c 1 4 32.8966 0.1184 3083014017402905214 level=0.6664 cutoff=0.8278 pitch=27.5553 release=0.015
+clip hat 1 4 32.8966 0.0800 6122250816762076074 level=0.4286 cutoff=0.8258 pitch=10.814 release=0.024
+clip hat_b 1 4 32.8966 0.0800 8436966017084243356 level=0.4286 cutoff=0.8258 pitch=20.9684 release=0.024
+clip hat_c 1 4 32.8966 0.0800 139015126325168901 level=0.4286 cutoff=0.8258 pitch=27.5465 release=0.024
+clip psy_squelch 9 6 32.8966 0.2069 1485576944534371206 pitch=12
+clip psy_bass 9 1 33.0000 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 33.0000 0.0890 1207 pitch=-3 level=0.6
+clip psy_bite 9 2 33.0000 0.0890 1207 pitch=21 level=0.55
+clip hat 1 4 33.0000 0.0800 848092303543503692 level=0.4145 cutoff=0.8253 pitch=10.8032 release=0.024
+clip hat_b 1 4 33.0000 0.0800 3412997842280301495 level=0.4145 cutoff=0.8253 pitch=20.9772 release=0.024
+clip hat_c 1 4 33.0000 0.0800 1401472041791898384 level=0.4145 cutoff=0.8253 pitch=27.5401 release=0.024
+clip kick 1 0 33.1034 0.2000 4996782206559168176 level=0.4949 fm_depth=0.7956 pitch=-13.6508 release=0.06
+clip kick_thump 2 0 33.1034 0.1500 8011195235004189391 level=0.1584 env>cut=0.3989 release=0.045
+clip hat 1 4 33.1034 0.0800 1828271289849349144 level=0.4285 cutoff=0.8258 pitch=10.7956 release=0.024
+clip hat_b 1 4 33.1034 0.0800 5090491592914170778 level=0.4285 cutoff=0.8258 pitch=20.9879 release=0.024
+clip hat_c 1 4 33.1034 0.0800 8030207035369990286 level=0.4285 cutoff=0.8258 pitch=27.5546 release=0.024
+clip psy_bass 9 1 33.2069 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 33.2069 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 33.3103 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 33.3103 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 33.3103 0.4288 4194174273606876866 level=0.6482 cutoff=0.8272 pitch=10.8168 release=0.015
+clip open_hat_b 1 4 33.3103 0.4288 8080848242066977890 level=0.6482 cutoff=0.8272 pitch=20.9778 release=0.015
+clip open_hat_c 1 4 33.3103 0.4288 9195618418992807128 level=0.6482 cutoff=0.8272 pitch=27.5354 release=0.015
+clip psy_squelch 9 6 33.3103 0.2069 4106353618599265109 pitch=16
+clip psy_bass 9 1 33.4138 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 33.4138 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 33.5172 0.2000 9010738415011734795 level=0.5071 fm_depth=0.8 pitch=-13.6441 release=0.06
+clip kick_thump 2 0 33.5172 0.1500 3966265941457294891 level=0.1623 env>cut=0.4 release=0.045
+clip clap 8 5 33.5172 0.0440 6742026447879498460 level=1
+clip clap_tail 2 5 33.5172 0.4500 3182806958394908000 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 33.6207 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 33.6207 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 33.7241 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 33.7241 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 33.7241 0.1184 8055180312627733083 level=0.6871 cutoff=0.8286 pitch=10.7905 release=0.015
+clip open_hat_b 1 4 33.7241 0.1184 978609897712212645 level=0.6871 cutoff=0.8286 pitch=20.9898 release=0.015
+clip open_hat_c 1 4 33.7241 0.1184 1431410772726304686 level=0.6871 cutoff=0.8286 pitch=27.5532 release=0.015
+clip hat 1 4 33.7241 0.0800 2489763134776288151 level=0.4039 cutoff=0.825 pitch=10.8114 release=0.024
+clip hat_b 1 4 33.7241 0.0800 2134842170908002187 level=0.4039 cutoff=0.825 pitch=20.9694 release=0.024
+clip hat_c 1 4 33.7241 0.0800 8288066893078941129 level=0.4039 cutoff=0.825 pitch=27.5584 release=0.024
+clip psy_bass 9 1 33.8276 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 33.8276 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 33.8276 0.0800 7383007459017738884 level=0.4104 cutoff=0.8252 pitch=10.8028 release=0.024
+clip hat_b 1 4 33.8276 0.0800 153980619202545564 level=0.4104 cutoff=0.8252 pitch=20.9957 release=0.024
+clip hat_c 1 4 33.8276 0.0800 6437875736390185643 level=0.4104 cutoff=0.8252 pitch=27.542 release=0.024
+clip psy_squelch 9 6 33.8276 0.2069 4955976029020070746 pitch=19
+clip kick 1 0 33.9310 0.2000 2874316199944541232 level=0.5113 fm_depth=0.8 pitch=-13.6419 release=0.06
+clip kick_thump 2 0 33.9310 0.1500 2062806568786428577 level=0.1636 env>cut=0.4 release=0.045
+clip psy_bass 9 1 34.0345 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 34.0345 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 34.1379 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 34.1379 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 34.1379 0.4288 8848567027467036373 level=0.6734 cutoff=0.8281 pitch=10.8049 release=0.015
+clip open_hat_b 1 4 34.1379 0.4288 7336675301659465390 level=0.6734 cutoff=0.8281 pitch=20.995 release=0.015
+clip open_hat_c 1 4 34.1379 0.4288 6048192439097810106 level=0.6734 cutoff=0.8281 pitch=27.5426 release=0.015
+clip psy_squelch 9 6 34.1379 0.2069 1767302632115006709 pitch=16
+clip psy_bass 9 1 34.2414 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 34.2414 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 34.3448 0.2000 5663737414377124871 level=0.4925 fm_depth=0.7936 pitch=-13.643 release=0.06
+clip kick_thump 2 0 34.3448 0.1500 3057684512344026185 level=0.1576 env>cut=0.3984 release=0.045
+clip clap 8 5 34.3448 0.0440 5067116355350210129 level=1
+clip clap_tail 2 5 34.3448 0.4500 8061517361829576460 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 34.4483 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 34.4483 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 34.5517 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 34.5517 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 34.5517 0.1184 4461572609062373510 level=0.6584 cutoff=0.8275 pitch=10.7917 release=0.015
+clip open_hat_b 1 4 34.5517 0.1184 4568834705493218406 level=0.6584 cutoff=0.8275 pitch=20.9922 release=0.015
+clip open_hat_c 1 4 34.5517 0.1184 8835271984628958318 level=0.6584 cutoff=0.8275 pitch=27.5385 release=0.015
+clip hat 1 4 34.5517 0.0800 6220888589430702264 level=0.4256 cutoff=0.8257 pitch=10.7958 release=0.024
+clip hat_b 1 4 34.5517 0.0800 7854636813625330692 level=0.4256 cutoff=0.8257 pitch=20.9722 release=0.024
+clip hat_c 1 4 34.5517 0.0800 924046589667989100 level=0.4256 cutoff=0.8257 pitch=27.5541 release=0.024
+clip psy_bass 9 1 34.6552 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 34.6552 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 34.6552 0.0800 4288787711247025158 level=0.4232 cutoff=0.8256 pitch=10.8162 release=0.024
+clip hat_b 1 4 34.6552 0.0800 2267041648804874866 level=0.4232 cutoff=0.8256 pitch=20.9764 release=0.024
+clip hat_c 1 4 34.6552 0.0800 3968584168950823075 level=0.4232 cutoff=0.8256 pitch=27.556 release=0.024
+clip kick 1 0 34.7586 0.2000 7139459309646876666 level=0.512 fm_depth=0.8 pitch=-13.6362 release=0.06
+clip kick_thump 2 0 34.7586 0.1500 1056848978381391770 level=0.1639 env>cut=0.4 release=0.045
+clip hat 1 4 34.7586 0.0800 5663692779154781115 level=0.425 cutoff=0.8257 pitch=10.8155 release=0.024
+clip hat_b 1 4 34.7586 0.0800 8463959864811548433 level=0.425 cutoff=0.8257 pitch=20.9841 release=0.024
+clip hat_c 1 4 34.7586 0.0800 327966132510415409 level=0.425 cutoff=0.8257 pitch=27.5492 release=0.024
+clip psy_bass 9 1 34.8621 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 34.8621 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 34.9655 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 34.9655 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 34.9655 0.4288 2210446438262885693 level=0.6783 cutoff=0.8283 pitch=10.8 release=0.015
+clip open_hat_b 1 4 34.9655 0.4288 2885745294094268486 level=0.6783 cutoff=0.8283 pitch=20.9871 release=0.015
+clip open_hat_c 1 4 34.9655 0.4288 855922989657668026 level=0.6783 cutoff=0.8283 pitch=27.5511 release=0.015
+clip psy_bass 9 1 35.0690 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 35.0690 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 35.0690 0.2069 7252134302312311603 pitch=9
+clip kick 1 0 35.1724 0.2000 875006101829095169 level=0.5156 fm_depth=0.8 pitch=-13.636 release=0.06
+clip kick_thump 2 0 35.1724 0.1500 5686941365085921925 level=0.165 env>cut=0.4 release=0.045
+clip clap 8 5 35.1724 0.0440 7687922124054084732 level=0.9981
+clip clap_tail 2 5 35.1724 0.4500 6557185686710252663 level=0.9981 decay=0.1099 release=0.06
+clip psy_bass 9 1 35.2759 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 35.2759 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 35.3793 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 35.3793 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 35.3793 0.1184 2981170512520401965 level=0.6876 cutoff=0.8286 pitch=10.8091 release=0.015
+clip open_hat_b 1 4 35.3793 0.1184 4897103042486886815 level=0.6876 cutoff=0.8286 pitch=20.9718 release=0.015
+clip open_hat_c 1 4 35.3793 0.1184 2724794272226991150 level=0.6876 cutoff=0.8286 pitch=27.5403 release=0.015
+clip hat 1 4 35.3793 0.0800 5103669993411171625 level=0.4255 cutoff=0.8257 pitch=10.8034 release=0.024
+clip hat_b 1 4 35.3793 0.0800 729981120305195823 level=0.4255 cutoff=0.8257 pitch=20.9754 release=0.024
+clip hat_c 1 4 35.3793 0.0800 3932536507275657898 level=0.4255 cutoff=0.8257 pitch=27.5432 release=0.024
+clip psy_squelch 9 6 35.3793 0.2069 2202728684152329906 pitch=19
+clip psy_bass 9 1 35.4828 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 35.4828 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 35.4828 0.0800 1736085272277147894 level=0.4208 cutoff=0.8255 pitch=10.7949 release=0.024
+clip hat_b 1 4 35.4828 0.0800 7668052023953937160 level=0.4208 cutoff=0.8255 pitch=20.9669 release=0.024
+clip hat_c 1 4 35.4828 0.0800 8758583943730039709 level=0.4208 cutoff=0.8255 pitch=27.5558 release=0.024
+clip kick 1 0 35.5862 0.2000 3764494666595729083 level=0.4945 fm_depth=0.7953 pitch=-13.658 release=0.06
+clip kick_thump 2 0 35.5862 0.1500 1898913576566336886 level=0.1582 env>cut=0.3988 release=0.045
+clip psy_bass 9 1 35.6897 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 35.6897 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 35.7931 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 35.7931 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 35.7931 0.4288 8783853007588781101 level=0.68 cutoff=0.8283 pitch=10.7968 release=0.015
+clip open_hat_b 1 4 35.7931 0.4288 4696090177292696200 level=0.68 cutoff=0.8283 pitch=20.9774 release=0.015
+clip open_hat_c 1 4 35.7931 0.4288 5316108622716668836 level=0.68 cutoff=0.8283 pitch=27.5358 release=0.015
+clip psy_bass 9 1 35.8966 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 35.8966 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 35.8966 0.2069 7297485661566560520 pitch=9
+clip kick 1 0 36.0000 0.2000 3019794019732680816 level=0.4894 fm_depth=0.7908 pitch=-13.665 release=0.06
+clip kick_thump 2 0 36.0000 0.1500 3659246732929688116 level=0.1566 env>cut=0.3977 release=0.045
+clip clap 8 5 36.0000 0.0440 6324209701640669705 level=0.9915
+clip clap_tail 2 5 36.0000 0.4500 3110706504923574733 level=0.9915 decay=0.1098 release=0.06
+clip psy_bass 9 1 36.1034 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 36.1034 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 36.2069 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 36.2069 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 36.2069 0.1184 3004400858045119696 level=0.6582 cutoff=0.8275 pitch=10.8052 release=0.015
+clip open_hat_b 1 4 36.2069 0.1184 5910905725577575191 level=0.6582 cutoff=0.8275 pitch=20.9924 release=0.015
+clip open_hat_c 1 4 36.2069 0.1184 949315130009655314 level=0.6582 cutoff=0.8275 pitch=27.5306 release=0.015
+clip hat 1 4 36.2069 0.0800 6373393680725747078 level=0.416 cutoff=0.8254 pitch=10.81 release=0.024
+clip hat_b 1 4 36.2069 0.0800 3100989774011765125 level=0.416 cutoff=0.8254 pitch=20.9859 release=0.024
+clip hat_c 1 4 36.2069 0.0800 9011028049942898889 level=0.416 cutoff=0.8254 pitch=27.5532 release=0.024
+clip psy_squelch 9 6 36.2069 0.2069 3895048989995015777 pitch=19
+clip psy_bass 9 1 36.3103 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 36.3103 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 36.3103 0.0800 4797847775474284459 level=0.4249 cutoff=0.8257 pitch=10.8114 release=0.024
+clip hat_b 1 4 36.3103 0.0800 8929988285926501730 level=0.4249 cutoff=0.8257 pitch=20.9891 release=0.024
+clip hat_c 1 4 36.3103 0.0800 4279573124825030902 level=0.4249 cutoff=0.8257 pitch=27.5322 release=0.024
+clip kick 1 0 36.4138 0.2000 3691873087177445375 level=0.4934 fm_depth=0.7944 pitch=-13.6537 release=0.06
+clip kick_thump 2 0 36.4138 0.1500 8084927868370026754 level=0.1579 env>cut=0.3986 release=0.045
+clip hat 1 4 36.4138 0.0800 5972514575065133285 level=0.4192 cutoff=0.8255 pitch=10.791 release=0.024
+clip hat_b 1 4 36.4138 0.0800 8652655346920344227 level=0.4192 cutoff=0.8255 pitch=20.9757 release=0.024
+clip hat_c 1 4 36.4138 0.0800 6068905836272801244 level=0.4192 cutoff=0.8255 pitch=27.5469 release=0.024
+clip psy_bass 9 1 36.5172 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 36.5172 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 36.6207 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 36.6207 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 36.6207 0.4288 5438425153421102489 level=0.6539 cutoff=0.8274 pitch=10.8112 release=0.015
+clip open_hat_b 1 4 36.6207 0.4288 3542268592151996959 level=0.6539 cutoff=0.8274 pitch=20.9738 release=0.015
+clip open_hat_c 1 4 36.6207 0.4288 3832719109252957547 level=0.6539 cutoff=0.8274 pitch=27.5493 release=0.015
+clip psy_squelch 9 6 36.6207 0.2069 580140427774068810 pitch=9
+clip psy_bass 9 1 36.7241 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 36.7241 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 36.8276 0.2000 7908732980979976785 level=0.4889 fm_depth=0.7905 pitch=-13.6466 release=0.06
+clip kick_thump 2 0 36.8276 0.1500 8797792249531056884 level=0.1564 env>cut=0.3976 release=0.045
+clip clap 8 5 36.8276 0.0440 4813819876317148636 level=0.9864
+clip clap_tail 2 5 36.8276 0.4500 746829986121510201 level=0.9864 decay=0.1096 release=0.06
+clip psy_bass 9 1 36.9310 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 36.9310 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 37.0345 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 37.0345 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 37.0345 0.1184 1717872163045369282 level=0.6553 cutoff=0.8274 pitch=10.8025 release=0.015
+clip open_hat_b 1 4 37.0345 0.1184 4122626680186127702 level=0.6553 cutoff=0.8274 pitch=20.9747 release=0.015
+clip open_hat_c 1 4 37.0345 0.1184 6677215709271124707 level=0.6553 cutoff=0.8274 pitch=27.5388 release=0.015
+clip hat 1 4 37.0345 0.0800 2430675469177410197 level=0.4163 cutoff=0.8254 pitch=10.8078 release=0.024
+clip hat_b 1 4 37.0345 0.0800 6838035249089067514 level=0.4163 cutoff=0.8254 pitch=20.9705 release=0.024
+clip hat_c 1 4 37.0345 0.0800 143775110018363831 level=0.4163 cutoff=0.8254 pitch=27.5482 release=0.024
+clip psy_bass 9 1 37.1379 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 37.1379 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 37.1379 0.0800 3570106697284818054 level=0.4134 cutoff=0.8253 pitch=10.8077 release=0.024
+clip hat_b 1 4 37.1379 0.0800 1314935850640819934 level=0.4134 cutoff=0.8253 pitch=20.9754 release=0.024
+clip hat_c 1 4 37.1379 0.0800 2666784752470903721 level=0.4134 cutoff=0.8253 pitch=27.5585 release=0.024
+clip psy_squelch 9 6 37.1379 0.2069 4313916998500127540 pitch=12
+clip kick 1 0 37.2414 0.2000 6266937149776834472 level=0.4926 fm_depth=0.7936 pitch=-13.6474 release=0.06
+clip kick_thump 2 0 37.2414 0.1500 5196548882005906845 level=0.1576 env>cut=0.3984 release=0.045
+clip psy_bass 9 1 37.3448 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 37.3448 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 37.4483 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 37.4483 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 37.4483 0.4288 9193532719091638262 level=0.6796 cutoff=0.8283 pitch=10.8054 release=0.015
+clip open_hat_b 1 4 37.4483 0.4288 5908761855299256301 level=0.6796 cutoff=0.8283 pitch=20.9802 release=0.015
+clip open_hat_c 1 4 37.4483 0.4288 7613725551999885846 level=0.6796 cutoff=0.8283 pitch=27.5595 release=0.015
+clip psy_squelch 9 6 37.4483 0.2069 1953028296310910970 pitch=9
+clip psy_bass 9 1 37.5517 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 37.5517 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 37.6552 0.2000 4754500865175722733 level=0.5148 fm_depth=0.8 pitch=-13.6533 release=0.06
+clip kick_thump 2 0 37.6552 0.1500 904668358697385957 level=0.1647 env>cut=0.4 release=0.045
+clip clap 8 5 37.6552 0.0440 5771817227901439969 level=0.9989
+clip clap_tail 2 5 37.6552 0.4500 5350975702696820877 level=0.9989 decay=0.11 release=0.06
+clip psy_bass 9 1 37.7586 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 37.7586 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 37.8621 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 37.8621 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 37.8621 0.1184 1969989251935712981 level=0.6783 cutoff=0.8283 pitch=10.8007 release=0.015
+clip open_hat_b 1 4 37.8621 0.1184 5754908949802137419 level=0.6783 cutoff=0.8283 pitch=20.9704 release=0.015
+clip open_hat_c 1 4 37.8621 0.1184 607253821293113168 level=0.6783 cutoff=0.8283 pitch=27.5357 release=0.015
+clip hat 1 4 37.8621 0.0800 7434311885915424384 level=0.4047 cutoff=0.825 pitch=10.7947 release=0.024
+clip hat_b 1 4 37.8621 0.0800 8442826759378237782 level=0.4047 cutoff=0.825 pitch=20.9958 release=0.024
+clip hat_c 1 4 37.8621 0.0800 6770855491770950656 level=0.4047 cutoff=0.825 pitch=27.5465 release=0.024
+clip psy_bass 9 1 37.9655 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 37.9655 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 37.9655 0.0800 5292510189566746961 level=0.4116 cutoff=0.8252 pitch=10.814 release=0.024
+clip hat_b 1 4 37.9655 0.0800 6287277630946731808 level=0.4116 cutoff=0.8252 pitch=20.9776 release=0.024
+clip hat_c 1 4 37.9655 0.0800 3224655934219442221 level=0.4116 cutoff=0.8252 pitch=27.5514 release=0.024
+clip kick 1 0 38.0690 0.2000 1748399489442808427 level=0.5133 fm_depth=0.8 pitch=-13.6544 release=0.06
+clip kick_thump 2 0 38.0690 0.1500 3985103797888378495 level=0.1642 env>cut=0.4 release=0.045
+clip hat 1 4 38.0690 0.0800 5997767878987945773 level=0.4069 cutoff=0.8251 pitch=10.791 release=0.024
+clip hat_b 1 4 38.0690 0.0800 1075220626084249949 level=0.4069 cutoff=0.8251 pitch=20.9867 release=0.024
+clip hat_c 1 4 38.0690 0.0800 4258343482389078101 level=0.4069 cutoff=0.8251 pitch=27.5345 release=0.024
+clip psy_bass 9 1 38.1724 0.0890 1207 pitch=-14 level=0.64
+clip psy_bite 9 2 38.1724 0.0890 1207 pitch=-2 level=0.48
+clip psy_bass 9 1 38.2759 0.0890 1207 pitch=-14 level=0.72
+clip psy_bite 9 2 38.2759 0.0890 1207 pitch=-2 level=0.54
+clip open_hat 1 4 38.2759 0.4288 3488712890309140549 level=0.6651 cutoff=0.8278 pitch=10.792 release=0.015
+clip open_hat_b 1 4 38.2759 0.4288 2426799195992217195 level=0.6651 cutoff=0.8278 pitch=20.9689 release=0.015
+clip open_hat_c 1 4 38.2759 0.4288 2252150318549093421 level=0.6651 cutoff=0.8278 pitch=27.5372 release=0.015
+clip psy_bass 9 1 38.3793 0.0890 1207 pitch=-14 level=0.8
+clip psy_bite 9 2 38.3793 0.0890 1207 pitch=-2 level=0.6
+clip psy_squelch 9 6 38.3793 0.2069 6016200857964336427 pitch=16
+clip kick 1 0 38.4828 0.2000 6884725316669450334 level=0.5141 fm_depth=0.8 pitch=-13.6454 release=0.06
+clip kick_thump 2 0 38.4828 0.1500 4052676475154756484 level=0.1645 env>cut=0.4 release=0.045
+clip clap 8 5 38.4828 0.0440 4085303296569959958 level=0.9689
+clip clap_tail 2 5 38.4828 0.4500 4524479793655105245 level=0.9689 decay=0.1091 release=0.06
+clip psy_bass 9 1 38.5862 0.0890 1207 pitch=-14 level=0.64
+clip psy_bite 9 2 38.5862 0.0890 1207 pitch=-2 level=0.48
+clip psy_bass 9 1 38.6897 0.0890 1207 pitch=-14 level=0.72
+clip psy_bite 9 2 38.6897 0.0890 1207 pitch=-2 level=0.54
+clip open_hat 1 4 38.6897 0.1184 1213362070515469533 level=0.6481 cutoff=0.8272 pitch=10.7901 release=0.015
+clip open_hat_b 1 4 38.6897 0.1184 5279734437674721418 level=0.6481 cutoff=0.8272 pitch=20.9904 release=0.015
+clip open_hat_c 1 4 38.6897 0.1184 502527959566730766 level=0.6481 cutoff=0.8272 pitch=27.5553 release=0.015
+clip hat 1 4 38.6897 0.0800 6048017673441625168 level=0.409 cutoff=0.8251 pitch=10.7915 release=0.024
+clip hat_b 1 4 38.6897 0.0800 4380090639990196393 level=0.409 cutoff=0.8251 pitch=20.9735 release=0.024
+clip hat_c 1 4 38.6897 0.0800 3194127537375658202 level=0.409 cutoff=0.8251 pitch=27.5573 release=0.024
+clip psy_squelch 9 6 38.6897 0.2069 5763813825204308194 pitch=12
+clip psy_bass 9 1 38.7931 0.0890 1207 pitch=-14 level=0.8
+clip psy_bite 9 2 38.7931 0.0890 1207 pitch=-2 level=0.6
+clip hat 1 4 38.7931 0.0800 3803038843080887345 level=0.4229 cutoff=0.8256 pitch=10.7924 release=0.024
+clip hat_b 1 4 38.7931 0.0800 5700502108997866673 level=0.4229 cutoff=0.8256 pitch=20.9763 release=0.024
+clip hat_c 1 4 38.7931 0.0800 3887840787329018793 level=0.4229 cutoff=0.8256 pitch=27.5521 release=0.024
+clip kick 1 0 38.8966 0.2000 9149566014232632989 level=0.5083 fm_depth=0.8 pitch=-13.6519 release=0.06
+clip kick_thump 2 0 38.8966 0.1500 2386449579509510850 level=0.1627 env>cut=0.4 release=0.045
+clip psy_bass 9 1 39.0000 0.0890 1207 pitch=-14 level=0.64
+clip psy_bite 9 2 39.0000 0.0890 1207 pitch=-2 level=0.48
+clip psy_bass 9 1 39.1034 0.0890 1207 pitch=-14 level=0.72
+clip psy_bite 9 2 39.1034 0.0890 1207 pitch=-2 level=0.54
+clip open_hat 1 4 39.1034 0.4288 193703829748320505 level=0.6646 cutoff=0.8278 pitch=10.7998 release=0.015
+clip open_hat_b 1 4 39.1034 0.4288 9214454638849603040 level=0.6646 cutoff=0.8278 pitch=20.9821 release=0.015
+clip open_hat_c 1 4 39.1034 0.4288 2605982113185751942 level=0.6646 cutoff=0.8278 pitch=27.552 release=0.015
+clip psy_bass 9 1 39.2069 0.0890 1207 pitch=-14 level=0.8
+clip psy_bite 9 2 39.2069 0.0890 1207 pitch=-2 level=0.6
+clip psy_squelch 9 6 39.2069 0.2069 3030168484733394179 pitch=16
+clip kick 1 0 39.3103 0.2000 9088048441290932459 level=0.4875 fm_depth=0.7893 pitch=-13.6365 release=0.06
+clip kick_thump 2 0 39.3103 0.1500 3627613683284062089 level=0.156 env>cut=0.3973 release=0.045
+clip psy_bite 9 2 39.3103 0.0890 1207 pitch=9 level=0.55
+clip clap 8 5 39.3103 0.0440 8412233601322274878 level=1
+clip clap_tail 2 5 39.3103 0.4500 7400544801674217971 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 39.4138 0.0890 1207 pitch=-14 level=0.64
+clip psy_bite 9 2 39.4138 0.0890 1207 pitch=-2 level=0.48
+clip psy_bite 9 2 39.4138 0.0890 1207 pitch=-3 level=0.55
+clip psy_bass 9 1 39.5172 0.0890 1207 pitch=-14 level=0.72
+clip psy_bite 9 2 39.5172 0.0890 1207 pitch=-2 level=0.54
+clip psy_bite 9 2 39.5172 0.0890 1207 pitch=9 level=0.55
+clip open_hat 1 4 39.5172 0.1184 6419775370211658490 level=0.6624 cutoff=0.8277 pitch=10.8007 release=0.015
+clip open_hat_b 1 4 39.5172 0.1184 1858417351251867170 level=0.6624 cutoff=0.8277 pitch=20.9711 release=0.015
+clip open_hat_c 1 4 39.5172 0.1184 7516935001751534461 level=0.6624 cutoff=0.8277 pitch=27.5317 release=0.015
+clip hat 1 4 39.5172 0.0800 8912295021901187219 level=0.4171 cutoff=0.8254 pitch=10.8113 release=0.024
+clip hat_b 1 4 39.5172 0.0800 3917549624881228497 level=0.4171 cutoff=0.8254 pitch=20.9772 release=0.024
+clip hat_c 1 4 39.5172 0.0800 8988226163745029929 level=0.4171 cutoff=0.8254 pitch=27.5506 release=0.024
+clip psy_squelch 9 6 39.5172 0.2069 7921688626204753934 pitch=12
+clip psy_bass 9 1 39.6207 0.0890 1207 pitch=-14 level=0.8
+clip psy_bite 9 2 39.6207 0.0890 1207 pitch=-2 level=0.6
+clip psy_bite 9 2 39.6207 0.0890 1207 pitch=21 level=0.55
+clip hat 1 4 39.6207 0.0800 4503615258921023885 level=0.4083 cutoff=0.8251 pitch=10.8081 release=0.024
+clip hat_b 1 4 39.6207 0.0800 726159588374697253 level=0.4083 cutoff=0.8251 pitch=20.9708 release=0.024
+clip hat_c 1 4 39.6207 0.0800 8546751204633288475 level=0.4083 cutoff=0.8251 pitch=27.5583 release=0.024
+clip kick 1 0 39.7241 0.2000 1054789777770797333 level=0.4891 fm_depth=0.7906 pitch=-13.6616 release=0.06
+clip kick_thump 2 0 39.7241 0.1500 3985603669748395500 level=0.1565 env>cut=0.3977 release=0.045
+clip hat 1 4 39.7241 0.0800 6383747498572541802 level=0.4216 cutoff=0.8256 pitch=10.8122 release=0.024
+clip hat_b 1 4 39.7241 0.0800 5502332856786209246 level=0.4216 cutoff=0.8256 pitch=20.9696 release=0.024
+clip hat_c 1 4 39.7241 0.0800 1150241375353238188 level=0.4216 cutoff=0.8256 pitch=27.5535 release=0.024
+clip psy_bass 9 1 39.8276 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 39.8276 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 39.9310 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 39.9310 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 39.9310 0.4288 5964457045442304498 level=0.6813 cutoff=0.8284 pitch=10.8083 release=0.015
+clip open_hat_b 1 4 39.9310 0.4288 2754625565081447985 level=0.6813 cutoff=0.8284 pitch=20.9926 release=0.015
+clip open_hat_c 1 4 39.9310 0.4288 4038035094537995163 level=0.6813 cutoff=0.8284 pitch=27.5417 release=0.015
+clip psy_squelch 9 6 39.9310 0.2069 2465578524688778422 pitch=16
+clip psy_bass 9 1 40.0345 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 40.0345 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 40.1379 0.2000 3949171853488428627 level=0.5039 fm_depth=0.8 pitch=-13.6365 release=0.06
+clip kick_thump 2 0 40.1379 0.1500 5869695080880555336 level=0.1613 env>cut=0.4 release=0.045
+clip clap 8 5 40.1379 0.0440 1194407613137629185 level=0.9698
+clip clap_tail 2 5 40.1379 0.4500 6022219270947362651 level=0.9698 decay=0.1091 release=0.06
+clip psy_bass 9 1 40.2414 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 40.2414 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 40.3448 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 40.3448 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 40.3448 0.1184 3275048792820892666 level=0.6802 cutoff=0.8284 pitch=10.8134 release=0.015
+clip open_hat_b 1 4 40.3448 0.1184 5652725918469382185 level=0.6802 cutoff=0.8284 pitch=20.9907 release=0.015
+clip open_hat_c 1 4 40.3448 0.1184 3928959638376024223 level=0.6802 cutoff=0.8284 pitch=27.5499 release=0.015
+clip hat 1 4 40.3448 0.0800 7414607475270938210 level=0.4128 cutoff=0.8253 pitch=10.799 release=0.024
+clip hat_b 1 4 40.3448 0.0800 270650741463594123 level=0.4128 cutoff=0.8253 pitch=20.99 release=0.024
+clip hat_c 1 4 40.3448 0.0800 6749743918649572970 level=0.4128 cutoff=0.8253 pitch=27.5519 release=0.024
+clip psy_bass 9 1 40.4483 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 40.4483 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 40.4483 0.0800 7673507099852819478 level=0.4231 cutoff=0.8256 pitch=10.7963 release=0.024
+clip hat_b 1 4 40.4483 0.0800 5419992775591219640 level=0.4231 cutoff=0.8256 pitch=20.9845 release=0.024
+clip hat_c 1 4 40.4483 0.0800 2388084985296827294 level=0.4231 cutoff=0.8256 pitch=27.5481 release=0.024
+clip psy_squelch 9 6 40.4483 0.2069 7215509990567006634 pitch=19
+clip kick 1 0 40.5517 0.2000 8591729174947311508 level=0.4969 fm_depth=0.7973 pitch=-13.665 release=0.06
+clip kick_thump 2 0 40.5517 0.1500 2320714550205013513 level=0.159 env>cut=0.3993 release=0.045
+clip psy_bass 9 1 40.6552 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 40.6552 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 40.7586 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 40.7586 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 40.7586 0.4288 8172193644710908448 level=0.675 cutoff=0.8282 pitch=10.8041 release=0.015
+clip open_hat_b 1 4 40.7586 0.4288 279647592044948049 level=0.675 cutoff=0.8282 pitch=20.9815 release=0.015
+clip open_hat_c 1 4 40.7586 0.4288 3112878887908497570 level=0.675 cutoff=0.8282 pitch=27.5386 release=0.015
+clip psy_squelch 9 6 40.7586 0.2069 2113235825223819929 pitch=16
+clip psy_bass 9 1 40.8621 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 40.8621 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 40.9655 0.2000 3826524426280596568 level=0.486 fm_depth=0.788 pitch=-13.6408 release=0.06
+clip kick_thump 2 0 40.9655 0.1500 5301561769946334051 level=0.1555 env>cut=0.397 release=0.045
+clip clap 8 5 40.9655 0.0440 7503077885443041133 level=0.9973
+clip clap_tail 2 5 40.9655 0.4500 3174428471354450204 level=0.9973 decay=0.1099 release=0.06
+clip psy_bass 9 1 41.0690 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 41.0690 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 41.1724 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 41.1724 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 41.1724 0.1184 3194793973498656906 level=0.687 cutoff=0.8286 pitch=10.7929 release=0.015
+clip open_hat_b 1 4 41.1724 0.1184 3380654791025801582 level=0.687 cutoff=0.8286 pitch=20.9752 release=0.015
+clip open_hat_c 1 4 41.1724 0.1184 6541537045657710663 level=0.687 cutoff=0.8286 pitch=27.5471 release=0.015
+clip hat 1 4 41.1724 0.0800 6110824480389813249 level=0.4251 cutoff=0.8257 pitch=10.8074 release=0.024
+clip hat_b 1 4 41.1724 0.0800 8868029190003808594 level=0.4251 cutoff=0.8257 pitch=20.9959 release=0.024
+clip hat_c 1 4 41.1724 0.0800 619698835181249148 level=0.4251 cutoff=0.8257 pitch=27.533 release=0.024
+clip psy_bass 9 1 41.2759 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 41.2759 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 41.2759 0.0800 8101732832977165898 level=0.418 cutoff=0.8255 pitch=10.7914 release=0.024
+clip hat_b 1 4 41.2759 0.0800 5080569221018981869 level=0.418 cutoff=0.8255 pitch=20.9779 release=0.024
+clip hat_c 1 4 41.2759 0.0800 7579781640912352510 level=0.418 cutoff=0.8255 pitch=27.5357 release=0.024
+clip kick 1 0 41.3793 0.2000 1670268486140974627 level=0.4957 fm_depth=0.7963 pitch=-13.6485 release=0.06
+clip kick_thump 2 0 41.3793 0.1500 7858020087909289967 level=0.1586 env>cut=0.3991 release=0.045
+clip hat 1 4 41.3793 0.0800 755277098141354557 level=0.4284 cutoff=0.8258 pitch=10.8056 release=0.024
+clip hat_b 1 4 41.3793 0.0800 3059020544889938273 level=0.4284 cutoff=0.8258 pitch=20.9787 release=0.024
+clip hat_c 1 4 41.3793 0.0800 2935725130147565452 level=0.4284 cutoff=0.8258 pitch=27.539 release=0.024
+clip psy_bass 9 1 41.4828 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 41.4828 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 41.5862 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 41.5862 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 41.5862 0.4288 1898484626974922754 level=0.6505 cutoff=0.8272 pitch=10.8154 release=0.015
+clip open_hat_b 1 4 41.5862 0.4288 8536659819789231578 level=0.6505 cutoff=0.8272 pitch=20.9923 release=0.015
+clip open_hat_c 1 4 41.5862 0.4288 6254415896299931792 level=0.6505 cutoff=0.8272 pitch=27.5321 release=0.015
+clip psy_bass 9 1 41.6897 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 41.6897 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 41.6897 0.2069 708712559624556877 pitch=9
+clip kick 1 0 41.7931 0.2000 3104271710474113031 level=0.4882 fm_depth=0.7899 pitch=-13.6383 release=0.06
+clip kick_thump 2 0 41.7931 0.1500 8082849261673538897 level=0.1562 env>cut=0.3975 release=0.045
+clip clap 8 5 41.7931 0.0440 4178673531081315499 level=1
+clip clap_tail 2 5 41.7931 0.4500 3121163763156454750 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 41.8966 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 41.8966 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 42.0000 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 42.0000 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 42.0000 0.1184 2288855987275664873 level=0.6628 cutoff=0.8277 pitch=10.8048 release=0.015
+clip open_hat_b 1 4 42.0000 0.1184 493050190628446416 level=0.6628 cutoff=0.8277 pitch=20.9705 release=0.015
+clip open_hat_c 1 4 42.0000 0.1184 5973912107691852617 level=0.6628 cutoff=0.8277 pitch=27.54 release=0.015
+clip hat 1 4 42.0000 0.0800 4026499404489699115 level=0.4243 cutoff=0.8257 pitch=10.8092 release=0.024
+clip hat_b 1 4 42.0000 0.0800 404618505229889790 level=0.4243 cutoff=0.8257 pitch=20.9767 release=0.024
+clip hat_c 1 4 42.0000 0.0800 2682922017500106660 level=0.4243 cutoff=0.8257 pitch=27.539 release=0.024
+clip psy_squelch 9 6 42.0000 0.2069 6866514666262159640 pitch=19
+clip psy_bass 9 1 42.1034 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 42.1034 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 42.1034 0.0800 5561564723069005525 level=0.4085 cutoff=0.8251 pitch=10.792 release=0.024
+clip hat_b 1 4 42.1034 0.0800 6288398241210368206 level=0.4085 cutoff=0.8251 pitch=20.9948 release=0.024
+clip hat_c 1 4 42.1034 0.0800 3352958010961622107 level=0.4085 cutoff=0.8251 pitch=27.5542 release=0.024
+clip kick 1 0 42.2069 0.2000 2682302329517411437 level=0.4946 fm_depth=0.7954 pitch=-13.6576 release=0.06
+clip kick_thump 2 0 42.2069 0.1500 2166284785778552389 level=0.1583 env>cut=0.3988 release=0.045
+clip psy_bass 9 1 42.3103 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 42.3103 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 42.4138 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 42.4138 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 42.4138 0.4288 6102566810057993152 level=0.6831 cutoff=0.8285 pitch=10.8073 release=0.015
+clip open_hat_b 1 4 42.4138 0.4288 4867575904003781565 level=0.6831 cutoff=0.8285 pitch=20.9889 release=0.015
+clip open_hat_c 1 4 42.4138 0.4288 550072373409265266 level=0.6831 cutoff=0.8285 pitch=27.5399 release=0.015
+clip psy_bass 9 1 42.5172 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 42.5172 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 42.5172 0.2069 3859386915601995203 pitch=9
+clip kick 1 0 42.6207 0.2000 7571333199761097991 level=0.491 fm_depth=0.7922 pitch=-13.6488 release=0.06
+clip kick_thump 2 0 42.6207 0.1500 8827087554322196422 level=0.1571 env>cut=0.3981 release=0.045
+clip clap 8 5 42.6207 0.0440 8346331612885636990 level=0.9857
+clip clap_tail 2 5 42.6207 0.4500 5125626979530397610 level=0.9857 decay=0.1096 release=0.06
+clip psy_bass 9 1 42.7241 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 42.7241 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 42.8276 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 42.8276 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 42.8276 0.1184 9071539328615009822 level=0.6779 cutoff=0.8283 pitch=10.8114 release=0.015
+clip open_hat_b 1 4 42.8276 0.1184 8900226219732552431 level=0.6779 cutoff=0.8283 pitch=20.9673 release=0.015
+clip open_hat_c 1 4 42.8276 0.1184 6971267733331920888 level=0.6779 cutoff=0.8283 pitch=27.5432 release=0.015
+clip hat 1 4 42.8276 0.0800 2232144930453616376 level=0.4237 cutoff=0.8256 pitch=10.7919 release=0.024
+clip hat_b 1 4 42.8276 0.0800 7252099944002337165 level=0.4237 cutoff=0.8256 pitch=20.9959 release=0.024
+clip hat_c 1 4 42.8276 0.0800 6240178653081722511 level=0.4237 cutoff=0.8256 pitch=27.5584 release=0.024
+clip psy_squelch 9 6 42.8276 0.2069 8041200782787949541 pitch=19
+clip psy_bass 9 1 42.9310 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 42.9310 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 42.9310 0.0800 1372758843100696856 level=0.4236 cutoff=0.8256 pitch=10.801 release=0.024
+clip hat_b 1 4 42.9310 0.0800 8973795263050402530 level=0.4236 cutoff=0.8256 pitch=20.9832 release=0.024
+clip hat_c 1 4 42.9310 0.0800 4308515803517958632 level=0.4236 cutoff=0.8256 pitch=27.5569 release=0.024
+clip kick 1 0 43.0345 0.2000 7933810399573870162 level=0.4857 fm_depth=0.7877 pitch=-13.6583 release=0.06
+clip kick_thump 2 0 43.0345 0.1500 3602108714275524672 level=0.1554 env>cut=0.3969 release=0.045
+clip hat 1 4 43.0345 0.0800 2759490582155601257 level=0.4194 cutoff=0.8255 pitch=10.8084 release=0.024
+clip hat_b 1 4 43.0345 0.0800 4932831472575910848 level=0.4194 cutoff=0.8255 pitch=20.9924 release=0.024
+clip hat_c 1 4 43.0345 0.0800 2755286651633178783 level=0.4194 cutoff=0.8255 pitch=27.5424 release=0.024
+clip psy_bass 9 1 43.1379 0.0890 1207 pitch=-12 level=0.64
+clip psy_bite 9 2 43.1379 0.0890 1207 pitch=0 level=0.48
+clip psy_bass 9 1 43.2414 0.0890 1207 pitch=-12 level=0.72
+clip psy_bite 9 2 43.2414 0.0890 1207 pitch=0 level=0.54
+clip open_hat 1 4 43.2414 0.4288 7640437872880861910 level=0.672 cutoff=0.828 pitch=10.797 release=0.015
+clip open_hat_b 1 4 43.2414 0.4288 2533801100607617515 level=0.672 cutoff=0.828 pitch=20.9706 release=0.015
+clip open_hat_c 1 4 43.2414 0.4288 8027940480401160964 level=0.672 cutoff=0.828 pitch=27.5519 release=0.015
+clip psy_squelch 9 6 43.2414 0.2069 1998705128161385644 pitch=9
+clip psy_bass 9 1 43.3448 0.0890 1207 pitch=-12 level=0.8
+clip psy_bite 9 2 43.3448 0.0890 1207 pitch=0 level=0.6
+clip kick 1 0 43.4483 0.2000 2136337348464914383 level=0.5135 fm_depth=0.8 pitch=-13.6496 release=0.06
+clip kick_thump 2 0 43.4483 0.1500 1397389749934786631 level=0.1643 env>cut=0.4 release=0.045
+clip clap 8 5 43.4483 0.0440 8253193717628753433 level=1
+clip clap_tail 2 5 43.4483 0.4500 2051150994611214603 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 43.5517 0.0890 1207 pitch=-12 level=0.64
+clip psy_bite 9 2 43.5517 0.0890 1207 pitch=0 level=0.48
+clip psy_bass 9 1 43.6552 0.0890 1207 pitch=-12 level=0.72
+clip psy_bite 9 2 43.6552 0.0890 1207 pitch=0 level=0.54
+clip open_hat 1 4 43.6552 0.1184 3682486724470714705 level=0.6792 cutoff=0.8283 pitch=10.8098 release=0.015
+clip open_hat_b 1 4 43.6552 0.1184 4384392055126158251 level=0.6792 cutoff=0.8283 pitch=20.996 release=0.015
+clip open_hat_c 1 4 43.6552 0.1184 5015158745327028981 level=0.6792 cutoff=0.8283 pitch=27.5436 release=0.015
+clip hat 1 4 43.6552 0.0800 3647120382172913168 level=0.4262 cutoff=0.8257 pitch=10.806 release=0.024
+clip hat_b 1 4 43.6552 0.0800 2160890409246825529 level=0.4262 cutoff=0.8257 pitch=20.9674 release=0.024
+clip hat_c 1 4 43.6552 0.0800 333089086791916246 level=0.4262 cutoff=0.8257 pitch=27.5516 release=0.024
+clip psy_bass 9 1 43.7586 0.0890 1207 pitch=-12 level=0.8
+clip psy_bite 9 2 43.7586 0.0890 1207 pitch=0 level=0.6
+clip hat 1 4 43.7586 0.0800 6812302548193872934 level=0.4177 cutoff=0.8254 pitch=10.8015 release=0.024
+clip hat_b 1 4 43.7586 0.0800 9106376689869166793 level=0.4177 cutoff=0.8254 pitch=20.9868 release=0.024
+clip hat_c 1 4 43.7586 0.0800 7297731672300909350 level=0.4177 cutoff=0.8254 pitch=27.5374 release=0.024
+clip psy_squelch 9 6 43.7586 0.2069 873452017928584371 pitch=12
+clip kick 1 0 43.8621 0.2000 1608724749407519578 level=0.507 fm_depth=0.8 pitch=-13.64 release=0.06
+clip kick_thump 2 0 43.8621 0.1500 7320726197374106769 level=0.1622 env>cut=0.4 release=0.045
+clip psy_bass 9 1 43.9655 0.0890 1207 pitch=-12 level=0.64
+clip psy_bite 9 2 43.9655 0.0890 1207 pitch=0 level=0.48
+clip psy_bass 9 1 44.0690 0.0890 1207 pitch=-12 level=0.72
+clip psy_bite 9 2 44.0690 0.0890 1207 pitch=0 level=0.54
+clip open_hat 1 4 44.0690 0.4288 9006412646776163171 level=0.6485 cutoff=0.8272 pitch=10.8017 release=0.015
+clip open_hat_b 1 4 44.0690 0.4288 7982594454690158892 level=0.6485 cutoff=0.8272 pitch=20.9938 release=0.015
+clip open_hat_c 1 4 44.0690 0.4288 3368612468424128563 level=0.6485 cutoff=0.8272 pitch=27.5362 release=0.015
+clip psy_squelch 9 6 44.0690 0.2069 7338163188199038488 pitch=9
+clip psy_bass 9 1 44.1724 0.0890 1207 pitch=-12 level=0.8
+clip psy_bite 9 2 44.1724 0.0890 1207 pitch=0 level=0.6
+clip kick 1 0 44.2759 0.2000 6133409105876260658 level=0.4943 fm_depth=0.7951 pitch=-13.6421 release=0.06
+clip kick_thump 2 0 44.2759 0.1500 3084064376448643266 level=0.1582 env>cut=0.3988 release=0.045
+clip clap 8 5 44.2759 0.0440 9140906931477599759 level=0.9993
+clip clap_tail 2 5 44.2759 0.4500 6986597563210841812 level=0.9993 decay=0.11 release=0.06
+clip psy_bass 9 1 44.3793 0.0890 1207 pitch=-12 level=0.64
+clip psy_bite 9 2 44.3793 0.0890 1207 pitch=0 level=0.48
+clip psy_bass 9 1 44.4828 0.0890 1207 pitch=-12 level=0.72
+clip psy_bite 9 2 44.4828 0.0890 1207 pitch=0 level=0.54
+clip open_hat 1 4 44.4828 0.1184 701680833319956926 level=0.6606 cutoff=0.8276 pitch=10.7948 release=0.015
+clip open_hat_b 1 4 44.4828 0.1184 7315104403682289735 level=0.6606 cutoff=0.8276 pitch=20.9848 release=0.015
+clip open_hat_c 1 4 44.4828 0.1184 1608473352291978832 level=0.6606 cutoff=0.8276 pitch=27.5316 release=0.015
+clip hat 1 4 44.4828 0.0800 3573984037289721783 level=0.4135 cutoff=0.8253 pitch=10.8068 release=0.024
+clip hat_b 1 4 44.4828 0.0800 2397665705674057016 level=0.4135 cutoff=0.8253 pitch=20.9799 release=0.024
+clip hat_c 1 4 44.4828 0.0800 958748329615287792 level=0.4135 cutoff=0.8253 pitch=27.5477 release=0.024
+clip psy_bass 9 1 44.5862 0.0890 1207 pitch=-12 level=0.8
+clip psy_bite 9 2 44.5862 0.0890 1207 pitch=0 level=0.6
+clip hat 1 4 44.5862 0.0800 6096414692563096602 level=0.4088 cutoff=0.8251 pitch=10.7979 release=0.024
+clip hat_b 1 4 44.5862 0.0800 8364798692173186576 level=0.4088 cutoff=0.8251 pitch=20.9773 release=0.024
+clip hat_c 1 4 44.5862 0.0800 1546718030432245550 level=0.4088 cutoff=0.8251 pitch=27.5562 release=0.024
+clip kick 1 0 44.6897 0.2000 4922115523306789258 level=0.5134 fm_depth=0.8 pitch=-13.6396 release=0.06
+clip kick_thump 2 0 44.6897 0.1500 6591997484664313015 level=0.1643 env>cut=0.4 release=0.045
+clip hat 1 4 44.6897 0.0800 1461651714091845993 level=0.4158 cutoff=0.8254 pitch=10.8108 release=0.024
+clip hat_b 1 4 44.6897 0.0800 5659749174265808771 level=0.4158 cutoff=0.8254 pitch=20.9957 release=0.024
+clip hat_c 1 4 44.6897 0.0800 4889206060159346612 level=0.4158 cutoff=0.8254 pitch=27.5382 release=0.024
+clip psy_bass 9 1 44.7931 0.0890 1207 pitch=-12 level=0.64
+clip psy_bite 9 2 44.7931 0.0890 1207 pitch=0 level=0.48
+clip psy_bass 9 1 44.8966 0.0890 1207 pitch=-12 level=0.72
+clip psy_bite 9 2 44.8966 0.0890 1207 pitch=0 level=0.54
+clip open_hat 1 4 44.8966 0.4288 427741882897648058 level=0.6535 cutoff=0.8274 pitch=10.8128 release=0.015
+clip open_hat_b 1 4 44.8966 0.4288 988441740705977603 level=0.6535 cutoff=0.8274 pitch=20.9734 release=0.015
+clip open_hat_c 1 4 44.8966 0.4288 4637031859075384063 level=0.6535 cutoff=0.8274 pitch=27.5522 release=0.015
+clip psy_bass 9 1 45.0000 0.0890 1207 pitch=-12 level=0.8
+clip psy_bite 9 2 45.0000 0.0890 1207 pitch=0 level=0.6
+clip psy_squelch 9 6 45.0000 0.2069 3420989580761433423 pitch=16
+clip kick 1 0 45.1034 0.2000 1119086777964140586 level=0.4869 fm_depth=0.7887 pitch=-13.6627 release=0.06
+clip kick_thump 2 0 45.1034 0.1500 1146744055187835856 level=0.1558 env>cut=0.3972 release=0.045
+clip clap 8 5 45.1034 0.0440 2873022602010961593 level=1
+clip clap_tail 2 5 45.1034 0.4500 2453009490747322298 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 45.2069 0.0890 1207 pitch=-12 level=0.64
+clip psy_bite 9 2 45.2069 0.0890 1207 pitch=0 level=0.48
+clip psy_bass 9 1 45.3103 0.0890 1207 pitch=-12 level=0.72
+clip psy_bite 9 2 45.3103 0.0890 1207 pitch=0 level=0.54
+clip open_hat 1 4 45.3103 0.1184 5842548874590714086 level=0.6641 cutoff=0.8278 pitch=10.8149 release=0.015
+clip open_hat_b 1 4 45.3103 0.1184 95651775821211356 level=0.6641 cutoff=0.8278 pitch=20.9747 release=0.015
+clip open_hat_c 1 4 45.3103 0.1184 5157825894259441400 level=0.6641 cutoff=0.8278 pitch=27.5372 release=0.015
+clip hat 1 4 45.3103 0.0800 6646847762473921876 level=0.4067 cutoff=0.8251 pitch=10.7921 release=0.024
+clip hat_b 1 4 45.3103 0.0800 2882793944861952087 level=0.4067 cutoff=0.8251 pitch=20.9921 release=0.024
+clip hat_c 1 4 45.3103 0.0800 7771284457430191349 level=0.4067 cutoff=0.8251 pitch=27.5379 release=0.024
+clip psy_squelch 9 6 45.3103 0.2069 3316839568818331014 pitch=12
+clip psy_bass 9 1 45.4138 0.0890 1207 pitch=-12 level=0.8
+clip psy_bite 9 2 45.4138 0.0890 1207 pitch=0 level=0.6
+clip hat 1 4 45.4138 0.0800 2983777088900643899 level=0.4209 cutoff=0.8256 pitch=10.815 release=0.024
+clip hat_b 1 4 45.4138 0.0800 5011389118389311238 level=0.4209 cutoff=0.8256 pitch=20.9794 release=0.024
+clip hat_c 1 4 45.4138 0.0800 2379887610059735252 level=0.4209 cutoff=0.8256 pitch=27.5595 release=0.024
+clip kick 1 0 45.5172 0.2000 5933430092736651119 level=0.5058 fm_depth=0.8 pitch=-13.6355 release=0.06
+clip kick_thump 2 0 45.5172 0.1500 7608979265162228476 level=0.1618 env>cut=0.4 release=0.045
+clip psy_bass 9 1 45.6207 0.0890 1207 pitch=-12 level=0.64
+clip psy_bite 9 2 45.6207 0.0890 1207 pitch=0 level=0.48
+clip psy_bass 9 1 45.7241 0.0890 1207 pitch=-12 level=0.72
+clip psy_bite 9 2 45.7241 0.0890 1207 pitch=0 level=0.54
+clip open_hat 1 4 45.7241 0.4288 3771758110056905119 level=0.6872 cutoff=0.8286 pitch=10.8 release=0.015
+clip open_hat_b 1 4 45.7241 0.4288 3302639878365587594 level=0.6872 cutoff=0.8286 pitch=20.9956 release=0.015
+clip open_hat_c 1 4 45.7241 0.4288 6427070848370679915 level=0.6872 cutoff=0.8286 pitch=27.5495 release=0.015
+clip psy_bass 9 1 45.8276 0.0890 1207 pitch=-12 level=0.8
+clip psy_bite 9 2 45.8276 0.0890 1207 pitch=0 level=0.6
+clip psy_squelch 9 6 45.8276 0.2069 2417126303383349691 pitch=16
+clip kick 1 0 45.9310 0.2000 3700274745735370201 level=0.4985 fm_depth=0.7987 pitch=-13.6589 release=0.06
+clip kick_thump 2 0 45.9310 0.1500 6528284011779711216 level=0.1595 env>cut=0.3997 release=0.045
+clip psy_bite 9 2 45.9310 0.0890 1207 pitch=9 level=0.55
+clip clap 8 5 45.9310 0.0440 8654856716126854619 level=0.9897
+clip clap_tail 2 5 45.9310 0.4500 4229889293829467741 level=0.9897 decay=0.1097 release=0.06
+clip psy_bass 9 1 46.0345 0.0890 1207 pitch=-12 level=0.64
+clip psy_bite 9 2 46.0345 0.0890 1207 pitch=0 level=0.48
+clip psy_bite 9 2 46.0345 0.0890 1207 pitch=-3 level=0.55
+clip psy_bass 9 1 46.1379 0.0890 1207 pitch=-12 level=0.72
+clip psy_bite 9 2 46.1379 0.0890 1207 pitch=0 level=0.54
+clip psy_bite 9 2 46.1379 0.0890 1207 pitch=9 level=0.55
+clip open_hat 1 4 46.1379 0.1184 3489535732972245153 level=0.6733 cutoff=0.8281 pitch=10.8003 release=0.015
+clip open_hat_b 1 4 46.1379 0.1184 7175197713178791183 level=0.6733 cutoff=0.8281 pitch=20.9699 release=0.015
+clip open_hat_c 1 4 46.1379 0.1184 7732543030813066771 level=0.6733 cutoff=0.8281 pitch=27.5486 release=0.015
+clip hat 1 4 46.1379 0.0800 1456586976158501049 level=0.4248 cutoff=0.8257 pitch=10.808 release=0.024
+clip hat_b 1 4 46.1379 0.0800 666728113383328751 level=0.4248 cutoff=0.8257 pitch=20.9797 release=0.024
+clip hat_c 1 4 46.1379 0.0800 125837426609031238 level=0.4248 cutoff=0.8257 pitch=27.5435 release=0.024
+clip psy_squelch 9 6 46.1379 0.2069 7557450432427930675 pitch=12
+clip psy_bass 9 1 46.2414 0.0890 1207 pitch=-12 level=0.8
+clip psy_bite 9 2 46.2414 0.0890 1207 pitch=0 level=0.6
+clip psy_bite 9 2 46.2414 0.0890 1207 pitch=21 level=0.55
+clip hat 1 4 46.2414 0.0800 3177676535505945781 level=0.4237 cutoff=0.8256 pitch=10.7991 release=0.024
+clip hat_b 1 4 46.2414 0.0800 7158839516919382010 level=0.4237 cutoff=0.8256 pitch=20.967 release=0.024
+clip hat_c 1 4 46.2414 0.0800 2477521911411941662 level=0.4237 cutoff=0.8256 pitch=27.5487 release=0.024
+clip kick 1 0 46.3448 0.2000 5140239450408702857 level=0.5 fm_depth=0.8 pitch=-13.6566 release=0.06
+clip kick_thump 2 0 46.3448 0.1500 7654655558752497135 level=0.16 env>cut=0.4 release=0.045
+clip hat 1 4 46.3448 0.0800 4461808843387049568 level=0.4212 cutoff=0.8256 pitch=10.8012 release=0.024
+clip hat_b 1 4 46.3448 0.0800 721184770723743342 level=0.4212 cutoff=0.8256 pitch=20.979 release=0.024
+clip hat_c 1 4 46.3448 0.0800 3994825979150856920 level=0.4212 cutoff=0.8256 pitch=27.5311 release=0.024
+clip psy_bass 9 1 46.4483 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 46.4483 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 46.5517 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 46.5517 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 46.5517 0.4288 1035523885264967542 level=0.6691 cutoff=0.8279 pitch=10.7946 release=0.015
+clip open_hat_b 1 4 46.5517 0.4288 5216135913346958251 level=0.6691 cutoff=0.8279 pitch=20.9701 release=0.015
+clip open_hat_c 1 4 46.5517 0.4288 5293470545578368848 level=0.6691 cutoff=0.8279 pitch=27.5561 release=0.015
+clip psy_squelch 9 6 46.5517 0.2069 9090761232872573532 pitch=16
+clip psy_bass 9 1 46.6552 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 46.6552 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 46.7586 0.2000 1958458027415533210 level=0.4898 fm_depth=0.7912 pitch=-13.6409 release=0.06
+clip kick_thump 2 0 46.7586 0.1500 4515532006850233736 level=0.1567 env>cut=0.3978 release=0.045
+clip clap 8 5 46.7586 0.0440 5768701218561440839 level=0.9922
+clip clap_tail 2 5 46.7586 0.4500 908781841149908122 level=0.9922 decay=0.1098 release=0.06
+clip psy_bass 9 1 46.8621 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 46.8621 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 46.9655 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 46.9655 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 46.9655 0.1184 250789259599342433 level=0.6502 cutoff=0.8272 pitch=10.79 release=0.015
+clip open_hat_b 1 4 46.9655 0.1184 1315087707440748729 level=0.6502 cutoff=0.8272 pitch=20.9947 release=0.015
+clip open_hat_c 1 4 46.9655 0.1184 4913564601939929863 level=0.6502 cutoff=0.8272 pitch=27.5512 release=0.015
+clip hat 1 4 46.9655 0.0800 6746042904427013189 level=0.4161 cutoff=0.8254 pitch=10.8059 release=0.024
+clip hat_b 1 4 46.9655 0.0800 2832303861522375744 level=0.4161 cutoff=0.8254 pitch=20.9931 release=0.024
+clip hat_c 1 4 46.9655 0.0800 1660717808916875054 level=0.4161 cutoff=0.8254 pitch=27.542 release=0.024
+clip psy_bass 9 1 47.0690 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 47.0690 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 47.0690 0.0800 8574275498112948954 level=0.4262 cutoff=0.8257 pitch=10.8045 release=0.024
+clip hat_b 1 4 47.0690 0.0800 4547814366731030778 level=0.4262 cutoff=0.8257 pitch=20.987 release=0.024
+clip hat_c 1 4 47.0690 0.0800 5210762968914006620 level=0.4262 cutoff=0.8257 pitch=27.5339 release=0.024
+clip psy_squelch 9 6 47.0690 0.2069 3982542166627607166 pitch=19
+clip kick 1 0 47.1724 0.2000 3209649155101571469 level=0.497 fm_depth=0.7974 pitch=-13.6387 release=0.06
+clip kick_thump 2 0 47.1724 0.1500 2794665623244024354 level=0.159 env>cut=0.3994 release=0.045
+clip psy_bass 9 1 47.2759 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 47.2759 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 47.3793 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 47.3793 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 47.3793 0.4288 3548676986503198068 level=0.6512 cutoff=0.8273 pitch=10.8048 release=0.015
+clip open_hat_b 1 4 47.3793 0.4288 3020632250988326035 level=0.6512 cutoff=0.8273 pitch=20.9913 release=0.015
+clip open_hat_c 1 4 47.3793 0.4288 6652217701904055858 level=0.6512 cutoff=0.8273 pitch=27.5427 release=0.015
+clip psy_squelch 9 6 47.3793 0.2069 2561734945282959487 pitch=16
+clip psy_bass 9 1 47.4828 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 47.4828 0.0890 1207 pitch=-3 level=0.6
+clip kick 1 0 47.5862 0.2000 5410783502598009783 level=0.5093 fm_depth=0.8 pitch=-13.6527 release=0.06
+clip kick_thump 2 0 47.5862 0.1500 2150702288646251016 level=0.163 env>cut=0.4 release=0.045
+clip clap 8 5 47.5862 0.0440 3515643353551209086 level=0.9803
+clip clap_tail 2 5 47.5862 0.4500 7380298761681033743 level=0.9803 decay=0.1094 release=0.06
+clip psy_bass 9 1 47.6897 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 47.6897 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 47.7931 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 47.7931 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 47.7931 0.1184 6729794340372524615 level=0.6721 cutoff=0.8281 pitch=10.7969 release=0.015
+clip open_hat_b 1 4 47.7931 0.1184 4801579132720706671 level=0.6721 cutoff=0.8281 pitch=20.9886 release=0.015
+clip open_hat_c 1 4 47.7931 0.1184 4160785210341074565 level=0.6721 cutoff=0.8281 pitch=27.548 release=0.015
+clip hat 1 4 47.7931 0.0800 9125403754844707711 level=0.4093 cutoff=0.8252 pitch=10.7915 release=0.024
+clip hat_b 1 4 47.7931 0.0800 498179769893115698 level=0.4093 cutoff=0.8252 pitch=20.9771 release=0.024
+clip hat_c 1 4 47.7931 0.0800 725439182275563970 level=0.4093 cutoff=0.8252 pitch=27.554 release=0.024
+clip psy_bass 9 1 47.8966 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 47.8966 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 47.8966 0.0800 8631953364603737972 level=0.4274 cutoff=0.8258 pitch=10.8157 release=0.024
+clip hat_b 1 4 47.8966 0.0800 2571428735928366372 level=0.4274 cutoff=0.8258 pitch=20.9734 release=0.024
+clip hat_c 1 4 47.8966 0.0800 4707920276416641029 level=0.4274 cutoff=0.8258 pitch=27.5325 release=0.024
+clip kick 1 0 48.0000 0.2000 2208469619012355020 level=0.5063 fm_depth=0.8 pitch=-13.6604 release=0.06
+clip kick_thump 2 0 48.0000 0.1500 319696958188367147 level=0.162 env>cut=0.4 release=0.045
+clip hat 1 4 48.0000 0.0800 5115488379217179474 level=0.4041 cutoff=0.825 pitch=10.81 release=0.024
+clip hat_b 1 4 48.0000 0.0800 7009074378190623050 level=0.4041 cutoff=0.825 pitch=20.9697 release=0.024
+clip hat_c 1 4 48.0000 0.0800 5566264220090211847 level=0.4041 cutoff=0.825 pitch=27.5574 release=0.024
+clip psy_bass 9 1 48.1034 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 48.1034 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 48.2069 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 48.2069 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 48.2069 0.4288 306075550793016432 level=0.661 cutoff=0.8276 pitch=10.8174 release=0.015
+clip open_hat_b 1 4 48.2069 0.4288 9199815353840412110 level=0.661 cutoff=0.8276 pitch=20.9753 release=0.015
+clip open_hat_c 1 4 48.2069 0.4288 5886058695625936014 level=0.661 cutoff=0.8276 pitch=27.5435 release=0.015
+clip psy_bass 9 1 48.3103 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 48.3103 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 48.3103 0.2069 7043032821330626073 pitch=9
+clip kick 1 0 48.4138 0.2000 5370900492104153747 level=0.5094 fm_depth=0.8 pitch=-13.6597 release=0.06
+clip kick_thump 2 0 48.4138 0.1500 5507967000360775813 level=0.163 env>cut=0.4 release=0.045
+clip clap 8 5 48.4138 0.0440 4598831212512553988 level=0.9756
+clip clap_tail 2 5 48.4138 0.4500 9191176867627606073 level=0.9756 decay=0.1093 release=0.06
+clip psy_bass 9 1 48.5172 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 48.5172 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 48.6207 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 48.6207 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 48.6207 0.1184 8505688289869131503 level=0.6879 cutoff=0.8286 pitch=10.7986 release=0.015
+clip open_hat_b 1 4 48.6207 0.1184 7415747788736615942 level=0.6879 cutoff=0.8286 pitch=20.9761 release=0.015
+clip open_hat_c 1 4 48.6207 0.1184 185803070236305247 level=0.6879 cutoff=0.8286 pitch=27.5364 release=0.015
+clip hat 1 4 48.6207 0.0800 5233497719648258636 level=0.4108 cutoff=0.8252 pitch=10.8039 release=0.024
+clip hat_b 1 4 48.6207 0.0800 5698828816104306929 level=0.4108 cutoff=0.8252 pitch=20.9735 release=0.024
+clip hat_c 1 4 48.6207 0.0800 613422311934355346 level=0.4108 cutoff=0.8252 pitch=27.5305 release=0.024
+clip psy_squelch 9 6 48.6207 0.2069 3732465102156734434 pitch=19
+clip psy_bass 9 1 48.7241 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 48.7241 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 48.7241 0.0800 8900569281855485313 level=0.4096 cutoff=0.8252 pitch=10.797 release=0.024
+clip hat_b 1 4 48.7241 0.0800 2704017702402566582 level=0.4096 cutoff=0.8252 pitch=20.9782 release=0.024
+clip hat_c 1 4 48.7241 0.0800 4865130880582935575 level=0.4096 cutoff=0.8252 pitch=27.5345 release=0.024
+clip kick 1 0 48.8276 0.2000 2564771485913978293 level=0.4936 fm_depth=0.7945 pitch=-13.6425 release=0.06
+clip kick_thump 2 0 48.8276 0.1500 2805542534629376421 level=0.1579 env>cut=0.3986 release=0.045
+clip psy_bass 9 1 48.9310 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 48.9310 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 49.0345 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 49.0345 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 49.0345 0.4288 7696863353266070625 level=0.6489 cutoff=0.8272 pitch=10.8084 release=0.015
+clip open_hat_b 1 4 49.0345 0.4288 1622337331697911704 level=0.6489 cutoff=0.8272 pitch=20.9877 release=0.015
+clip open_hat_c 1 4 49.0345 0.4288 795440334923312877 level=0.6489 cutoff=0.8272 pitch=27.543 release=0.015
+clip psy_bass 9 1 49.1379 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 49.1379 0.0890 1207 pitch=-3 level=0.6
+clip psy_squelch 9 6 49.1379 0.2069 9139366740094057830 pitch=9
+clip kick 1 0 49.2414 0.2000 4804914239980196103 level=0.5148 fm_depth=0.8 pitch=-13.6464 release=0.06
+clip kick_thump 2 0 49.2414 0.1500 4025157054714490240 level=0.1647 env>cut=0.4 release=0.045
+clip clap 8 5 49.2414 0.0440 8796106575137455279 level=0.9862
+clip clap_tail 2 5 49.2414 0.4500 9174360559616901995 level=0.9862 decay=0.1096 release=0.06
+clip psy_bass 9 1 49.3448 0.0890 1207 pitch=-15 level=0.64
+clip psy_bite 9 2 49.3448 0.0890 1207 pitch=-3 level=0.48
+clip psy_bass 9 1 49.4483 0.0890 1207 pitch=-15 level=0.72
+clip psy_bite 9 2 49.4483 0.0890 1207 pitch=-3 level=0.54
+clip open_hat 1 4 49.4483 0.1184 5572520603276862461 level=0.6867 cutoff=0.8286 pitch=10.8075 release=0.015
+clip open_hat_b 1 4 49.4483 0.1184 4116483844124604587 level=0.6867 cutoff=0.8286 pitch=20.9935 release=0.015
+clip open_hat_c 1 4 49.4483 0.1184 193915515562151923 level=0.6867 cutoff=0.8286 pitch=27.5548 release=0.015
+clip hat 1 4 49.4483 0.0800 2639712341138269038 level=0.4134 cutoff=0.8253 pitch=10.8074 release=0.024
+clip hat_b 1 4 49.4483 0.0800 8220286953284840025 level=0.4134 cutoff=0.8253 pitch=20.9671 release=0.024
+clip hat_c 1 4 49.4483 0.0800 6461588295473228595 level=0.4134 cutoff=0.8253 pitch=27.554 release=0.024
+clip psy_squelch 9 6 49.4483 0.2069 7638099383395832305 pitch=19
+clip psy_bass 9 1 49.5517 0.0890 1207 pitch=-15 level=0.8
+clip psy_bite 9 2 49.5517 0.0890 1207 pitch=-3 level=0.6
+clip hat 1 4 49.5517 0.0800 8446466367938833043 level=0.4164 cutoff=0.8254 pitch=10.8136 release=0.024
+clip hat_b 1 4 49.5517 0.0800 4364698133130754531 level=0.4164 cutoff=0.8254 pitch=20.973 release=0.024
+clip hat_c 1 4 49.5517 0.0800 2203938988438159874 level=0.4164 cutoff=0.8254 pitch=27.5541 release=0.024
+clip kick 1 0 49.6552 0.2000 7061292065317003021 level=0.4974 fm_depth=0.7977 pitch=-13.6503 release=0.06
+clip kick_thump 2 0 49.6552 0.1500 8054615730997617704 level=0.1592 env>cut=0.3994 release=0.045
+clip hat 1 4 49.6552 0.0800 1644658915695578929 level=0.4267 cutoff=0.8258 pitch=10.7894 release=0.024
+clip hat_b 1 4 49.6552 0.0800 5367381380556361166 level=0.4267 cutoff=0.8258 pitch=20.9905 release=0.024
+clip hat_c 1 4 49.6552 0.0800 3450685617492919730 level=0.4267 cutoff=0.8258 pitch=27.5306 release=0.024
+clip psy_bass 9 1 49.7586 0.0890 1207 pitch=-14 level=0.64
+clip psy_bite 9 2 49.7586 0.0890 1207 pitch=-2 level=0.48
+clip psy_bass 9 1 49.8621 0.0890 1207 pitch=-14 level=0.72
+clip psy_bite 9 2 49.8621 0.0890 1207 pitch=-2 level=0.54
+clip open_hat 1 4 49.8621 0.4288 2317740808320402627 level=0.6624 cutoff=0.8277 pitch=10.7946 release=0.015
+clip open_hat_b 1 4 49.8621 0.4288 1164247487033572691 level=0.6624 cutoff=0.8277 pitch=20.9777 release=0.015
+clip open_hat_c 1 4 49.8621 0.4288 3811618062818634833 level=0.6624 cutoff=0.8277 pitch=27.5496 release=0.015
+clip psy_squelch 9 6 49.8621 0.2069 8267977265160089517 pitch=9
+clip psy_bass 9 1 49.9655 0.0890 1207 pitch=-14 level=0.8
+clip psy_bite 9 2 49.9655 0.0890 1207 pitch=-2 level=0.6
+clip kick 1 0 50.0690 0.2000 3157655625235410828 level=0.4916 fm_depth=0.7928 pitch=-13.6444 release=0.06
+clip kick_thump 2 0 50.0690 0.1500 7439936502442779491 level=0.1573 env>cut=0.3982 release=0.045
+clip clap 8 5 50.0690 0.0440 79472029138842243 level=1
+clip clap_tail 2 5 50.0690 0.4500 825116819853683696 level=1 decay=0.11 release=0.06
+clip psy_bass 9 1 50.1724 0.0890 1207 pitch=-14 level=0.64
+clip psy_bite 9 2 50.1724 0.0890 1207 pitch=-2 level=0.48
+clip psy_bass 9 1 50.2759 0.0890 1207 pitch=-14 level=0.72
+clip psy_bite 9 2 50.2759 0.0890 1207 pitch=-2 level=0.54
+clip open_hat 1 4 50.2759 0.1184 8914759536934363007 level=0.681 cutoff=0.8284 pitch=10.8143 release=0.015
+clip open_hat_b 1 4 50.2759 0.1184 2092977562031237204 level=0.681 cutoff=0.8284 pitch=20.9911 release=0.015
+clip open_hat_c 1 4 50.2759 0.1184 6588540464524226376 level=0.681 cutoff=0.8284 pitch=27.5379 release=0.015
+clip hat 1 4 50.2759 0.0800 8827494636735659435 level=0.4097 cutoff=0.8252 pitch=10.8 release=0.024
+clip hat_b 1 4 50.2759 0.0800 1713468519715622395 level=0.4097 cutoff=0.8252 pitch=20.9855 release=0.024
+clip hat_c 1 4 50.2759 0.0800 6802533332789567139 level=0.4097 cutoff=0.8252 pitch=27.539 release=0.024
+clip psy_bass 9 1 50.3793 0.0890 1207 pitch=-14 level=0.8
+clip psy_bite 9 2 50.3793 0.0890 1207 pitch=-2 level=0.6
+clip hat 1 4 50.3793 0.0800 268905246954533710 level=0.4256 cutoff=0.8257 pitch=10.801 release=0.024
+clip hat_b 1 4 50.3793 0.0800 3059396855339860119 level=0.4256 cutoff=0.8257 pitch=20.9736 release=0.024
+clip hat_c 1 4 50.3793 0.0800 8514453413662346055 level=0.4256 cutoff=0.8257 pitch=27.5537 release=0.024
+clip psy_squelch 9 6 50.3793 0.2069 5248737814207722002 pitch=12
+clip kick 1 0 50.4828 0.2000 8998900579491836568 level=0.4898 fm_depth=0.7912 pitch=-13.6599 release=0.06
+clip kick_thump 2 0 50.4828 0.1500 1159247142241694784 level=0.1567 env>cut=0.3978 release=0.045
+clip psy_bass 9 1 50.5862 0.0890 1207 pitch=-14 level=0.64
+clip psy_bite 9 2 50.5862 0.0890 1207 pitch=-2 level=0.48
+clip psy_bass 9 1 50.6897 0.0890 1207 pitch=-14 level=0.72
+clip psy_bite 9 2 50.6897 0.0890 1207 pitch=-2 level=0.54
+clip open_hat 1 4 50.6897 0.4288 3436808259163398666 level=0.6635 cutoff=0.8277 pitch=10.7933 release=0.015
+clip open_hat_b 1 4 50.6897 0.4288 383878309580981930 level=0.6635 cutoff=0.8277 pitch=20.9944 release=0.015
+clip open_hat_c 1 4 50.6897 0.4288 2481128498484502688 level=0.6635 cutoff=0.8277 pitch=27.5339 release=0.015
+clip psy_squelch 9 6 50.6897 0.2069 1534128922506191863 pitch=9
+clip psy_bass 9 1 50.7931 0.0890 1207 pitch=-14 level=0.8
+clip psy_bite 9 2 50.7931 0.0890 1207 pitch=-2 level=0.6
+clip kick 1 0 50.8966 0.2000 5797459389734352036 level=0.5149 fm_depth=0.8 pitch=-13.6636 release=0.06
+clip kick_thump 2 0 50.8966 0.1500 6298205522762993770 level=0.1648 env>cut=0.4 release=0.045
+clip clap 8 5 50.8966 0.0440 4156116080344176516 level=0.9858
+clip clap_tail 2 5 50.8966 0.4500 8463105717653795441 level=0.9858 decay=0.1096 release=0.06
+clip psy_bass 9 1 51.0000 0.0890 1207 pitch=-14 level=0.64
+clip psy_bite 9 2 51.0000 0.0890 1207 pitch=-2 level=0.48
+clip psy_bass 9 1 51.1034 0.0890 1207 pitch=-14 level=0.72
+clip psy_bite 9 2 51.1034 0.0890 1207 pitch=-2 level=0.54
+clip open_hat 1 4 51.1034 0.1184 3677231223060230943 level=0.6711 cutoff=0.828 pitch=10.7962 release=0.015
+clip open_hat_b 1 4 51.1034 0.1184 7265646705857871566 level=0.6711 cutoff=0.828 pitch=20.9863 release=0.015
+clip open_hat_c 1 4 51.1034 0.1184 3186553130157169254 level=0.6711 cutoff=0.828 pitch=27.5316 release=0.015
+clip hat 1 4 51.1034 0.0800 6071217053730519975 level=0.416 cutoff=0.8254 pitch=10.8157 release=0.024
+clip hat_b 1 4 51.1034 0.0800 5320711154447341291 level=0.416 cutoff=0.8254 pitch=20.9832 release=0.024
+clip hat_c 1 4 51.1034 0.0800 7027720982631833137 level=0.416 cutoff=0.8254 pitch=27.5475 release=0.024
+clip psy_bass 9 1 51.2069 0.0890 1207 pitch=-14 level=0.8
+clip psy_bite 9 2 51.2069 0.0890 1207 pitch=-2 level=0.6
+clip hat 1 4 51.2069 0.0800 4870459243084667963 level=0.4118 cutoff=0.8252 pitch=10.8099 release=0.024
+clip hat_b 1 4 51.2069 0.0800 2719907949316127850 level=0.4118 cutoff=0.8252 pitch=20.9914 release=0.024
+clip hat_c 1 4 51.2069 0.0800 4642954260222405963 level=0.4118 cutoff=0.8252 pitch=27.5365 release=0.024
+clip kick 1 0 51.3103 0.2000 264996469392732574 level=0.4969 fm_depth=0.7974 pitch=-13.6636 release=0.06
+clip kick_thump 2 0 51.3103 0.1500 2998754538278333177 level=0.159 env>cut=0.3993 release=0.045
+clip hat 1 4 51.3103 0.0800 1285929455449771413 level=0.4113 cutoff=0.8252 pitch=10.7968 release=0.024
+clip hat_b 1 4 51.3103 0.0800 7744789892684613712 level=0.4113 cutoff=0.8252 pitch=20.9869 release=0.024
+clip hat_c 1 4 51.3103 0.0800 7024027529883269883 level=0.4113 cutoff=0.8252 pitch=27.5423 release=0.024
+clip psy_bass 9 1 51.4138 0.0890 1207 pitch=-17 level=0.64
+clip psy_bite 9 2 51.4138 0.0890 1207 pitch=-5 level=0.48
+clip psy_bass 9 1 51.5172 0.0890 1207 pitch=-17 level=0.72
+clip psy_bite 9 2 51.5172 0.0890 1207 pitch=-5 level=0.54
+clip open_hat 1 4 51.5172 0.4288 5684257596310421014 level=0.6544 cutoff=0.8274 pitch=10.8159 release=0.015
+clip open_hat_b 1 4 51.5172 0.4288 2281129628735929588 level=0.6544 cutoff=0.8274 pitch=20.9876 release=0.015
+clip open_hat_c 1 4 51.5172 0.4288 3111574450482142620 level=0.6544 cutoff=0.8274 pitch=27.5476 release=0.015
+clip psy_bass 9 1 51.6207 0.0890 1207 pitch=-17 level=0.8
+clip psy_bite 9 2 51.6207 0.0890 1207 pitch=-5 level=0.6
+clip psy_squelch 9 6 51.6207 0.2069 7783188956830140416 pitch=16
+clip kick 1 0 51.7241 0.2000 4491361146651963785 level=0.5034 fm_depth=0.8 pitch=-13.6467 release=0.06
+clip kick_thump 2 0 51.7241 0.1500 7105542185476884935 level=0.1611 env>cut=0.4 release=0.045
+clip clap 8 5 51.7241 0.0440 7048863066965802683 level=0.9897
+clip clap_tail 2 5 51.7241 0.4500 6492546739286272898 level=0.9897 decay=0.1097 release=0.06
+clip psy_bass 9 1 51.8276 0.0890 1207 pitch=-17 level=0.64
+clip psy_bite 9 2 51.8276 0.0890 1207 pitch=-5 level=0.48
+clip psy_bass 9 1 51.9310 0.0890 1207 pitch=-17 level=0.72
+clip psy_bite 9 2 51.9310 0.0890 1207 pitch=-5 level=0.54
+clip open_hat 1 4 51.9310 0.1184 376960570557141015 level=0.6743 cutoff=0.8281 pitch=10.799 release=0.015
+clip open_hat_b 1 4 51.9310 0.1184 2645999262030110119 level=0.6743 cutoff=0.8281 pitch=20.9724 release=0.015
+clip open_hat_c 1 4 51.9310 0.1184 2578434443134038221 level=0.6743 cutoff=0.8281 pitch=27.5547 release=0.015
+clip hat 1 4 51.9310 0.0800 5597210507519575645 level=0.4106 cutoff=0.8252 pitch=10.8114 release=0.024
+clip hat_b 1 4 51.9310 0.0800 6041595540090735604 level=0.4106 cutoff=0.8252 pitch=20.9961 release=0.024
+clip hat_c 1 4 51.9310 0.0800 3987282229542207901 level=0.4106 cutoff=0.8252 pitch=27.5545 release=0.024
+clip psy_squelch 9 6 51.9310 0.2069 4707943579391822387 pitch=12
+clip psy_bass 9 1 52.0345 0.0890 1207 pitch=-17 level=0.8
+clip psy_bite 9 2 52.0345 0.0890 1207 pitch=-5 level=0.6
+clip hat 1 4 52.0345 0.0800 1931617692060376074 level=0.4096 cutoff=0.8252 pitch=10.8073 release=0.024
+clip hat_b 1 4 52.0345 0.0800 3705542909743218013 level=0.4096 cutoff=0.8252 pitch=20.9755 release=0.024
+clip hat_c 1 4 52.0345 0.0800 8141133165203160225 level=0.4096 cutoff=0.8252 pitch=27.544 release=0.024
+clip kick 1 0 52.1379 0.2000 1244659941800886851 level=0.4979 fm_depth=0.7982 pitch=-13.6382 release=0.06
+clip kick_thump 2 0 52.1379 0.1500 5402784219895108660 level=0.1593 env>cut=0.3995 release=0.045
+clip psy_bass 9 1 52.2414 0.0890 1207 pitch=-17 level=0.64
+clip psy_bite 9 2 52.2414 0.0890 1207 pitch=-5 level=0.48
+clip psy_bass 9 1 52.3448 0.0890 1207 pitch=-17 level=0.72
+clip psy_bite 9 2 52.3448 0.0890 1207 pitch=-5 level=0.54
+clip open_hat 1 4 52.3448 0.4288 5284580423470608090 level=0.6702 cutoff=0.828 pitch=10.7965 release=0.015
+clip open_hat_b 1 4 52.3448 0.4288 6306972355153148152 level=0.6702 cutoff=0.828 pitch=20.9861 release=0.015
+clip open_hat_c 1 4 52.3448 0.4288 2229500967102374266 level=0.6702 cutoff=0.828 pitch=27.5458 release=0.015
+clip psy_bass 9 1 52.4483 0.0890 1207 pitch=-17 level=0.8
+clip psy_bite 9 2 52.4483 0.0890 1207 pitch=-5 level=0.6
+clip psy_squelch 9 6 52.4483 0.2069 8008155992916293823 pitch=16
+clip kick 1 0 52.5517 0.2000 7069192016252682849 level=0.5121 fm_depth=0.8 pitch=-13.6632 release=0.06
+clip kick_thump 2 0 52.5517 0.1500 7357507296862918587 level=0.1639 env>cut=0.4 release=0.045
+clip psy_bite 9 2 52.5517 0.0890 1207 pitch=9 level=0.55
+clip clap 8 5 52.5517 0.0440 5101262591757066533 level=0.9942
+clip clap_tail 2 5 52.5517 0.4500 7350323210289719490 level=0.9942 decay=0.1098 release=0.06
+clip psy_bass 9 1 52.6552 0.0890 1207 pitch=-17 level=0.64
+clip psy_bite 9 2 52.6552 0.0890 1207 pitch=-5 level=0.48
+clip psy_bite 9 2 52.6552 0.0890 1207 pitch=-3 level=0.55
+clip psy_bass 9 1 52.7586 0.0890 1207 pitch=-17 level=0.72
+clip psy_bite 9 2 52.7586 0.0890 1207 pitch=-5 level=0.54
+clip psy_bite 9 2 52.7586 0.0890 1207 pitch=9 level=0.55
+clip open_hat 1 4 52.7586 0.1184 3292473523654033059 level=0.6598 cutoff=0.8276 pitch=10.8142 release=0.015
+clip open_hat_b 1 4 52.7586 0.1184 5398614805905720208 level=0.6598 cutoff=0.8276 pitch=20.9849 release=0.015
+clip open_hat_c 1 4 52.7586 0.1184 1348497412386153260 level=0.6598 cutoff=0.8276 pitch=27.5309 release=0.015
+clip hat 1 4 52.7586 0.0800 3657991689782576465 level=0.4215 cutoff=0.8256 pitch=10.8059 release=0.024
+clip hat_b 1 4 52.7586 0.0800 4938451683462267605 level=0.4215 cutoff=0.8256 pitch=20.9854 release=0.024
+clip hat_c 1 4 52.7586 0.0800 2228657644618938352 level=0.4215 cutoff=0.8256 pitch=27.5525 release=0.024
+clip psy_squelch 9 6 52.7586 0.2069 1670879901222679234 pitch=12
+clip psy_bass 9 1 52.8621 0.0890 1207 pitch=-17 level=0.8
+clip psy_bite 9 2 52.8621 0.0890 1207 pitch=-5 level=0.6
+clip psy_bite 9 2 52.8621 0.0890 1207 pitch=21 level=0.55
+clip hat 1 4 52.8621 0.0800 5749255160258632897 level=0.4099 cutoff=0.8252 pitch=10.8052 release=0.024
+clip hat_b 1 4 52.8621 0.0800 3125589563757937711 level=0.4099 cutoff=0.8252 pitch=20.9729 release=0.024
+clip hat_c 1 4 52.8621 0.0800 4651198943329007367 level=0.4099 cutoff=0.8252 pitch=27.5579 release=0.024

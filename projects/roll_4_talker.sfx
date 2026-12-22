@@ -1,0 +1,1069 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Roll 4: talker' - two formants moved by curves; the wobble's speed is the rhythm
+loop 0
+root 110.0000
+tempo 140 4/4
+layers wow2 wow2_f2
+layers wow3 wow3_f2
+layers wow4 wow4_f2
+layers yoi yoi_f2
+layers eya eya_f2
+layers oui oui_f2
+track 0 0.646 0 name=kick
+track 1 1.035 0 name=snare
+track 2 1.080 0 name=hats
+track 3 0.330 0 name=sub
+track 4 0.858 0 name=talk
+track 5 0.483 0 name=steps
+track 6 0.493 0 name=fm_answer
+amp 4 tight=0 boost=0 bass=0 mid=0 treble=0 presence=0 cab=0 gate=0 gain=0.35 level=1.2 double=0.45
+lane 4 34.2857 13.7143 resonance/0.2/0/-/0:0;0.7:1;1:1
+marker 0.0000 s1_no_mouth
+marker 3.4286 s2_one_formant
+marker 6.8571 s3_two_formants_words
+marker 10.2857 s4_through_the_amp_with_sub
+marker 13.7143 groove
+marker 34.2857 resonance_up_the_mouth_narrows
+inst s1_no_mouth 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 level=0.5 cutoff=0.6564
+inst s2_one_formant 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.7 crv=cutoff/1/0.4286/ls/0:0.3709;0.5:0.5309;1:0.3709
+inst wow2 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.8 crv=cutoff/1/0.2143/ls/0:0.3709;0.5:0.5309;1:0.3709
+inst wow2_f2 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.65 crv=cutoff/1/0.2143/ls/0:0.5184;0.5:0.6234;1:0.5184
+inst wow3 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.8 crv=cutoff/1/0.1429/ls/0:0.3709;0.5:0.5309;1:0.3709
+inst wow3_f2 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.65 crv=cutoff/1/0.1429/ls/0:0.5184;0.5:0.6234;1:0.5184
+inst wow4 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.8 crv=cutoff/1/0.1071/ls/0:0.3709;0.5:0.5309;1:0.3709
+inst wow4_f2 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.65 crv=cutoff/1/0.1071/ls/0:0.5184;0.5:0.6234;1:0.5184
+inst yoi 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.8 crv=cutoff/1/0.4286/ls/0:0.3588;0.5:0.4384;1:0.3588
+inst yoi_f2 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.65 crv=cutoff/1/0.4286/ls/0:0.7338;0.5:0.5535;1:0.7338
+inst eya 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.8 crv=cutoff/1/0.4286/ls/0:0.3588;0.5:0.4259;1:0.5309
+inst eya_f2 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.65 crv=cutoff/1/0.4286/ls/0:0.7338;0.5:0.7039;1:0.6234
+inst oui 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.8 crv=cutoff/1/0.2143/ls/0:0.4384;0.5:0.3709;1:0.3588
+inst oui_f2 9 wave_1=0 wave_2=1 width=0.2 mix=0.4 detune=8 attack=0.004 release=0.03 filter=1 cutoff=0 resonance=0.72 level=0.65 crv=cutoff/1/0.2143/ls/0:0.5535;0.5:0.5184;1:0.7338
+inst sub 9 wave_1=3 wave_2=2 mix=0.25 attack=0.004 release=0.03 level=0.8
+inst fm_answer 1 timbre=2 interval=0 fm_ratio=0.5 fm_depth=0.6 env>fm=0 attack=0.004 release=0.05 level=0.6 reverb=0.12 crv=fm_depth/6.5/0.4286/ls/0:0;0.25:1;0.6:0.3;0.8:0.8;1:0
+inst fm_fast 1 timbre=2 interval=0 fm_ratio=0.5 fm_depth=0.6 env>fm=0 attack=0.004 release=0.05 level=0.6 reverb=0.12 crv=fm_depth/5.5/0.1429/ls/0:0;0.4:1;1:0
+inst kick 1 level=0.48 pitch=-12 pitch_swp=-3 timbre=2 interval=0 decay=0.14 sus_level=0 fm_ratio=1 fm_depth=2 mod_decay=0.015 drive=0.35 filter=0 cutoff=0.6564 attack=0.001 keyed=0 release=0.06 len=0.5
+inst kick_thump 2 level=0.33 color=0.4 filter=0 cutoff=0.18 resonance=0.85 env>cut=0.5 mod_decay=0.018 decay=0.05 sus_level=0 drive=0.3 attack=0.001 keyed=0 release=0.054 len=0.18
+inst kick_hiss 2 level=0.072 color=0 filter=2 cutoff=0.8745 attack=0.004 decay=0.03 sus_level=0 keyed=0 release=0.036 len=0.12
+inst snare 1 level=0.462 pitch=22.9873 pitch_swp=-0.3 timbre=2 interval=0 bank=1 stretch=0.22 tilt=-0.2 fm_ratio=2.41 fm_depth=1.6 mod_decay=0.02 decay=0.07 sus_level=0 reverb=0.12 attack=0.001 keyed=0 release=0.06 len=0.4
+inst snare_grit 2 level=0.55 color=0.2 filter=1 cutoff=0.7695 resonance=0.35 decay=0.06 sus_level=0 drive=0.4 reverb=0.25 attack=0.001 keyed=0 release=0.06 len=0.25
+inst snare_body 1 level=0.55 pitch=6.4868 pitch_swp=-2 timbre=2 interval=0 decay=0.035 sus_level=0 attack=0.001 keyed=0 release=0.045 len=0.15
+inst hat 1 level=0.6075 pitch=51.8631 interval=0 timbre=2 fm_ratio=2.41 fm_depth=3.5 env>fm=0.6 mod_decay=0.006 decay=0.012 sus_level=0 filter=2 cutoff=0.7819 pan=-0.3 attack=0.001 keyed=0 release=0.015 len=0.05
+inst hat_air 2 level=0.4725 color=0 filter=2 cutoff=0.9596 decay=0.01 sus_level=0 pan=-0.3 attack=0.001 keyed=0 release=0.015 len=0.05
+clip s1_no_mouth 9 5 0.0000 0.4114 1207 pitch=-4
+clip s1_no_mouth 9 5 0.4286 0.4114 1207 pitch=-4
+clip s1_no_mouth 9 5 0.8571 0.1971 1207 pitch=-4
+clip s1_no_mouth 9 5 1.0714 0.1971 1207 pitch=-1
+clip s1_no_mouth 9 5 1.2857 0.4114 1207 pitch=-4
+clip s1_no_mouth 9 5 1.7143 0.4114 1207 pitch=-4
+clip s1_no_mouth 9 5 2.1429 0.4114 1207 pitch=-6
+clip s1_no_mouth 9 5 2.5714 0.3043 1207 pitch=-3
+clip s1_no_mouth 9 5 2.8929 0.5186 1207 pitch=-4
+clip s2_one_formant 9 5 3.4286 0.4114 1207 pitch=-4
+clip s2_one_formant 9 5 3.8571 0.4114 1207 pitch=-4
+clip s2_one_formant 9 5 4.2857 0.1971 1207 pitch=-4
+clip s2_one_formant 9 5 4.5000 0.1971 1207 pitch=-1
+clip s2_one_formant 9 5 4.7143 0.4114 1207 pitch=-4
+clip s2_one_formant 9 5 5.1429 0.4114 1207 pitch=-4
+clip s2_one_formant 9 5 5.5714 0.4114 1207 pitch=-6
+clip s2_one_formant 9 5 6.0000 0.3043 1207 pitch=-3
+clip s2_one_formant 9 5 6.3214 0.5186 1207 pitch=-4
+clip wow2 9 5 6.8571 0.4114 1207 pitch=-4
+clip wow2_f2 9 5 6.8571 0.4114 1207 pitch=-4
+clip wow3 9 5 7.2857 0.4114 1207 pitch=-4
+clip wow3_f2 9 5 7.2857 0.4114 1207 pitch=-4
+clip yoi 9 5 7.7143 0.1971 1207 pitch=-4
+clip yoi_f2 9 5 7.7143 0.1971 1207 pitch=-4
+clip yoi 9 5 7.9286 0.1971 1207 pitch=-1
+clip yoi_f2 9 5 7.9286 0.1971 1207 pitch=-1
+clip wow4 9 5 8.1429 0.4114 1207 pitch=-4
+clip wow4_f2 9 5 8.1429 0.4114 1207 pitch=-4
+clip eya 9 5 8.5714 0.4114 1207 pitch=-4
+clip eya_f2 9 5 8.5714 0.4114 1207 pitch=-4
+clip wow3 9 5 9.0000 0.4114 1207 pitch=-6
+clip wow3_f2 9 5 9.0000 0.4114 1207 pitch=-6
+clip oui 9 5 9.4286 0.3043 1207 pitch=-3
+clip oui_f2 9 5 9.4286 0.3043 1207 pitch=-3
+clip wow4 9 5 9.7500 0.5186 1207 pitch=-4
+clip wow4_f2 9 5 9.7500 0.5186 1207 pitch=-4
+clip sub 9 3 10.2857 0.4114 1207 pitch=-16
+clip wow2 9 4 10.2857 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 10.2857 0.4114 1207 pitch=-4
+clip sub 9 3 10.7143 0.4114 1207 pitch=-16
+clip wow3 9 4 10.7143 0.4114 1207 pitch=-4
+clip wow3_f2 9 4 10.7143 0.4114 1207 pitch=-4
+clip sub 9 3 11.1429 0.1971 1207 pitch=-16
+clip yoi 9 4 11.1429 0.1971 1207 pitch=-4
+clip yoi_f2 9 4 11.1429 0.1971 1207 pitch=-4
+clip sub 9 3 11.3571 0.1971 1207 pitch=-13
+clip yoi 9 4 11.3571 0.1971 1207 pitch=-1
+clip yoi_f2 9 4 11.3571 0.1971 1207 pitch=-1
+clip sub 9 3 11.5714 0.4114 1207 pitch=-16
+clip wow4 9 4 11.5714 0.4114 1207 pitch=-4
+clip wow4_f2 9 4 11.5714 0.4114 1207 pitch=-4
+clip sub 9 3 12.0000 0.4114 1207 pitch=-16
+clip eya 9 4 12.0000 0.4114 1207 pitch=-4
+clip eya_f2 9 4 12.0000 0.4114 1207 pitch=-4
+clip sub 9 3 12.4286 0.4114 1207 pitch=-18
+clip wow3 9 4 12.4286 0.4114 1207 pitch=-6
+clip wow3_f2 9 4 12.4286 0.4114 1207 pitch=-6
+clip sub 9 3 12.8571 0.3043 1207 pitch=-15
+clip oui 9 4 12.8571 0.3043 1207 pitch=-3
+clip oui_f2 9 4 12.8571 0.3043 1207 pitch=-3
+clip sub 9 3 13.1786 0.5186 1207 pitch=-16
+clip wow4 9 4 13.1786 0.5186 1207 pitch=-4
+clip wow4_f2 9 4 13.1786 0.5186 1207 pitch=-4
+clip kick 1 0 13.7143 0.4981 4775857110356659605 level=0.4676 fm_depth=1.9814 pitch=-12.0028 release=0.06
+clip kick_thump 2 0 13.7143 0.1800 6287059581682902796 level=0.3215 env>cut=0.4972 release=0.054
+clip kick_hiss 2 0 13.7143 0.1200 878338544220023353 level=0.0701 release=0.036
+clip hat 1 2 13.7143 0.0500 8215045982777671581 level=0.3582 fm_depth=3.0285 pitch=51.8583 release=0.015
+clip hat_air 2 2 13.7143 0.0500 5449946745121630817 level=0.2786 release=0.015
+clip sub 9 3 13.7143 0.4114 1207 pitch=-16
+clip wow2 9 4 13.7143 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 13.7143 0.4114 1207 pitch=-4
+clip hat 1 2 13.9286 0.0500 3920648110440378650 level=0.1653 fm_depth=2.5921 pitch=51.8497 release=0.015
+clip hat_air 2 2 13.9286 0.0500 4063777040434626361 level=0.1286 release=0.015
+clip hat 1 2 14.1429 0.0500 7940924594512353144 level=0.3748 fm_depth=3.0624 pitch=51.8662 release=0.015
+clip hat_air 2 2 14.1429 0.0500 3566990885812870799 level=0.2915 release=0.015
+clip sub 9 3 14.1429 0.4114 1207 pitch=-16
+clip wow3 9 4 14.1429 0.4114 1207 pitch=-4
+clip wow3_f2 9 4 14.1429 0.4114 1207 pitch=-4
+clip kick 1 0 14.3571 0.4695 196827562647676949 level=0.2883 fm_depth=1.6947 pitch=-12.0031 release=0.06
+clip kick_thump 2 0 14.3571 0.1800 6051202980725318407 level=0.1982 env>cut=0.4542 release=0.054
+clip kick_hiss 2 0 14.3571 0.1200 7778530872251284439 level=0.0432 release=0.036
+clip hat 1 2 14.3571 0.0500 6480039255797899386 level=0.1643 fm_depth=2.5895 pitch=51.8715 release=0.015
+clip hat_air 2 2 14.3571 0.0500 273523881120416862 level=0.1278 release=0.015
+clip hat 1 2 14.4643 0.0500 8674263314177273786 level=0.1709 fm_depth=2.6062 pitch=51.8577 release=0.015
+clip hat_air 2 2 14.4643 0.0500 6325392736710133911 level=0.1329 release=0.015
+clip snare 1 1 14.5714 0.4000 6739559530827275315 level=0.4528 bank=0.9943 fm_depth=1.5858 pitch=22.9765 release=0.06
+clip snare_grit 2 1 14.5714 0.2489 2787168389643595473 level=0.5391 cutoff=0.7702 release=0.06
+clip snare_body 1 1 14.5714 0.1500 5130226810019003884 level=0.5391 pitch=6.4841 release=0.045
+clip hat 1 2 14.5714 0.0500 4286915418640630090 level=0.3617 fm_depth=3.0357 pitch=51.8777 release=0.015
+clip hat_air 2 2 14.5714 0.0500 4030118203145915061 level=0.2813 release=0.015
+clip sub 9 3 14.5714 0.1971 1207 pitch=-16
+clip yoi 9 4 14.5714 0.1971 1207 pitch=-4
+clip yoi_f2 9 4 14.5714 0.1971 1207 pitch=-4
+clip kick 1 0 14.7857 0.4999 6082985873133564421 level=0.4794 fm_depth=1.9991 pitch=-11.999 release=0.06
+clip kick_thump 2 0 14.7857 0.1800 9154045636510411642 level=0.3296 env>cut=0.4999 release=0.054
+clip kick_hiss 2 0 14.7857 0.1200 6111003407545408387 level=0.0719 release=0.036
+clip hat 1 2 14.7857 0.0500 4821532013912719529 level=0.1659 fm_depth=2.5935 pitch=51.8633 release=0.015
+clip hat_air 2 2 14.7857 0.0500 1317262265094180035 level=0.129 release=0.015
+clip sub 9 3 14.7857 0.1971 1207 pitch=-13
+clip yoi 9 4 14.7857 0.1971 1207 pitch=-1
+clip yoi_f2 9 4 14.7857 0.1971 1207 pitch=-1
+clip hat 1 2 15.0000 0.0500 4451575981347308409 level=0.1669 fm_depth=2.5961 pitch=51.8619 release=0.015
+clip hat_air 2 2 15.0000 0.0500 4016980678781641840 level=0.1298 release=0.015
+clip sub 9 3 15.0000 0.4114 1207 pitch=-16
+clip wow4 9 4 15.0000 0.4114 1207 pitch=-4
+clip wow4_f2 9 4 15.0000 0.4114 1207 pitch=-4
+clip hat 1 2 15.1071 0.0500 5404665654048782062 level=0.1643 fm_depth=2.5896 pitch=51.8636 release=0.015
+clip hat_air 2 2 15.1071 0.0500 8171360955479474201 level=0.1278 release=0.015
+clip hat 1 2 15.2143 0.0500 2506657936070533699 level=0.3778 fm_depth=3.0684 pitch=51.8765 release=0.015
+clip hat_air 2 2 15.2143 0.0500 2731714518201321151 level=0.2938 release=0.015
+clip kick 1 0 15.4286 0.5000 1849671800843762365 level=0.4821 fm_depth=2 pitch=-12.0065 release=0.06
+clip kick_thump 2 0 15.4286 0.1800 160373582627381438 level=0.3314 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 15.4286 0.1200 6325371504365565992 level=0.0723 release=0.036
+clip hat 1 2 15.4286 0.0500 7975227761143878288 level=0.368 fm_depth=3.0486 pitch=51.8639 release=0.015
+clip hat_air 2 2 15.4286 0.0500 1914466504038544851 level=0.2862 release=0.015
+clip sub 9 3 15.4286 0.4114 1207 pitch=-16
+clip eya 9 4 15.4286 0.4114 1207 pitch=-4
+clip eya_f2 9 4 15.4286 0.4114 1207 pitch=-4
+clip hat 1 2 15.6429 0.0500 8321009793090037118 level=0.1687 fm_depth=2.6007 pitch=51.8626 release=0.015
+clip hat_air 2 2 15.6429 0.0500 2591597993481133391 level=0.1312 release=0.015
+clip kick 1 0 15.7500 0.4690 837429650546408673 level=0.2856 fm_depth=1.6901 pitch=-12.0124 release=0.06
+clip kick_thump 2 0 15.7500 0.1800 2419756764571170627 level=0.1963 env>cut=0.4535 release=0.054
+clip kick_hiss 2 0 15.7500 0.1200 892782840638454274 level=0.0428 release=0.036
+clip hat 1 2 15.8571 0.0500 4628982501848703234 level=0.3656 fm_depth=3.0436 pitch=51.8615 release=0.015
+clip hat_air 2 2 15.8571 0.0500 419851251426923071 level=0.2843 release=0.015
+clip sub 9 3 15.8571 0.4114 1207 pitch=-18
+clip wow3 9 4 15.8571 0.4114 1207 pitch=-6
+clip wow3_f2 9 4 15.8571 0.4114 1207 pitch=-6
+clip hat 1 2 16.0714 0.0500 7291396977308767553 level=0.1676 fm_depth=2.5979 pitch=51.8659 release=0.015
+clip hat_air 2 2 16.0714 0.0500 324366489424914737 level=0.1304 release=0.015
+clip snare 1 1 16.2857 0.4000 1278493533912296513 level=0.4503 bank=0.9927 fm_depth=1.5818 pitch=22.9764 release=0.06
+clip snare_grit 2 1 16.2857 0.2486 4877945080324203151 level=0.536 cutoff=0.7704 release=0.06
+clip snare_body 1 1 16.2857 0.1500 5400806196280593920 level=0.536 pitch=6.4956 release=0.045
+clip hat 1 2 16.2857 0.0500 4522844519834768728 level=0.3606 fm_depth=3.0335 pitch=51.8753 release=0.015
+clip hat_air 2 2 16.2857 0.0500 1734267889645984075 level=0.2805 release=0.015
+clip sub 9 3 16.2857 0.3043 1207 pitch=-15
+clip oui 9 4 16.2857 0.3043 1207 pitch=-3
+clip oui_f2 9 4 16.2857 0.3043 1207 pitch=-3
+clip hat 1 2 16.3929 0.0500 8259735341131833380 level=0.1664 fm_depth=2.5947 pitch=51.8694 release=0.015
+clip hat_air 2 2 16.3929 0.0500 74806513061116684 level=0.1294 release=0.015
+clip kick 1 0 16.5000 0.4989 1160113749383586624 level=0.4726 fm_depth=1.9889 pitch=-12.0027 release=0.06
+clip kick_thump 2 0 16.5000 0.1800 1508043871358796807 level=0.3249 env>cut=0.4983 release=0.054
+clip kick_hiss 2 0 16.5000 0.1200 7163320593184931255 level=0.0709 release=0.036
+clip hat 1 2 16.5000 0.0500 8153705338102841270 level=0.164 fm_depth=2.5886 pitch=51.864 release=0.015
+clip hat_air 2 2 16.5000 0.0500 57294396186402811 level=0.1275 release=0.015
+clip hat 1 2 16.6071 0.0500 333638189182800098 level=0.1658 fm_depth=2.5932 pitch=51.867 release=0.015
+clip hat_air 2 2 16.6071 0.0500 5786681297527859506 level=0.1289 release=0.015
+clip sub 9 3 16.6071 0.5186 1207 pitch=-16
+clip wow4 9 4 16.6071 0.5186 1207 pitch=-4
+clip wow4_f2 9 4 16.6071 0.5186 1207 pitch=-4
+clip hat 1 2 16.7143 0.0500 46747820969885995 level=0.3685 fm_depth=3.0495 pitch=51.87 release=0.015
+clip hat_air 2 2 16.7143 0.0500 6402038599384301131 level=0.2866 release=0.015
+clip kick 1 0 16.9286 0.4706 6203352878319187797 level=0.2949 fm_depth=1.7061 pitch=-12.0075 release=0.06
+clip kick_thump 2 0 16.9286 0.1800 3824976632085123363 level=0.2027 env>cut=0.4559 release=0.054
+clip kick_hiss 2 0 16.9286 0.1200 628317804393075827 level=0.0442 release=0.036
+clip snare 1 1 16.9286 0.4000 1098741946076833397 level=0.1275 bank=0.7595 fm_depth=0.9988 pitch=22.9756 release=0.06
+clip snare_grit 2 1 16.9286 0.2049 5212701346788957129 level=0.1518 cutoff=0.7995 release=0.06
+clip snare_body 1 1 16.9286 0.1500 6190192704279997335 level=0.1518 pitch=6.4858 release=0.045
+clip hat 1 2 16.9286 0.0500 4229734297683096370 level=0.1632 fm_depth=2.5866 pitch=51.8631 release=0.015
+clip hat_air 2 2 16.9286 0.0500 1888543066369571475 level=0.1269 release=0.015
+clip kick 1 0 17.1429 0.4988 5236604802863182761 level=0.4717 fm_depth=1.9877 pitch=-11.9878 release=0.06
+clip kick_thump 2 0 17.1429 0.1800 7747099621800459019 level=0.3243 env>cut=0.4981 release=0.054
+clip kick_hiss 2 0 17.1429 0.1200 2426712219449066344 level=0.0708 release=0.036
+clip hat 1 2 17.1429 0.0500 3286419792571521871 level=0.3675 fm_depth=3.0474 pitch=51.8684 release=0.015
+clip hat_air 2 2 17.1429 0.0500 4057269566972451954 level=0.2858 release=0.015
+clip sub 9 3 17.1429 0.6257 1207 pitch=-16
+clip wow3 9 4 17.1429 0.6257 1207 pitch=-4
+clip wow3_f2 9 4 17.1429 0.6257 1207 pitch=-4
+clip hat 1 2 17.3571 0.0500 3766939780717083631 level=0.1717 fm_depth=2.6083 pitch=51.8529 release=0.015
+clip hat_air 2 2 17.3571 0.0500 6280089182614891871 level=0.1335 release=0.015
+clip hat 1 2 17.5714 0.0500 1298521888012108390 level=0.3679 fm_depth=3.0484 pitch=51.8716 release=0.015
+clip hat_air 2 2 17.5714 0.0500 5724326990092875783 level=0.2862 release=0.015
+clip kick 1 0 17.7857 0.4689 6657295067173807436 level=0.2848 fm_depth=1.6887 pitch=-11.9862 release=0.06
+clip kick_thump 2 0 17.7857 0.1800 6474516482002930224 level=0.1958 env>cut=0.4533 release=0.054
+clip kick_hiss 2 0 17.7857 0.1200 7114238031190866328 level=0.0427 release=0.036
+clip hat 1 2 17.7857 0.0500 828890508421262140 level=0.1661 fm_depth=2.594 pitch=51.8508 release=0.015
+clip hat_air 2 2 17.7857 0.0500 3701385937415688391 level=0.1292 release=0.015
+clip sub 9 3 17.7857 0.1971 1207 pitch=-9
+clip yoi 9 4 17.7857 0.1971 1207 pitch=3
+clip yoi_f2 9 4 17.7857 0.1971 1207 pitch=3
+clip hat 1 2 17.8929 0.0500 181514796365698087 level=0.169 fm_depth=2.6014 pitch=51.8775 release=0.015
+clip hat_air 2 2 17.8929 0.0500 4462056445192303873 level=0.1314 release=0.015
+clip snare 1 1 18.0000 0.4000 3985828725771919671 level=0.4598 bank=0.9986 fm_depth=1.5966 pitch=23.0017 release=0.06
+clip snare_grit 2 1 18.0000 0.2497 3290866586475846506 level=0.5474 cutoff=0.7696 release=0.06
+clip snare_body 1 1 18.0000 0.1500 1263979765684242673 level=0.5474 pitch=6.484 release=0.045
+clip hat 1 2 18.0000 0.0500 6692223706903914444 level=0.3617 fm_depth=3.0356 pitch=51.8664 release=0.015
+clip hat_air 2 2 18.0000 0.0500 113499158618321549 level=0.2813 release=0.015
+clip sub 9 3 18.0000 0.4114 1207 pitch=-16
+clip wow2 9 4 18.0000 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 18.0000 0.4114 1207 pitch=-4
+clip kick 1 0 18.2143 0.4989 8626105992822397289 level=0.4728 fm_depth=1.9893 pitch=-11.9946 release=0.06
+clip kick_thump 2 0 18.2143 0.1800 6790240772282084725 level=0.3251 env>cut=0.4984 release=0.054
+clip kick_hiss 2 0 18.2143 0.1200 3428648432282192001 level=0.0709 release=0.036
+clip hat 1 2 18.2143 0.0500 2850165313691875460 level=0.1657 fm_depth=2.593 pitch=51.8627 release=0.015
+clip hat_air 2 2 18.2143 0.0500 1413809037671896129 level=0.1289 release=0.015
+clip hat 1 2 18.4286 0.0500 3715785304696705314 level=0.1642 fm_depth=2.5893 pitch=51.8648 release=0.015
+clip hat_air 2 2 18.4286 0.0500 5875456519806571718 level=0.1277 release=0.015
+clip sub 9 3 18.4286 0.4114 1207 pitch=-11
+clip eya 9 4 18.4286 0.4114 1207 pitch=1
+clip eya_f2 9 4 18.4286 0.4114 1207 pitch=1
+clip hat 1 2 18.5357 0.0500 8642059307301263270 level=0.173 fm_depth=2.6116 pitch=51.8781 release=0.015
+clip hat_air 2 2 18.5357 0.0500 8850988042205436108 level=0.1346 release=0.015
+clip hat 1 2 18.6429 0.0500 4926552659448248103 level=0.3728 fm_depth=3.0584 pitch=51.8774 release=0.015
+clip hat_air 2 2 18.6429 0.0500 7488878306346337495 level=0.29 release=0.015
+clip kick 1 0 18.8571 0.5000 3163352401364324643 level=0.481 fm_depth=2 pitch=-11.9989 release=0.06
+clip kick_thump 2 0 18.8571 0.1800 6308253941305570530 level=0.3307 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 18.8571 0.1200 3938757923648140257 level=0.0722 release=0.036
+clip hat 1 2 18.8571 0.0500 6275702612876649092 level=0.3738 fm_depth=3.0604 pitch=51.8747 release=0.015
+clip hat_air 2 2 18.8571 0.0500 2216191542325314069 level=0.2907 release=0.015
+clip sub 9 3 18.8571 0.1971 1207 pitch=-16
+clip wow4 9 4 18.8571 0.1971 1207 pitch=-4
+clip wow4_f2 9 4 18.8571 0.1971 1207 pitch=-4
+clip hat 1 2 19.0714 0.0500 120391466534108526 level=0.1662 fm_depth=2.5942 pitch=51.8547 release=0.015
+clip hat_air 2 2 19.0714 0.0500 1485039835591824442 level=0.1292 release=0.015
+clip sub 9 3 19.0714 0.1971 1207 pitch=-13
+clip wow4 9 4 19.0714 0.1971 1207 pitch=-1
+clip wow4_f2 9 4 19.0714 0.1971 1207 pitch=-1
+clip kick 1 0 19.1786 0.4710 2703025309292284811 level=0.2973 fm_depth=1.7102 pitch=-11.9955 release=0.06
+clip kick_thump 2 0 19.1786 0.1800 3575806186006807287 level=0.2044 env>cut=0.4565 release=0.054
+clip kick_hiss 2 0 19.1786 0.1200 5070314361945444363 level=0.0446 release=0.036
+clip hat 1 2 19.2857 0.0500 6232303759740070501 level=0.3784 fm_depth=3.0696 pitch=51.8595 release=0.015
+clip hat_air 2 2 19.2857 0.0500 664306262330489921 level=0.2943 release=0.015
+clip sub 9 3 19.2857 0.4114 1207 pitch=-15
+clip wow4 9 4 19.2857 0.4114 1207 pitch=-3
+clip wow4_f2 9 4 19.2857 0.4114 1207 pitch=-3
+clip hat 1 2 19.5000 0.0500 3298290306379551858 level=0.1643 fm_depth=2.5895 pitch=51.8689 release=0.015
+clip hat_air 2 2 19.5000 0.0500 886526338639271018 level=0.1278 release=0.015
+clip snare 1 1 19.7143 0.4000 6777061610031439520 level=0.4674 bank=1 fm_depth=1.6 pitch=22.9751 release=0.06
+clip snare_grit 2 1 19.7143 0.2500 6658891816345621406 level=0.5565 cutoff=0.7695 release=0.06
+clip snare_body 1 1 19.7143 0.1500 8031333990939516306 level=0.5565 pitch=6.4947 release=0.045
+clip hat 1 2 19.7143 0.0500 5568498580271097656 level=0.3754 fm_depth=3.0635 pitch=51.8597 release=0.015
+clip hat_air 2 2 19.7143 0.0500 3607473856942807693 level=0.292 release=0.015
+clip sub 9 3 19.7143 0.8400 1207 pitch=-16
+clip fm_answer 1 6 19.7143 0.4286 1207 pitch=-4
+clip hat 1 2 19.8214 0.0500 5087203074276159721 level=0.1715 fm_depth=2.6078 pitch=51.8679 release=0.015
+clip hat_air 2 2 19.8214 0.0500 4122586285830071215 level=0.1334 release=0.015
+clip kick 1 0 19.9286 0.4989 5762798279020295100 level=0.473 fm_depth=1.9895 pitch=-12.0108 release=0.06
+clip kick_thump 2 0 19.9286 0.1800 5866930241108083017 level=0.3252 env>cut=0.4984 release=0.054
+clip kick_hiss 2 0 19.9286 0.1200 2976700329987672128 level=0.0709 release=0.036
+clip hat 1 2 19.9286 0.0500 7009161065542524326 level=0.1724 fm_depth=2.6099 pitch=51.8658 release=0.015
+clip hat_air 2 2 19.9286 0.0500 8277050099455519162 level=0.1341 release=0.015
+clip hat 1 2 20.0357 0.0500 1138280914489312659 level=0.1734 fm_depth=2.6126 pitch=51.8486 release=0.015
+clip hat_air 2 2 20.0357 0.0500 2525712030100474573 level=0.1349 release=0.015
+clip hat 1 2 20.1429 0.0500 829628275974686430 level=0.3645 fm_depth=3.0415 pitch=51.8556 release=0.015
+clip hat_air 2 2 20.1429 0.0500 2875532619994935711 level=0.2835 release=0.015
+clip fm_fast 1 6 20.1429 0.4071 1207 pitch=-1
+clip kick 1 0 20.3571 0.4699 1494718310811436129 level=0.2908 fm_depth=1.6991 pitch=-12.0113 release=0.06
+clip kick_thump 2 0 20.3571 0.1800 3709409483619538732 level=0.1999 env>cut=0.4549 release=0.054
+clip kick_hiss 2 0 20.3571 0.1200 968809316860763611 level=0.0436 release=0.036
+clip snare 1 1 20.3571 0.4000 950814764057315204 level=0.1318 bank=0.7633 fm_depth=1.0082 pitch=22.9889 release=0.06
+clip snare_grit 2 1 20.3571 0.2056 4497600129114184849 level=0.1569 cutoff=0.799 release=0.06
+clip snare_body 1 1 20.3571 0.1500 6729931542225094332 level=0.1569 pitch=6.4889 release=0.045
+clip hat 1 2 20.3571 0.0500 5122774297360517036 level=0.1657 fm_depth=2.5931 pitch=51.8532 release=0.015
+clip hat_air 2 2 20.3571 0.0500 4986106351020884123 level=0.1289 release=0.015
+clip kick 1 0 20.5714 0.5000 3415107796221096153 level=0.4817 fm_depth=2 pitch=-11.9895 release=0.06
+clip kick_thump 2 0 20.5714 0.1800 102775971584823260 level=0.3311 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 20.5714 0.1200 7013446986465506356 level=0.0722 release=0.036
+clip hat 1 2 20.5714 0.0500 2872197317833915123 level=0.371 fm_depth=3.0547 pitch=51.849 release=0.015
+clip hat_air 2 2 20.5714 0.0500 6071029104758348501 level=0.2886 release=0.015
+clip sub 9 3 20.5714 0.4114 1207 pitch=-16
+clip wow2 9 4 20.5714 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 20.5714 0.4114 1207 pitch=-4
+clip hat 1 2 20.7857 0.0500 3716330148451384408 level=0.1648 fm_depth=2.5907 pitch=51.8706 release=0.015
+clip hat_air 2 2 20.7857 0.0500 8395605083969855423 level=0.1282 release=0.015
+clip hat 1 2 21.0000 0.0500 5331058885994446677 level=0.3801 fm_depth=3.0731 pitch=51.8578 release=0.015
+clip hat_air 2 2 21.0000 0.0500 1674262950224370436 level=0.2956 release=0.015
+clip sub 9 3 21.0000 0.4114 1207 pitch=-16
+clip wow3 9 4 21.0000 0.4114 1207 pitch=-4
+clip wow3_f2 9 4 21.0000 0.4114 1207 pitch=-4
+clip kick 1 0 21.2143 0.4687 3530364138107948715 level=0.284 fm_depth=1.6874 pitch=-11.9895 release=0.06
+clip kick_thump 2 0 21.2143 0.1800 6982765279352236810 level=0.1953 env>cut=0.4531 release=0.054
+clip kick_hiss 2 0 21.2143 0.1200 8383331105734142955 level=0.0426 release=0.036
+clip hat 1 2 21.2143 0.0500 6316630384604073484 level=0.1684 fm_depth=2.5999 pitch=51.8541 release=0.015
+clip hat_air 2 2 21.2143 0.0500 1811575915422595658 level=0.131 release=0.015
+clip hat 1 2 21.3214 0.0500 676896800875209648 level=0.168 fm_depth=2.5989 pitch=51.8614 release=0.015
+clip hat_air 2 2 21.3214 0.0500 3667712771854821681 level=0.1307 release=0.015
+clip snare 1 1 21.4286 0.4000 3493919864408724700 level=0.4657 bank=1 fm_depth=1.6 pitch=22.98 release=0.06
+clip snare_grit 2 1 21.4286 0.2500 2617342542808972391 level=0.5544 cutoff=0.7695 release=0.06
+clip snare_body 1 1 21.4286 0.1500 4091271292830322714 level=0.5544 pitch=6.475 release=0.045
+clip hat 1 2 21.4286 0.0500 5664722648963247027 level=0.3588 fm_depth=3.0298 pitch=51.855 release=0.015
+clip hat_air 2 2 21.4286 0.0500 4420844482753806132 level=0.2791 release=0.015
+clip sub 9 3 21.4286 0.1971 1207 pitch=-16
+clip yoi 9 4 21.4286 0.1971 1207 pitch=-4
+clip yoi_f2 9 4 21.4286 0.1971 1207 pitch=-4
+clip kick 1 0 21.6429 0.5000 1382538597117520097 level=0.4895 fm_depth=2 pitch=-11.9999 release=0.06
+clip kick_thump 2 0 21.6429 0.1800 7121889630746716781 level=0.3366 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 21.6429 0.1200 3657094658531765322 level=0.0734 release=0.036
+clip hat 1 2 21.6429 0.0500 6722227385793015047 level=0.1737 fm_depth=2.6134 pitch=51.8574 release=0.015
+clip hat_air 2 2 21.6429 0.0500 4231877295560742876 level=0.1351 release=0.015
+clip sub 9 3 21.6429 0.1971 1207 pitch=-13
+clip yoi 9 4 21.6429 0.1971 1207 pitch=-1
+clip yoi_f2 9 4 21.6429 0.1971 1207 pitch=-1
+clip hat 1 2 21.8571 0.0500 6497356696565014521 level=0.1717 fm_depth=2.6083 pitch=51.8696 release=0.015
+clip hat_air 2 2 21.8571 0.0500 4633388138396278937 level=0.1335 release=0.015
+clip sub 9 3 21.8571 0.4114 1207 pitch=-16
+clip wow4 9 4 21.8571 0.4114 1207 pitch=-4
+clip wow4_f2 9 4 21.8571 0.4114 1207 pitch=-4
+clip hat 1 2 21.9643 0.0500 4195759581050698297 level=0.1697 fm_depth=2.6031 pitch=51.8492 release=0.015
+clip hat_air 2 2 21.9643 0.0500 3330010117117364211 level=0.132 release=0.015
+clip hat 1 2 22.0714 0.0500 8420554741730009274 level=0.3796 fm_depth=3.072 pitch=51.8486 release=0.015
+clip hat_air 2 2 22.0714 0.0500 1830645462498065613 level=0.2952 release=0.015
+clip kick 1 0 22.2857 0.5000 6505418534156979785 level=0.4818 fm_depth=2 pitch=-12.0004 release=0.06
+clip kick_thump 2 0 22.2857 0.1800 5633646170103621462 level=0.3313 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 22.2857 0.1200 8165554285728745870 level=0.0723 release=0.036
+clip hat 1 2 22.2857 0.0500 3539815303562220620 level=0.3717 fm_depth=3.0562 pitch=51.8622 release=0.015
+clip hat_air 2 2 22.2857 0.0500 7975061398215755061 level=0.2891 release=0.015
+clip sub 9 3 22.2857 0.4114 1207 pitch=-16
+clip eya 9 4 22.2857 0.4114 1207 pitch=-4
+clip eya_f2 9 4 22.2857 0.4114 1207 pitch=-4
+clip hat 1 2 22.5000 0.0500 5190181647247069804 level=0.1706 fm_depth=2.6054 pitch=51.8775 release=0.015
+clip hat_air 2 2 22.5000 0.0500 808922648563512166 level=0.1327 release=0.015
+clip kick 1 0 22.6071 0.4694 6233197724737308239 level=0.2881 fm_depth=1.6945 pitch=-12.0107 release=0.06
+clip kick_thump 2 0 22.6071 0.1800 6325038398486711379 level=0.1981 env>cut=0.4542 release=0.054
+clip kick_hiss 2 0 22.6071 0.1200 1632572488631567750 level=0.0432 release=0.036
+clip hat 1 2 22.7143 0.0500 1556402951865763753 level=0.3627 fm_depth=3.0377 pitch=51.855 release=0.015
+clip hat_air 2 2 22.7143 0.0500 7929350312189762375 level=0.2821 release=0.015
+clip sub 9 3 22.7143 0.4114 1207 pitch=-18
+clip wow3 9 4 22.7143 0.4114 1207 pitch=-6
+clip wow3_f2 9 4 22.7143 0.4114 1207 pitch=-6
+clip hat 1 2 22.9286 0.0500 861830516512050268 level=0.1665 fm_depth=2.5951 pitch=51.8699 release=0.015
+clip hat_air 2 2 22.9286 0.0500 5226970358182328229 level=0.1295 release=0.015
+clip snare 1 1 23.1429 0.4000 6751186295543018523 level=0.4684 bank=1 fm_depth=1.6 pitch=22.9995 release=0.06
+clip snare_grit 2 1 23.1429 0.2500 5105587514393496057 level=0.5576 cutoff=0.7695 release=0.06
+clip snare_body 1 1 23.1429 0.1500 6803089007654923374 level=0.5576 pitch=6.4865 release=0.045
+clip hat 1 2 23.1429 0.0500 1232735073862106864 level=0.3626 fm_depth=3.0376 pitch=51.8627 release=0.015
+clip hat_air 2 2 23.1429 0.0500 6005682010648164461 level=0.282 release=0.015
+clip sub 9 3 23.1429 0.3043 1207 pitch=-15
+clip oui 9 4 23.1429 0.3043 1207 pitch=-3
+clip oui_f2 9 4 23.1429 0.3043 1207 pitch=-3
+clip hat 1 2 23.2500 0.0500 1567072174498591543 level=0.1718 fm_depth=2.6086 pitch=51.8709 release=0.015
+clip hat_air 2 2 23.2500 0.0500 6889189790465058686 level=0.1336 release=0.015
+clip kick 1 0 23.3571 0.4984 4246072003390464538 level=0.469 fm_depth=1.9836 pitch=-11.9926 release=0.06
+clip kick_thump 2 0 23.3571 0.1800 2830381008418078314 level=0.3224 env>cut=0.4975 release=0.054
+clip kick_hiss 2 0 23.3571 0.1200 796328942237765639 level=0.0703 release=0.036
+clip hat 1 2 23.3571 0.0500 6824897325313451260 level=0.166 fm_depth=2.5938 pitch=51.8695 release=0.015
+clip hat_air 2 2 23.3571 0.0500 5776286193878105704 level=0.1291 release=0.015
+clip hat 1 2 23.4643 0.0500 4042744963132992511 level=0.1711 fm_depth=2.6068 pitch=51.8588 release=0.015
+clip hat_air 2 2 23.4643 0.0500 858093883547857414 level=0.1331 release=0.015
+clip sub 9 3 23.4643 0.5186 1207 pitch=-16
+clip wow4 9 4 23.4643 0.5186 1207 pitch=-4
+clip wow4_f2 9 4 23.4643 0.5186 1207 pitch=-4
+clip hat 1 2 23.5714 0.0500 6487132972069565271 level=0.373 fm_depth=3.0588 pitch=51.8562 release=0.015
+clip hat_air 2 2 23.5714 0.0500 7622465745518421102 level=0.2901 release=0.015
+clip kick 1 0 23.7857 0.4701 1201576855343819167 level=0.2918 fm_depth=1.7007 pitch=-11.9873 release=0.06
+clip kick_thump 2 0 23.7857 0.1800 5825246961791406152 level=0.2006 env>cut=0.4551 release=0.054
+clip kick_hiss 2 0 23.7857 0.1200 1720819955979240024 level=0.0438 release=0.036
+clip snare 1 1 23.7857 0.4000 4664618112864482144 level=0.1298 bank=0.7615 fm_depth=1.0038 pitch=22.9941 release=0.06
+clip snare_grit 2 1 23.7857 0.2053 735797507624017878 level=0.1545 cutoff=0.7993 release=0.06
+clip snare_body 1 1 23.7857 0.1500 3644252783868605947 level=0.1545 pitch=6.4747 release=0.045
+clip hat 1 2 23.7857 0.0500 3114062731445677374 level=0.1635 fm_depth=2.5875 pitch=51.8668 release=0.015
+clip hat_air 2 2 23.7857 0.0500 2283452443500625228 level=0.1272 release=0.015
+clip kick 1 0 24.0000 0.4988 4684519620209950164 level=0.4718 fm_depth=1.9877 pitch=-11.9895 release=0.06
+clip kick_thump 2 0 24.0000 0.1800 2821104514318112858 level=0.3243 env>cut=0.4982 release=0.054
+clip kick_hiss 2 0 24.0000 0.1200 1603771040146153566 level=0.0708 release=0.036
+clip hat 1 2 24.0000 0.0500 5174398061670804068 level=0.3772 fm_depth=3.0673 pitch=51.8714 release=0.015
+clip hat_air 2 2 24.0000 0.0500 7815147331562082665 level=0.2934 release=0.015
+clip sub 9 3 24.0000 0.6257 1207 pitch=-16
+clip wow3 9 4 24.0000 0.6257 1207 pitch=-4
+clip wow3_f2 9 4 24.0000 0.6257 1207 pitch=-4
+clip hat 1 2 24.2143 0.0500 6386777855751419843 level=0.1734 fm_depth=2.6126 pitch=51.8693 release=0.015
+clip hat_air 2 2 24.2143 0.0500 4490481620373264464 level=0.1349 release=0.015
+clip hat 1 2 24.4286 0.0500 4066665645777235839 level=0.365 fm_depth=3.0425 pitch=51.8509 release=0.015
+clip hat_air 2 2 24.4286 0.0500 5302085175105494368 level=0.2839 release=0.015
+clip kick 1 0 24.6429 0.4708 2014282336418821619 level=0.2958 fm_depth=1.7077 pitch=-11.9869 release=0.06
+clip kick_thump 2 0 24.6429 0.1800 1103263086370430365 level=0.2034 env>cut=0.4562 release=0.054
+clip kick_hiss 2 0 24.6429 0.1200 467868934521508481 level=0.0444 release=0.036
+clip hat 1 2 24.6429 0.0500 836813934295886030 level=0.1652 fm_depth=2.5918 pitch=51.8604 release=0.015
+clip hat_air 2 2 24.6429 0.0500 2282123796014114009 level=0.1285 release=0.015
+clip sub 9 3 24.6429 0.1971 1207 pitch=-9
+clip yoi 9 4 24.6429 0.1971 1207 pitch=3
+clip yoi_f2 9 4 24.6429 0.1971 1207 pitch=3
+clip hat 1 2 24.7500 0.0500 643178532998407428 level=0.173 fm_depth=2.6116 pitch=51.8542 release=0.015
+clip hat_air 2 2 24.7500 0.0500 70440317664356662 level=0.1346 release=0.015
+clip snare 1 1 24.8571 0.4000 330479652609834733 level=0.4538 bank=0.9949 fm_depth=1.5873 pitch=22.9922 release=0.06
+clip snare_grit 2 1 24.8571 0.2490 2868393826284212415 level=0.5403 cutoff=0.7701 release=0.06
+clip snare_body 1 1 24.8571 0.1500 4634983988617099982 level=0.5403 pitch=6.4832 release=0.045
+clip hat 1 2 24.8571 0.0500 6229732941384453475 level=0.3727 fm_depth=3.0582 pitch=51.8535 release=0.015
+clip hat_air 2 2 24.8571 0.0500 5458825406349059549 level=0.2899 release=0.015
+clip sub 9 3 24.8571 0.4114 1207 pitch=-16
+clip wow2 9 4 24.8571 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 24.8571 0.4114 1207 pitch=-4
+clip kick 1 0 25.0714 0.4989 6399821188949736754 level=0.4728 fm_depth=1.9893 pitch=-11.9959 release=0.06
+clip kick_thump 2 0 25.0714 0.1800 1368879117179989859 level=0.3251 env>cut=0.4984 release=0.054
+clip kick_hiss 2 0 25.0714 0.1200 3927411617870500939 level=0.0709 release=0.036
+clip hat 1 2 25.0714 0.0500 3198284777285364960 level=0.164 fm_depth=2.5887 pitch=51.8518 release=0.015
+clip hat_air 2 2 25.0714 0.0500 3943737186610278135 level=0.1276 release=0.015
+clip hat 1 2 25.2857 0.0500 3881269115283536932 level=0.1694 fm_depth=2.6024 pitch=51.8534 release=0.015
+clip hat_air 2 2 25.2857 0.0500 26099206049409336 level=0.1317 release=0.015
+clip sub 9 3 25.2857 0.4114 1207 pitch=-11
+clip eya 9 4 25.2857 0.4114 1207 pitch=1
+clip eya_f2 9 4 25.2857 0.4114 1207 pitch=1
+clip hat 1 2 25.3929 0.0500 4867340615444982611 level=0.1653 fm_depth=2.592 pitch=51.8686 release=0.015
+clip hat_air 2 2 25.3929 0.0500 7937200261371667665 level=0.1286 release=0.015
+clip hat 1 2 25.5000 0.0500 2171658484574393705 level=0.3645 fm_depth=3.0415 pitch=51.8761 release=0.015
+clip hat_air 2 2 25.5000 0.0500 935663415741116673 level=0.2835 release=0.015
+clip kick 1 0 25.7143 0.5000 8987624180443078706 level=0.4924 fm_depth=2 pitch=-11.995 release=0.06
+clip kick_thump 2 0 25.7143 0.1800 3998598827479199762 level=0.3385 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 25.7143 0.1200 2570663111350152005 level=0.0739 release=0.036
+clip hat 1 2 25.7143 0.0500 7133114958664226767 level=0.3718 fm_depth=3.0562 pitch=51.876 release=0.015
+clip hat_air 2 2 25.7143 0.0500 3139858776309172251 level=0.2892 release=0.015
+clip sub 9 3 25.7143 0.1971 1207 pitch=-16
+clip wow4 9 4 25.7143 0.1971 1207 pitch=-4
+clip wow4_f2 9 4 25.7143 0.1971 1207 pitch=-4
+clip hat 1 2 25.9286 0.0500 402333044438607098 level=0.1713 fm_depth=2.6072 pitch=51.8614 release=0.015
+clip hat_air 2 2 25.9286 0.0500 4230032542612566281 level=0.1332 release=0.015
+clip sub 9 3 25.9286 0.1971 1207 pitch=-13
+clip wow4 9 4 25.9286 0.1971 1207 pitch=-1
+clip wow4_f2 9 4 25.9286 0.1971 1207 pitch=-1
+clip kick 1 0 26.0357 0.4715 4643738692075089704 level=0.3 fm_depth=1.7148 pitch=-12.0101 release=0.06
+clip kick_thump 2 0 26.0357 0.1800 7468751948980047614 level=0.2062 env>cut=0.4572 release=0.054
+clip kick_hiss 2 0 26.0357 0.1200 5775121839068112474 level=0.045 release=0.036
+clip hat 1 2 26.1429 0.0500 6821625653690836291 level=0.374 fm_depth=3.0608 pitch=51.8541 release=0.015
+clip hat_air 2 2 26.1429 0.0500 2613329651807061344 level=0.2909 release=0.015
+clip sub 9 3 26.1429 0.4114 1207 pitch=-15
+clip wow4 9 4 26.1429 0.4114 1207 pitch=-3
+clip wow4_f2 9 4 26.1429 0.4114 1207 pitch=-3
+clip hat 1 2 26.3571 0.0500 1245822521522344330 level=0.1692 fm_depth=2.602 pitch=51.8649 release=0.015
+clip hat_air 2 2 26.3571 0.0500 4505852204128990941 level=0.1316 release=0.015
+clip snare 1 1 26.5714 0.4000 8626767107939981029 level=0.4685 bank=1 fm_depth=1.6 pitch=22.9899 release=0.06
+clip snare_grit 2 1 26.5714 0.2500 1039593116415989206 level=0.5578 cutoff=0.7695 release=0.06
+clip snare_body 1 1 26.5714 0.1500 6415633933913468519 level=0.5578 pitch=6.477 release=0.045
+clip hat 1 2 26.5714 0.0500 3641538305778835307 level=0.3743 fm_depth=3.0614 pitch=51.8621 release=0.015
+clip hat_air 2 2 26.5714 0.0500 5320569545432690062 level=0.2912 release=0.015
+clip sub 9 3 26.5714 0.8400 1207 pitch=-16
+clip fm_answer 1 6 26.5714 0.4286 1207 pitch=-4
+clip hat 1 2 26.6786 0.0500 2666381409920239918 level=0.172 fm_depth=2.609 pitch=51.8708 release=0.015
+clip hat_air 2 2 26.6786 0.0500 896106010754841367 level=0.1337 release=0.015
+clip kick 1 0 26.7857 0.5000 80449205679078939 level=0.4908 fm_depth=2 pitch=-11.9879 release=0.06
+clip kick_thump 2 0 26.7857 0.1800 2297289102595552377 level=0.3374 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 26.7857 0.1200 3414555902130335869 level=0.0736 release=0.036
+clip hat 1 2 26.7857 0.0500 6040295747213826537 level=0.1636 fm_depth=2.5877 pitch=51.8493 release=0.015
+clip hat_air 2 2 26.7857 0.0500 3529777691202206073 level=0.1273 release=0.015
+clip hat 1 2 26.8929 0.0500 3322433298454706527 level=0.1733 fm_depth=2.6122 pitch=51.8502 release=0.015
+clip hat_air 2 2 26.8929 0.0500 427826090232473232 level=0.1348 release=0.015
+clip hat 1 2 27.0000 0.0500 4764395574244910765 level=0.3733 fm_depth=3.0594 pitch=51.8728 release=0.015
+clip hat_air 2 2 27.0000 0.0500 141999544847732696 level=0.2904 release=0.015
+clip fm_fast 1 6 27.0000 0.4071 1207 pitch=-1
+clip kick 1 0 27.2143 0.4710 7258897999377720048 level=0.2973 fm_depth=1.7103 pitch=-11.996 release=0.06
+clip kick_thump 2 0 27.2143 0.1800 1067958153448493441 level=0.2044 env>cut=0.4565 release=0.054
+clip kick_hiss 2 0 27.2143 0.1200 5277114706570361459 level=0.0446 release=0.036
+clip snare 1 1 27.2143 0.4000 8205900438235860242 level=0.1302 bank=0.7619 fm_depth=1.0048 pitch=23.0004 release=0.06
+clip snare_grit 2 1 27.2143 0.2054 141075404765731576 level=0.155 cutoff=0.7992 release=0.06
+clip snare_body 1 1 27.2143 0.1500 1696989543182624159 level=0.155 pitch=6.473 release=0.045
+clip hat 1 2 27.2143 0.0500 2259586802023200121 level=0.1718 fm_depth=2.6084 pitch=51.8615 release=0.015
+clip hat_air 2 2 27.2143 0.0500 1898137010519870070 level=0.1336 release=0.015
+clip kick 1 0 27.4286 0.5000 5126266809051426761 level=0.4869 fm_depth=2 pitch=-12.0115 release=0.06
+clip kick_thump 2 0 27.4286 0.1800 9207248385580158766 level=0.3347 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 27.4286 0.1200 7157681030020669790 level=0.073 release=0.036
+clip hat 1 2 27.4286 0.0500 4287398454364064502 level=0.3747 fm_depth=3.0621 pitch=51.8647 release=0.015
+clip hat_air 2 2 27.4286 0.0500 2671624270531380735 level=0.2914 release=0.015
+clip sub 9 3 27.4286 0.4114 1207 pitch=-16
+clip wow2 9 4 27.4286 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 27.4286 0.4114 1207 pitch=-4
+clip hat 1 2 27.6429 0.0500 8426345586461893958 level=0.1698 fm_depth=2.6034 pitch=51.8736 release=0.015
+clip hat_air 2 2 27.6429 0.0500 1049084124207267086 level=0.132 release=0.015
+clip hat 1 2 27.8571 0.0500 8953849835059550960 level=0.3744 fm_depth=3.0616 pitch=51.875 release=0.015
+clip hat_air 2 2 27.8571 0.0500 8807716170652374540 level=0.2912 release=0.015
+clip sub 9 3 27.8571 0.4114 1207 pitch=-16
+clip wow3 9 4 27.8571 0.4114 1207 pitch=-4
+clip wow3_f2 9 4 27.8571 0.4114 1207 pitch=-4
+clip kick 1 0 28.0714 0.4715 4402255037229622837 level=0.2999 fm_depth=1.7146 pitch=-12.0064 release=0.06
+clip kick_thump 2 0 28.0714 0.1800 8809803559470469032 level=0.2062 env>cut=0.4572 release=0.054
+clip kick_hiss 2 0 28.0714 0.1200 6880040916484433040 level=0.045 release=0.036
+clip hat 1 2 28.0714 0.0500 510378497235203842 level=0.1713 fm_depth=2.6072 pitch=51.8584 release=0.015
+clip hat_air 2 2 28.0714 0.0500 9009092794004802380 level=0.1332 release=0.015
+clip hat 1 2 28.1786 0.0500 5888342350056082681 level=0.1689 fm_depth=2.6011 pitch=51.8519 release=0.015
+clip hat_air 2 2 28.1786 0.0500 7089790478694484122 level=0.1313 release=0.015
+clip snare 1 1 28.2857 0.4000 4953437054609999758 level=0.4495 bank=0.9922 fm_depth=1.5806 pitch=22.9873 release=0.06
+clip snare_grit 2 1 28.2857 0.2485 7642110685572397286 level=0.5351 cutoff=0.7704 release=0.06
+clip snare_body 1 1 28.2857 0.1500 7991833483419153023 level=0.5351 pitch=6.4816 release=0.045
+clip hat 1 2 28.2857 0.0500 5592404345455578834 level=0.3653 fm_depth=3.0431 pitch=51.8594 release=0.015
+clip hat_air 2 2 28.2857 0.0500 5671513448817852288 level=0.2841 release=0.015
+clip sub 9 3 28.2857 0.1971 1207 pitch=-16
+clip yoi 9 4 28.2857 0.1971 1207 pitch=-4
+clip yoi_f2 9 4 28.2857 0.1971 1207 pitch=-4
+clip kick 1 0 28.5000 0.5000 2238308955177280567 level=0.4918 fm_depth=2 pitch=-11.9896 release=0.06
+clip kick_thump 2 0 28.5000 0.1800 9105187246436067519 level=0.3381 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 28.5000 0.1200 3866688916276920716 level=0.0738 release=0.036
+clip hat 1 2 28.5000 0.0500 5459065132024159985 level=0.1651 fm_depth=2.5915 pitch=51.8777 release=0.015
+clip hat_air 2 2 28.5000 0.0500 289715546394444892 level=0.1284 release=0.015
+clip sub 9 3 28.5000 0.1971 1207 pitch=-13
+clip yoi 9 4 28.5000 0.1971 1207 pitch=-1
+clip yoi_f2 9 4 28.5000 0.1971 1207 pitch=-1
+clip hat 1 2 28.7143 0.0500 7264435552059601533 level=0.1644 fm_depth=2.5896 pitch=51.8491 release=0.015
+clip hat_air 2 2 28.7143 0.0500 4440533046088230101 level=0.1278 release=0.015
+clip sub 9 3 28.7143 0.4114 1207 pitch=-16
+clip wow4 9 4 28.7143 0.4114 1207 pitch=-4
+clip wow4_f2 9 4 28.7143 0.4114 1207 pitch=-4
+clip hat 1 2 28.8214 0.0500 2001571827859754260 level=0.172 fm_depth=2.6092 pitch=51.8647 release=0.015
+clip hat_air 2 2 28.8214 0.0500 6175418980489807610 level=0.1338 release=0.015
+clip hat 1 2 28.9286 0.0500 4231431642008354330 level=0.3612 fm_depth=3.0346 pitch=51.859 release=0.015
+clip hat_air 2 2 28.9286 0.0500 7331181026902958302 level=0.2809 release=0.015
+clip kick 1 0 29.1429 0.4983 2663498547427609820 level=0.4688 fm_depth=1.9833 pitch=-12.008 release=0.06
+clip kick_thump 2 0 29.1429 0.1800 1310336436548507190 level=0.3223 env>cut=0.4975 release=0.054
+clip kick_hiss 2 0 29.1429 0.1200 6790201405077642392 level=0.0703 release=0.036
+clip hat 1 2 29.1429 0.0500 8240704218284695867 level=0.376 fm_depth=3.0647 pitch=51.8701 release=0.015
+clip hat_air 2 2 29.1429 0.0500 2158917834439939262 level=0.2924 release=0.015
+clip sub 9 3 29.1429 0.4114 1207 pitch=-16
+clip eya 9 4 29.1429 0.4114 1207 pitch=-4
+clip eya_f2 9 4 29.1429 0.4114 1207 pitch=-4
+clip hat 1 2 29.3571 0.0500 9091331773530233599 level=0.1686 fm_depth=2.6005 pitch=51.8716 release=0.015
+clip hat_air 2 2 29.3571 0.0500 3731773893459382474 level=0.1312 release=0.015
+clip kick 1 0 29.4643 0.4686 749295517691859096 level=0.2832 fm_depth=1.686 pitch=-11.9882 release=0.06
+clip kick_thump 2 0 29.4643 0.1800 8203787091711086471 level=0.1947 env>cut=0.4529 release=0.054
+clip kick_hiss 2 0 29.4643 0.1200 3432900487516359476 level=0.0425 release=0.036
+clip hat 1 2 29.5714 0.0500 6296430027096122741 level=0.3652 fm_depth=3.0428 pitch=51.8722 release=0.015
+clip hat_air 2 2 29.5714 0.0500 6633324341259637059 level=0.284 release=0.015
+clip sub 9 3 29.5714 0.4114 1207 pitch=-18
+clip wow3 9 4 29.5714 0.4114 1207 pitch=-6
+clip wow3_f2 9 4 29.5714 0.4114 1207 pitch=-6
+clip hat 1 2 29.7857 0.0500 3430742881118800086 level=0.1706 fm_depth=2.6054 pitch=51.8616 release=0.015
+clip hat_air 2 2 29.7857 0.0500 1093666994332045414 level=0.1327 release=0.015
+clip snare 1 1 30.0000 0.4000 8203821740624057113 level=0.4654 bank=1 fm_depth=1.6 pitch=22.9995 release=0.06
+clip snare_grit 2 1 30.0000 0.2500 5642625012807068015 level=0.554 cutoff=0.7695 release=0.06
+clip snare_body 1 1 30.0000 0.1500 411082926293246951 level=0.554 pitch=6.4777 release=0.045
+clip hat 1 2 30.0000 0.0500 2148665866362163777 level=0.3756 fm_depth=3.0639 pitch=51.857 release=0.015
+clip hat_air 2 2 30.0000 0.0500 5283103320213899016 level=0.2921 release=0.015
+clip sub 9 3 30.0000 0.3043 1207 pitch=-15
+clip oui 9 4 30.0000 0.3043 1207 pitch=-3
+clip oui_f2 9 4 30.0000 0.3043 1207 pitch=-3
+clip hat 1 2 30.1071 0.0500 3186904391279734645 level=0.165 fm_depth=2.5913 pitch=51.8695 release=0.015
+clip hat_air 2 2 30.1071 0.0500 1392454424573904919 level=0.1283 release=0.015
+clip kick 1 0 30.2143 0.4988 4374078668492961217 level=0.4718 fm_depth=1.9878 pitch=-12.0071 release=0.06
+clip kick_thump 2 0 30.2143 0.1800 457904052497015104 level=0.3244 env>cut=0.4982 release=0.054
+clip kick_hiss 2 0 30.2143 0.1200 1409722166522854205 level=0.0708 release=0.036
+clip hat 1 2 30.2143 0.0500 1872423037397477112 level=0.172 fm_depth=2.6091 pitch=51.8731 release=0.015
+clip hat_air 2 2 30.2143 0.0500 2299152967692415245 level=0.1338 release=0.015
+clip hat 1 2 30.3214 0.0500 5713409909223478927 level=0.1676 fm_depth=2.598 pitch=51.8702 release=0.015
+clip hat_air 2 2 30.3214 0.0500 5397521644351089292 level=0.1304 release=0.015
+clip sub 9 3 30.3214 0.5186 1207 pitch=-16
+clip wow4 9 4 30.3214 0.5186 1207 pitch=-4
+clip wow4_f2 9 4 30.3214 0.5186 1207 pitch=-4
+clip hat 1 2 30.4286 0.0500 6150529865942768464 level=0.363 fm_depth=3.0383 pitch=51.8664 release=0.015
+clip hat_air 2 2 30.4286 0.0500 2449364086062329686 level=0.2823 release=0.015
+clip kick 1 0 30.6429 0.4695 4791814502194048398 level=0.2883 fm_depth=1.6948 pitch=-11.9935 release=0.06
+clip kick_thump 2 0 30.6429 0.1800 6644170543454776346 level=0.1982 env>cut=0.4542 release=0.054
+clip kick_hiss 2 0 30.6429 0.1200 5717239148562794090 level=0.0432 release=0.036
+clip snare 1 1 30.6429 0.4000 66428158791887816 level=0.1269 bank=0.7589 fm_depth=0.9973 pitch=23.001 release=0.06
+clip snare_grit 2 1 30.6429 0.2048 7775958080352928017 level=0.1511 cutoff=0.7996 release=0.06
+clip snare_body 1 1 30.6429 0.1500 2793467100320481896 level=0.1511 pitch=6.4728 release=0.045
+clip hat 1 2 30.6429 0.0500 4878843118894150862 level=0.168 fm_depth=2.599 pitch=51.8622 release=0.015
+clip hat_air 2 2 30.6429 0.0500 294203783363972881 level=0.1307 release=0.015
+clip kick 1 0 30.8571 0.5000 2871385747233765402 level=0.4841 fm_depth=2 pitch=-11.9958 release=0.06
+clip kick_thump 2 0 30.8571 0.1800 6354283170972943916 level=0.3328 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 30.8571 0.1200 8667665642422674798 level=0.0726 release=0.036
+clip hat 1 2 30.8571 0.0500 4211216472090925828 level=0.3703 fm_depth=3.0532 pitch=51.8682 release=0.015
+clip hat_air 2 2 30.8571 0.0500 63942069236612152 level=0.288 release=0.015
+clip sub 9 3 30.8571 0.6257 1207 pitch=-16
+clip wow3 9 4 30.8571 0.6257 1207 pitch=-4
+clip wow3_f2 9 4 30.8571 0.6257 1207 pitch=-4
+clip hat 1 2 31.0714 0.0500 1379552421386497572 level=0.1731 fm_depth=2.6118 pitch=51.8553 release=0.015
+clip hat_air 2 2 31.0714 0.0500 9109392772202088031 level=0.1346 release=0.015
+clip hat 1 2 31.2857 0.0500 7164901846901746473 level=0.3582 fm_depth=3.0285 pitch=51.8779 release=0.015
+clip hat_air 2 2 31.2857 0.0500 7031568102552632788 level=0.2786 release=0.015
+clip kick 1 0 31.5000 0.4710 5303197555732299804 level=0.2972 fm_depth=1.7101 pitch=-12.0015 release=0.06
+clip kick_thump 2 0 31.5000 0.1800 2454703551966537623 level=0.2044 env>cut=0.4565 release=0.054
+clip kick_hiss 2 0 31.5000 0.1200 7418394819568514154 level=0.0446 release=0.036
+clip hat 1 2 31.5000 0.0500 1262521806454156109 level=0.1632 fm_depth=2.5867 pitch=51.8645 release=0.015
+clip hat_air 2 2 31.5000 0.0500 4076214758595326481 level=0.127 release=0.015
+clip sub 9 3 31.5000 0.1971 1207 pitch=-9
+clip yoi 9 4 31.5000 0.1971 1207 pitch=3
+clip yoi_f2 9 4 31.5000 0.1971 1207 pitch=3
+clip hat 1 2 31.6071 0.0500 4774804403795490724 level=0.1683 fm_depth=2.5997 pitch=51.869 release=0.015
+clip hat_air 2 2 31.6071 0.0500 747716540593561636 level=0.1309 release=0.015
+clip snare 1 1 31.7143 0.4000 4760242755002652960 level=0.4505 bank=0.9929 fm_depth=1.5822 pitch=22.9777 release=0.06
+clip snare_grit 2 1 31.7143 0.2487 6497404311221603055 level=0.5363 cutoff=0.7703 release=0.06
+clip snare_body 1 1 31.7143 0.1500 6030540434067464758 level=0.5363 pitch=6.4816 release=0.045
+clip hat 1 2 31.7143 0.0500 4276170940060101548 level=0.3663 fm_depth=3.0452 pitch=51.8757 release=0.015
+clip hat_air 2 2 31.7143 0.0500 3018451365804830198 level=0.2849 release=0.015
+clip sub 9 3 31.7143 0.4114 1207 pitch=-16
+clip wow2 9 4 31.7143 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 31.7143 0.4114 1207 pitch=-4
+clip kick 1 0 31.9286 0.4980 2756126077818796608 level=0.4668 fm_depth=1.9803 pitch=-12.009 release=0.06
+clip kick_thump 2 0 31.9286 0.1800 2275160864021833428 level=0.3209 env>cut=0.497 release=0.054
+clip kick_hiss 2 0 31.9286 0.1200 2695627343213344729 level=0.07 release=0.036
+clip hat 1 2 31.9286 0.0500 2309414258360136230 level=0.1717 fm_depth=2.6083 pitch=51.8627 release=0.015
+clip hat_air 2 2 31.9286 0.0500 5018644184999811654 level=0.1335 release=0.015
+clip hat 1 2 32.1429 0.0500 5053350674213751784 level=0.1736 fm_depth=2.6132 pitch=51.8598 release=0.015
+clip hat_air 2 2 32.1429 0.0500 9009911518800204300 level=0.135 release=0.015
+clip sub 9 3 32.1429 0.4114 1207 pitch=-11
+clip eya 9 4 32.1429 0.4114 1207 pitch=1
+clip eya_f2 9 4 32.1429 0.4114 1207 pitch=1
+clip hat 1 2 32.2500 0.0500 6539809079281520489 level=0.1643 fm_depth=2.5894 pitch=51.8618 release=0.015
+clip hat_air 2 2 32.2500 0.0500 6298311841045806068 level=0.1278 release=0.015
+clip hat 1 2 32.3571 0.0500 3925091226417736297 level=0.3759 fm_depth=3.0647 pitch=51.8734 release=0.015
+clip hat_air 2 2 32.3571 0.0500 7845823395727805206 level=0.2924 release=0.015
+clip kick 1 0 32.5714 0.4995 5647772140737399850 level=0.4768 fm_depth=1.9952 pitch=-11.9947 release=0.06
+clip kick_thump 2 0 32.5714 0.1800 6366989409898054035 level=0.3278 env>cut=0.4993 release=0.054
+clip kick_hiss 2 0 32.5714 0.1200 6827485032611701550 level=0.0715 release=0.036
+clip hat 1 2 32.5714 0.0500 3887941081540615769 level=0.3661 fm_depth=3.0447 pitch=51.8537 release=0.015
+clip hat_air 2 2 32.5714 0.0500 5957244570424676273 level=0.2848 release=0.015
+clip sub 9 3 32.5714 0.1971 1207 pitch=-16
+clip wow4 9 4 32.5714 0.1971 1207 pitch=-4
+clip wow4_f2 9 4 32.5714 0.1971 1207 pitch=-4
+clip hat 1 2 32.7857 0.0500 1908055496219544583 level=0.1724 fm_depth=2.61 pitch=51.8708 release=0.015
+clip hat_air 2 2 32.7857 0.0500 6666202260174577592 level=0.1341 release=0.015
+clip sub 9 3 32.7857 0.1971 1207 pitch=-13
+clip wow4 9 4 32.7857 0.1971 1207 pitch=-1
+clip wow4_f2 9 4 32.7857 0.1971 1207 pitch=-1
+clip kick 1 0 32.8929 0.4694 2354222779896381975 level=0.2876 fm_depth=1.6936 pitch=-12.0107 release=0.06
+clip kick_thump 2 0 32.8929 0.1800 7246333378456754789 level=0.1977 env>cut=0.454 release=0.054
+clip kick_hiss 2 0 32.8929 0.1200 6531871474524483138 level=0.0431 release=0.036
+clip hat 1 2 33.0000 0.0500 3401138986375319186 level=0.3765 fm_depth=3.0658 pitch=51.8725 release=0.015
+clip hat_air 2 2 33.0000 0.0500 4499434592543768465 level=0.2928 release=0.015
+clip sub 9 3 33.0000 0.4114 1207 pitch=-15
+clip wow4 9 4 33.0000 0.4114 1207 pitch=-3
+clip wow4_f2 9 4 33.0000 0.4114 1207 pitch=-3
+clip hat 1 2 33.2143 0.0500 2411713720622163836 level=0.1685 fm_depth=2.6001 pitch=51.8523 release=0.015
+clip hat_air 2 2 33.2143 0.0500 5518951513275295562 level=0.131 release=0.015
+clip snare 1 1 33.4286 0.4000 8063163776258485797 level=0.4629 bank=1 fm_depth=1.6 pitch=22.9746 release=0.06
+clip snare_grit 2 1 33.4286 0.2500 2176577768388060304 level=0.5511 cutoff=0.7695 release=0.06
+clip snare_body 1 1 33.4286 0.1500 3585063196827085412 level=0.5511 pitch=6.4886 release=0.045
+clip hat 1 2 33.4286 0.0500 1595740467178711191 level=0.3703 fm_depth=3.0532 pitch=51.8731 release=0.015
+clip hat_air 2 2 33.4286 0.0500 5299714173757215542 level=0.288 release=0.015
+clip sub 9 3 33.4286 0.8400 1207 pitch=-16
+clip fm_answer 1 6 33.4286 0.4286 1207 pitch=-4
+clip hat 1 2 33.5357 0.0500 7009620346961004262 level=0.173 fm_depth=2.6116 pitch=51.8544 release=0.015
+clip hat_air 2 2 33.5357 0.0500 748467938624296242 level=0.1346 release=0.015
+clip kick 1 0 33.6429 0.4987 679744787809288906 level=0.4711 fm_depth=1.9868 pitch=-11.9958 release=0.06
+clip kick_thump 2 0 33.6429 0.1800 7440240803050773031 level=0.3239 env>cut=0.498 release=0.054
+clip kick_hiss 2 0 33.6429 0.1200 8340129775854089812 level=0.0707 release=0.036
+clip hat 1 2 33.6429 0.0500 7101764508494340304 level=0.1648 fm_depth=2.5907 pitch=51.8669 release=0.015
+clip hat_air 2 2 33.6429 0.0500 4904717491012406194 level=0.1282 release=0.015
+clip hat 1 2 33.7500 0.0500 4175077026876050511 level=0.1644 fm_depth=2.5896 pitch=51.8496 release=0.015
+clip hat_air 2 2 33.7500 0.0500 5296763780658992338 level=0.1279 release=0.015
+clip hat 1 2 33.8571 0.0500 2864876016908956551 level=0.3733 fm_depth=3.0593 pitch=51.8619 release=0.015
+clip hat_air 2 2 33.8571 0.0500 634049674121845554 level=0.2904 release=0.015
+clip fm_fast 1 6 33.8571 0.4071 1207 pitch=-1
+clip kick 1 0 34.0714 0.4686 4456119258750159728 level=0.2833 fm_depth=1.6862 pitch=-11.9926 release=0.06
+clip kick_thump 2 0 34.0714 0.1800 6154950459806073267 level=0.1948 env>cut=0.4529 release=0.054
+clip kick_hiss 2 0 34.0714 0.1200 982515349733275631 level=0.0425 release=0.036
+clip snare 1 1 34.0714 0.4000 9200722797121750444 level=0.1258 bank=0.758 fm_depth=0.9949 pitch=22.9755 release=0.06
+clip snare_grit 2 1 34.0714 0.2046 7227198617351745599 level=0.1498 cutoff=0.7997 release=0.06
+clip snare_body 1 1 34.0714 0.1500 6913362889561725703 level=0.1498 pitch=6.4932 release=0.045
+clip hat 1 2 34.0714 0.0500 2886764748314634694 level=0.1723 fm_depth=2.6098 pitch=51.8759 release=0.015
+clip hat_air 2 2 34.0714 0.0500 5192813659114702791 level=0.134 release=0.015
+clip kick 1 0 34.2857 0.5000 8843494506637271402 level=0.4896 fm_depth=2 pitch=-11.9912 release=0.06
+clip kick_thump 2 0 34.2857 0.1800 8349141641869078157 level=0.3366 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 34.2857 0.1200 187326782292953717 level=0.0734 release=0.036
+clip hat 1 2 34.2857 0.0500 4261380215014349351 level=0.361 fm_depth=3.0342 pitch=51.8522 release=0.015
+clip hat_air 2 2 34.2857 0.0500 2406816331765287218 level=0.2807 release=0.015
+clip sub 9 3 34.2857 0.4114 1207 pitch=-16
+clip wow2 9 4 34.2857 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 34.2857 0.4114 1207 pitch=-4
+clip hat 1 2 34.5000 0.0500 6636313273312527130 level=0.1726 fm_depth=2.6106 pitch=51.8511 release=0.015
+clip hat_air 2 2 34.5000 0.0500 8076118371200466638 level=0.1342 release=0.015
+clip hat 1 2 34.7143 0.0500 7654584105663426768 level=0.3755 fm_depth=3.0637 pitch=51.8639 release=0.015
+clip hat_air 2 2 34.7143 0.0500 4590827918988297988 level=0.292 release=0.015
+clip sub 9 3 34.7143 0.4114 1207 pitch=-16
+clip wow3 9 4 34.7143 0.4114 1207 pitch=-4
+clip wow3_f2 9 4 34.7143 0.4114 1207 pitch=-4
+clip kick 1 0 34.9286 0.4693 4990005148638138773 level=0.2872 fm_depth=1.6929 pitch=-12.0121 release=0.06
+clip kick_thump 2 0 34.9286 0.1800 7219100025563651636 level=0.1975 env>cut=0.4539 release=0.054
+clip kick_hiss 2 0 34.9286 0.1200 3795938977519098651 level=0.0431 release=0.036
+clip hat 1 2 34.9286 0.0500 5641107880273389789 level=0.173 fm_depth=2.6116 pitch=51.8549 release=0.015
+clip hat_air 2 2 34.9286 0.0500 3275078163431299267 level=0.1346 release=0.015
+clip hat 1 2 35.0357 0.0500 8171617502110481611 level=0.1722 fm_depth=2.6097 pitch=51.8707 release=0.015
+clip hat_air 2 2 35.0357 0.0500 2320958991534050499 level=0.134 release=0.015
+clip snare 1 1 35.1429 0.4000 6403687533137056221 level=0.4681 bank=1 fm_depth=1.6 pitch=22.9929 release=0.06
+clip snare_grit 2 1 35.1429 0.2500 5805909801466264663 level=0.5572 cutoff=0.7695 release=0.06
+clip snare_body 1 1 35.1429 0.1500 4504505097686447287 level=0.5572 pitch=6.4968 release=0.045
+clip hat 1 2 35.1429 0.0500 1107910864597221657 level=0.3752 fm_depth=3.0631 pitch=51.8563 release=0.015
+clip hat_air 2 2 35.1429 0.0500 6901646863850207941 level=0.2918 release=0.015
+clip sub 9 3 35.1429 0.1971 1207 pitch=-16
+clip yoi 9 4 35.1429 0.1971 1207 pitch=-4
+clip yoi_f2 9 4 35.1429 0.1971 1207 pitch=-4
+clip kick 1 0 35.3571 0.5000 1257583531777500768 level=0.4851 fm_depth=2 pitch=-11.9997 release=0.06
+clip kick_thump 2 0 35.3571 0.1800 1849095354085722008 level=0.3335 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 35.3571 0.1200 6719245721168223190 level=0.0728 release=0.036
+clip hat 1 2 35.3571 0.0500 3519605000957659144 level=0.1729 fm_depth=2.6112 pitch=51.862 release=0.015
+clip hat_air 2 2 35.3571 0.0500 1601620679867358329 level=0.1344 release=0.015
+clip sub 9 3 35.3571 0.1971 1207 pitch=-13
+clip yoi 9 4 35.3571 0.1971 1207 pitch=-1
+clip yoi_f2 9 4 35.3571 0.1971 1207 pitch=-1
+clip hat 1 2 35.5714 0.0500 8010968904258423545 level=0.1653 fm_depth=2.5921 pitch=51.8695 release=0.015
+clip hat_air 2 2 35.5714 0.0500 3215738400214820105 level=0.1286 release=0.015
+clip sub 9 3 35.5714 0.4114 1207 pitch=-16
+clip wow4 9 4 35.5714 0.4114 1207 pitch=-4
+clip wow4_f2 9 4 35.5714 0.4114 1207 pitch=-4
+clip hat 1 2 35.6786 0.0500 5216006864194569487 level=0.164 fm_depth=2.5886 pitch=51.8767 release=0.015
+clip hat_air 2 2 35.6786 0.0500 59728457259479924 level=0.1275 release=0.015
+clip hat 1 2 35.7857 0.0500 4631181106978665400 level=0.3771 fm_depth=3.067 pitch=51.8623 release=0.015
+clip hat_air 2 2 35.7857 0.0500 8481380085118646340 level=0.2933 release=0.015
+clip kick 1 0 36.0000 0.5000 2722587672691198894 level=0.4846 fm_depth=2 pitch=-11.9993 release=0.06
+clip kick_thump 2 0 36.0000 0.1800 1445842904401017183 level=0.3331 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 36.0000 0.1200 667392877459269252 level=0.0727 release=0.036
+clip hat 1 2 36.0000 0.0500 3739499588686398123 level=0.3801 fm_depth=3.073 pitch=51.8498 release=0.015
+clip hat_air 2 2 36.0000 0.0500 4413771976867189395 level=0.2956 release=0.015
+clip sub 9 3 36.0000 0.4114 1207 pitch=-16
+clip eya 9 4 36.0000 0.4114 1207 pitch=-4
+clip eya_f2 9 4 36.0000 0.4114 1207 pitch=-4
+clip hat 1 2 36.2143 0.0500 3232778213449064649 level=0.1736 fm_depth=2.6131 pitch=51.867 release=0.015
+clip hat_air 2 2 36.2143 0.0500 2532339792785588449 level=0.135 release=0.015
+clip kick 1 0 36.3214 0.4710 4815145522482317212 level=0.297 fm_depth=1.7097 pitch=-11.9852 release=0.06
+clip kick_thump 2 0 36.3214 0.1800 1820939487961239049 level=0.2042 env>cut=0.4565 release=0.054
+clip kick_hiss 2 0 36.3214 0.1200 2878208652152114679 level=0.0446 release=0.036
+clip hat 1 2 36.4286 0.0500 6087061227655938468 level=0.3671 fm_depth=3.0467 pitch=51.8674 release=0.015
+clip hat_air 2 2 36.4286 0.0500 8994678725766476760 level=0.2855 release=0.015
+clip sub 9 3 36.4286 0.4114 1207 pitch=-18
+clip wow3 9 4 36.4286 0.4114 1207 pitch=-6
+clip wow3_f2 9 4 36.4286 0.4114 1207 pitch=-6
+clip hat 1 2 36.6429 0.0500 818499573435484475 level=0.169 fm_depth=2.6014 pitch=51.8699 release=0.015
+clip hat_air 2 2 36.6429 0.0500 8373392851071560226 level=0.1314 release=0.015
+clip snare 1 1 36.8571 0.4000 6817195352837244430 level=0.4677 bank=1 fm_depth=1.6 pitch=22.9876 release=0.06
+clip snare_grit 2 1 36.8571 0.2500 4434978621676791195 level=0.5568 cutoff=0.7695 release=0.06
+clip snare_body 1 1 36.8571 0.1500 1490014729135707010 level=0.5568 pitch=6.482 release=0.045
+clip hat 1 2 36.8571 0.0500 3240891504733341058 level=0.3581 fm_depth=3.0283 pitch=51.8747 release=0.015
+clip hat_air 2 2 36.8571 0.0500 8066405445896383355 level=0.2785 release=0.015
+clip sub 9 3 36.8571 0.3043 1207 pitch=-15
+clip oui 9 4 36.8571 0.3043 1207 pitch=-3
+clip oui_f2 9 4 36.8571 0.3043 1207 pitch=-3
+clip hat 1 2 36.9643 0.0500 3863801262823800556 level=0.1687 fm_depth=2.6007 pitch=51.8631 release=0.015
+clip hat_air 2 2 36.9643 0.0500 4561524184988776209 level=0.1312 release=0.015
+clip kick 1 0 37.0714 0.5000 8883116729777822174 level=0.491 fm_depth=2 pitch=-11.9914 release=0.06
+clip kick_thump 2 0 37.0714 0.1800 1033169954504200808 level=0.3376 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 37.0714 0.1200 7398687392257914823 level=0.0737 release=0.036
+clip hat 1 2 37.0714 0.0500 3779376173336090045 level=0.1681 fm_depth=2.599 pitch=51.8664 release=0.015
+clip hat_air 2 2 37.0714 0.0500 295376242976124034 level=0.1307 release=0.015
+clip hat 1 2 37.1786 0.0500 4065874408579710387 level=0.17 fm_depth=2.604 pitch=51.8629 release=0.015
+clip hat_air 2 2 37.1786 0.0500 3234569998487200360 level=0.1322 release=0.015
+clip sub 9 3 37.1786 0.5186 1207 pitch=-16
+clip wow4 9 4 37.1786 0.5186 1207 pitch=-4
+clip wow4_f2 9 4 37.1786 0.5186 1207 pitch=-4
+clip hat 1 2 37.2857 0.0500 1024643418589980689 level=0.3588 fm_depth=3.0298 pitch=51.8587 release=0.015
+clip hat_air 2 2 37.2857 0.0500 943681222532234404 level=0.2791 release=0.015
+clip kick 1 0 37.5000 0.4699 7573687681116740095 level=0.2905 fm_depth=1.6986 pitch=-12.0057 release=0.06
+clip kick_thump 2 0 37.5000 0.1800 5505146787759020220 level=0.1997 env>cut=0.4548 release=0.054
+clip kick_hiss 2 0 37.5000 0.1200 2059903569288812430 level=0.0436 release=0.036
+clip snare 1 1 37.5000 0.4000 7591045051549264772 level=0.1276 bank=0.7596 fm_depth=0.999 pitch=22.9917 release=0.06
+clip snare_grit 2 1 37.5000 0.2049 2539751897885452372 level=0.1519 cutoff=0.7995 release=0.06
+clip snare_body 1 1 37.5000 0.1500 7290163369290584360 level=0.1519 pitch=6.4857 release=0.045
+clip hat 1 2 37.5000 0.0500 8180751280470960087 level=0.1715 fm_depth=2.6079 pitch=51.8776 release=0.015
+clip hat_air 2 2 37.5000 0.0500 6416104814027623233 level=0.1334 release=0.015
+clip kick 1 0 37.7143 0.5000 3727485199508007930 level=0.4904 fm_depth=2 pitch=-11.9985 release=0.06
+clip kick_thump 2 0 37.7143 0.1800 2237847742890612529 level=0.3372 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 37.7143 0.1200 8315646368839905914 level=0.0736 release=0.036
+clip hat 1 2 37.7143 0.0500 5251730409794199037 level=0.3778 fm_depth=3.0684 pitch=51.8703 release=0.015
+clip hat_air 2 2 37.7143 0.0500 3717459854255174923 level=0.2938 release=0.015
+clip sub 9 3 37.7143 0.6257 1207 pitch=-16
+clip wow3 9 4 37.7143 0.6257 1207 pitch=-4
+clip wow3_f2 9 4 37.7143 0.6257 1207 pitch=-4
+clip hat 1 2 37.9286 0.0500 4648147697783320530 level=0.1685 fm_depth=2.6002 pitch=51.8567 release=0.015
+clip hat_air 2 2 37.9286 0.0500 6892812352447370611 level=0.1311 release=0.015
+clip hat 1 2 38.1429 0.0500 7877873557680830470 level=0.367 fm_depth=3.0466 pitch=51.8752 release=0.015
+clip hat_air 2 2 38.1429 0.0500 6867879364938678432 level=0.2855 release=0.015
+clip kick 1 0 38.3571 0.4701 1275810157711620480 level=0.2918 fm_depth=1.7007 pitch=-11.9976 release=0.06
+clip kick_thump 2 0 38.3571 0.1800 8656812907120215422 level=0.2006 env>cut=0.4551 release=0.054
+clip kick_hiss 2 0 38.3571 0.1200 2867099624971024853 level=0.0438 release=0.036
+clip hat 1 2 38.3571 0.0500 6148755617230601098 level=0.172 fm_depth=2.609 pitch=51.851 release=0.015
+clip hat_air 2 2 38.3571 0.0500 3168032237936853786 level=0.1338 release=0.015
+clip sub 9 3 38.3571 0.1971 1207 pitch=-9
+clip yoi 9 4 38.3571 0.1971 1207 pitch=3
+clip yoi_f2 9 4 38.3571 0.1971 1207 pitch=3
+clip hat 1 2 38.4643 0.0500 4458285999695112823 level=0.1644 fm_depth=2.5898 pitch=51.8751 release=0.015
+clip hat_air 2 2 38.4643 0.0500 6379053864020838072 level=0.1279 release=0.015
+clip snare 1 1 38.5714 0.4000 3056030515127166959 level=0.4524 bank=0.9941 fm_depth=1.5852 pitch=22.999 release=0.06
+clip snare_grit 2 1 38.5714 0.2489 7885714648197381753 level=0.5386 cutoff=0.7702 release=0.06
+clip snare_body 1 1 38.5714 0.1500 3954900372466188090 level=0.5386 pitch=6.4777 release=0.045
+clip hat 1 2 38.5714 0.0500 8158751422624986113 level=0.3575 fm_depth=3.0271 pitch=51.8708 release=0.015
+clip hat_air 2 2 38.5714 0.0500 2550217334831253813 level=0.2781 release=0.015
+clip sub 9 3 38.5714 0.4114 1207 pitch=-16
+clip wow2 9 4 38.5714 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 38.5714 0.4114 1207 pitch=-4
+clip kick 1 0 38.7857 0.4987 7000319509810292412 level=0.4716 fm_depth=1.9875 pitch=-11.9952 release=0.06
+clip kick_thump 2 0 38.7857 0.1800 678264952769938550 level=0.3242 env>cut=0.4981 release=0.054
+clip kick_hiss 2 0 38.7857 0.1200 7285822663636425523 level=0.0707 release=0.036
+clip hat 1 2 38.7857 0.0500 6935651031862329840 level=0.1657 fm_depth=2.593 pitch=51.8585 release=0.015
+clip hat_air 2 2 38.7857 0.0500 7150587015768429669 level=0.1289 release=0.015
+clip hat 1 2 39.0000 0.0500 8411773886223473852 level=0.1697 fm_depth=2.6033 pitch=51.8519 release=0.015
+clip hat_air 2 2 39.0000 0.0500 1650828880619796727 level=0.132 release=0.015
+clip sub 9 3 39.0000 0.4114 1207 pitch=-11
+clip eya 9 4 39.0000 0.4114 1207 pitch=1
+clip eya_f2 9 4 39.0000 0.4114 1207 pitch=1
+clip hat 1 2 39.1071 0.0500 1819102423684513372 level=0.1708 fm_depth=2.6059 pitch=51.8717 release=0.015
+clip hat_air 2 2 39.1071 0.0500 5599457837803505565 level=0.1328 release=0.015
+clip hat 1 2 39.2143 0.0500 1428981343149316167 level=0.3663 fm_depth=3.0451 pitch=51.8708 release=0.015
+clip hat_air 2 2 39.2143 0.0500 4884288821263721785 level=0.2849 release=0.015
+clip kick 1 0 39.4286 0.4995 7952967994041324358 level=0.4768 fm_depth=1.9953 pitch=-12.0099 release=0.06
+clip kick_thump 2 0 39.4286 0.1800 6275910243587821837 level=0.3278 env>cut=0.4993 release=0.054
+clip kick_hiss 2 0 39.4286 0.1200 6890705968381684439 level=0.0715 release=0.036
+clip hat 1 2 39.4286 0.0500 7072043253412261368 level=0.3715 fm_depth=3.0558 pitch=51.8726 release=0.015
+clip hat_air 2 2 39.4286 0.0500 800806314256120713 level=0.289 release=0.015
+clip sub 9 3 39.4286 0.1971 1207 pitch=-16
+clip wow4 9 4 39.4286 0.1971 1207 pitch=-4
+clip wow4_f2 9 4 39.4286 0.1971 1207 pitch=-4
+clip hat 1 2 39.6429 0.0500 5652035366516100126 level=0.1727 fm_depth=2.6108 pitch=51.8581 release=0.015
+clip hat_air 2 2 39.6429 0.0500 7281067978327338420 level=0.1343 release=0.015
+clip sub 9 3 39.6429 0.1971 1207 pitch=-13
+clip wow4 9 4 39.6429 0.1971 1207 pitch=-1
+clip wow4_f2 9 4 39.6429 0.1971 1207 pitch=-1
+clip kick 1 0 39.7500 0.4700 2648990514901492879 level=0.2915 fm_depth=1.7003 pitch=-11.9994 release=0.06
+clip kick_thump 2 0 39.7500 0.1800 1098629963891396430 level=0.2004 env>cut=0.455 release=0.054
+clip kick_hiss 2 0 39.7500 0.1200 2682711658223440555 level=0.0437 release=0.036
+clip hat 1 2 39.8571 0.0500 5843481645986976778 level=0.3666 fm_depth=3.0458 pitch=51.876 release=0.015
+clip hat_air 2 2 39.8571 0.0500 4342651461897522012 level=0.2852 release=0.015
+clip sub 9 3 39.8571 0.4114 1207 pitch=-15
+clip wow4 9 4 39.8571 0.4114 1207 pitch=-3
+clip wow4_f2 9 4 39.8571 0.4114 1207 pitch=-3
+clip hat 1 2 40.0714 0.0500 5472164425623798412 level=0.1701 fm_depth=2.6043 pitch=51.8713 release=0.015
+clip hat_air 2 2 40.0714 0.0500 2881913916229198473 level=0.1323 release=0.015
+clip snare 1 1 40.2857 0.4000 7907095565143545132 level=0.4651 bank=1 fm_depth=1.6 pitch=22.9923 release=0.06
+clip snare_grit 2 1 40.2857 0.2500 1104679958069058351 level=0.5537 cutoff=0.7695 release=0.06
+clip snare_body 1 1 40.2857 0.1500 92074476262730125 level=0.5537 pitch=6.4936 release=0.045
+clip hat 1 2 40.2857 0.0500 9106321267772528984 level=0.368 fm_depth=3.0485 pitch=51.8596 release=0.015
+clip hat_air 2 2 40.2857 0.0500 8143901877452400018 level=0.2862 release=0.015
+clip sub 9 3 40.2857 0.8400 1207 pitch=-16
+clip fm_answer 1 6 40.2857 0.4286 1207 pitch=-4
+clip hat 1 2 40.3929 0.0500 7523259234775685444 level=0.1679 fm_depth=2.5988 pitch=51.8545 release=0.015
+clip hat_air 2 2 40.3929 0.0500 6264198929123247143 level=0.1306 release=0.015
+clip kick 1 0 40.5000 0.5000 2747189281063936653 level=0.4949 fm_depth=2 pitch=-12.0062 release=0.06
+clip kick_thump 2 0 40.5000 0.1800 7252189844675441166 level=0.3402 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 40.5000 0.1200 3138727171360171285 level=0.0742 release=0.036
+clip hat 1 2 40.5000 0.0500 5524059854906779610 level=0.1731 fm_depth=2.6119 pitch=51.8647 release=0.015
+clip hat_air 2 2 40.5000 0.0500 8251208548565305226 level=0.1347 release=0.015
+clip hat 1 2 40.6071 0.0500 6658966351173321765 level=0.1664 fm_depth=2.5947 pitch=51.8526 release=0.015
+clip hat_air 2 2 40.6071 0.0500 6392384299611032659 level=0.1294 release=0.015
+clip hat 1 2 40.7143 0.0500 3994845298337367631 level=0.3628 fm_depth=3.038 pitch=51.858 release=0.015
+clip hat_air 2 2 40.7143 0.0500 5462300482725769336 level=0.2822 release=0.015
+clip fm_fast 1 6 40.7143 0.4071 1207 pitch=-1
+clip kick 1 0 40.9286 0.4697 1681661367888000158 level=0.2896 fm_depth=1.6971 pitch=-11.99 release=0.06
+clip kick_thump 2 0 40.9286 0.1800 2106717551386673890 level=0.1991 env>cut=0.4546 release=0.054
+clip kick_hiss 2 0 40.9286 0.1200 8694792772592291079 level=0.0434 release=0.036
+clip snare 1 1 40.9286 0.4000 4105678665980080483 level=0.1269 bank=0.759 fm_depth=0.9974 pitch=22.9979 release=0.06
+clip snare_grit 2 1 40.9286 0.2048 7487817825556310136 level=0.1511 cutoff=0.7996 release=0.06
+clip snare_body 1 1 40.9286 0.1500 6080573876132872429 level=0.1511 pitch=6.4855 release=0.045
+clip hat 1 2 40.9286 0.0500 7111720041984055119 level=0.1655 fm_depth=2.5925 pitch=51.8559 release=0.015
+clip hat_air 2 2 40.9286 0.0500 968278849045359777 level=0.1287 release=0.015
+clip kick 1 0 41.1429 0.4983 2978522310346332967 level=0.4683 fm_depth=1.9825 pitch=-11.9938 release=0.06
+clip kick_thump 2 0 41.1429 0.1800 4752933143169982709 level=0.322 env>cut=0.4974 release=0.054
+clip kick_hiss 2 0 41.1429 0.1200 42667436743392635 level=0.0702 release=0.036
+clip hat 1 2 41.1429 0.0500 4413376026333982009 level=0.3643 fm_depth=3.0411 pitch=51.8667 release=0.015
+clip hat_air 2 2 41.1429 0.0500 7303014688442651322 level=0.2834 release=0.015
+clip sub 9 3 41.1429 0.4114 1207 pitch=-16
+clip wow2 9 4 41.1429 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 41.1429 0.4114 1207 pitch=-4
+clip hat 1 2 41.3571 0.0500 6845956514099642902 level=0.1693 fm_depth=2.6021 pitch=51.8576 release=0.015
+clip hat_air 2 2 41.3571 0.0500 2285168397273372032 level=0.1316 release=0.015
+clip hat 1 2 41.5714 0.0500 8798130506711031439 level=0.3668 fm_depth=3.0462 pitch=51.8734 release=0.015
+clip hat_air 2 2 41.5714 0.0500 1211337845012616672 level=0.2853 release=0.015
+clip sub 9 3 41.5714 0.4114 1207 pitch=-16
+clip wow3 9 4 41.5714 0.4114 1207 pitch=-4
+clip wow3_f2 9 4 41.5714 0.4114 1207 pitch=-4
+clip kick 1 0 41.7857 0.4708 2233980614800874040 level=0.2958 fm_depth=1.7076 pitch=-12.0132 release=0.06
+clip kick_thump 2 0 41.7857 0.1800 2016479905595515435 level=0.2034 env>cut=0.4561 release=0.054
+clip kick_hiss 2 0 41.7857 0.1200 6828731820476360632 level=0.0444 release=0.036
+clip hat 1 2 41.7857 0.0500 3528014856046146655 level=0.1687 fm_depth=2.6006 pitch=51.8637 release=0.015
+clip hat_air 2 2 41.7857 0.0500 304317626767744660 level=0.1312 release=0.015
+clip hat 1 2 41.8929 0.0500 2950487271913696967 level=0.1663 fm_depth=2.5946 pitch=51.8485 release=0.015
+clip hat_air 2 2 41.8929 0.0500 2760342644731900817 level=0.1294 release=0.015
+clip snare 1 1 42.0000 0.4000 4454496452804275576 level=0.4543 bank=0.9952 fm_depth=1.588 pitch=22.9769 release=0.06
+clip snare_grit 2 1 42.0000 0.2491 1799237889673416080 level=0.5408 cutoff=0.7701 release=0.06
+clip snare_body 1 1 42.0000 0.1500 8639809678584874143 level=0.5408 pitch=6.4855 release=0.045
+clip hat 1 2 42.0000 0.0500 6172696429491013924 level=0.3631 fm_depth=3.0385 pitch=51.8635 release=0.015
+clip hat_air 2 2 42.0000 0.0500 5170434255646812549 level=0.2824 release=0.015
+clip sub 9 3 42.0000 0.1971 1207 pitch=-16
+clip yoi 9 4 42.0000 0.1971 1207 pitch=-4
+clip yoi_f2 9 4 42.0000 0.1971 1207 pitch=-4
+clip kick 1 0 42.2143 0.4990 7882893256953691558 level=0.4733 fm_depth=1.99 pitch=-12.0076 release=0.06
+clip kick_thump 2 0 42.2143 0.1800 5881347331596960911 level=0.3254 env>cut=0.4985 release=0.054
+clip kick_hiss 2 0 42.2143 0.1200 5841451432898323660 level=0.071 release=0.036
+clip hat 1 2 42.2143 0.0500 264935386359932687 level=0.1712 fm_depth=2.607 pitch=51.8617 release=0.015
+clip hat_air 2 2 42.2143 0.0500 5155484353765343072 level=0.1331 release=0.015
+clip sub 9 3 42.2143 0.1971 1207 pitch=-13
+clip yoi 9 4 42.2143 0.1971 1207 pitch=-1
+clip yoi_f2 9 4 42.2143 0.1971 1207 pitch=-1
+clip hat 1 2 42.4286 0.0500 1245322706072643147 level=0.1711 fm_depth=2.6069 pitch=51.8743 release=0.015
+clip hat_air 2 2 42.4286 0.0500 4779332366000817117 level=0.1331 release=0.015
+clip sub 9 3 42.4286 0.4114 1207 pitch=-16
+clip wow4 9 4 42.4286 0.4114 1207 pitch=-4
+clip wow4_f2 9 4 42.4286 0.4114 1207 pitch=-4
+clip hat 1 2 42.5357 0.0500 4949902702796984340 level=0.1657 fm_depth=2.5929 pitch=51.8655 release=0.015
+clip hat_air 2 2 42.5357 0.0500 9124379714201491163 level=0.1289 release=0.015
+clip hat 1 2 42.6429 0.0500 2541083897223670991 level=0.3772 fm_depth=3.0671 pitch=51.854 release=0.015
+clip hat_air 2 2 42.6429 0.0500 7833010852534768730 level=0.2933 release=0.015
+clip kick 1 0 42.8571 0.4984 4819686752232728462 level=0.4692 fm_depth=1.9839 pitch=-12.0096 release=0.06
+clip kick_thump 2 0 42.8571 0.1800 6390008185875720826 level=0.3226 env>cut=0.4976 release=0.054
+clip kick_hiss 2 0 42.8571 0.1200 8723761648100791889 level=0.0704 release=0.036
+clip hat 1 2 42.8571 0.0500 3501347816172194359 level=0.3674 fm_depth=3.0472 pitch=51.851 release=0.015
+clip hat_air 2 2 42.8571 0.0500 1944887475607091941 level=0.2857 release=0.015
+clip sub 9 3 42.8571 0.4114 1207 pitch=-16
+clip eya 9 4 42.8571 0.4114 1207 pitch=-4
+clip eya_f2 9 4 42.8571 0.4114 1207 pitch=-4
+clip hat 1 2 43.0714 0.0500 8475459075167467483 level=0.1678 fm_depth=2.5983 pitch=51.8701 release=0.015
+clip hat_air 2 2 43.0714 0.0500 6616976332699188845 level=0.1305 release=0.015
+clip kick 1 0 43.1786 0.4691 4265947948026349729 level=0.2859 fm_depth=1.6906 pitch=-12.0054 release=0.06
+clip kick_thump 2 0 43.1786 0.1800 8827081444476850126 level=0.1965 env>cut=0.4536 release=0.054
+clip kick_hiss 2 0 43.1786 0.1200 5305322903321485484 level=0.0429 release=0.036
+clip hat 1 2 43.2857 0.0500 7964159797940478768 level=0.3793 fm_depth=3.0715 pitch=51.8555 release=0.015
+clip hat_air 2 2 43.2857 0.0500 11765398659327386 level=0.295 release=0.015
+clip sub 9 3 43.2857 0.4114 1207 pitch=-18
+clip wow3 9 4 43.2857 0.4114 1207 pitch=-6
+clip wow3_f2 9 4 43.2857 0.4114 1207 pitch=-6
+clip hat 1 2 43.5000 0.0500 8703382250230688434 level=0.1729 fm_depth=2.6114 pitch=51.8617 release=0.015
+clip hat_air 2 2 43.5000 0.0500 5946821569302046522 level=0.1345 release=0.015
+clip snare 1 1 43.7143 0.4000 3521163604423875488 level=0.4515 bank=0.9935 fm_depth=1.5837 pitch=22.9987 release=0.06
+clip snare_grit 2 1 43.7143 0.2488 1927490607764674614 level=0.5375 cutoff=0.7703 release=0.06
+clip snare_body 1 1 43.7143 0.1500 3082862221854204078 level=0.5375 pitch=6.4901 release=0.045
+clip hat 1 2 43.7143 0.0500 8517942330818515775 level=0.3601 fm_depth=3.0324 pitch=51.8706 release=0.015
+clip hat_air 2 2 43.7143 0.0500 3119954037213578681 level=0.2801 release=0.015
+clip sub 9 3 43.7143 0.3043 1207 pitch=-15
+clip oui 9 4 43.7143 0.3043 1207 pitch=-3
+clip oui_f2 9 4 43.7143 0.3043 1207 pitch=-3
+clip hat 1 2 43.8214 0.0500 6169236180132531557 level=0.1663 fm_depth=2.5945 pitch=51.8507 release=0.015
+clip hat_air 2 2 43.8214 0.0500 3299825410826116504 level=0.1293 release=0.015
+clip kick 1 0 43.9286 0.4987 6620040816806611353 level=0.4711 fm_depth=1.9867 pitch=-12.0064 release=0.06
+clip kick_thump 2 0 43.9286 0.1800 8777052227127031404 level=0.3239 env>cut=0.498 release=0.054
+clip kick_hiss 2 0 43.9286 0.1200 1681945866626485655 level=0.0707 release=0.036
+clip hat 1 2 43.9286 0.0500 5782300470021745956 level=0.1653 fm_depth=2.5921 pitch=51.8623 release=0.015
+clip hat_air 2 2 43.9286 0.0500 4970004222991788328 level=0.1286 release=0.015
+clip hat 1 2 44.0357 0.0500 3384334212966643460 level=0.171 fm_depth=2.6066 pitch=51.8665 release=0.015
+clip hat_air 2 2 44.0357 0.0500 5456849599184651803 level=0.133 release=0.015
+clip sub 9 3 44.0357 0.5186 1207 pitch=-16
+clip wow4 9 4 44.0357 0.5186 1207 pitch=-4
+clip wow4_f2 9 4 44.0357 0.5186 1207 pitch=-4
+clip hat 1 2 44.1429 0.0500 999667983456435925 level=0.3644 fm_depth=3.0412 pitch=51.8543 release=0.015
+clip hat_air 2 2 44.1429 0.0500 627423253973589672 level=0.2834 release=0.015
+clip kick 1 0 44.3571 0.4701 8171576273674401107 level=0.2921 fm_depth=1.7013 pitch=-12.0124 release=0.06
+clip kick_thump 2 0 44.3571 0.1800 192845895209030517 level=0.2008 env>cut=0.4552 release=0.054
+clip kick_hiss 2 0 44.3571 0.1200 7127125595618891881 level=0.0438 release=0.036
+clip snare 1 1 44.3571 0.4000 52969275806819358 level=0.1317 bank=0.7632 fm_depth=1.0081 pitch=22.9816 release=0.06
+clip snare_grit 2 1 44.3571 0.2056 3103613452637067641 level=0.1568 cutoff=0.799 release=0.06
+clip snare_body 1 1 44.3571 0.1500 2158783945375656768 level=0.1568 pitch=6.4913 release=0.045
+clip hat 1 2 44.3571 0.0500 3999045259395109493 level=0.1728 fm_depth=2.6111 pitch=51.8759 release=0.015
+clip hat_air 2 2 44.3571 0.0500 8529543887165491799 level=0.1344 release=0.015
+clip kick 1 0 44.5714 0.5000 8773429385448813400 level=0.4935 fm_depth=2 pitch=-12.003 release=0.06
+clip kick_thump 2 0 44.5714 0.1800 4511838359823965404 level=0.3393 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 44.5714 0.1200 3336749047329500915 level=0.074 release=0.036
+clip hat 1 2 44.5714 0.0500 1294744747363755707 level=0.3573 fm_depth=3.0268 pitch=51.8771 release=0.015
+clip hat_air 2 2 44.5714 0.0500 331898970472974014 level=0.2779 release=0.015
+clip sub 9 3 44.5714 0.6257 1207 pitch=-16
+clip wow3 9 4 44.5714 0.6257 1207 pitch=-4
+clip wow3_f2 9 4 44.5714 0.6257 1207 pitch=-4
+clip hat 1 2 44.7857 0.0500 5833094556157184638 level=0.1694 fm_depth=2.6025 pitch=51.864 release=0.015
+clip hat_air 2 2 44.7857 0.0500 1493390227919156893 level=0.1318 release=0.015
+clip hat 1 2 45.0000 0.0500 1299834169723777722 level=0.3796 fm_depth=3.0722 pitch=51.8589 release=0.015
+clip hat_air 2 2 45.0000 0.0500 6375274554954559757 level=0.2953 release=0.015
+clip kick 1 0 45.2143 0.4687 2638191438159652886 level=0.2838 fm_depth=1.687 pitch=-12.0146 release=0.06
+clip kick_thump 2 0 45.2143 0.1800 7316158360551846143 level=0.1951 env>cut=0.4531 release=0.054
+clip kick_hiss 2 0 45.2143 0.1200 210740241460418273 level=0.0426 release=0.036
+clip hat 1 2 45.2143 0.0500 4006790889233653978 level=0.167 fm_depth=2.5963 pitch=51.8627 release=0.015
+clip hat_air 2 2 45.2143 0.0500 8816077686543881804 level=0.1299 release=0.015
+clip sub 9 3 45.2143 0.1971 1207 pitch=-9
+clip yoi 9 4 45.2143 0.1971 1207 pitch=3
+clip yoi_f2 9 4 45.2143 0.1971 1207 pitch=3
+clip hat 1 2 45.3214 0.0500 5680990208755909059 level=0.1698 fm_depth=2.6035 pitch=51.8769 release=0.015
+clip hat_air 2 2 45.3214 0.0500 5362114910943906474 level=0.1321 release=0.015
+clip snare 1 1 45.4286 0.4000 7253510198921365725 level=0.4558 bank=0.9962 fm_depth=1.5904 pitch=22.991 release=0.06
+clip snare_grit 2 1 45.4286 0.2493 3105709753944101857 level=0.5426 cutoff=0.7699 release=0.06
+clip snare_body 1 1 45.4286 0.1500 7330748393766903219 level=0.5426 pitch=6.4987 release=0.045
+clip hat 1 2 45.4286 0.0500 6016020093026422575 level=0.3763 fm_depth=3.0654 pitch=51.8554 release=0.015
+clip hat_air 2 2 45.4286 0.0500 261395159862956587 level=0.2927 release=0.015
+clip sub 9 3 45.4286 0.4114 1207 pitch=-16
+clip wow2 9 4 45.4286 0.4114 1207 pitch=-4
+clip wow2_f2 9 4 45.4286 0.4114 1207 pitch=-4
+clip kick 1 0 45.6429 0.4989 6150321809829005687 level=0.4726 fm_depth=1.9889 pitch=-12.01 release=0.06
+clip kick_thump 2 0 45.6429 0.1800 4201130881965924965 level=0.3249 env>cut=0.4983 release=0.054
+clip kick_hiss 2 0 45.6429 0.1200 5071535202304206240 level=0.0709 release=0.036
+clip hat 1 2 45.6429 0.0500 3228055787496102837 level=0.1649 fm_depth=2.5909 pitch=51.8691 release=0.015
+clip hat_air 2 2 45.6429 0.0500 7348093285017722673 level=0.1282 release=0.015
+clip hat 1 2 45.8571 0.0500 4808236636681830751 level=0.167 fm_depth=2.5963 pitch=51.8492 release=0.015
+clip hat_air 2 2 45.8571 0.0500 1088930475407393646 level=0.1299 release=0.015
+clip sub 9 3 45.8571 0.4114 1207 pitch=-11
+clip eya 9 4 45.8571 0.4114 1207 pitch=1
+clip eya_f2 9 4 45.8571 0.4114 1207 pitch=1
+clip hat 1 2 45.9643 0.0500 4552731009323984042 level=0.1635 fm_depth=2.5875 pitch=51.8527 release=0.015
+clip hat_air 2 2 45.9643 0.0500 7885512782060170132 level=0.1272 release=0.015
+clip hat 1 2 46.0714 0.0500 7284438897348053936 level=0.3715 fm_depth=3.0556 pitch=51.8653 release=0.015
+clip hat_air 2 2 46.0714 0.0500 4044264810149636035 level=0.2889 release=0.015
+clip kick 1 0 46.2857 0.5000 1958574117728697350 level=0.4803 fm_depth=2 pitch=-12.0008 release=0.06
+clip kick_thump 2 0 46.2857 0.1800 5982324998841586236 level=0.3302 env>cut=0.5 release=0.054
+clip kick_hiss 2 0 46.2857 0.1200 2639996426401305719 level=0.072 release=0.036
+clip hat 1 2 46.2857 0.0500 184725544634507899 level=0.3658 fm_depth=3.044 pitch=51.855 release=0.015
+clip hat_air 2 2 46.2857 0.0500 8902359937592113988 level=0.2845 release=0.015
+clip sub 9 3 46.2857 0.1971 1207 pitch=-16
+clip wow4 9 4 46.2857 0.1971 1207 pitch=-4
+clip wow4_f2 9 4 46.2857 0.1971 1207 pitch=-4
+clip hat 1 2 46.5000 0.0500 9121805019638130917 level=0.171 fm_depth=2.6066 pitch=51.8544 release=0.015
+clip hat_air 2 2 46.5000 0.0500 340965300223970452 level=0.133 release=0.015
+clip sub 9 3 46.5000 0.1971 1207 pitch=-13
+clip wow4 9 4 46.5000 0.1971 1207 pitch=-1
+clip wow4_f2 9 4 46.5000 0.1971 1207 pitch=-1
+clip kick 1 0 46.6071 0.4687 6086272866937553560 level=0.2839 fm_depth=1.6873 pitch=-12.0018 release=0.06
+clip kick_thump 2 0 46.6071 0.1800 4356913512301439127 level=0.1952 env>cut=0.4531 release=0.054
+clip kick_hiss 2 0 46.6071 0.1200 1406427642492626424 level=0.0426 release=0.036
+clip hat 1 2 46.7143 0.0500 5027783524919836166 level=0.3729 fm_depth=3.0585 pitch=51.8514 release=0.015
+clip hat_air 2 2 46.7143 0.0500 6519566376406695621 level=0.29 release=0.015
+clip sub 9 3 46.7143 0.4114 1207 pitch=-15
+clip wow4 9 4 46.7143 0.4114 1207 pitch=-3
+clip wow4_f2 9 4 46.7143 0.4114 1207 pitch=-3
+clip hat 1 2 46.9286 0.0500 8506240509702450463 level=0.1714 fm_depth=2.6075 pitch=51.8595 release=0.015
+clip hat_air 2 2 46.9286 0.0500 6141522550069482166 level=0.1333 release=0.015
+clip snare 1 1 47.1429 0.4000 6014029993600584614 level=0.45 bank=0.9925 fm_depth=1.5813 pitch=22.98 release=0.06
+clip snare_grit 2 1 47.1429 0.2486 2624170677506559715 level=0.5357 cutoff=0.7704 release=0.06
+clip snare_body 1 1 47.1429 0.1500 2411892092712147710 level=0.5357 pitch=6.4863 release=0.045
+clip hat 1 2 47.1429 0.0500 272140011911238422 level=0.3673 fm_depth=3.0471 pitch=51.862 release=0.015
+clip hat_air 2 2 47.1429 0.0500 2101826822370718641 level=0.2857 release=0.015
+clip sub 9 3 47.1429 0.8400 1207 pitch=-16
+clip fm_answer 1 6 47.1429 0.4286 1207 pitch=-4
+clip hat 1 2 47.2500 0.0500 4593324647031699045 level=0.1712 fm_depth=2.6071 pitch=51.8579 release=0.015
+clip hat_air 2 2 47.2500 0.0500 1759706827377875485 level=0.1332 release=0.015
+clip kick 1 0 47.3571 0.4990 4002406097408949963 level=0.4733 fm_depth=1.99 pitch=-12.0008 release=0.06
+clip kick_thump 2 0 47.3571 0.1800 4550383286234349891 level=0.3254 env>cut=0.4985 release=0.054
+clip kick_hiss 2 0 47.3571 0.1200 8014584624026780951 level=0.071 release=0.036
+clip hat 1 2 47.3571 0.0500 2526358002630096856 level=0.1666 fm_depth=2.5954 pitch=51.8743 release=0.015
+clip hat_air 2 2 47.3571 0.0500 2931893684064448002 level=0.1296 release=0.015
+clip hat 1 2 47.4643 0.0500 5287193400685182248 level=0.173 fm_depth=2.6115 pitch=51.8555 release=0.015
+clip hat_air 2 2 47.4643 0.0500 668285877063669859 level=0.1345 release=0.015
+clip hat 1 2 47.5714 0.0500 73968034225797411 level=0.3745 fm_depth=3.0618 pitch=51.8617 release=0.015
+clip hat_air 2 2 47.5714 0.0500 2631669972323833478 level=0.2913 release=0.015
+clip fm_fast 1 6 47.5714 0.4071 1207 pitch=-1
+clip kick 1 0 47.7857 0.4700 2020490070283162605 level=0.2913 fm_depth=1.7 pitch=-11.9953 release=0.06
+clip kick_thump 2 0 47.7857 0.1800 6628628741940581541 level=0.2003 env>cut=0.455 release=0.054
+clip kick_hiss 2 0 47.7857 0.1200 3120349310964396834 level=0.0437 release=0.036
+clip snare 1 1 47.7857 0.4000 7127809402208632971 level=0.1302 bank=0.7618 fm_depth=1.0046 pitch=22.9955 release=0.06
+clip snare_grit 2 1 47.7857 0.2053 74902099786356024 level=0.1549 cutoff=0.7992 release=0.06
+clip snare_body 1 1 47.7857 0.1500 4322744162287422928 level=0.1549 pitch=6.4734 release=0.045
+clip hat 1 2 47.7857 0.0500 849462912677693467 level=0.172 fm_depth=2.609 pitch=51.8632 release=0.015
+clip hat_air 2 2 47.7857 0.0500 1016218285555546611 level=0.1338 release=0.015

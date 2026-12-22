@@ -1,0 +1,55 @@
+{
+ "roll_1_psy": {
+  "kick": 0.778,
+  "bass": 0.892,
+  "bite": 0.637,
+  "steps": 0.529,
+  "hats": 0.407,
+  "clap": 0.53,
+  "squelch": 0.89
+ },
+ "roll_2_acid": {
+  "kick": 0.832,
+  "acid": 1.345,
+  "sub": 0.421,
+  "steps": 0.698,
+  "hats": 0.535,
+  "clap": 0.642
+ },
+ "roll_3_reese": {
+  "kick": 0.819,
+  "snare": 0.741,
+  "hats": 0.806,
+  "sub": 0.366,
+  "reese": 0.782,
+  "steps": 0.405
+ },
+ "roll_4_talker": {
+  "kick": 0.646,
+  "snare": 1.035,
+  "hats": 1.08,
+  "sub": 0.33,
+  "talk": 0.858,
+  "steps": 0.483,
+  "fm_answer": 0.493
+ },
+ "roll_5_rumble": {
+  "kick": 0.758,
+  "rumble": 0.692,
+  "hollow": 1.113,
+  "steps": 0.36,
+  "hats": 0.485,
+  "clap": 0.792,
+  "air": 0.219
+ },
+ "roll_6_fingers": {
+  "kick": 0.856,
+  "snare": 0.802,
+  "hats": 0.78,
+  "bass": 1.174,
+  "bass_sine": 0.444,
+  "bass_knock": 0.494,
+  "steps": 0.649,
+  "keys": 0.351
+ }
+}

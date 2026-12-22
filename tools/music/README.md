@@ -33,6 +33,8 @@ choir grown from any recording, partials resynthesis, a bendable tuning) make un
 | `guitar_demo.py` | the track amp (2026-12-14/15): palm-muted E minor chugs, every hit a strummed three-string power chord, double-tracked by the amp's `double`; then a legato lick (picked notes, hammer-ons, a slide) into a held lead bent D to E that sustains on `feedback` (0.5 holds, 0.85 blooms into the octave) |
 | `guitarist_demo.py` | the guitarist (2026-12-15): Em C G D written as plain stacked notes in a strum rhythm, played by a guitarist on the track (strings, down/up strums, ring, chks); `--plain` writes the same notes without one, to compare |
 | `synth_guitar.py` | synth guitars (2026-12-19): electric guitar tones from `osc` clips through the track amp (`sg_rhythm`, `sg_chug`, `sg_crunch`, `sg_clean`, `sg_chorus`, `sg_lead`, `sg_scream`, `sg_fuzz`), each a layered instrument (the oscillators + a pick click). Writes the audition `projects/synth_guitar.sfx`: the pluck playing the first riff for comparison, each tone in turn, a legato lick, and the track compressor as a sustain pedal on the pluck; `add_tone()` / `play()` / `chord()` use them from another script |
+| `rolling_bass.py` | rolling basses (2026-12-21): six short pieces (`projects/roll_1_psy` .. `roll_6_fingers`), each getting its roll another way: short notes and `env>cut`, acid slides into an amp at `cab` 0, a reese under a lane-steered phaser, vowel curves, one held note cut up by lanes, and string + sine + FM knock layers. Bars 1-8 of each build the sound in steps, a marker on each. Faders in `rolling_bass_faders.json`, set by measuring stems |
+| `post_drive_demo.py` | `post_drive` against `drive` on one acid line, loudness-matched, then a reese with it rising and roll_5's rumble without and with it |
 | `sfxsong.py` | the helper the three above use: `Song.clip()` in beats, keys checked per clip type against `Sfx.java`, slider ranges and short envelopes reported |
 | `arrange.py` | rearrange a song by its bars (2026-12-12): sections as bar ranges (`--sections groove=3-11 ...`, or the source's own markers) played in any order (`--play "intro groove tense*3 build release"`, `name:-toms` / `name:+kick,sub` to thin a turn), written as a new project with a marker per section. For hearing a dynamic score (loops, fills, a tense section held, a release) before the mod is taught to play it |
 | `probe.py` | measure recordings before using them: pitch, envelope, a timeline, section levels of a render |
@@ -192,6 +194,16 @@ noise with a notch swept through it, and a fade on every track.
 Cost (24 tones voices, measured by `tests/ShapeCheck`): three curves on every voice add about 10%; the second
 filter adds about a third to a voice that switches it on. A still cutoff now costs less than before (its
 coefficient is kept between samples).
+
+## Drive after the filter: `post_drive` (2026-12-21)
+
+Every clip type; 0 (the default) is off and bit-identical to before. The order in a clip is source > `drive` > flanger, phaser >
+filter > **`post_drive`** > filter 2 > envelope. `drive` fills the whole spectrum for the filter to take away again, so it goes
+from fuzzy to dull; `post_drive` distorts only what the filter let through, so a low cutoff stays full and a resonant sweep
+growls. 0.1 a shade, 0.25 warm, 0.5 growling, 0.75 heavy; loudness stays within about a dB on a steady saw. Trim its fizz with
+`filter_2=1`. It is ahead of the envelope, so a note's tone does not change with its level. Unlike an amp at `cab` 0 it
+distorts each note alone, in stereo. On a sub or a rumble it adds the harmonics small speakers and headphones need.
+Audition: `projects/post_drive_demo.sfx` (`post_drive_demo.py`).
 
 ## The clip types as instruments
 

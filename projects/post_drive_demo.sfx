@@ -1,0 +1,458 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Post drive demo' - distortion before the filter, and after it
+loop 0
+root 110.0000
+tempo 130 4/4
+track 0 0.800 0 name=line
+track 1 0.800 0 name=reese
+track 2 0.800 0 name=rumble
+lane 1 51.6923 14.7692 post_drive/0.8/0/-/0:0;1:1
+lane 1 51.6923 14.7692 cutoff/0.18/1.8462/ls/0:0;0.5:1;1:0
+lane 2 66.4615 7.3846 volume/-1/0.4615/l/0:1;0.22:1;0.27:0.45;0.45:0.8;0.52:0.2;0.7:0.65;0.77:0;0.95:0.35;1:1
+lane 2 73.8462 7.3846 volume/-1/0.4615/l/0:1;0.22:1;0.27:0.45;0.45:0.8;0.52:0.2;0.7:0.65;0.77:0;0.95:0.35;1:1
+marker 0.0000 a_clean
+marker 7.3846 b_drive_0.1
+marker 14.7692 c_drive_shut
+marker 22.1538 d_post_0.25
+marker 29.5385 e_post_0.5
+marker 36.9231 f_post_0.75
+marker 44.3077 g_post_trimmed
+marker 51.6923 h_reese_post_rises
+marker 66.4615 i_rumble_as_it_was
+marker 73.8462 j_rumble_post
+inst a_clean 9 wave_1=0 attack=0.001 release=0.015 cutoff=0.2915 resonance=0.6 key_track=0.3 env>cut=0.3 mod_decay=0.14 level=0.59
+inst b_drive_0.1 9 wave_1=0 attack=0.001 release=0.015 cutoff=0.2915 resonance=0.6 key_track=0.3 env>cut=0.3 mod_decay=0.14 drive=0.1 level=0.41
+inst c_drive_shut 9 wave_1=0 attack=0.001 release=0.015 cutoff=0.1832 resonance=0.6 key_track=0.3 env>cut=0.2 mod_decay=0.14 drive=0.35 level=0.49
+inst d_post_0.25 9 wave_1=0 attack=0.001 release=0.015 cutoff=0.2915 resonance=0.6 key_track=0.3 env>cut=0.3 mod_decay=0.14 post_drive=0.25 level=0.69
+inst e_post_0.5 9 wave_1=0 attack=0.001 release=0.015 cutoff=0.2915 resonance=0.6 key_track=0.3 env>cut=0.3 mod_decay=0.14 post_drive=0.5 level=0.79
+inst f_post_0.75 9 wave_1=0 attack=0.001 release=0.015 cutoff=0.2915 resonance=0.6 key_track=0.3 env>cut=0.3 mod_decay=0.14 post_drive=0.75 level=0.65
+inst g_post_trimmed 9 wave_1=0 attack=0.001 release=0.015 cutoff=0.2915 resonance=0.6 key_track=0.3 env>cut=0.3 mod_decay=0.14 post_drive=0.75 filter_2=1 cutoff_2=0.6564 res_2=0.05 level=0.68
+inst reese_post 9 wave_1=0 wave_2=0 mix=0.5 detune=18 unison=3 spread=9 attack=0.006 release=0.05 cutoff=0.4574 resonance=0.35 level=0.7
+inst i_rumble_as_it_was 9 wave_1=2 noise=0.5 attack=0.01 release=0.05 level=0.8 cutoff=0.199 resonance=0.35
+inst j_rumble_post 9 wave_1=2 noise=0.5 attack=0.01 release=0.05 level=0.8 cutoff=0.199 resonance=0.35 post_drive=0.65 filter_2=1 cutoff_2=0.4384
+clip a_clean 9 0 0.0000 0.0808 1207 pitch=-12
+clip a_clean 9 0 0.1154 0.0808 1207 pitch=-12
+clip a_clean 9 0 0.2308 0.1154 1207 pitch=0
+clip a_clean 9 0 0.3462 0.0808 1207 pitch=-2 legato=0.6
+clip a_clean 9 0 0.4615 0.0808 1207 pitch=-12
+clip a_clean 9 0 0.6923 0.0808 1207 pitch=-12
+clip a_clean 9 0 0.8077 0.1154 1207 pitch=-9
+clip a_clean 9 0 0.9231 0.0808 1207 pitch=-7 legato=0.6
+clip a_clean 9 0 1.0385 0.0808 1207 pitch=-12
+clip a_clean 9 0 1.1538 0.0808 1207 pitch=-12
+clip a_clean 9 0 1.2692 0.0808 1207 pitch=0
+clip a_clean 9 0 1.3846 0.0808 1207 pitch=-12
+clip a_clean 9 0 1.5000 0.1154 1207 pitch=-2
+clip a_clean 9 0 1.6154 0.1154 1207 pitch=-5 legato=0.6
+clip a_clean 9 0 1.7308 0.0808 1207 pitch=-9 legato=0.6
+clip a_clean 9 0 1.8462 0.0808 1207 pitch=-12
+clip a_clean 9 0 1.9615 0.0808 1207 pitch=-12
+clip a_clean 9 0 2.0769 0.1154 1207 pitch=0
+clip a_clean 9 0 2.1923 0.0808 1207 pitch=-2 legato=0.6
+clip a_clean 9 0 2.3077 0.0808 1207 pitch=-12
+clip a_clean 9 0 2.5385 0.0808 1207 pitch=-12
+clip a_clean 9 0 2.6538 0.1154 1207 pitch=-9
+clip a_clean 9 0 2.7692 0.0808 1207 pitch=-7 legato=0.6
+clip a_clean 9 0 2.8846 0.0808 1207 pitch=-12
+clip a_clean 9 0 3.0000 0.0808 1207 pitch=-12
+clip a_clean 9 0 3.1154 0.0808 1207 pitch=0
+clip a_clean 9 0 3.2308 0.0808 1207 pitch=-12
+clip a_clean 9 0 3.3462 0.1154 1207 pitch=-2
+clip a_clean 9 0 3.4615 0.1154 1207 pitch=-5 legato=0.6
+clip a_clean 9 0 3.5769 0.0808 1207 pitch=-9 legato=0.6
+clip a_clean 9 0 3.6923 0.0808 1207 pitch=-12
+clip a_clean 9 0 3.8077 0.0808 1207 pitch=-12
+clip a_clean 9 0 3.9231 0.1154 1207 pitch=0
+clip a_clean 9 0 4.0385 0.0808 1207 pitch=-2 legato=0.6
+clip a_clean 9 0 4.1538 0.0808 1207 pitch=-12
+clip a_clean 9 0 4.3846 0.0808 1207 pitch=-12
+clip a_clean 9 0 4.5000 0.1154 1207 pitch=-9
+clip a_clean 9 0 4.6154 0.0808 1207 pitch=-7 legato=0.6
+clip a_clean 9 0 4.7308 0.0808 1207 pitch=-12
+clip a_clean 9 0 4.8462 0.0808 1207 pitch=-12
+clip a_clean 9 0 4.9615 0.0808 1207 pitch=0
+clip a_clean 9 0 5.0769 0.0808 1207 pitch=-12
+clip a_clean 9 0 5.1923 0.1154 1207 pitch=-2
+clip a_clean 9 0 5.3077 0.1154 1207 pitch=-5 legato=0.6
+clip a_clean 9 0 5.4231 0.0808 1207 pitch=-9 legato=0.6
+clip a_clean 9 0 5.5385 0.0808 1207 pitch=-12
+clip a_clean 9 0 5.6538 0.0808 1207 pitch=-12
+clip a_clean 9 0 5.7692 0.1154 1207 pitch=0
+clip a_clean 9 0 5.8846 0.0808 1207 pitch=-2 legato=0.6
+clip a_clean 9 0 6.0000 0.0808 1207 pitch=-12
+clip a_clean 9 0 6.2308 0.0808 1207 pitch=-12
+clip a_clean 9 0 6.3462 0.1154 1207 pitch=-9
+clip a_clean 9 0 6.4615 0.0808 1207 pitch=-7 legato=0.6
+clip a_clean 9 0 6.5769 0.0808 1207 pitch=-12
+clip a_clean 9 0 6.6923 0.0808 1207 pitch=-12
+clip a_clean 9 0 6.8077 0.0808 1207 pitch=0
+clip a_clean 9 0 6.9231 0.0808 1207 pitch=-12
+clip a_clean 9 0 7.0385 0.1154 1207 pitch=-2
+clip a_clean 9 0 7.1538 0.1154 1207 pitch=-5 legato=0.6
+clip a_clean 9 0 7.2692 0.0808 1207 pitch=-9 legato=0.6
+clip b_drive_0.1 9 0 7.3846 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 7.5000 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 7.6154 0.1154 1207 pitch=0
+clip b_drive_0.1 9 0 7.7308 0.0808 1207 pitch=-2 legato=0.6
+clip b_drive_0.1 9 0 7.8462 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 8.0769 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 8.1923 0.1154 1207 pitch=-9
+clip b_drive_0.1 9 0 8.3077 0.0808 1207 pitch=-7 legato=0.6
+clip b_drive_0.1 9 0 8.4231 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 8.5385 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 8.6538 0.0808 1207 pitch=0
+clip b_drive_0.1 9 0 8.7692 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 8.8846 0.1154 1207 pitch=-2
+clip b_drive_0.1 9 0 9.0000 0.1154 1207 pitch=-5 legato=0.6
+clip b_drive_0.1 9 0 9.1154 0.0808 1207 pitch=-9 legato=0.6
+clip b_drive_0.1 9 0 9.2308 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 9.3462 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 9.4615 0.1154 1207 pitch=0
+clip b_drive_0.1 9 0 9.5769 0.0808 1207 pitch=-2 legato=0.6
+clip b_drive_0.1 9 0 9.6923 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 9.9231 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 10.0385 0.1154 1207 pitch=-9
+clip b_drive_0.1 9 0 10.1538 0.0808 1207 pitch=-7 legato=0.6
+clip b_drive_0.1 9 0 10.2692 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 10.3846 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 10.5000 0.0808 1207 pitch=0
+clip b_drive_0.1 9 0 10.6154 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 10.7308 0.1154 1207 pitch=-2
+clip b_drive_0.1 9 0 10.8462 0.1154 1207 pitch=-5 legato=0.6
+clip b_drive_0.1 9 0 10.9615 0.0808 1207 pitch=-9 legato=0.6
+clip b_drive_0.1 9 0 11.0769 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 11.1923 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 11.3077 0.1154 1207 pitch=0
+clip b_drive_0.1 9 0 11.4231 0.0808 1207 pitch=-2 legato=0.6
+clip b_drive_0.1 9 0 11.5385 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 11.7692 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 11.8846 0.1154 1207 pitch=-9
+clip b_drive_0.1 9 0 12.0000 0.0808 1207 pitch=-7 legato=0.6
+clip b_drive_0.1 9 0 12.1154 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 12.2308 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 12.3462 0.0808 1207 pitch=0
+clip b_drive_0.1 9 0 12.4615 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 12.5769 0.1154 1207 pitch=-2
+clip b_drive_0.1 9 0 12.6923 0.1154 1207 pitch=-5 legato=0.6
+clip b_drive_0.1 9 0 12.8077 0.0808 1207 pitch=-9 legato=0.6
+clip b_drive_0.1 9 0 12.9231 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 13.0385 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 13.1538 0.1154 1207 pitch=0
+clip b_drive_0.1 9 0 13.2692 0.0808 1207 pitch=-2 legato=0.6
+clip b_drive_0.1 9 0 13.3846 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 13.6154 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 13.7308 0.1154 1207 pitch=-9
+clip b_drive_0.1 9 0 13.8462 0.0808 1207 pitch=-7 legato=0.6
+clip b_drive_0.1 9 0 13.9615 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 14.0769 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 14.1923 0.0808 1207 pitch=0
+clip b_drive_0.1 9 0 14.3077 0.0808 1207 pitch=-12
+clip b_drive_0.1 9 0 14.4231 0.1154 1207 pitch=-2
+clip b_drive_0.1 9 0 14.5385 0.1154 1207 pitch=-5 legato=0.6
+clip b_drive_0.1 9 0 14.6538 0.0808 1207 pitch=-9 legato=0.6
+clip c_drive_shut 9 0 14.7692 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 14.8846 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 15.0000 0.1154 1207 pitch=0
+clip c_drive_shut 9 0 15.1154 0.0808 1207 pitch=-2 legato=0.6
+clip c_drive_shut 9 0 15.2308 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 15.4615 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 15.5769 0.1154 1207 pitch=-9
+clip c_drive_shut 9 0 15.6923 0.0808 1207 pitch=-7 legato=0.6
+clip c_drive_shut 9 0 15.8077 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 15.9231 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 16.0385 0.0808 1207 pitch=0
+clip c_drive_shut 9 0 16.1538 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 16.2692 0.1154 1207 pitch=-2
+clip c_drive_shut 9 0 16.3846 0.1154 1207 pitch=-5 legato=0.6
+clip c_drive_shut 9 0 16.5000 0.0808 1207 pitch=-9 legato=0.6
+clip c_drive_shut 9 0 16.6154 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 16.7308 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 16.8462 0.1154 1207 pitch=0
+clip c_drive_shut 9 0 16.9615 0.0808 1207 pitch=-2 legato=0.6
+clip c_drive_shut 9 0 17.0769 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 17.3077 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 17.4231 0.1154 1207 pitch=-9
+clip c_drive_shut 9 0 17.5385 0.0808 1207 pitch=-7 legato=0.6
+clip c_drive_shut 9 0 17.6538 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 17.7692 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 17.8846 0.0808 1207 pitch=0
+clip c_drive_shut 9 0 18.0000 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 18.1154 0.1154 1207 pitch=-2
+clip c_drive_shut 9 0 18.2308 0.1154 1207 pitch=-5 legato=0.6
+clip c_drive_shut 9 0 18.3462 0.0808 1207 pitch=-9 legato=0.6
+clip c_drive_shut 9 0 18.4615 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 18.5769 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 18.6923 0.1154 1207 pitch=0
+clip c_drive_shut 9 0 18.8077 0.0808 1207 pitch=-2 legato=0.6
+clip c_drive_shut 9 0 18.9231 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 19.1538 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 19.2692 0.1154 1207 pitch=-9
+clip c_drive_shut 9 0 19.3846 0.0808 1207 pitch=-7 legato=0.6
+clip c_drive_shut 9 0 19.5000 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 19.6154 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 19.7308 0.0808 1207 pitch=0
+clip c_drive_shut 9 0 19.8462 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 19.9615 0.1154 1207 pitch=-2
+clip c_drive_shut 9 0 20.0769 0.1154 1207 pitch=-5 legato=0.6
+clip c_drive_shut 9 0 20.1923 0.0808 1207 pitch=-9 legato=0.6
+clip c_drive_shut 9 0 20.3077 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 20.4231 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 20.5385 0.1154 1207 pitch=0
+clip c_drive_shut 9 0 20.6538 0.0808 1207 pitch=-2 legato=0.6
+clip c_drive_shut 9 0 20.7692 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 21.0000 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 21.1154 0.1154 1207 pitch=-9
+clip c_drive_shut 9 0 21.2308 0.0808 1207 pitch=-7 legato=0.6
+clip c_drive_shut 9 0 21.3462 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 21.4615 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 21.5769 0.0808 1207 pitch=0
+clip c_drive_shut 9 0 21.6923 0.0808 1207 pitch=-12
+clip c_drive_shut 9 0 21.8077 0.1154 1207 pitch=-2
+clip c_drive_shut 9 0 21.9231 0.1154 1207 pitch=-5 legato=0.6
+clip c_drive_shut 9 0 22.0385 0.0808 1207 pitch=-9 legato=0.6
+clip d_post_0.25 9 0 22.1538 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 22.2692 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 22.3846 0.1154 1207 pitch=0
+clip d_post_0.25 9 0 22.5000 0.0808 1207 pitch=-2 legato=0.6
+clip d_post_0.25 9 0 22.6154 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 22.8462 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 22.9615 0.1154 1207 pitch=-9
+clip d_post_0.25 9 0 23.0769 0.0808 1207 pitch=-7 legato=0.6
+clip d_post_0.25 9 0 23.1923 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 23.3077 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 23.4231 0.0808 1207 pitch=0
+clip d_post_0.25 9 0 23.5385 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 23.6538 0.1154 1207 pitch=-2
+clip d_post_0.25 9 0 23.7692 0.1154 1207 pitch=-5 legato=0.6
+clip d_post_0.25 9 0 23.8846 0.0808 1207 pitch=-9 legato=0.6
+clip d_post_0.25 9 0 24.0000 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 24.1154 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 24.2308 0.1154 1207 pitch=0
+clip d_post_0.25 9 0 24.3462 0.0808 1207 pitch=-2 legato=0.6
+clip d_post_0.25 9 0 24.4615 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 24.6923 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 24.8077 0.1154 1207 pitch=-9
+clip d_post_0.25 9 0 24.9231 0.0808 1207 pitch=-7 legato=0.6
+clip d_post_0.25 9 0 25.0385 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 25.1538 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 25.2692 0.0808 1207 pitch=0
+clip d_post_0.25 9 0 25.3846 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 25.5000 0.1154 1207 pitch=-2
+clip d_post_0.25 9 0 25.6154 0.1154 1207 pitch=-5 legato=0.6
+clip d_post_0.25 9 0 25.7308 0.0808 1207 pitch=-9 legato=0.6
+clip d_post_0.25 9 0 25.8462 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 25.9615 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 26.0769 0.1154 1207 pitch=0
+clip d_post_0.25 9 0 26.1923 0.0808 1207 pitch=-2 legato=0.6
+clip d_post_0.25 9 0 26.3077 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 26.5385 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 26.6538 0.1154 1207 pitch=-9
+clip d_post_0.25 9 0 26.7692 0.0808 1207 pitch=-7 legato=0.6
+clip d_post_0.25 9 0 26.8846 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 27.0000 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 27.1154 0.0808 1207 pitch=0
+clip d_post_0.25 9 0 27.2308 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 27.3462 0.1154 1207 pitch=-2
+clip d_post_0.25 9 0 27.4615 0.1154 1207 pitch=-5 legato=0.6
+clip d_post_0.25 9 0 27.5769 0.0808 1207 pitch=-9 legato=0.6
+clip d_post_0.25 9 0 27.6923 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 27.8077 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 27.9231 0.1154 1207 pitch=0
+clip d_post_0.25 9 0 28.0385 0.0808 1207 pitch=-2 legato=0.6
+clip d_post_0.25 9 0 28.1538 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 28.3846 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 28.5000 0.1154 1207 pitch=-9
+clip d_post_0.25 9 0 28.6154 0.0808 1207 pitch=-7 legato=0.6
+clip d_post_0.25 9 0 28.7308 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 28.8462 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 28.9615 0.0808 1207 pitch=0
+clip d_post_0.25 9 0 29.0769 0.0808 1207 pitch=-12
+clip d_post_0.25 9 0 29.1923 0.1154 1207 pitch=-2
+clip d_post_0.25 9 0 29.3077 0.1154 1207 pitch=-5 legato=0.6
+clip d_post_0.25 9 0 29.4231 0.0808 1207 pitch=-9 legato=0.6
+clip e_post_0.5 9 0 29.5385 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 29.6538 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 29.7692 0.1154 1207 pitch=0
+clip e_post_0.5 9 0 29.8846 0.0808 1207 pitch=-2 legato=0.6
+clip e_post_0.5 9 0 30.0000 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 30.2308 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 30.3462 0.1154 1207 pitch=-9
+clip e_post_0.5 9 0 30.4615 0.0808 1207 pitch=-7 legato=0.6
+clip e_post_0.5 9 0 30.5769 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 30.6923 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 30.8077 0.0808 1207 pitch=0
+clip e_post_0.5 9 0 30.9231 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 31.0385 0.1154 1207 pitch=-2
+clip e_post_0.5 9 0 31.1538 0.1154 1207 pitch=-5 legato=0.6
+clip e_post_0.5 9 0 31.2692 0.0808 1207 pitch=-9 legato=0.6
+clip e_post_0.5 9 0 31.3846 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 31.5000 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 31.6154 0.1154 1207 pitch=0
+clip e_post_0.5 9 0 31.7308 0.0808 1207 pitch=-2 legato=0.6
+clip e_post_0.5 9 0 31.8462 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 32.0769 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 32.1923 0.1154 1207 pitch=-9
+clip e_post_0.5 9 0 32.3077 0.0808 1207 pitch=-7 legato=0.6
+clip e_post_0.5 9 0 32.4231 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 32.5385 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 32.6538 0.0808 1207 pitch=0
+clip e_post_0.5 9 0 32.7692 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 32.8846 0.1154 1207 pitch=-2
+clip e_post_0.5 9 0 33.0000 0.1154 1207 pitch=-5 legato=0.6
+clip e_post_0.5 9 0 33.1154 0.0808 1207 pitch=-9 legato=0.6
+clip e_post_0.5 9 0 33.2308 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 33.3462 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 33.4615 0.1154 1207 pitch=0
+clip e_post_0.5 9 0 33.5769 0.0808 1207 pitch=-2 legato=0.6
+clip e_post_0.5 9 0 33.6923 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 33.9231 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 34.0385 0.1154 1207 pitch=-9
+clip e_post_0.5 9 0 34.1538 0.0808 1207 pitch=-7 legato=0.6
+clip e_post_0.5 9 0 34.2692 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 34.3846 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 34.5000 0.0808 1207 pitch=0
+clip e_post_0.5 9 0 34.6154 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 34.7308 0.1154 1207 pitch=-2
+clip e_post_0.5 9 0 34.8462 0.1154 1207 pitch=-5 legato=0.6
+clip e_post_0.5 9 0 34.9615 0.0808 1207 pitch=-9 legato=0.6
+clip e_post_0.5 9 0 35.0769 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 35.1923 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 35.3077 0.1154 1207 pitch=0
+clip e_post_0.5 9 0 35.4231 0.0808 1207 pitch=-2 legato=0.6
+clip e_post_0.5 9 0 35.5385 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 35.7692 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 35.8846 0.1154 1207 pitch=-9
+clip e_post_0.5 9 0 36.0000 0.0808 1207 pitch=-7 legato=0.6
+clip e_post_0.5 9 0 36.1154 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 36.2308 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 36.3462 0.0808 1207 pitch=0
+clip e_post_0.5 9 0 36.4615 0.0808 1207 pitch=-12
+clip e_post_0.5 9 0 36.5769 0.1154 1207 pitch=-2
+clip e_post_0.5 9 0 36.6923 0.1154 1207 pitch=-5 legato=0.6
+clip e_post_0.5 9 0 36.8077 0.0808 1207 pitch=-9 legato=0.6
+clip f_post_0.75 9 0 36.9231 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 37.0385 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 37.1538 0.1154 1207 pitch=0
+clip f_post_0.75 9 0 37.2692 0.0808 1207 pitch=-2 legato=0.6
+clip f_post_0.75 9 0 37.3846 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 37.6154 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 37.7308 0.1154 1207 pitch=-9
+clip f_post_0.75 9 0 37.8462 0.0808 1207 pitch=-7 legato=0.6
+clip f_post_0.75 9 0 37.9615 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 38.0769 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 38.1923 0.0808 1207 pitch=0
+clip f_post_0.75 9 0 38.3077 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 38.4231 0.1154 1207 pitch=-2
+clip f_post_0.75 9 0 38.5385 0.1154 1207 pitch=-5 legato=0.6
+clip f_post_0.75 9 0 38.6538 0.0808 1207 pitch=-9 legato=0.6
+clip f_post_0.75 9 0 38.7692 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 38.8846 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 39.0000 0.1154 1207 pitch=0
+clip f_post_0.75 9 0 39.1154 0.0808 1207 pitch=-2 legato=0.6
+clip f_post_0.75 9 0 39.2308 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 39.4615 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 39.5769 0.1154 1207 pitch=-9
+clip f_post_0.75 9 0 39.6923 0.0808 1207 pitch=-7 legato=0.6
+clip f_post_0.75 9 0 39.8077 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 39.9231 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 40.0385 0.0808 1207 pitch=0
+clip f_post_0.75 9 0 40.1538 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 40.2692 0.1154 1207 pitch=-2
+clip f_post_0.75 9 0 40.3846 0.1154 1207 pitch=-5 legato=0.6
+clip f_post_0.75 9 0 40.5000 0.0808 1207 pitch=-9 legato=0.6
+clip f_post_0.75 9 0 40.6154 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 40.7308 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 40.8462 0.1154 1207 pitch=0
+clip f_post_0.75 9 0 40.9615 0.0808 1207 pitch=-2 legato=0.6
+clip f_post_0.75 9 0 41.0769 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 41.3077 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 41.4231 0.1154 1207 pitch=-9
+clip f_post_0.75 9 0 41.5385 0.0808 1207 pitch=-7 legato=0.6
+clip f_post_0.75 9 0 41.6538 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 41.7692 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 41.8846 0.0808 1207 pitch=0
+clip f_post_0.75 9 0 42.0000 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 42.1154 0.1154 1207 pitch=-2
+clip f_post_0.75 9 0 42.2308 0.1154 1207 pitch=-5 legato=0.6
+clip f_post_0.75 9 0 42.3462 0.0808 1207 pitch=-9 legato=0.6
+clip f_post_0.75 9 0 42.4615 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 42.5769 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 42.6923 0.1154 1207 pitch=0
+clip f_post_0.75 9 0 42.8077 0.0808 1207 pitch=-2 legato=0.6
+clip f_post_0.75 9 0 42.9231 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 43.1538 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 43.2692 0.1154 1207 pitch=-9
+clip f_post_0.75 9 0 43.3846 0.0808 1207 pitch=-7 legato=0.6
+clip f_post_0.75 9 0 43.5000 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 43.6154 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 43.7308 0.0808 1207 pitch=0
+clip f_post_0.75 9 0 43.8462 0.0808 1207 pitch=-12
+clip f_post_0.75 9 0 43.9615 0.1154 1207 pitch=-2
+clip f_post_0.75 9 0 44.0769 0.1154 1207 pitch=-5 legato=0.6
+clip f_post_0.75 9 0 44.1923 0.0808 1207 pitch=-9 legato=0.6
+clip g_post_trimmed 9 0 44.3077 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 44.4231 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 44.5385 0.1154 1207 pitch=0
+clip g_post_trimmed 9 0 44.6538 0.0808 1207 pitch=-2 legato=0.6
+clip g_post_trimmed 9 0 44.7692 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 45.0000 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 45.1154 0.1154 1207 pitch=-9
+clip g_post_trimmed 9 0 45.2308 0.0808 1207 pitch=-7 legato=0.6
+clip g_post_trimmed 9 0 45.3462 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 45.4615 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 45.5769 0.0808 1207 pitch=0
+clip g_post_trimmed 9 0 45.6923 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 45.8077 0.1154 1207 pitch=-2
+clip g_post_trimmed 9 0 45.9231 0.1154 1207 pitch=-5 legato=0.6
+clip g_post_trimmed 9 0 46.0385 0.0808 1207 pitch=-9 legato=0.6
+clip g_post_trimmed 9 0 46.1538 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 46.2692 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 46.3846 0.1154 1207 pitch=0
+clip g_post_trimmed 9 0 46.5000 0.0808 1207 pitch=-2 legato=0.6
+clip g_post_trimmed 9 0 46.6154 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 46.8462 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 46.9615 0.1154 1207 pitch=-9
+clip g_post_trimmed 9 0 47.0769 0.0808 1207 pitch=-7 legato=0.6
+clip g_post_trimmed 9 0 47.1923 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 47.3077 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 47.4231 0.0808 1207 pitch=0
+clip g_post_trimmed 9 0 47.5385 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 47.6538 0.1154 1207 pitch=-2
+clip g_post_trimmed 9 0 47.7692 0.1154 1207 pitch=-5 legato=0.6
+clip g_post_trimmed 9 0 47.8846 0.0808 1207 pitch=-9 legato=0.6
+clip g_post_trimmed 9 0 48.0000 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 48.1154 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 48.2308 0.1154 1207 pitch=0
+clip g_post_trimmed 9 0 48.3462 0.0808 1207 pitch=-2 legato=0.6
+clip g_post_trimmed 9 0 48.4615 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 48.6923 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 48.8077 0.1154 1207 pitch=-9
+clip g_post_trimmed 9 0 48.9231 0.0808 1207 pitch=-7 legato=0.6
+clip g_post_trimmed 9 0 49.0385 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 49.1538 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 49.2692 0.0808 1207 pitch=0
+clip g_post_trimmed 9 0 49.3846 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 49.5000 0.1154 1207 pitch=-2
+clip g_post_trimmed 9 0 49.6154 0.1154 1207 pitch=-5 legato=0.6
+clip g_post_trimmed 9 0 49.7308 0.0808 1207 pitch=-9 legato=0.6
+clip g_post_trimmed 9 0 49.8462 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 49.9615 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 50.0769 0.1154 1207 pitch=0
+clip g_post_trimmed 9 0 50.1923 0.0808 1207 pitch=-2 legato=0.6
+clip g_post_trimmed 9 0 50.3077 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 50.5385 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 50.6538 0.1154 1207 pitch=-9
+clip g_post_trimmed 9 0 50.7692 0.0808 1207 pitch=-7 legato=0.6
+clip g_post_trimmed 9 0 50.8846 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 51.0000 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 51.1154 0.0808 1207 pitch=0
+clip g_post_trimmed 9 0 51.2308 0.0808 1207 pitch=-12
+clip g_post_trimmed 9 0 51.3462 0.1154 1207 pitch=-2
+clip g_post_trimmed 9 0 51.4615 0.1154 1207 pitch=-5 legato=0.6
+clip g_post_trimmed 9 0 51.5769 0.0808 1207 pitch=-9 legato=0.6
+clip reese_post 9 1 51.6923 3.6462 1207 pitch=-4
+clip reese_post 9 1 55.3846 3.6462 1207 pitch=-4
+clip reese_post 9 1 59.0769 3.6462 1207 pitch=-1
+clip reese_post 9 1 62.7692 3.6462 1207 pitch=-6
+clip i_rumble_as_it_was 9 2 66.4615 7.3846 1207 pitch=-16
+clip j_rumble_post 9 2 73.8462 7.3846 1207 pitch=-16
