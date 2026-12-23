@@ -384,6 +384,10 @@ public class Engine {
         int tk = v.take, tr = c.track;
         Clip q = lastPluck[tk][tr]; Voice qv = lastPluckV[tk][tr];
         if (c.legPrev != null) { q = c.legPrev; qv = tk == 0 ? voices.get(q) : voices2.get(q); }   // a guitarist's: the note on its string, whatever else the track plays
+        else if (c.type == OSC && (q == null || q.start >= c.start || !c.name.equals(q.name))) {   // a layered sound: each layer from its own
+            Clip own = ownBefore(c, tk == 0 ? voices : voices2);
+            if (own != null) { q = own; qv = (tk == 0 ? voices : voices2).get(own); }
+        }
         if (q == null || q == c || qv == null || q.type != c.type || q.start >= c.start || c.start > q.end() + 0.05) return;
         if (c.type == OSC) {   // the oscillators run on; the envelopes' clock too; the two notes cross over 6 ms where they overlap
             if (qv.oph == null) return;
@@ -402,6 +406,26 @@ public class Engine {
         v.hammered = v.burst > 0;
         v.legFrom = qv.lastF0;
         qv.cutT = c.start;
+    }
+
+    /** The osc note of the same instrument before c on its track, still sounding (or over within 50 ms); null: none.
+     *  A track remembers one latest note (lastPluck), but a layered sound plays several at once: until 2026-12-22 its
+     *  first layer took over whichever layer came last and the others started afresh, so a slide jumped, with a new
+     *  attack. Of several (a chord) the latest, then one nobody has taken yet, then the nearest in pitch. */
+    static Clip ownBefore(Clip c, HashMap<Clip, Voice> vs) {
+        Clip b = null; boolean bFree = false; double bd = 0;
+        for (Map.Entry<Clip, Voice> e : vs.entrySet()) {
+            Clip q = e.getKey();
+            if (q == c || q.type != c.type || q.track != c.track || q.start >= c.start || c.start > q.end() + 0.05 || !c.name.equals(q.name)) continue;
+            boolean free = e.getValue().cutT < 0;
+            double d = Math.abs(q.p[P_PITCH] - c.p[P_PITCH]);
+            int o = b == null ? 1 : Double.compare(q.start, b.start);
+            if (o == 0) o = Boolean.compare(free, bFree);
+            if (o == 0) o = Double.compare(bd, d);
+            if (o == 0) o = Long.compare(q.seed, b.seed);   // the map has no order of its own: the same pick every time
+            if (o > 0) { b = q; bFree = free; bd = d; }
+        }
+        return b;
     }
 
     /** How hard a hammered-on note strikes its string (2026-12-20). A hammer-on was a tap of 0.12 of a pick on

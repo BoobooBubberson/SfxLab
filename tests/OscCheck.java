@@ -200,6 +200,18 @@ public class OscCheck {
             for (int i = 0; i < 12; i++) { Clip c = osc(i * 0.15, 0.14, -5 + (i % 4), "wave_2", 1); c.track = 1; both.add(c); }
             double[][] la = new double[Sfx.TRACKS][]; la[0] = Amp.defaults(); la[0][Amp.DOUBLE] = 0.8; la[1] = Amp.defaults();
             check("and through amps, double-tracked, beside another track", same(render(both, la, 2, true), render(both, la, 2, false)));
+            // a layered sound: every layer slides from its own note before, so the layers together are the sum of each alone
+            ArrayList<Clip> la1 = new ArrayList<>(), la2 = new ArrayList<>(), lab2 = new ArrayList<>();
+            for (int i = 0; i < 3; i++) for (int k = 0; k < 2; k++) {
+                Clip c = osc(0.1 + i * 0.4, 0.4, ps[i] + 12 * k, "wave_2", 1, "mix", 0.3 * k, "legato", i > 0 ? 0.8 : 0);
+                c.name = k == 0 ? "lead" : "lead_wah"; c.p[Sfx.P_ATT] = 0.03; c.seed = 100 + 10 * i + k;
+                (k == 0 ? la1 : la2).add(c); lab2.add(c);
+            }
+            double[] w1 = render(la1, null, 1.6, true)[0], w2 = render(la2, null, 1.6, true)[0], wb = render(lab2, null, 1.6, true)[0];
+            check("a layered slide: each layer glides from its own note before, not only one of them",
+                  at(w2, hz(24), 0.505, 0.535) > at(w2, hz(27), 0.505, 0.535) + 6 && at(wb, hz(24) * 1.02, 0.505, 0.535) > at(wb, hz(27), 0.505, 0.535) + 6);
+            check(String.format("and does not dip at the join (%.1f dB)", 20 * Math.log10(rmsOf(wb, 0.496, 0.504) / rmsOf(wb, 0.4, 0.44))), Math.abs(20 * Math.log10(rmsOf(wb, 0.496, 0.504) / rmsOf(wb, 0.4, 0.44))) < 2.5);
+            check("layered legato: both render paths agree to the bit", same(render(lab2, null, 1.6, true), render(lab2, null, 1.6, false)));
             ArrayList<Clip> far = new ArrayList<>(List.of(osc(0.1, 0.3, 12), osc(0.6, 0.3, 15, "legato", 0.15)));
             far.get(1).p[Sfx.P_ATT] = 0.03;
             double[] fr = render(far, null, 1.2, true)[0];
