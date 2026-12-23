@@ -1774,7 +1774,7 @@ public class SfxLab extends JPanel {
     // repeated nudges) coalesce into one step; structural ops always push.
     static class Snap { ArrayList<Clip> clips; double[] tvol; boolean[] mute; ArrayList<Marker> markers; VideoRef video; double vstart;
                         LinkedHashMap<String, Clip> insts; double bpm; int mnum, mden; double loopA, loopB; String[] tnames;
-                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; int[] ids; double[] master, space; double[][] eqs; }
+                        ArrayList<LinkedHashSet<String>> chokes; ArrayList<Curve.Lane> lanes; double[][] amps, guitars, comps; ArrayList<String> layerLines; int ntr; int[] ids; double[] master, space; double[][] eqs; String[] pads; String keys; }
     final ArrayDeque<Snap> undoStack = new ArrayDeque<>(), redoStack = new ArrayDeque<>();
     Snap pendingSnap = null;    // captured on mouse-press, committed on first change
     String lastOpTag = ""; long lastOpAt = 0;
@@ -1782,6 +1782,7 @@ public class SfxLab extends JPanel {
     Snap snapshot() {
         Snap s = new Snap();
         s.layerLines = new ArrayList<>(projLayerLines);
+        s.pads = pads.clone(); s.keys = jamKeys;
         s.chokes = new ArrayList<>();
         for (var gr : chokeGroups) s.chokes.add(new LinkedHashSet<>(gr));
         s.clips = new ArrayList<>();
@@ -1851,6 +1852,7 @@ public class SfxLab extends JPanel {
         System.arraycopy(s.tnames, 0, trackName, 0, TRACKS);
         chokeGroups.clear();
         if (s.chokes != null) for (var gr : s.chokes) chokeGroups.add(new LinkedHashSet<>(gr));
+        if (s.pads != null) { System.arraycopy(s.pads, 0, pads, 0, pads.length); jamKeys = s.keys; }   // an undone swap gives the pads back too
         if (s.layerLines != null) { projLayerLines.clear(); projLayerLines.addAll(s.layerLines); refreshLayers(); }
         lanes.clear(); if (s.lanes != null) lanes.addAll(s.lanes);
         nTracks = Math.max(MIN_TRACKS, s.ntr); clampTrackScroll();
@@ -3397,6 +3399,7 @@ public class SfxLab extends JPanel {
         add.accept(new String[]{"steps", "step grid", "r-click drag", "erase"}, null);
         add.accept(new String[]{"steps", "step grid", "shift-click", "ghost → accent → normal"}, null);
         add.accept(new String[]{"steps", "step grid", "row name", "click: hear · r-click: pick"}, null);
+        add.accept(new String[]{"steps", "step grid", "", "match the rows to the song's drums"}, this::matchPads);
         add.accept(new String[]{"steps", "step grid", "G   ctrl+G", "step size, leave"}, null);
         // jam mode
         add.accept(new String[]{"jam", "jam", "Z X C V B N M , . /", "the pads"}, null);
@@ -4289,6 +4292,8 @@ public class SfxLab extends JPanel {
             }
         }
         m.add(item("add from the bank…  (Q)", () -> showInstBrowser(true)));
+        int un = unusedUnits().size();
+        if (un > 0) m.add(item("remove the " + un + " with no notes in the song…", this::removeUnusedAsk));
         m.addSeparator();
         JCheckBoxMenuItem tg = new JCheckBoxMenuItem("slider edits on a note go to its instrument (shift+I)", editInst);
         tg.addActionListener(ev -> toggleEditTarget());
@@ -6127,8 +6132,10 @@ public class SfxLab extends JPanel {
         if (olds.contains(sel)) sel = null;
         // pads and keys that played the old one play the new one
         String spec = String.join("+", toNames);
-        for (int i = 0; i < pads.length; i++) if (pads[i] != null && pads[i].split("\\+")[0].equals(from)) pads[i] = spec;
-        if (jamKeys != null && jamKeys.split("\\+")[0].equals(from)) jamKeys = spec;
+        if (unitNotes(from, null).isEmpty()) {   // all of them went: its pad goes with them, unless the new one has a row already
+            for (int i = 0; i < pads.length; i++) if (from.equals(padHead(i))) pads[i] = padOf(to) >= 0 ? null : spec;
+            if (jamKeys != null && jamKeys.split("\\+")[0].equals(from)) jamKeys = spec;
+        } else if (drums) seatDrum(to);          // some stay (a swap of the selection): the old one keeps its pad, the new one takes a free one
         return made;
     }
     /** The swap a menu picks: one undo step, the new notes selected. */
@@ -6657,6 +6664,7 @@ public class SfxLab extends JPanel {
     }
 
     void setSpec(int pad, String spec) {
+        pushUndo("");
         if (pad < 0) { jamKeys = spec; centerKeys(); toast("the keys play " + specLabel(spec) + " · A = " + midiName(jamC)); }
         else { pads[pad] = spec; toast("pad " + PAD_CHARS.charAt(pad) + " plays " + specLabel(spec)); }
         markQuietEdit();
@@ -6729,6 +6737,7 @@ public class SfxLab extends JPanel {
         }
         if (one.getItemCount() > 0) m.add(one);
         m.addSeparator();
+        if (!drumsInSong().isEmpty()) m.add(item("match the rows to the song's drums, in the tracks' order", this::matchPads));
         if (bkits.size() <= 1) m.add(item("fill the pads with the bank's drum kit (replaces them)", this::kitFromBank));
         else {
             JMenu fk = new SubMenu("fill the pads with a kit from the bank (replaces them)");
@@ -7096,9 +7105,104 @@ public class SfxLab extends JPanel {
         if (inSteps()) { stepsOn = false; toast("timeline"); return; }
         rollTrack = -1;
         autoPads();
+        int lost = seatDrums();
         stepsOn = true;
         toast(!hasTempo() ? "the step grid needs a tempo — ctrl+T"
+                : lost > 0 ? lost + (lost == 1 ? " drum with hits has" : " drums with hits have") + " no row: every pad is taken · r-click a row name: match the rows to the song's drums"
                 : "step grid · click a cell: hit / clear · drag paints · shift-click: ghost / accent · r-click a row name: its instrument · ctrl+G leaves");
+    }
+    // The rows are the pads, a list of their own beside the timeline. What keeps the two together (2026-12-22, a song
+    // whose kick and snare had left the grid): a drum with hits and no pad takes a free one when the grid opens, a swap of
+    // some of a drum's hits leaves its pad alone, undo carries the pads, and matchPads() makes the rows the song's drums.
+    /** The drum (or instrument) a pad's first name belongs to; null: an empty pad. */
+    String padHead(int i) { return pads[i] == null ? null : swapUnit(pads[i].split("\\+")[0]); }
+    int padOf(String unit) { for (int i = 0; i < pads.length; i++) if (unit.equals(padHead(i))) return i; return -1; }
+    /** A pad for `unit` if it has none and one is free. False when it is left without. */
+    boolean seatDrum(String unit) {
+        if (padOf(unit) >= 0) return true;
+        for (int i = 0; i < pads.length; i++) if (pads[i] == null) { pads[i] = unitSpec(unit); return true; }
+        return false;
+    }
+    /** The song's drums that have hits, as the timeline shows them: by the track most of theirs are on, then kick, snare … */
+    List<String> drumsInSong() {
+        LinkedHashMap<String, int[]> n = new LinkedHashMap<>();
+        HashMap<String, String> unit = new HashMap<>();
+        synchronized (lock) {
+            for (Clip c : clips) if (instOf(c) != null) {
+                String u = unit.computeIfAbsent(c.name, this::swapUnit);
+                if (drummy(u)) n.computeIfAbsent(u, k -> new int[TRACKS])[c.track]++;
+            }
+        }
+        ArrayList<String> out = new ArrayList<>(n.keySet());
+        out.sort(Comparator.comparingInt((String u) -> topTrack(n.get(u))).thenComparingInt(SfxLab::padRank));
+        return out;
+    }
+    static int topTrack(int[] n) { int b = -1; for (int i = 0; i < n.length; i++) if (n[i] > 0 && (b < 0 || n[i] > n[b])) b = i; return b; }
+    /** Every drum with hits onto a pad while there are free ones; how many are left without. */
+    int seatDrums() {
+        int lost = 0; String was = Arrays.toString(pads);
+        for (String u : drumsInSong()) if (!seatDrum(u)) lost++;
+        if (!was.equals(Arrays.toString(pads))) markQuietEdit();
+        return lost;
+    }
+    /** The rows (the pads) become the song's drums in the timeline's order; pads whose drum has no hits go. A pad that
+     *  already plays one of them keeps what it was given (layers added or left out). */
+    void matchPads() {
+        List<String> ds = drumsInSong();
+        if (ds.isEmpty()) { toast("no drums with hits in this song"); return; }
+        pushUndo("");
+        String[] old = pads.clone();
+        int[] at = ds.stream().mapToInt(this::padOf).toArray();
+        Arrays.fill(pads, null);
+        for (int i = 0; i < Math.min(NPADS, ds.size()); i++) pads[i] = at[i] >= 0 ? old[at[i]] : unitSpec(ds.get(i));
+        markQuietEdit();
+        toast(ds.size() > NPADS ? "the first " + NPADS + " of the song's " + ds.size() + " drums are the rows" : "the rows are the song's " + ds.size() + " drums, in the tracks' order");
+    }
+
+    /** The whole instruments none of whose names has a clip in the song. */
+    List<String> unusedUnits() {
+        HashSet<String> used = new HashSet<>();
+        synchronized (lock) { for (Clip c : clips) used.add(c.name); }
+        return units(insts).stream().filter(u -> unitNames(u, insts.keySet()).stream().noneMatch(used::contains)).toList();
+    }
+    /** Of `units`, those whose sound the bank does not hold as it stands here: removed, only undo brings them back. */
+    List<String> onlyHere(List<String> units, Map<String, Clip> bank) {
+        return units.stream().filter(u -> unitNames(u, insts.keySet()).stream().anyMatch(n -> {
+            Clip a = insts.get(n), b = bank.get(n);
+            if (b == null || b.type != a.type || !Objects.equals(a.file, b.file) || !SfxFormat.sameCurves(a.curves, b.curves)) return true;
+            for (int i = 0; i < a.p.length; i++) if (!sameVal(a.p[i], b.p[i])) return true;
+            return false;
+        })).toList();
+    }
+    void removeUnusedAsk() {
+        List<String> us = unusedUnits();
+        if (us.isEmpty()) { toast("every instrument in this song has notes"); return; }
+        List<String> only = onlyHere(us, loadBank());
+        String msg = "Remove " + us.size() + " instrument" + (us.size() == 1 ? "" : "s") + " with no notes?\n\n" + wrapNames(us)
+                   + (only.isEmpty() ? "" : "\n\nThe bank does not have these as they are here (save them first if you want to keep them):\n" + wrapNames(only));
+        if (JOptionPane.showConfirmDialog(this, msg, "Unused instruments", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) removeUnits(us);
+    }
+    static String wrapNames(List<String> ns) {
+        StringBuilder sb = new StringBuilder(); int col = 0;
+        for (String n : ns) { if (col > 0) { sb.append(", "); col += 2; } if (col > 70) { sb.append('\n'); col = 0; } sb.append(n); col += n.length(); }
+        return sb.toString();
+    }
+    /** Takes whole instruments out of the song: pads, hotbar slots, chokes and `layers` lines that named them too. */
+    void removeUnits(List<String> us) {
+        pushUndo("");
+        HashSet<String> gone = new HashSet<>();
+        for (String u : us) gone.addAll(unitNames(u, insts.keySet()));
+        for (int i = 0; i < pads.length; i++) if (pads[i] != null && Arrays.stream(pads[i].split("\\+")).allMatch(gone::contains)) pads[i] = null;
+        if (jamKeys != null && Arrays.stream(jamKeys.split("\\+")).allMatch(gone::contains)) jamKeys = null;
+        for (int i = 0; i < HOT; i++) if (hotbar[i] != null && gone.contains(hotbar[i])) hotbar[i] = null;
+        for (var gr : chokeGroups) gr.removeAll(gone);
+        chokeGroups.removeIf(Set::isEmpty);
+        projLayerLines.removeIf(l -> { String[] t = l.split("\\s+"); return t.length >= 2 && gone.contains(t[1]); });
+        insts.keySet().removeAll(gone);
+        if (curInst != null && gone.contains(curInst)) curInst = null;
+        refreshLayers();
+        markEdit();
+        toast(us.size() + " unused instrument" + (us.size() == 1 ? "" : "s") + " removed · ctrl+Z brings them back");
     }
     List<Clip> cellNotes(List<Clip> ls, double t, double step) {
         ArrayList<Clip> out = new ArrayList<>();
@@ -7206,7 +7310,8 @@ public class SfxLab extends JPanel {
         }
         List<Clip> shown;
         synchronized (lock) { shown = new ArrayList<>(clips); }
-        for (Clip c : shown) { Integer r = rowOf.get(c.name + "/" + c.type); if (r != null) hits.get(r).put((long) Math.floor(c.start / step + 1e-6), c); }
+        int[][] onTrack = new int[NPADS][TRACKS];
+        for (Clip c : shown) { Integer r = rowOf.get(c.name + "/" + c.type); if (r != null) onTrack[r][c.track]++; if (r != null) hits.get(r).put((long) Math.floor(c.start / step + 1e-6), c); }
         for (Clip c : pendingClips()) { Integer r = rowOf.get(c.name + "/" + c.type); if (r != null) waiting.get(r).put((long) Math.floor(c.start / step + 1e-6), c); }
         g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 10));
         for (int i = 0; i < NPADS; i++) {
@@ -7220,6 +7325,13 @@ public class SfxLab extends JPanel {
             String nm = ls.isEmpty() ? "·" : shortDrum(ls.get(0).name) + (ls.size() > 1 ? "+" : "");
             g.setColor(ls.isEmpty() ? Color.GRAY : Color.LIGHT_GRAY);
             g.drawString(PAD_CHARS.charAt(i) + " " + (nm.length() > 16 ? nm.substring(0, 15) + "…" : nm), 5, y + rh / 2 + 4);
+            int tr = topTrack(onTrack[i]);
+            if (!ls.isEmpty()) {   // the timeline track its hits are on (+: and others), or that it has none
+                int others = 0; for (int k = 0; k < TRACKS; k++) if (k != tr && onTrack[i][k] > 0) others++;
+                String tn = tr < 0 ? "no hits" : "tr" + (tr + 1) + (others > 0 ? "+" : "");
+                g.setColor(new Color(105, 105, 105));
+                g.drawString(tn, tlX() - 8 - g.getFontMetrics().stringWidth(tn), y + rh / 2 + 4);
+            }
         }
         if (!hasTempo()) {
             g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
