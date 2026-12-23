@@ -1,0 +1,93 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Kit brass' - hats and cymbals, for any kit
+loop 0
+root 110.0000
+tempo 108 4/4
+kit brass brass_
+choke brass_hat brass_half_hat brass_open_hat brass_pedal_hat
+track 0 1.000 0 name=hat
+track 1 1.000 0 name=half_hat
+track 2 1.000 0 name=open_hat
+track 3 1.000 0 name=pedal_hat
+track 4 1.000 0 name=ride
+track 5 1.000 0 name=ride_bell
+track 6 1.000 0 name=crash
+track 7 1.000 0 name=dark_crash
+track 8 1.000 0 name=splash
+track 9 1.000 0 name=china
+inst brass_hat 1 level=0.48 pitch=18.3238 interval=5.37 timbre=1 fm_ratio=1.4142 fm_depth=5 env>fm=0.5 mod_decay=0.0336 filter=2 cutoff=0.8429 resonance=0.05 attack=0.001 decay=0.042 sus_level=0 pan=-0.25 filter_2=1 cutoff_2=1 keyed=0 release=0.06 len=0.24 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_hat_body 1 level=0.256 pitch=22.7774 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=9 filter=2 cutoff=0.6894 decay=0.034 sus_level=0 pan=-0.25 attack=0.001 keyed=0 release=0.06 len=0.24
+inst brass_hat_air 2 level=0.256 color=0 filter=2 cutoff=0.9706 attack=0.001 decay=0.028 sus_level=0 pan=-0.25 keyed=0 release=0.0423 len=0.141
+inst brass_hat_stick 2 level=0.48 color=0 filter=1 cutoff=0.8554 resonance=0.05 attack=0.0005 decay=0.004 sus_level=0 pan=-0.25 keyed=0 release=0.009 len=0.03
+inst brass_half_hat 1 level=0.375 pitch=18.3238 interval=5.37 timbre=1 fm_ratio=1.4142 fm_depth=5.5 env>fm=0.35 mod_decay=0.088 filter=2 cutoff=0.815 resonance=0.05 attack=0.001 decay=0.11 sus_level=0 pan=-0.25 filter_2=1 cutoff_2=1 keyed=0 release=0.06 len=0.55 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_half_hat_body 1 level=0.175 pitch=22.7774 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=9 filter=2 cutoff=0.6681 decay=0.09 sus_level=0 pan=-0.25 attack=0.001 keyed=0 release=0.06 len=0.55
+inst brass_half_hat_air 2 level=0.2 color=0 filter=2 cutoff=0.9596 attack=0.002 decay=0.09 sus_level=0 pan=-0.25 keyed=0 release=0.06 len=0.452
+inst brass_half_hat_stick 2 level=0.35 color=0 filter=1 cutoff=0.8554 resonance=0.05 attack=0.0005 decay=0.004 sus_level=0 pan=-0.25 keyed=0 release=0.009 len=0.03
+inst brass_open_hat 1 level=0.322 pitch=18.3238 interval=5.37 timbre=1 fm_ratio=1.4142 fm_depth=5.5 env>fm=0.35 mod_decay=0.208 filter=2 cutoff=0.8046 resonance=0.05 attack=0.001 decay=0.26 sus_level=0 pan=-0.25 filter_2=1 cutoff_2=1 keyed=0 release=0.06 len=1.3 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_open_hat_body 1 level=0.149 pitch=22.7774 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=9 filter=2 cutoff=0.6564 decay=0.3 sus_level=0 pan=-0.25 attack=0.001 keyed=0 release=0.06 len=1.3
+inst brass_open_hat_air 2 level=0.184 color=0 filter=2 cutoff=0.9596 attack=0.003 decay=0.17 sus_level=0 pan=-0.25 keyed=0 release=0.06 len=0.853
+inst brass_open_hat_stick 2 level=0.322 color=0 filter=1 cutoff=0.8554 resonance=0.05 attack=0.0005 decay=0.004 sus_level=0 pan=-0.25 keyed=0 release=0.009 len=0.03
+inst brass_pedal_hat 1 level=0.384 pitch=18.3238 interval=5.37 timbre=1 fm_ratio=1.4142 fm_depth=4 env>fm=0.5 mod_decay=0.0112 filter=2 cutoff=0.7819 resonance=0.05 attack=0.005 decay=0.014 sus_level=0 pan=-0.25 filter_2=1 cutoff_2=1 keyed=0 release=0.027 len=0.09 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_pedal_hat_body 1 level=0.32 pitch=21.9116 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=9 filter=2 cutoff=0.616 decay=0.016 sus_level=0 pan=-0.25 attack=0.001 keyed=0 release=0.027 len=0.09
+inst brass_pedal_hat_stick 2 level=0.192 color=0 filter=1 cutoff=0.756 resonance=0.05 attack=0.0005 decay=0.005 sus_level=0 pan=-0.25 keyed=0 release=0.009 len=0.03
+inst brass_ride 1 level=0.264 pitch=15.0907 interval=6.41 timbre=1 fm_ratio=1.618 fm_depth=5.5 env>fm=0.5 mod_decay=0.4 filter=2 cutoff=0.7695 resonance=0.05 attack=0.001 decay=0.5 sus_level=0 pan=0.35 filter_2=1 cutoff_2=1 reverb=0.12 keyed=0 release=0.06 len=2.8 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_ride_body 1 level=0.24 pitch=19.2799 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=11 filter=2 cutoff=0.5639 decay=0.62 sus_level=0 pan=0.35 reverb=0.12 attack=0.001 keyed=0 release=0.06 len=2.8
+inst brass_ride_air 2 level=0.06 color=0 filter=2 cutoff=0.9706 attack=0.004 decay=0.16 sus_level=0 pan=0.35 reverb=0.12 keyed=0 release=0.06 len=0.804
+inst brass_ride_stick 2 level=0.54 color=0 filter=1 cutoff=0.8745 resonance=0.05 attack=0.0005 decay=0.005 sus_level=0 pan=0.35 keyed=0 release=0.009 len=0.03
+inst brass_ride_bell 1 level=0.091 pitch=15.0907 interval=6.41 timbre=1 fm_ratio=1.618 fm_depth=5 env>fm=0.5 mod_decay=0.32 filter=2 cutoff=0.7819 resonance=0.05 attack=0.001 decay=0.4 sus_level=0 pan=0.35 filter_2=1 cutoff_2=1 reverb=0.12 keyed=0 release=0.06 len=2.4 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_ride_bell_body 1 level=0.294 pitch=28.1751 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=7 filter=2 cutoff=0.4574 decay=0.55 sus_level=0 pan=0.35 reverb=0.12 attack=0.001 keyed=0 release=0.06 len=2.4
+inst brass_ride_bell_stick 2 level=0.245 color=0 filter=1 cutoff=0.8429 resonance=0.05 attack=0.0005 decay=0.004 sus_level=0 pan=0.35 keyed=0 release=0.009 len=0.03
+inst brass_crash 1 level=0.3 pitch=12.6941 interval=5.83 timbre=1 fm_ratio=1.618 fm_depth=6.5 env>fm=0.75 mod_decay=0.8 filter=2 cutoff=0.7338 resonance=0.05 attack=0.006 decay=1 sus_level=0 pan=0.25 filter_2=1 cutoff_2=1 reverb=0.25 keyed=0 release=0.06 len=5 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_crash_body 1 level=0.17 pitch=16.7826 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=12 filter=2 cutoff=0.5184 decay=1.25 sus_level=0 pan=0.25 reverb=0.25 attack=0.001 keyed=0 release=0.06 len=5
+inst brass_crash_air 2 level=0.24 color=0 filter=2 cutoff=0.9479 attack=0.02 decay=0.42 sus_level=0 pan=0.25 reverb=0.25 keyed=0 release=0.06 len=2.12
+inst brass_crash_stick 2 level=0.35 color=0 filter=1 cutoff=0.8554 resonance=0.05 attack=0.0005 decay=0.007 sus_level=0 pan=0.25 keyed=0 release=0.009 len=0.03
+inst brass_dark_crash 1 level=0.304 pitch=7.6379 interval=6.71 timbre=1 fm_ratio=1.531 fm_depth=5.5 env>fm=0.9 mod_decay=1 filter=2 cutoff=0.6305 resonance=0.05 attack=0.01 decay=1.25 sus_level=0 pan=-0.3 filter_2=1 cutoff_2=1 reverb=0.3 keyed=0 release=0.06 len=6 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_dark_crash_body 1 level=0.114 pitch=11.602 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=15 filter=2 cutoff=0.4384 decay=1.6 sus_level=0 pan=-0.3 reverb=0.3 attack=0.001 keyed=0 release=0.06 len=6
+inst brass_dark_crash_air 2 level=0.123 color=0 filter=2 cutoff=0.922 attack=0.03 decay=0.35 sus_level=0 pan=-0.3 reverb=0.3 keyed=0 release=0.06 len=1.78
+inst brass_dark_crash_stick 2 level=0.237 color=0 filter=1 cutoff=0.7936 resonance=0.05 attack=0.0005 decay=0.007 sus_level=0 pan=-0.3 keyed=0 release=0.009 len=0.03
+inst brass_splash 1 level=0.33 pitch=20.8593 interval=5.11 timbre=1 fm_ratio=1.618 fm_depth=6 env>fm=0.7 mod_decay=0.24 filter=2 cutoff=0.7936 resonance=0.05 attack=0.003 decay=0.3 sus_level=0 pan=0.4 filter_2=1 cutoff_2=1 reverb=0.2 keyed=0 release=0.06 len=1.6 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_splash_body 1 level=0.143 pitch=24.5804 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=8 filter=2 cutoff=0.616 decay=0.36 sus_level=0 pan=0.4 reverb=0.2 attack=0.001 keyed=0 release=0.06 len=1.6
+inst brass_splash_air 2 level=0.264 color=0 filter=2 cutoff=0.9596 attack=0.008 decay=0.17 sus_level=0 pan=0.4 reverb=0.2 keyed=0 release=0.06 len=0.858
+inst brass_splash_stick 2 level=0.385 color=0 filter=1 cutoff=0.8745 resonance=0.05 attack=0.0005 decay=0.005 sus_level=0 pan=0.4 keyed=0 release=0.009 len=0.03
+inst brass_china 1 level=0.18 pitch=10.0883 interval=4.27 timbre=1 fm_ratio=1.273 fm_depth=7.5 env>fm=0.6 mod_decay=0.44 filter=2 cutoff=0.6564 resonance=0.05 attack=0.004 decay=0.55 sus_level=0 pan=-0.4 filter_2=1 cutoff_2=1 reverb=0.2 drive=0.25 keyed=0 release=0.06 len=3.2 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_china_body 1 level=0.112 pitch=13.8633 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=13 filter=2 cutoff=0.5426 decay=0.65 sus_level=0 pan=-0.4 reverb=0.2 attack=0.001 keyed=0 release=0.06 len=3.2
+inst brass_china_air 2 level=0.135 color=0 filter=2 cutoff=0.9354 attack=0.012 decay=0.28 sus_level=0 pan=-0.4 reverb=0.2 keyed=0 release=0.06 len=1.412
+inst brass_china_stick 2 level=0.262 color=0 filter=1 cutoff=0.8099 resonance=0.05 attack=0.0005 decay=0.006 sus_level=0 pan=-0.4 keyed=0 release=0.009 len=0.03
+clip brass_hat 1 0 0.0000 0.2400 2797435749927855575 level=0.48 cutoff=0.8429 fm_depth=5 release=0.06
+clip brass_hat_body 1 0 0.0000 0.2400 6652051833888511687 level=0.256 tilt=0.35 release=0.06
+clip brass_hat_air 2 0 0.0000 0.1410 4416873592141386409 level=0.256 cutoff=0.9706 release=0.0423
+clip brass_hat_stick 2 0 0.0000 0.0300 831028107462591322 level=0.48 cutoff=0.8554 release=0.009
+clip brass_half_hat 1 1 2.2222 0.5500 182781202674426417 level=0.375 cutoff=0.815 fm_depth=5.5 release=0.06
+clip brass_half_hat_body 1 1 2.2222 0.5500 5067337601641261878 level=0.175 tilt=0.35 release=0.06
+clip brass_half_hat_air 2 1 2.2222 0.4520 2669020177781168649 level=0.2 cutoff=0.9596 release=0.06
+clip brass_half_hat_stick 2 1 2.2222 0.0300 9131367282397311487 level=0.35 cutoff=0.8554 release=0.009
+clip brass_open_hat 1 2 4.4444 1.3000 542768296225780312 level=0.322 cutoff=0.8046 fm_depth=5.5 release=0.06
+clip brass_open_hat_body 1 2 4.4444 1.3000 4799282678972041452 level=0.149 tilt=0.35 release=0.06
+clip brass_open_hat_air 2 2 4.4444 0.8530 3322672846649678958 level=0.184 cutoff=0.9596 release=0.06
+clip brass_open_hat_stick 2 2 4.4444 0.0300 7191883332015402106 level=0.322 cutoff=0.8554 release=0.009
+clip brass_pedal_hat 1 3 6.6667 0.0900 7626545137299209738 level=0.384 cutoff=0.7819 fm_depth=4 release=0.027
+clip brass_pedal_hat_body 1 3 6.6667 0.0900 2413937028588557326 level=0.32 tilt=0.35 release=0.027
+clip brass_pedal_hat_stick 2 3 6.6667 0.0300 8697264962359456331 level=0.192 cutoff=0.756 release=0.009
+clip brass_ride 1 4 8.8889 2.8000 236484287735466761 level=0.264 cutoff=0.7695 fm_depth=5.5 release=0.06
+clip brass_ride_body 1 4 8.8889 2.8000 5909309686375783085 level=0.24 tilt=0.35 release=0.06
+clip brass_ride_air 2 4 8.8889 0.8040 2400420808171242672 level=0.06 cutoff=0.9706 release=0.06
+clip brass_ride_stick 2 4 8.8889 0.0300 2506430694183020101 level=0.54 cutoff=0.8745 release=0.009
+clip brass_ride_bell 1 5 11.1111 2.4000 1520180113059413799 level=0.091 cutoff=0.7819 fm_depth=5 release=0.06
+clip brass_ride_bell_body 1 5 11.1111 2.4000 2671463831172174752 level=0.294 tilt=0.35 release=0.06
+clip brass_ride_bell_stick 2 5 11.1111 0.0300 7999630235081472272 level=0.245 cutoff=0.8429 release=0.009
+clip brass_crash 1 6 13.3333 5.0000 8862949933684978565 level=0.3 cutoff=0.7338 fm_depth=6.5 release=0.06
+clip brass_crash_body 1 6 13.3333 5.0000 7826301161472408582 level=0.17 tilt=0.35 release=0.06
+clip brass_crash_air 2 6 13.3333 2.1200 3434720092381446544 level=0.24 cutoff=0.9479 release=0.06
+clip brass_crash_stick 2 6 13.3333 0.0300 7791805333767400138 level=0.35 cutoff=0.8554 release=0.009
+clip brass_dark_crash 1 7 15.5556 6.0000 3111988521936165876 level=0.304 cutoff=0.6305 fm_depth=5.5 release=0.06
+clip brass_dark_crash_body 1 7 15.5556 6.0000 3578039774309818492 level=0.114 tilt=0.35 release=0.06
+clip brass_dark_crash_air 2 7 15.5556 1.7800 2295453270749360073 level=0.123 cutoff=0.922 release=0.06
+clip brass_dark_crash_stick 2 7 15.5556 0.0300 2281144834901387299 level=0.237 cutoff=0.7936 release=0.009
+clip brass_splash 1 8 17.7778 1.6000 2582521999842414149 level=0.33 cutoff=0.7936 fm_depth=6 release=0.06
+clip brass_splash_body 1 8 17.7778 1.6000 8712192352587834502 level=0.143 tilt=0.35 release=0.06
+clip brass_splash_air 2 8 17.7778 0.8580 7543638128431541974 level=0.264 cutoff=0.9596 release=0.06
+clip brass_splash_stick 2 8 17.7778 0.0300 8690327729684373199 level=0.385 cutoff=0.8745 release=0.009
+clip brass_china 1 9 20.0000 3.2000 7751900004325920649 level=0.18 cutoff=0.6564 fm_depth=7.5 release=0.06
+clip brass_china_body 1 9 20.0000 3.2000 66512762483566502 level=0.112 tilt=0.35 release=0.06
+clip brass_china_air 2 9 20.0000 1.4120 2692686615774214463 level=0.135 cutoff=0.9354 release=0.06
+clip brass_china_stick 2 9 20.0000 0.0300 6501618914144199029 level=0.262 cutoff=0.8099 release=0.009

@@ -1,0 +1,43 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Kit neon' - hats and cymbals, for any kit
+loop 0
+root 110.0000
+tempo 108 4/4
+kit neon neon_
+choke neon_hat neon_open_hat
+track 0 1.000 0 name=hat
+track 1 1.000 0 name=open_hat
+track 2 1.000 0 name=tick
+track 3 1.000 0 name=ride
+track 4 1.000 0 name=crash
+track 5 1.000 0 name=shaker
+inst neon_hat 1 level=0.468 pitch=23.7224 interval=6.37 timbre=1 fm_ratio=1.4142 fm_depth=2.6 env>fm=0.3 mod_decay=0.0272 filter=2 cutoff=0.8745 resonance=0.3 attack=0.001 decay=0.034 sus_level=0 pan=0.15 filter_2=1 cutoff_2=1 keyed=0 release=0.06 len=0.2 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst neon_hat_air 2 level=0.54 color=0 filter=2 cutoff=0.922 attack=0.0005 decay=0.03 sus_level=0 pan=0.15 keyed=0 release=0.0451 len=0.1505
+inst neon_hat_stick 2 level=0.54 color=0 filter=1 cutoff=0.9075 resonance=0.05 attack=0.0005 decay=0.003 sus_level=0 pan=0.15 keyed=0 release=0.009 len=0.03
+inst neon_open_hat 1 level=0.336 pitch=23.7224 interval=6.37 timbre=1 fm_ratio=1.4142 fm_depth=2.6 env>fm=0.2 mod_decay=0.104 filter=2 cutoff=0.8513 resonance=0.35 attack=0.001 decay=0.13 sus_level=0 pan=0.15 filter_2=1 cutoff_2=1 keyed=0 release=0.06 len=0.75 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst neon_open_hat_air 2 level=0.42 color=0 filter=2 cutoff=0.9075 attack=0.001 decay=0.12 sus_level=0 pan=0.15 keyed=0 release=0.06 len=0.601
+inst neon_open_hat_stick 2 level=0.35 color=0 filter=1 cutoff=0.9075 resonance=0.05 attack=0.0005 decay=0.003 sus_level=0 pan=0.15 keyed=0 release=0.009 len=0.03
+inst neon_tick 1 level=0.4 pitch=53.7265 interval=3.7 timbre=2 fm_ratio=2.618 fm_depth=2.4 env>fm=1 mod_decay=0.004 filter=2 cutoff=0.7819 decay=0.009 sus_level=0 pan=-0.35 attack=0.001 keyed=0 release=0.015 len=0.05
+inst neon_ride 1 level=0.24 pitch=24.9939 interval=7.07 timbre=1 fm_ratio=1.531 fm_depth=2.2 env>fm=0.5 mod_decay=0.256 filter=2 cutoff=0.834 resonance=0.2 attack=0.001 decay=0.32 sus_level=0 pan=0.3 filter_2=1 cutoff_2=1 keyed=0 release=0.06 len=1.6 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst neon_ride_body 1 level=0.192 pitch=29.9372 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=7 filter=2 cutoff=0.6564 decay=0.3 sus_level=0 pan=0.3 attack=0.001 keyed=0 release=0.06 len=1.6
+inst neon_ride_air 2 level=0.192 color=0 filter=2 cutoff=0.9479 attack=0.001 decay=0.18 sus_level=0 pan=0.3 keyed=0 release=0.06 len=0.901
+inst neon_ride_stick 2 level=0.36 color=0 filter=1 cutoff=0.9075 resonance=0.05 attack=0.0005 decay=0.003 sus_level=0 pan=0.3 keyed=0 release=0.009 len=0.03
+inst neon_crash 1 level=0.26 pitch=17.9929 interval=6.37 timbre=1 fm_ratio=1.531 fm_depth=4 env>fm=0.7 mod_decay=0.56 filter=2 cutoff=0.756 resonance=0.15 attack=0.001 decay=0.7 sus_level=0 pan=0.25 filter_2=1 cutoff_2=1 reverb=0.2 keyed=0 release=0.06 len=3.6 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst neon_crash_air 2 level=0.36 color=0 filter=2 cutoff=0.8917 attack=0.004 decay=0.5 sus_level=0 pan=0.25 reverb=0.2 keyed=0 release=0.06 len=2.504
+inst neon_crash_stick 2 level=0.3 color=0 filter=1 cutoff=0.8745 resonance=0.05 attack=0.0005 decay=0.005 sus_level=0 pan=0.25 keyed=0 release=0.009 len=0.03
+inst neon_shaker 2 level=0.2 color=0 filter=1 cutoff=0.9134 resonance=0.25 attack=0.022 decay=0.028 sus_level=0 pan=0.4 keyed=0 release=0.042 len=0.14
+clip neon_hat 1 0 0.0000 0.2000 2797435749927855575 level=0.468 cutoff=0.8745 fm_depth=2.6 release=0.06
+clip neon_hat_air 2 0 0.0000 0.1505 6652051833888511687 level=0.54 cutoff=0.922 release=0.0451
+clip neon_hat_stick 2 0 0.0000 0.0300 4416873592141386409 level=0.54 cutoff=0.9075 release=0.009
+clip neon_open_hat 1 1 2.2222 0.7500 831028107462591322 level=0.336 cutoff=0.8513 fm_depth=2.6 release=0.06
+clip neon_open_hat_air 2 1 2.2222 0.6010 182781202674426417 level=0.42 cutoff=0.9075 release=0.06
+clip neon_open_hat_stick 2 1 2.2222 0.0300 5067337601641261878 level=0.35 cutoff=0.9075 release=0.009
+clip neon_tick 1 2 4.4444 0.0500 2669020177781168649 level=0.4 fm_depth=2.4 release=0.015
+clip neon_ride 1 3 6.6667 1.6000 9131367282397311487 level=0.24 cutoff=0.834 fm_depth=2.2 release=0.06
+clip neon_ride_body 1 3 6.6667 1.6000 542768296225780312 level=0.192 tilt=0.35 release=0.06
+clip neon_ride_air 2 3 6.6667 0.9010 4799282678972041452 level=0.192 cutoff=0.9479 release=0.06
+clip neon_ride_stick 2 3 6.6667 0.0300 3322672846649678958 level=0.36 cutoff=0.9075 release=0.009
+clip neon_crash 1 4 8.8889 3.6000 7191883332015402106 level=0.26 cutoff=0.756 fm_depth=4 release=0.06
+clip neon_crash_air 2 4 8.8889 2.5040 7626545137299209738 level=0.36 cutoff=0.8917 release=0.06
+clip neon_crash_stick 2 4 8.8889 0.0300 2413937028588557326 level=0.3 cutoff=0.8745 release=0.009
+clip neon_shaker 2 5 11.1111 0.1400 8697264962359456331 level=0.2 cutoff=0.9134 release=0.042

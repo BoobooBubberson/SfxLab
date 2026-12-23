@@ -1,0 +1,1691 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+# 'Noir slide studies' - one phrase played as linked notes, as one drawn note, and with the wah trailing the slides
+loop 0
+root 110.0000
+tempo 108 4/4
+layers noir_growl noir_growl_edge noir_growl_f1 noir_growl_f2
+layers noir_piano noir_piano_hammer
+layers noir_saw noir_saw_edge
+layers noir_throat noir_throat_res noir_throat_edge
+layers noir_wall noir_wall_sub
+layers noir_siren noir_siren_tone
+layers noir_slide noir_slide_wah
+layers noir_kick noir_kick_click
+layers noir_kick_long noir_kick_long_click
+choke noir_kick noir_kick_long
+track 0 1.000 0 name=kick
+track 1 0.850 0 name=clap
+track 2 0.750 0 name=hats
+track 3 0.720 0 name=sub
+track 4 1.100 0 name=growl
+track 5 1.100 0 name=saw
+track 6 0.950 0 name=throat
+track 7 0.750 0 name=purr
+track 8 0.280 0 name=piano
+track 9 0.240 0 name=felt
+track 10 0.950 0 name=haze
+track 11 0.700 0 name=wire
+track 12 0.950 0 name=wall
+track 13 0.420 0 name=siren
+eq 9 lowcut=180
+space echo_left=0.4167 echo_right=0.2778 repeats=0.45 echo_dark=3500 echo_thin=250 room_length=2.6 room_damp=0.45 room_thin=180 room_pre=18
+master glue=-12 ratio=2 attack=30 release=180 volume=2 warmth=0.15 ceiling=-1
+comp 4 thresh=-20 ratio=5 attack=2 release=50 makeup=7
+lane 9 11.1111 3.9944 pitch/10/0/s/0:0;0.057:0;0.0821:0.2;0.143:0.2;0.158:0.2458;0.183:0.147;0.2081:0.2485;0.2331:0.2;0.2481:0.2;0.3082:-1;0.3302:-1;0.3652:0.5;0.4353:0.5;0.4504:0.5508;0.4754:0.4471;0.5004:0.5505;0.5255:0.5;0.5438:0.5;0.5688:0.2;0.6519:0.2;0.6694:0;0.7189:0;0.7415:-0.3;0.7847:-0.3;0.8147:0.2;0.8848:0.2;0.8999:0.2365;0.9249:0.1519;0.9499:0.2509;0.975:0.1486;1:0.2
+lane 9 15.1055 0.4500 pitch/10/0/s/0:0.2;1:0.2
+lane 9 11.1111 2.9947 cutoff/0.0597/0/s/0:0.4186;0.02:0.9785;0.0498:-0.0274;0.081:0.8843;0.1161:0.0928;0.147:0.8146;0.1861:-0.1057;0.2163:0.9511;0.2464:-0.0666;0.2762:0.7414;0.3148:0.041;0.3457:1;0.3843:0.02;0.4239:0.8831;0.4602:0.0423;0.4996:0.9231;0.5393:-0.1394;0.5711:0.8362;0.6015:0.0579;0.6306:0.8204;0.666:0.0954;0.7023:0.83;0.7344:-0.1196;0.7684:0.8242;0.8024:-0.0896;0.8314:0.9981;0.8601:-0.1015;0.8983:0.7457;0.9359:-0.0003;0.971:0.7433;1:0.0486
+lane 9 14.1058 1.4497 cutoff/0.0597/0/s/0:0.0486;0.0817:0.7927;0.1585:-0.1489;0.2399:0.8317;0.3071:-0.0421;0.3845:0.7694;0.4612:-0.114;0.5406:0.7506;0.6221:0.0722;0.6889:0.902;0.7697:0.0066;0.8507:0.8847;0.9168:0.0127;1:0.4186
+lane 9 15.5556 3.8756 pitch/17/0/s/0:0;0.0722:0;0.0877:0.0242;0.1135:-0.0251;0.1393:0.0272;0.1651:0;0.2073:0;0.2228:-0.0588;0.2764:-0.0588;0.297:-0.1765;0.33:-0.1765;0.3868:-0.6471;0.4146:-0.6471;0.4455:-0.2941;0.5178:-0.2941;0.5333:-0.2723;0.5591:-0.3232;0.5849:-0.2696;0.6107:-0.2941;0.6322:-0.2941;0.658:-0.4706;0.6832:-0.4706;0.7503:-1;0.7678:-1;0.8091:-0.1765;0.8813:-0.1765;0.8968:-0.1548;0.9226:-0.2052;0.9484:-0.1549;0.9742:-0.2045;1:-0.1765
+lane 9 19.4312 0.5688 pitch/17/0/s/0:-0.1765;1:-0.1765
+lane 9 15.5556 3.0025 cutoff/0.0597/0/s/0:0.4188;0.02:0.7598;0.0494:-0.0157;0.0873:0.774;0.1182:-0.0692;0.1576:0.8936;0.1905:-0.1613;0.2194:0.9679;0.251:0.0583;0.2807:0.8228;0.3185:0.0486;0.3536:0.91;0.3863:-0.0482;0.4153:0.7571;0.446:-0.0832;0.4793:0.8243;0.5145:-0.0232;0.5463:0.951;0.5827:0.0319;0.6178:0.8799;0.6563:-0.0961;0.6879:1;0.7176:-0.014;0.7547:0.7815;0.7887:0.086;0.8248:0.9431;0.8599:-0.1347;0.8918:0.9248;0.927:-0.0567;0.9607:0.963;1:-0.0288
+lane 9 18.5581 1.4419 cutoff/0.0597/0/s/0:-0.0288;0.075:0.7574;0.1511:-0.0744;0.2341:0.9582;0.3:-0.0055;0.3751:0.7473;0.4452:0.052;0.507:0.7569;0.5846:0.0622;0.6496:0.8445;0.7297:0.0751;0.7996:0.8863;0.88:-0.1199;0.9599:0.8148;1:0.4188
+lane 9 22.2222 2.9617 pitch/10/0/s/0:0;0.0769:0;0.1107:0.25;0.1377:0.18;0.1613:0.2;0.1928:0.2;0.2131:0.245;0.2469:0.1525;0.2806:0.2451;0.3144:0.2;0.3346:0.2;0.4157:-1;0.4453:-1;0.4926:0.55;0.5196:0.48;0.5432:0.5;0.5916:0.5;0.6119:0.5392;0.6456:0.4458;0.6794:0.549;0.7132:0.5;0.7334:0.5;0.7672:0.15;0.7942:0.22;0.8178:0.2;0.8792:0.2;0.9028:-0.05;0.9298:0.02;0.9535:0;0.9696:0;1:-0.35
+lane 9 25.1839 1.4827 pitch/10/0/s/0:-0.35;0.054:-0.28;0.1012:-0.3;0.1165:-0.3;0.1974:0.25;0.2514:0.18;0.2986:0.2;0.4874:0.2;0.5279:0.2463;0.5953:0.1572;0.6628:0.2442;0.7302:0.1543;0.7977:0.2;1:0.2
+lane 9 22.2222 4.4444 cutoff/0.0813/0/s/0:0.3077;0.0513:-0.3846;0.094:1;0.223:-0.3846;0.2923:1;0.2968:-0.3846;0.3485:1;0.4887:-0.3846;0.5315:1;0.5859:-0.3846;0.6219:1;0.6461:-0.3846;0.6866:1;0.7052:-0.3846;0.7525:1;1:0.3077
+lane 9 26.6667 3.2856 pitch/17/0/s/0:0;0.0852:0;0.1035:0.0256;0.1339:-0.0303;0.1644:0.0274;0.1948:0;0.2445:0;0.2628:-0.0882;0.2871:-0.0471;0.3084:-0.0588;0.326:-0.0588;0.3503:-0.1765;0.3892:-0.1765;0.4562:-0.6471;0.489:-0.6471;0.5255:-0.2647;0.5499:-0.3059;0.5712:-0.2941;0.6178:-0.2941;0.6361:-0.2716;0.6665:-0.3178;0.697:-0.2695;0.7274:-0.2941;0.7457:-0.2941;0.7761:-0.4706;0.8059:-0.4706;0.885:-1;0.9056:-1;0.9543:-0.1471;0.9787:-0.1882;1:-0.1765
+lane 9 29.9523 1.1588 pitch/17/0/s/0:-0.1765;0.2416:-0.1765;0.2934:-0.1528;0.3797:-0.2083;0.466:-0.1489;0.5523:-0.2062;0.6386:-0.1765;1:-0.1765
+lane 9 26.6667 4.4444 cutoff/0.0813/0/s/0:0.3077;0.1807:-0.3846;0.2145:1;0.241:-0.3846;0.2793:1;0.2878:-0.3846;0.357:1;0.3615:-0.3846;0.4088:1;0.5513:-0.3846;0.5913:1;0.5958:-0.3846;0.665:1;0.6695:-0.3846;0.7258:1;1:0.3077
+lane 9 33.3333 3.9944 pitch/10/0/s/0:0;0.057:0;0.0821:0.2;0.143:0.2;0.158:0.2512;0.183:0.1598;0.2081:0.2476;0.2331:0.2;0.2481:0.2;0.3082:-1;0.3302:-1;0.3652:0.5;0.4353:0.5;0.4504:0.5385;0.4754:0.4427;0.5004:0.5363;0.5255:0.5;0.5438:0.5;0.5688:0.2;0.6519:0.2;0.6694:0;0.7189:0;0.7415:-0.3;0.7847:-0.3;0.8147:0.2;0.8848:0.2;0.8999:0.2499;0.9249:0.1481;0.9499:0.2495;0.975:0.1425;1:0.2
+lane 9 37.3277 0.4500 pitch/10/0/s/0:0.2;1:0.2
+lane 9 33.3333 2.9727 cutoff/0.0592/0/s/0:0.4224;0.0202:0.8115;0.0527:-0.0913;0.0847:0.8178;0.116:-0.1311;0.1548:0.9599;0.1861:-0.149;0.2207:0.8093;0.2546:-0.0146;0.2842:0.898;0.317:-0.0544;0.3565:0.9195;0.3899:-0.1327;0.4302:0.8781;0.4699:0.0922;0.5002:0.7935;0.5398:-0.0866;0.5768:0.824;0.6113:-0.1389;0.6411:0.7786;0.6702:-0.0276;0.7087:0.8954;0.742:-0.0365;0.7727:1;0.8055:0.0345;0.8377:0.9672;0.8701:-0.1436;0.9026:0.8652;0.9321:-0.1443;0.9701:0.8739;1:-0.0339
+lane 9 36.3060 1.4717 cutoff/0.0592/0/s/0:-0.0339;0.0667:0.9712;0.1466:-0.1001;0.2111:0.7587;0.2901:-0.1542;0.3517:0.8807;0.4209:-0.1627;0.4796:0.7641;0.5575:-0.0544;0.6262:0.9547;0.6981:-0.0871;0.7619:0.7703;0.8199:0.0085;0.893:0.8488;0.9591:-0.0675;1:0.4224
+lane 9 37.7778 3.8756 pitch/17/0/s/0:0;0.0722:0;0.0877:0.026;0.1135:-0.0318;0.1393:0.0301;0.1651:0;0.2073:0;0.2228:-0.0588;0.2764:-0.0588;0.297:-0.1765;0.33:-0.1765;0.3868:-0.6471;0.4146:-0.6471;0.4455:-0.2941;0.5178:-0.2941;0.5333:-0.2703;0.5591:-0.3255;0.5849:-0.2664;0.6107:-0.2941;0.6322:-0.2941;0.658:-0.4706;0.6832:-0.4706;0.7503:-1;0.7678:-1;0.8091:-0.1765;0.8813:-0.1765;0.8968:-0.1492;0.9226:-0.2011;0.9484:-0.155;0.9742:-0.204;1:-0.1765
+lane 9 41.6534 0.5688 pitch/17/0/s/0:-0.1765;1:-0.1765
+lane 9 37.7778 3.1682 cutoff/0.0594/0/s/0:0.4211;0.0189:0.9434;0.0485:-0.0362;0.0789:0.9699;0.1162:-0.0097;0.154:0.7619;0.1898:-0.1354;0.2183:0.9325;0.2513:-0.1566;0.2805:0.8886;0.3171:-0.0726;0.3473:0.7671;0.3845:-0.0289;0.4224:0.7829;0.4581:-0.1189;0.4951:0.7501;0.5261:0.0831;0.5612:0.8394;0.5986:-0.0026;0.634:0.9756;0.6635:-0.0509;0.7009:0.8852;0.7317:0.026;0.7672:0.7965;0.8007:-0.0505;0.8337:0.7797;0.8678:-0.1463;0.8981:0.8335;0.935:-0.0566;0.9648:0.748;1:0.0045
+lane 9 40.9460 1.2762 cutoff/0.0594/0/s/0:0.0045;0.0794:0.8177;0.1634:-0.0965;0.2384:0.7653;0.3322:-0.1446;0.3993:0.895;0.4847:-0.0101;0.5714:1;0.6542:-0.007;0.7261:0.8121;0.7969:0.0676;0.8693:0.9688;0.9506:-0.1167;1:0.4211
+lane 9 42.2222 3.9944 pitch/10/0/s/0:0;0.057:0;0.0821:0.2;0.143:0.2;0.158:0.2467;0.183:0.1463;0.2081:0.2442;0.2331:0.2;0.2481:0.2;0.3082:-1;0.3302:-1;0.3652:0.5;0.4353:0.5;0.4504:0.5441;0.4754:0.4531;0.5004:0.5517;0.5255:0.5;0.5438:0.5;0.5688:0.2;0.6519:0.2;0.6694:0;0.7189:0;0.7415:-0.3;0.7847:-0.3;0.8147:0.2;0.8848:0.2;0.8999:0.2406;0.9249:0.1574;0.9499:0.2401;0.975:0.1554;1:0.2
+lane 9 46.2166 0.4500 pitch/10/0/s/0:0.2;1:0.2
+lane 9 42.2222 2.9846 cutoff/0.0587/0/s/0:0.4262;0.0201:0.8423;0.0517:0.0691;0.084:0.8379;0.1192:0.0439;0.1485:0.8087;0.1833:-0.0063;0.2204:0.97;0.2537:0.0713;0.2908:0.9572;0.3239:-0.0787;0.3559:1;0.3941:-0.1146;0.4338:0.8169;0.4687:-0.0984;0.5065:0.8591;0.5367:-0.0701;0.5664:0.9437;0.5949:-0.024;0.629:0.7865;0.6631:-0.0362;0.6959:0.995;0.7346:-0.1411;0.7659:0.7613;0.7988:0.0675;0.8356:0.825;0.8656:0.0218;0.8988:0.9518;0.9327:0.0172;0.9691:0.7665;1:-0.0866
+lane 9 45.2068 1.4598 cutoff/0.0587/0/s/0:-0.0866;0.0763:0.7816;0.1361:-0.0378;0.2101:0.7587;0.2788:0.0242;0.339:0.8003;0.4041:-0.0274;0.4651:0.9209;0.5443:-0.0856;0.6042:0.9285;0.6776:0.0957;0.7451:0.9296;0.8261:-0.1514;0.8979:0.9125;1:0.4262
+lane 9 46.6667 3.8756 pitch/17/0/s/0:0;0.0722:0;0.0877:0.0227;0.1135:-0.0306;0.1393:0.0271;0.1651:0;0.2073:0;0.2228:-0.0588;0.2764:-0.0588;0.297:-0.1765;0.33:-0.1765;0.3868:-0.6471;0.4146:-0.6471;0.4455:-0.2941;0.5178:-0.2941;0.5333:-0.2685;0.5591:-0.3199;0.5849:-0.2656;0.6107:-0.2941;0.6322:-0.2941;0.658:-0.4706;0.6832:-0.4706;0.7503:-1;0.7678:-1;0.8091:-0.1765;0.8813:-0.1765;0.8968:-0.1478;0.9226:-0.2053;0.9484:-0.1506;0.9742:-0.2024;1:-0.1765
+lane 9 50.5423 0.5688 pitch/17/0/s/0:-0.1765;1:-0.1765
+lane 9 46.6667 2.9996 cutoff/0.06/0/s/0:0.4169;0.02:0.7388;0.0527:-0.0579;0.0818:0.9465;0.1128:0.0348;0.1417:1;0.1787:-0.134;0.2142:0.7469;0.2463:-0.0348;0.276:0.988;0.3087:0.0552;0.3465:0.7708;0.3857:-0.0231;0.4205:0.828;0.4545:0.0468;0.4833:0.9654;0.5143:-0.1091;0.5451:0.9924;0.5839:-0.1024;0.6211:0.8905;0.658:0.0637;0.6919:0.9552;0.7225:-0.1466;0.7612:0.8456;0.7938:-0.0227;0.8267:0.9993;0.8595:0.0888;0.889:0.9266;0.9289:-0.0344;0.9629:0.8826;1:0.0376
+lane 9 49.6663 1.4448 cutoff/0.06/0/s/0:0.0376;0.0736:0.8841;0.1475:0.0484;0.2105:0.8294;0.2917:0.0049;0.365:0.8185;0.4264:0.0787;0.5049:0.9421;0.5728:-0.0836;0.648:0.974;0.7301:-0.011;0.8128:0.9905;0.886:-0.1361;0.9567:0.8366;1:0.4169
+lane 9 51.1111 2.9617 pitch/10/0/s/0:0;0.0769:0;0.1107:0.25;0.1377:0.18;0.1613:0.2;0.1928:0.2;0.2131:0.2506;0.2469:0.1434;0.2806:0.2501;0.3144:0.2;0.3346:0.2;0.4157:-1;0.4453:-1;0.4926:0.55;0.5196:0.48;0.5432:0.5;0.5916:0.5;0.6119:0.5373;0.6456:0.4496;0.6794:0.5427;0.7132:0.5;0.7334:0.5;0.7672:0.15;0.7942:0.22;0.8178:0.2;0.8792:0.2;0.9028:-0.05;0.9298:0.02;0.9535:0;0.9696:0;1:-0.35
+lane 9 54.0728 1.4827 pitch/10/0/s/0:-0.35;0.054:-0.28;0.1012:-0.3;0.1165:-0.3;0.1974:0.25;0.2514:0.18;0.2986:0.2;0.4874:0.2;0.5279:0.2443;0.5953:0.1577;0.6628:0.239;0.7302:0.1522;0.7977:0.2;1:0.2
+lane 9 51.1111 4.4444 cutoff/0.0813/0/s/0:0.3077;0.0513:-0.3846;0.094:1;0.223:-0.3846;0.2923:1;0.2968:-0.3846;0.3485:1;0.4887:-0.3846;0.5315:1;0.5859:-0.3846;0.6219:1;0.6461:-0.3846;0.6866:1;0.7052:-0.3846;0.7525:1;1:0.3077
+lane 9 55.5556 3.2856 pitch/17/0/s/0:0;0.0852:0;0.1035:0.0247;0.1339:-0.0331;0.1644:0.029;0.1948:0;0.2445:0;0.2628:-0.0882;0.2871:-0.0471;0.3084:-0.0588;0.326:-0.0588;0.3503:-0.1765;0.3892:-0.1765;0.4562:-0.6471;0.489:-0.6471;0.5255:-0.2647;0.5499:-0.3059;0.5712:-0.2941;0.6178:-0.2941;0.6361:-0.271;0.6665:-0.3266;0.697:-0.267;0.7274:-0.2941;0.7457:-0.2941;0.7761:-0.4706;0.8059:-0.4706;0.885:-1;0.9056:-1;0.9543:-0.1471;0.9787:-0.1882;1:-0.1765
+lane 9 58.8412 1.1588 pitch/17/0/s/0:-0.1765;0.2416:-0.1765;0.2934:-0.1549;0.3797:-0.2098;0.466:-0.1529;0.5523:-0.2031;0.6386:-0.1765;1:-0.1765
+lane 9 55.5556 4.4444 cutoff/0.0813/0/s/0:0.3077;0.1807:-0.3846;0.2145:1;0.241:-0.3846;0.2793:1;0.2878:-0.3846;0.357:1;0.3615:-0.3846;0.4088:1;0.5513:-0.3846;0.5913:1;0.5958:-0.3846;0.665:1;0.6695:-0.3846;0.7258:1;1:0.3077
+lane 9 60.0000 2.9617 pitch/10/0/s/0:0;0.0769:0;0.1107:0.25;0.1377:0.18;0.1613:0.2;0.1928:0.2;0.2131:0.2462;0.2469:0.1477;0.2806:0.2511;0.3144:0.2;0.3346:0.2;0.4157:-1;0.4453:-1;0.4926:0.55;0.5196:0.48;0.5432:0.5;0.5916:0.5;0.6119:0.5391;0.6456:0.4589;0.6794:0.549;0.7132:0.5;0.7334:0.5;0.7672:0.15;0.7942:0.22;0.8178:0.2;0.8792:0.2;0.9028:-0.05;0.9298:0.02;0.9535:0;0.9696:0;1:-0.35
+lane 9 62.9617 1.4827 pitch/10/0/s/0:-0.35;0.054:-0.28;0.1012:-0.3;0.1165:-0.3;0.1974:0.25;0.2514:0.18;0.2986:0.2;0.4874:0.2;0.5279:0.2412;0.5953:0.1535;0.6628:0.2488;0.7302:0.1568;0.7977:0.2;1:0.2
+lane 9 60.0000 4.4444 cutoff/0.0813/0/s/0:0.3077;0.0513:-0.3846;0.094:1;0.223:-0.3846;0.2923:1;0.2968:-0.3846;0.3485:1;0.4887:-0.3846;0.5315:1;0.5859:-0.3846;0.6219:1;0.6461:-0.3846;0.6866:1;0.7052:-0.3846;0.7525:1;1:0.3077
+lane 9 64.4444 3.2856 pitch/17/0/s/0:0;0.0852:0;0.1035:0.0263;0.1339:-0.0271;0.1644:0.029;0.1948:0;0.2445:0;0.2628:-0.0882;0.2871:-0.0471;0.3084:-0.0588;0.326:-0.0588;0.3503:-0.1765;0.3892:-0.1765;0.4562:-0.6471;0.489:-0.6471;0.5255:-0.2647;0.5499:-0.3059;0.5712:-0.2941;0.6178:-0.2941;0.6361:-0.2703;0.6665:-0.3229;0.697:-0.2698;0.7274:-0.2941;0.7457:-0.2941;0.7761:-0.4706;0.8059:-0.4706;0.885:-1;0.9056:-1;0.9543:-0.1471;0.9787:-0.1882;1:-0.1765
+lane 9 67.7300 1.1588 pitch/17/0/s/0:-0.1765;0.2416:-0.1765;0.2934:-0.1514;0.3797:-0.21;0.466:-0.1543;0.5523:-0.2046;0.6386:-0.1765;1:-0.1765
+lane 9 64.4444 4.4444 cutoff/0.0813/0/s/0:0.3077;0.1807:-0.3846;0.2145:1;0.241:-0.3846;0.2793:1;0.2878:-0.3846;0.357:1;0.3615:-0.3846;0.4088:1;0.5513:-0.3846;0.5913:1;0.5958:-0.3846;0.665:1;0.6695:-0.3846;0.7258:1;1:0.3077
+marker 0.0000 linked_notes
+marker 11.1111 drawn_wah_rocks
+marker 22.2222 drawn_wah_follows
+marker 33.3333 groove_wah_rocks
+marker 51.1111 groove_wah_follows
+inst noir_growl 9 wave_1=0 wave_2=1 width=0.18 mix=0.45 detune=9 attack=0.003 release=0.03 decay=0.11 sus_level=0.35 level=0.85 noise=0.1 drive=0.12 cutoff=0.7819 env>cut=0.12 mod_decay=0.08 post_drive=0.4 filter_2=3 cutoff_2=0.2394
+inst noir_growl_edge 9 wave_1=0 wave_2=1 width=0.18 mix=0.45 detune=9 attack=0.003 release=0.03 decay=0.11 sus_level=0.35 level=1 noise=0.4 filter=2 cutoff=0.6002 post_drive=0.3 filter_2=1 cutoff_2=0.8745
+inst noir_growl_f1 9 wave_1=0 wave_2=1 width=0.18 mix=0.45 detune=9 attack=0.003 release=0.03 decay=0.11 sus_level=0.35 level=0.6 filter=1 cutoff=0.4301 resonance=0.75 post_drive=0.25 crv=cutoff/0.07/0.13/s/0:-1;0.45:1;1:-0.4
+inst noir_growl_f2 9 wave_1=0 wave_2=1 width=0.18 mix=0.45 detune=9 attack=0.003 release=0.03 decay=0.11 sus_level=0.35 level=0.5 filter=1 cutoff=0.5639 resonance=0.75 post_drive=0.25 crv=cutoff/0.06/0.13/s/0:1;0.5:-1;1:0.5
+inst noir_sub 9 wave_1=3 wave_2=2 mix=0.2 attack=0.006 release=0.04 level=0.7
+inst noir_purr 9 level=0.45 pitch=44 wave_1=0 wave_2=1 width=0.3 mix=0.4 detune=7 attack=0.3 release=0.4 noise=0.12 filter=2 cutoff=0.7415 filter_2=1 cutoff_2=0.9596 reverb=0.12 crv=pitch/1.6/0.0515/l/0:-1;0.24:1;0.5:-0.75;0.77:0.85;1:-1
+inst noir_piano 1 level=0.7 timbre=2 interval=0 detune=0.05 bank=1 tilt=0.1 stretch=0.004 attack=0.003 release=0.8 decay=3.2 sus_level=0 cutoff=0.6002 env>cut=0.2 mod_decay=0.9 reverb=0.35
+inst noir_piano_hammer 2 level=0.12 filter=1 cutoff=0.4574 resonance=0.3 attack=0.001 release=0.025 reverb=0.35 len=0.03
+inst noir_felt 1 level=0.5 timbre=2 interval=0 detune=0.03 bank=0 attack=0.006 release=0.35 decay=0.42 sus_level=0 fm_ratio=1 fm_depth=0.9 mod_decay=0.25 reverb=0.5 echo=0.25
+inst noir_haze 9 level=0.35 wave_1=2 wave_2=0 mix=0.4 detune=14 unison=5 spread=26 attack=1.2 release=1.6 cutoff=0.583 noise=0.02 filter_2=3 cutoff_2=0.3649 lfo_rate=0.35 lfo>pitch=0.06 reverb=0.6
+inst noir_saw 9 wave_1=0 wave_2=0 mix=0.5 detune=8 attack=0.003 release=0.03 level=0.5 cutoff=0.5426 resonance=0.1 env>cut=0.25 mod_decay=0.09 decay=0.2 sus_level=0.6
+inst noir_saw_edge 9 wave_1=0 wave_2=0 mix=0.5 detune=8 attack=0.003 release=0.03 level=1 noise=0.06 filter=2 cutoff=0.6305 decay=0.12 sus_level=0.6 post_drive=0.5
+inst noir_throat 9 wave_1=0 wave_2=1 width=0.3 mix=0.35 detune=6 attack=0.012 release=0.05 level=0.22 cutoff=0.3649 resonance=0.1 post_drive=0.2
+inst noir_throat_res 9 wave_1=0 wave_2=1 width=0.3 mix=0.35 detune=6 attack=0.012 release=0.05 level=0.8 filter=1 cutoff=0.3184 resonance=0.93
+inst noir_throat_edge 9 wave_1=0 wave_2=1 width=0.3 mix=0.35 detune=6 attack=0.012 release=0.05 level=0.55 noise=0.08 filter=2 cutoff=0.4384 filter_2=1 cutoff_2=0.6564 post_drive=0.4
+inst noir_wire 9 level=1 wave_1=0 wave_2=0 mix=0.5 detune=12 attack=0.02 release=0.5 filter=2 cutoff=0.7085 resonance=0.2 filter_2=1 cutoff_2=0.8917 unison=2 spread=6 reverb=0.3
+inst noir_wall 9 level=0.6 wave_1=0 wave_2=0 mix=0.5 detune=11 unison=5 spread=22 attack=0.02 release=0.15 cutoff=0.5426 resonance=0.05 reverb=0.2
+inst noir_wall_sub 9 level=0.1 wave_1=3 attack=0.02 release=0.12 pitch=-12
+inst noir_siren 2 level=0.7 filter=1 cutoff=0.616 resonance=0.93 attack=0.15 release=0.7 reverb=0.8 echo=0.3 crv=cutoff/-0.105/0/-/0:0;0.12:0.08;0.85:1;1:1
+inst noir_siren_tone 9 level=0.16 wave_1=3 pitch=41.3 attack=0.15 release=0.7 reverb=0.8 echo=0.3 lfo_rate=6.5 lfo>pitch=0.25 crv=pitch/-10/0/-/0:0;0.12:0.08;0.85:1;1:1
+inst noir_slide 9 wave_1=1 wave_2=0 width=0.42 mix=0.22 detune=5 attack=0.012 release=0.09 reverb=0.25 echo=0.22 level=0.12 cutoff=0.5639 resonance=0.1 post_drive=0.25 filter_2=3 cutoff_2=0.3319
+inst noir_slide_wah 9 wave_1=1 wave_2=0 width=0.42 mix=0.22 detune=5 attack=0.012 release=0.09 reverb=0.25 echo=0.22 level=1 noise=0.03 filter=1 cutoff=0.7525 resonance=0.72 post_drive=0.35 filter_2=1 cutoff_2=0.8429
+inst noir_glass 9 level=0.4 wave_1=1 wave_2=2 width=0.5 mix=0.5 detune=7 attack=0.03 release=0.5 decay=0.5 sus_level=0.45 filter=2 cutoff=0.5535 resonance=0.15 unison=2 spread=7 reverb=0.35 echo=0.25
+inst noir_pulse 9 level=0.35 wave_1=0 wave_2=1 width=0.35 mix=0.4 detune=8 unison=3 spread=12 attack=0.004 release=0.09 decay=0.12 sus_level=0.4 cutoff=0.7258 resonance=0.12 env>cut=0.18 mod_decay=0.08 filter_2=3 cutoff_2=0.2621 reverb=0.2
+inst noir_climb 9 level=0.4 wave_1=0 wave_2=0 mix=0.5 detune=14 unison=3 spread=16 attack=0.05 release=0.3 pitch_swp=5 filter=1 cutoff=0.5639 resonance=0.35 cutoff_swp=0.1 filter_2=3 cutoff_2=0.4077 reverb=0.35 echo=0.2
+inst noir_kick 9 wave_1=3 attack=0.003 keyed=0 level=0.9 pitch=-16 decay=0.15 sus_level=0 release=0.03 post_drive=0.12 len=0.25 crv=pitch/60/0.19/-/0:1;0.0105:0.8667;0.0211:0.6667;0.0316:0.5167;0.0421:0.475;0.0737:0.4;0.1053:0.3667;0.1632:0.2917;0.2316:0.23;0.3211:0.1783;0.4316:0.12;0.5632:0.0767;0.7105:0.0333;1:0
+inst noir_kick_click 2 level=0.2 filter=1 cutoff=0.7819 resonance=0.1 attack=0.0005 release=0.011 keyed=0 len=0.012
+inst noir_kick_long 9 wave_1=3 attack=0.0008 keyed=0 level=0.75 pitch=-12 decay=0.6 sus_level=0 release=0.13 post_drive=0.25 len=0.36 crv=pitch/36/0.056/-/0:1;0.0357:0.6111;0.125:0.3833;0.2857:0.2639;0.4643:0.1944;0.625:0.1389;0.8393:0.0417;1:0
+inst noir_kick_long_click 2 level=0.7 color=0.2 filter=1 cutoff=0.7819 resonance=0 attack=0.0005 release=0.011 keyed=0 len=0.02
+inst brass_hat 1 level=0.48 pitch=18.3238 interval=5.37 timbre=1 fm_ratio=1.4142 fm_depth=5 env>fm=0.5 mod_decay=0.0336 filter=2 cutoff=0.8429 resonance=0.05 attack=0.001 decay=0.042 sus_level=0 pan=-0.25 filter_2=1 cutoff_2=1 keyed=0 release=0.06 len=0.24 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_hat_body 1 level=0.256 pitch=22.7774 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=9 filter=2 cutoff=0.6894 decay=0.034 sus_level=0 pan=-0.25 attack=0.001 keyed=0 release=0.06 len=0.24
+inst brass_hat_air 2 level=0.256 color=0 filter=2 cutoff=0.9706 attack=0.001 decay=0.028 sus_level=0 pan=-0.25 keyed=0 release=0.0423 len=0.141
+inst brass_hat_stick 2 level=0.48 color=0 filter=1 cutoff=0.8554 resonance=0.05 attack=0.0005 decay=0.004 sus_level=0 pan=-0.25 keyed=0 release=0.009 len=0.03
+inst brass_half_hat 1 level=0.375 pitch=18.3238 interval=5.37 timbre=1 fm_ratio=1.4142 fm_depth=5.5 env>fm=0.35 mod_decay=0.088 filter=2 cutoff=0.815 resonance=0.05 attack=0.001 decay=0.11 sus_level=0 pan=-0.25 filter_2=1 cutoff_2=1 keyed=0 release=0.06 len=0.55 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_half_hat_body 1 level=0.175 pitch=22.7774 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=9 filter=2 cutoff=0.6681 decay=0.09 sus_level=0 pan=-0.25 attack=0.001 keyed=0 release=0.06 len=0.55
+inst brass_half_hat_air 2 level=0.2 color=0 filter=2 cutoff=0.9596 attack=0.002 decay=0.09 sus_level=0 pan=-0.25 keyed=0 release=0.06 len=0.452
+inst brass_half_hat_stick 2 level=0.35 color=0 filter=1 cutoff=0.8554 resonance=0.05 attack=0.0005 decay=0.004 sus_level=0 pan=-0.25 keyed=0 release=0.009 len=0.03
+inst brass_open_hat 1 level=0.322 pitch=18.3238 interval=5.37 timbre=1 fm_ratio=1.4142 fm_depth=5.5 env>fm=0.35 mod_decay=0.208 filter=2 cutoff=0.8046 resonance=0.05 attack=0.001 decay=0.26 sus_level=0 pan=-0.25 filter_2=1 cutoff_2=1 keyed=0 release=0.06 len=1.3 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_open_hat_body 1 level=0.149 pitch=22.7774 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=9 filter=2 cutoff=0.6564 decay=0.3 sus_level=0 pan=-0.25 attack=0.001 keyed=0 release=0.06 len=1.3
+inst brass_open_hat_air 2 level=0.184 color=0 filter=2 cutoff=0.9596 attack=0.003 decay=0.17 sus_level=0 pan=-0.25 keyed=0 release=0.06 len=0.853
+inst brass_open_hat_stick 2 level=0.322 color=0 filter=1 cutoff=0.8554 resonance=0.05 attack=0.0005 decay=0.004 sus_level=0 pan=-0.25 keyed=0 release=0.009 len=0.03
+inst brass_pedal_hat 1 level=0.384 pitch=18.3238 interval=5.37 timbre=1 fm_ratio=1.4142 fm_depth=4 env>fm=0.5 mod_decay=0.0112 filter=2 cutoff=0.7819 resonance=0.05 attack=0.005 decay=0.014 sus_level=0 pan=-0.25 filter_2=1 cutoff_2=1 keyed=0 release=0.027 len=0.09 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_pedal_hat_body 1 level=0.32 pitch=21.9116 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=9 filter=2 cutoff=0.616 decay=0.016 sus_level=0 pan=-0.25 attack=0.001 keyed=0 release=0.027 len=0.09
+inst brass_pedal_hat_stick 2 level=0.192 color=0 filter=1 cutoff=0.756 resonance=0.05 attack=0.0005 decay=0.005 sus_level=0 pan=-0.25 keyed=0 release=0.009 len=0.03
+inst brass_ride 1 level=0.264 pitch=15.0907 interval=6.41 timbre=1 fm_ratio=1.618 fm_depth=5.5 env>fm=0.5 mod_decay=0.4 filter=2 cutoff=0.7695 resonance=0.05 attack=0.001 decay=0.5 sus_level=0 pan=0.35 filter_2=1 cutoff_2=1 reverb=0.12 keyed=0 release=0.06 len=2.8 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_ride_body 1 level=0.24 pitch=19.2799 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=11 filter=2 cutoff=0.5639 decay=0.62 sus_level=0 pan=0.35 reverb=0.12 attack=0.001 keyed=0 release=0.06 len=2.8
+inst brass_ride_air 2 level=0.06 color=0 filter=2 cutoff=0.9706 attack=0.004 decay=0.16 sus_level=0 pan=0.35 reverb=0.12 keyed=0 release=0.06 len=0.804
+inst brass_ride_stick 2 level=0.54 color=0 filter=1 cutoff=0.8745 resonance=0.05 attack=0.0005 decay=0.005 sus_level=0 pan=0.35 keyed=0 release=0.009 len=0.03
+inst brass_ride_bell 1 level=0.091 pitch=15.0907 interval=6.41 timbre=1 fm_ratio=1.618 fm_depth=5 env>fm=0.5 mod_decay=0.32 filter=2 cutoff=0.7819 resonance=0.05 attack=0.001 decay=0.4 sus_level=0 pan=0.35 filter_2=1 cutoff_2=1 reverb=0.12 keyed=0 release=0.06 len=2.4 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_ride_bell_body 1 level=0.294 pitch=28.1751 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=7 filter=2 cutoff=0.4574 decay=0.55 sus_level=0 pan=0.35 reverb=0.12 attack=0.001 keyed=0 release=0.06 len=2.4
+inst brass_ride_bell_stick 2 level=0.245 color=0 filter=1 cutoff=0.8429 resonance=0.05 attack=0.0005 decay=0.004 sus_level=0 pan=0.35 keyed=0 release=0.009 len=0.03
+inst brass_crash 1 level=0.3 pitch=12.6941 interval=5.83 timbre=1 fm_ratio=1.618 fm_depth=6.5 env>fm=0.75 mod_decay=0.8 filter=2 cutoff=0.7338 resonance=0.05 attack=0.006 decay=1 sus_level=0 pan=0.25 filter_2=1 cutoff_2=1 reverb=0.25 keyed=0 release=0.06 len=5 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_crash_body 1 level=0.17 pitch=16.7826 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=12 filter=2 cutoff=0.5184 decay=1.25 sus_level=0 pan=0.25 reverb=0.25 attack=0.001 keyed=0 release=0.06 len=5
+inst brass_crash_air 2 level=0.24 color=0 filter=2 cutoff=0.9479 attack=0.02 decay=0.42 sus_level=0 pan=0.25 reverb=0.25 keyed=0 release=0.06 len=2.12
+inst brass_crash_stick 2 level=0.35 color=0 filter=1 cutoff=0.8554 resonance=0.05 attack=0.0005 decay=0.007 sus_level=0 pan=0.25 keyed=0 release=0.009 len=0.03
+inst brass_dark_crash 1 level=0.304 pitch=7.6379 interval=6.71 timbre=1 fm_ratio=1.531 fm_depth=5.5 env>fm=0.9 mod_decay=1 filter=2 cutoff=0.6305 resonance=0.05 attack=0.01 decay=1.25 sus_level=0 pan=-0.3 filter_2=1 cutoff_2=1 reverb=0.3 keyed=0 release=0.06 len=6 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_dark_crash_body 1 level=0.114 pitch=11.602 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=15 filter=2 cutoff=0.4384 decay=1.6 sus_level=0 pan=-0.3 reverb=0.3 attack=0.001 keyed=0 release=0.06 len=6
+inst brass_dark_crash_air 2 level=0.123 color=0 filter=2 cutoff=0.922 attack=0.03 decay=0.35 sus_level=0 pan=-0.3 reverb=0.3 keyed=0 release=0.06 len=1.78
+inst brass_dark_crash_stick 2 level=0.237 color=0 filter=1 cutoff=0.7936 resonance=0.05 attack=0.0005 decay=0.007 sus_level=0 pan=-0.3 keyed=0 release=0.009 len=0.03
+inst brass_splash 1 level=0.33 pitch=20.8593 interval=5.11 timbre=1 fm_ratio=1.618 fm_depth=6 env>fm=0.7 mod_decay=0.24 filter=2 cutoff=0.7936 resonance=0.05 attack=0.003 decay=0.3 sus_level=0 pan=0.4 filter_2=1 cutoff_2=1 reverb=0.2 keyed=0 release=0.06 len=1.6 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_splash_body 1 level=0.143 pitch=24.5804 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=8 filter=2 cutoff=0.616 decay=0.36 sus_level=0 pan=0.4 reverb=0.2 attack=0.001 keyed=0 release=0.06 len=1.6
+inst brass_splash_air 2 level=0.264 color=0 filter=2 cutoff=0.9596 attack=0.008 decay=0.17 sus_level=0 pan=0.4 reverb=0.2 keyed=0 release=0.06 len=0.858
+inst brass_splash_stick 2 level=0.385 color=0 filter=1 cutoff=0.8745 resonance=0.05 attack=0.0005 decay=0.005 sus_level=0 pan=0.4 keyed=0 release=0.009 len=0.03
+inst brass_china 1 level=0.18 pitch=10.0883 interval=4.27 timbre=1 fm_ratio=1.273 fm_depth=7.5 env>fm=0.6 mod_decay=0.44 filter=2 cutoff=0.6564 resonance=0.05 attack=0.004 decay=0.55 sus_level=0 pan=-0.4 filter_2=1 cutoff_2=1 reverb=0.2 drive=0.25 keyed=0 release=0.06 len=3.2 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_china_body 1 level=0.112 pitch=13.8633 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=13 filter=2 cutoff=0.5426 decay=0.65 sus_level=0 pan=-0.4 reverb=0.2 attack=0.001 keyed=0 release=0.06 len=3.2
+inst brass_china_air 2 level=0.135 color=0 filter=2 cutoff=0.9354 attack=0.012 decay=0.28 sus_level=0 pan=-0.4 reverb=0.2 keyed=0 release=0.06 len=1.412
+inst brass_china_stick 2 level=0.262 color=0 filter=1 cutoff=0.8099 resonance=0.05 attack=0.0005 decay=0.006 sus_level=0 pan=-0.4 keyed=0 release=0.009 len=0.03
+inst clap 8 level=1 pitch=-1.65 snap=0 burst=3 jitter=0.15 color=0 filter=1 cutoff=0.6002 resonance=0.3 release=0.002 attack=0.001 keyed=0 len=0.044
+inst clap_tail 2 level=1 color=0.05 filter=1 cutoff=0.6002 resonance=0.3 attack=0.036 decay=0.11 sus_level=0 reverb=0.25 keyed=0 release=0.06 len=0.45
+clip noir_slide 9 9 0.0000 0.2778 1222 level=0.12 pitch=30
+clip noir_slide_wah 9 9 0.0000 0.2778 1222 level=1 pitch=30
+clip noir_slide 9 9 0.2778 0.8333 1222 level=0.12 legato=0.632 pitch=32
+clip noir_slide_wah 9 9 0.2778 0.8333 1222 level=1 legato=0.632 pitch=32
+clip noir_slide 9 9 1.1111 0.2778 1222 level=0.12 legato=0.98 pitch=20
+clip noir_slide_wah 9 9 1.1111 0.2778 1222 level=1 legato=0.98 pitch=20
+clip noir_slide 9 9 1.3889 0.8333 1222 level=0.12 legato=0.748 pitch=35
+clip noir_slide_wah 9 9 1.3889 0.8333 1222 level=1 legato=0.748 pitch=35
+clip noir_slide 9 9 2.2222 0.4167 1222 level=0.12 legato=0.632 pitch=32
+clip noir_slide_wah 9 9 2.2222 0.4167 1222 level=1 legato=0.632 pitch=32
+clip noir_slide 9 9 2.6389 0.2778 1222 level=0.12 legato=0.529 pitch=30
+clip noir_slide_wah 9 9 2.6389 0.2778 1222 level=1 legato=0.529 pitch=30
+clip noir_slide 9 9 2.9167 0.2778 1222 level=0.12 legato=0.6 pitch=27
+clip noir_slide_wah 9 9 2.9167 0.2778 1222 level=1 legato=0.6 pitch=27
+clip noir_slide 9 9 3.1944 1.2500 1222 level=0.12 legato=0.693 pitch=32
+clip noir_slide_wah 9 9 3.1944 1.2500 1222 level=1 legato=0.693 pitch=32
+clip noir_slide 9 9 4.4444 0.8333 1222 level=0.12 pitch=35
+clip noir_slide_wah 9 9 4.4444 0.8333 1222 level=1 pitch=35
+clip noir_slide 9 9 5.2778 0.2778 1222 level=0.12 legato=0.49 pitch=34
+clip noir_slide_wah 9 9 5.2778 0.2778 1222 level=1 legato=0.49 pitch=34
+clip noir_slide 9 9 5.5556 0.2778 1222 level=0.12 legato=0.566 pitch=32
+clip noir_slide_wah 9 9 5.5556 0.2778 1222 level=1 legato=0.566 pitch=32
+clip noir_slide 9 9 5.8333 0.2778 1222 level=0.12 legato=0.938 pitch=24
+clip noir_slide_wah 9 9 5.8333 0.2778 1222 level=1 legato=0.938 pitch=24
+clip noir_slide 9 9 6.1111 0.8333 1222 level=0.12 legato=0.693 pitch=30
+clip noir_slide_wah 9 9 6.1111 0.8333 1222 level=1 legato=0.693 pitch=30
+clip noir_slide 9 9 6.9444 0.2778 1222 level=0.12 legato=0.632 pitch=27
+clip noir_slide_wah 9 9 6.9444 0.2778 1222 level=1 legato=0.632 pitch=27
+clip noir_slide 9 9 7.2222 0.2778 1222 level=0.12 legato=1 pitch=18
+clip noir_slide_wah 9 9 7.2222 0.2778 1222 level=1 legato=1 pitch=18
+clip noir_slide 9 9 7.5000 1.3889 1222 level=0.12 legato=0.8 pitch=32
+clip noir_slide_wah 9 9 7.5000 1.3889 1222 level=1 legato=0.8 pitch=32
+clip noir_slide 9 9 11.1111 4.4444 1222 level=0.12 pitch=30
+clip noir_slide_wah 9 9 11.1111 4.4444 1222 level=1 pitch=30
+clip noir_slide 9 9 15.5556 4.4444 1222 level=0.12 pitch=35
+clip noir_slide_wah 9 9 15.5556 4.4444 1222 level=1 pitch=35
+clip noir_slide 9 9 22.2222 4.4444 1222 level=0.12 pitch=30
+clip noir_slide_wah 9 9 22.2222 4.4444 1222 level=1 pitch=30
+clip noir_slide 9 9 26.6667 4.4444 1222 level=0.12 pitch=35
+clip noir_slide_wah 9 9 26.6667 4.4444 1222 level=1 pitch=35
+clip noir_kick 9 0 33.3333 0.2500 1222 
+clip noir_kick_click 2 0 33.3333 0.0120 2356064425258417221 
+clip brass_ride 1 2 33.3333 2.7101 1529755668725101367 level=0.1885 cutoff=0.7566 fm_depth=5.1791 pitch=15.0793 release=0.06
+clip brass_ride_body 1 2 33.3333 2.8000 2892923245492692829 level=0.1713 tilt=0.2858 pitch=19.2948 release=0.06
+clip brass_ride_air 2 2 33.3333 0.8040 1834430237612665842 level=0.0428 cutoff=0.9599 release=0.06
+clip brass_ride_stick 2 2 33.3333 0.0300 8080770855644859542 level=0.3855 cutoff=0.8488 release=0.009
+clip brass_crash 1 2 33.3333 4.8832 8202185179403670854 level=0.2367 cutoff=0.7245 fm_depth=6.2663 pitch=12.6785 release=0.06
+clip brass_crash_body 1 2 33.3333 5.0000 9073936963624198047 level=0.1341 tilt=0.3033 pitch=16.7847 release=0.06
+clip brass_crash_air 2 2 33.3333 2.1200 2296743572847697628 level=0.1893 cutoff=0.9401 release=0.06
+clip brass_crash_stick 2 2 33.3333 0.0300 922902013732407679 level=0.2761 cutoff=0.8367 release=0.009
+clip noir_slide 9 9 33.3333 4.4444 1222 level=0.12 pitch=30
+clip noir_slide_wah 9 9 33.3333 4.4444 1222 level=1 pitch=30
+clip noir_pulse 9 12 33.3333 0.1806 6013930923205721641 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 33.3333 0.1806 4888754783560498592 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 33.3333 0.1806 7750843388603982575 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 33.3333 0.1806 7156954537061977051 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 33.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 33.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 33.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip brass_ride 1 2 33.6111 2.5922 8933359468065050007 level=0.1015 cutoff=0.7398 fm_depth=4.758 pitch=15.0789 release=0.06
+clip brass_ride_body 1 2 33.6111 2.8000 8901443055097266726 level=0.0923 tilt=0.2016 pitch=19.2875 release=0.06
+clip brass_ride_air 2 2 33.6111 0.8040 3534612862717411634 level=0.0231 cutoff=0.9458 release=0.06
+clip brass_ride_stick 2 2 33.6111 0.0300 198950093389131248 level=0.2077 cutoff=0.8151 release=0.009
+clip noir_throat 9 6 33.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 33.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 33.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 33.7500 0.1806 2297105310323561332 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 33.7500 0.1806 478261842605716053 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 33.7500 0.1806 1446698121926109755 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 33.7500 0.1806 3429188471858335990 level=0.168 pan=0.35 pitch=20
+clip noir_kick 9 0 33.8889 0.2500 1222 
+clip noir_kick_click 2 0 33.8889 0.0120 3306906422018949273 
+clip clap 8 1 33.8889 0.0440 2362860379645123827 level=0.7411
+clip clap_tail 2 1 33.8889 0.4500 8660855290907860968 level=0.7411 decay=0.1023 release=0.06
+clip brass_ride 1 2 33.8889 2.7132 2433235716978554980 level=0.1909 cutoff=0.7571 fm_depth=5.19 pitch=15.0773 release=0.06
+clip brass_ride_body 1 2 33.8889 2.8000 7539187139433848499 level=0.1736 tilt=0.288 pitch=19.2625 release=0.06
+clip brass_ride_air 2 2 33.8889 0.8040 5406198925749480111 level=0.0434 cutoff=0.9602 release=0.06
+clip brass_ride_stick 2 2 33.8889 0.0300 5496935587679942477 level=0.3905 cutoff=0.8497 release=0.009
+clip noir_throat 9 6 34.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 34.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 34.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 34.1667 2.5922 3277537738736887591 level=0.1015 cutoff=0.7398 fm_depth=4.758 pitch=15.0842 release=0.06
+clip brass_ride_body 1 2 34.1667 2.8000 6423338994432613829 level=0.0923 tilt=0.2016 pitch=19.2926 release=0.06
+clip brass_ride_air 2 2 34.1667 0.8040 1704232317055652159 level=0.0231 cutoff=0.9458 release=0.06
+clip brass_ride_stick 2 2 34.1667 0.0300 4358396998591783135 level=0.2077 cutoff=0.8151 release=0.009
+clip noir_pulse 9 12 34.1667 0.1806 8009995536676743330 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 34.1667 0.1806 3511871918638589352 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 34.1667 0.1806 940547825265273192 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 34.1667 0.1806 2299669992623165253 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 34.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 34.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 34.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_kick 9 0 34.4444 0.2500 1222 
+clip noir_kick_click 2 0 34.4444 0.0120 6368248133177167415 
+clip brass_ride 1 2 34.4444 2.7064 3728954776827338042 level=0.1855 cutoff=0.7561 fm_depth=5.1656 pitch=15.1007 release=0.06
+clip brass_ride_body 1 2 34.4444 2.8000 3862999434579752870 level=0.1686 tilt=0.2831 pitch=19.2606 release=0.06
+clip brass_ride_air 2 2 34.4444 0.8040 3471358244268426249 level=0.0422 cutoff=0.9594 release=0.06
+clip brass_ride_stick 2 2 34.4444 0.0300 7759015042986135373 level=0.3794 cutoff=0.8477 release=0.009
+clip noir_throat 9 6 34.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 34.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 34.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 34.5833 0.1806 6743979432309650329 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 34.5833 0.1806 3764529034759477922 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 34.5833 0.1806 1679351558469068829 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 34.5833 0.1806 8000897964641197089 level=0.168 pan=0.35 pitch=20
+clip brass_ride 1 2 34.7222 2.5838 5752737277882187086 level=0.0959 cutoff=0.7386 fm_depth=4.7279 pitch=15.0726 release=0.06
+clip brass_ride_body 1 2 34.7222 2.8000 1097770874080018049 level=0.0872 tilt=0.1956 pitch=19.2981 release=0.06
+clip brass_ride_air 2 2 34.7222 0.8040 2269750027154354451 level=0.0218 cutoff=0.9448 release=0.06
+clip brass_ride_stick 2 2 34.7222 0.0300 7558490305708549142 level=0.1962 cutoff=0.8127 release=0.009
+clip noir_throat 9 6 34.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_res 9 6 34.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_edge 9 6 34.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_kick 9 0 35.0000 0.2500 1222 
+clip noir_kick_click 2 0 35.0000 0.0120 7761568686074522602 
+clip clap 8 1 35.0000 0.0440 2542665724963821168 level=0.751
+clip clap_tail 2 1 35.0000 0.4500 6480403323401287428 level=0.751 decay=0.1026 release=0.06
+clip brass_ride 1 2 35.0000 2.7249 8233806505318791730 level=0.2004 cutoff=0.7587 fm_depth=5.2318 pitch=15.0845 release=0.06
+clip brass_ride_body 1 2 35.0000 2.8000 4269035566698195805 level=0.1822 tilt=0.2964 pitch=19.2809 release=0.06
+clip brass_ride_air 2 2 35.0000 0.8040 5439606991727712852 level=0.0455 cutoff=0.9616 release=0.06
+clip brass_ride_stick 2 2 35.0000 0.0300 7203335039702467520 level=0.4099 cutoff=0.853 release=0.009
+clip noir_pulse 9 12 35.0000 0.1806 3591925236477891909 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 35.0000 0.1806 7027521676193288798 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 35.0000 0.1806 663453170823975767 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 35.0000 0.1806 5699363113523364586 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 35.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_res 9 6 35.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_edge 9 6 35.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip brass_ride 1 2 35.2778 2.5937 3993505044889645033 level=0.1025 cutoff=0.74 fm_depth=4.7634 pitch=15.1051 release=0.06
+clip brass_ride_body 1 2 35.2778 2.8000 1922919917520654430 level=0.0932 tilt=0.2027 pitch=19.2977 release=0.06
+clip brass_ride_air 2 2 35.2778 0.8040 4730483526808028570 level=0.0233 cutoff=0.946 release=0.06
+clip brass_ride_stick 2 2 35.2778 0.0300 3344629772052279710 level=0.2097 cutoff=0.8155 release=0.009
+clip noir_pulse 9 12 35.2778 0.1806 4102885086885666379 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 35.2778 0.1806 1219706648875981926 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 35.2778 0.1806 8968228559750713648 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 35.2778 0.1806 49005069488906666 level=0.168 pan=0.35 pitch=20
+clip noir_throat 9 6 35.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 35.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 35.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 35.5556 0.2500 1222 
+clip noir_kick_click 2 0 35.5556 0.0120 849226731680075598 
+clip brass_ride 1 2 35.5556 2.7081 542063257518928239 level=0.1868 cutoff=0.7563 fm_depth=5.1717 pitch=15.0881 release=0.06
+clip brass_ride_body 1 2 35.5556 2.8000 1302362371791576125 level=0.1698 tilt=0.2843 pitch=19.2937 release=0.06
+clip brass_ride_air 2 2 35.5556 0.8040 8503979851538101710 level=0.0425 cutoff=0.9596 release=0.06
+clip brass_ride_stick 2 2 35.5556 0.0300 5722198290101051145 level=0.3821 cutoff=0.8482 release=0.009
+clip noir_pulse 9 12 35.5556 0.1806 5781262835313322782 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 35.5556 0.1806 6651296765949261643 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 35.5556 0.1806 2852822000855793376 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 35.5556 0.1806 4462209959532789006 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 35.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 35.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 35.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip brass_ride 1 2 35.8333 2.5944 8855648612640305741 level=0.103 cutoff=0.7401 fm_depth=4.7659 pitch=15.1098 release=0.06
+clip brass_ride_body 1 2 35.8333 2.8000 2930286104194111319 level=0.0936 tilt=0.2032 pitch=19.2794 release=0.06
+clip brass_ride_air 2 2 35.8333 0.8040 2527531630904641196 level=0.0234 cutoff=0.9461 release=0.06
+clip brass_ride_stick 2 2 35.8333 0.0300 4335730363704833350 level=0.2107 cutoff=0.8157 release=0.009
+clip noir_throat 9 6 35.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 35.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 35.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 35.9722 0.1806 6642016054641557155 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 35.9722 0.1806 746707870236404285 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 35.9722 0.1806 5540011133174829056 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 35.9722 0.1806 8518769296889182335 level=0.168 pan=0.35 pitch=20
+clip noir_kick 9 0 36.1111 0.2500 1222 
+clip noir_kick_click 2 0 36.1111 0.0120 6326918094606090050 
+clip clap 8 1 36.1111 0.0440 5418586341968517047 level=0.7444
+clip clap_tail 2 1 36.1111 0.4500 316532589986651369 level=0.7444 decay=0.1024 release=0.06
+clip brass_ride 1 2 36.1111 2.7141 7582119091683663602 level=0.1916 cutoff=0.7572 fm_depth=5.1931 pitch=15.0766 release=0.06
+clip brass_ride_body 1 2 36.1111 2.8000 1654638203605778030 level=0.1742 tilt=0.2886 pitch=19.2994 release=0.06
+clip brass_ride_air 2 2 36.1111 0.8040 8643632380361361061 level=0.0435 cutoff=0.9603 release=0.06
+clip brass_ride_stick 2 2 36.1111 0.0300 8004032464342456472 level=0.3919 cutoff=0.8499 release=0.009
+clip noir_throat 9 6 36.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 36.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 36.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 36.3889 2.5880 4751686371305201138 level=0.0987 cutoff=0.7392 fm_depth=4.7427 pitch=15.0743 release=0.06
+clip brass_ride_body 1 2 36.3889 2.8000 4637737399689744325 level=0.0897 tilt=0.1985 pitch=19.2912 release=0.06
+clip brass_ride_air 2 2 36.3889 0.8040 582075860954112088 level=0.0224 cutoff=0.9453 release=0.06
+clip brass_ride_stick 2 2 36.3889 0.0300 7333980720873391757 level=0.2019 cutoff=0.8139 release=0.009
+clip noir_pulse 9 12 36.3889 0.1806 293547504457762567 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 36.3889 0.1806 6830446475084961657 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 36.3889 0.1806 3171298747477772031 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 36.3889 0.1806 2307769382904273488 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 36.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 36.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 36.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_kick 9 0 36.6667 0.2500 1222 
+clip noir_kick_click 2 0 36.6667 0.0120 2823929707011624396 
+clip brass_ride 1 2 36.6667 2.7212 6164049118199553591 level=0.1974 cutoff=0.7582 fm_depth=5.2187 pitch=15.0852 release=0.06
+clip brass_ride_body 1 2 36.6667 2.8000 2442887974536732129 level=0.1794 tilt=0.2937 pitch=19.2711 release=0.06
+clip brass_ride_air 2 2 36.6667 0.8040 9047727862237244313 level=0.0449 cutoff=0.9612 release=0.06
+clip brass_ride_stick 2 2 36.6667 0.0300 6603798767900406923 level=0.4038 cutoff=0.852 release=0.009
+clip noir_throat 9 6 36.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 36.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 36.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 36.8056 0.1806 6004105673194239942 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 36.8056 0.1806 1343190679344924948 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 36.8056 0.1806 9030148081286566972 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 36.8056 0.1806 5887503201485423946 level=0.168 pan=0.35 pitch=20
+clip brass_ride 1 2 36.9444 2.5874 1647749779105659285 level=0.0983 cutoff=0.7391 fm_depth=4.7407 pitch=15.1085 release=0.06
+clip brass_ride_body 1 2 36.9444 2.8000 4374680789551870781 level=0.0894 tilt=0.1981 pitch=19.2831 release=0.06
+clip brass_ride_air 2 2 36.9444 0.8040 7136279926353139803 level=0.0223 cutoff=0.9453 release=0.06
+clip brass_ride_stick 2 2 36.9444 0.0300 3005942423503068859 level=0.2011 cutoff=0.8137 release=0.009
+clip noir_throat 9 6 37.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_res 9 6 37.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_edge 9 6 37.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_kick 9 0 37.2222 0.2500 1222 
+clip noir_kick_click 2 0 37.2222 0.0120 7367386239448592124 
+clip clap 8 1 37.2222 0.0440 1308411009553451327 level=0.7528
+clip clap_tail 2 1 37.2222 0.4500 9040793761059362005 level=0.7528 decay=0.1027 release=0.06
+clip brass_ride 1 2 37.2222 2.7195 4614906104945699639 level=0.196 cutoff=0.7579 fm_depth=5.2124 pitch=15.0892 release=0.06
+clip brass_ride_body 1 2 37.2222 2.8000 3288783623069710040 level=0.1781 tilt=0.2925 pitch=19.2858 release=0.06
+clip brass_ride_air 2 2 37.2222 0.8040 2526056979090044308 level=0.0445 cutoff=0.961 release=0.06
+clip brass_ride_stick 2 2 37.2222 0.0300 3187429807338115416 level=0.4008 cutoff=0.8515 release=0.009
+clip noir_pulse 9 12 37.2222 0.1806 7394049309901089528 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 37.2222 0.1806 3082315292485499184 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 37.2222 0.1806 1909790420454559038 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 37.2222 0.1806 9050899413667227554 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 37.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_res 9 6 37.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_edge 9 6 37.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip brass_ride 1 2 37.5000 2.5930 8507022530481786652 level=0.102 cutoff=0.7399 fm_depth=4.7607 pitch=15.1038 release=0.06
+clip brass_ride_body 1 2 37.5000 2.8000 7996400416423313638 level=0.0928 tilt=0.2021 pitch=19.2936 release=0.06
+clip brass_ride_air 2 2 37.5000 0.8040 4148525750434585053 level=0.0232 cutoff=0.9459 release=0.06
+clip brass_ride_stick 2 2 37.5000 0.0300 3359840932875936990 level=0.2087 cutoff=0.8153 release=0.009
+clip noir_pulse 9 12 37.5000 0.1806 5202420938767752209 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 37.5000 0.1806 1224651572813103038 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 37.5000 0.1806 8268716322806946057 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 37.5000 0.1806 3816838135400824418 level=0.168 pan=0.35 pitch=20
+clip noir_throat 9 6 37.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 37.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 37.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 37.7778 0.2500 1222 
+clip noir_kick_click 2 0 37.7778 0.0120 1832252355065301488 
+clip brass_ride 1 2 37.7778 2.7123 5057366198514093089 level=0.1902 cutoff=0.7569 fm_depth=5.1868 pitch=15.078 release=0.06
+clip brass_ride_body 1 2 37.7778 2.8000 3238324400228917420 level=0.1729 tilt=0.2874 pitch=19.2613 release=0.06
+clip brass_ride_air 2 2 37.7778 0.8040 6110705283688514547 level=0.0432 cutoff=0.9601 release=0.06
+clip brass_ride_stick 2 2 37.7778 0.0300 663870503410108242 level=0.3891 cutoff=0.8494 release=0.009
+clip noir_slide 9 9 37.7778 4.4444 1222 level=0.12 pitch=35
+clip noir_slide_wah 9 9 37.7778 4.4444 1222 level=1 pitch=35
+clip noir_pulse 9 12 37.7778 0.1806 727140465853416554 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 37.7778 0.1806 6187575673507110779 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 37.7778 0.1806 3842764572091511089 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 37.7778 0.1806 5688795569971844742 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 37.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 37.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 37.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip brass_ride 1 2 38.0556 2.5911 3449641916968662268 level=0.1008 cutoff=0.7396 fm_depth=4.7541 pitch=15.0802 release=0.06
+clip brass_ride_body 1 2 38.0556 2.8000 8781633479676179554 level=0.0916 tilt=0.2008 pitch=19.2599 release=0.06
+clip brass_ride_air 2 2 38.0556 0.8040 7893866526481948046 level=0.0229 cutoff=0.9457 release=0.06
+clip brass_ride_stick 2 2 38.0556 0.0300 7991141038015678575 level=0.2062 cutoff=0.8148 release=0.009
+clip noir_throat 9 6 38.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 38.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 38.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_pulse 9 12 38.1944 0.1806 8635149756186128211 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 38.1944 0.1806 4763458289578166016 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 38.1944 0.1806 8637052391845389448 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 38.1944 0.1806 2791601956772710089 level=0.168 pan=0.35 pitch=16
+clip noir_kick 9 0 38.3333 0.2500 1222 
+clip noir_kick_click 2 0 38.3333 0.0120 3339127344390258469 
+clip clap 8 1 38.3333 0.0440 1445998313875799034 level=0.7257
+clip clap_tail 2 1 38.3333 0.4500 3530212143457590920 level=0.7257 decay=0.1018 release=0.06
+clip brass_ride 1 2 38.3333 2.7082 8894749461985006502 level=0.1869 cutoff=0.7563 fm_depth=5.1723 pitch=15.104 release=0.06
+clip brass_ride_body 1 2 38.3333 2.8000 2779762476522309957 level=0.17 tilt=0.2845 pitch=19.2613 release=0.06
+clip brass_ride_air 2 2 38.3333 0.8040 2723489576558934922 level=0.0425 cutoff=0.9596 release=0.06
+clip brass_ride_stick 2 2 38.3333 0.0300 4728340472149547068 level=0.3824 cutoff=0.8482 release=0.009
+clip noir_throat 9 6 38.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_res 9 6 38.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_edge 9 6 38.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip brass_ride 1 2 38.6111 2.5880 3243105246407503516 level=0.0987 cutoff=0.7392 fm_depth=4.7428 pitch=15.0939 release=0.06
+clip brass_ride_body 1 2 38.6111 2.8000 3774598487669883801 level=0.0897 tilt=0.1986 pitch=19.2926 release=0.06
+clip brass_ride_air 2 2 38.6111 0.8040 5201245178934860353 level=0.0224 cutoff=0.9453 release=0.06
+clip brass_ride_stick 2 2 38.6111 0.0300 4965731355195182041 level=0.2019 cutoff=0.8139 release=0.009
+clip noir_pulse 9 12 38.6111 0.1806 5102441525651782644 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 38.6111 0.1806 7997845401926569155 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 38.6111 0.1806 2496822774329880998 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 38.6111 0.1806 9186633697152800045 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 38.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 38.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 38.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_kick 9 0 38.8889 0.2500 1222 
+clip noir_kick_click 2 0 38.8889 0.0120 7875420409279561476 
+clip brass_ride 1 2 38.8889 2.7173 1226552048675104110 level=0.1942 cutoff=0.7576 fm_depth=5.2046 pitch=15.109 release=0.06
+clip brass_ride_body 1 2 38.8889 2.8000 7574549486591196759 level=0.1765 tilt=0.2909 pitch=19.2842 release=0.06
+clip brass_ride_air 2 2 38.8889 0.8040 6102722775640326357 level=0.0441 cutoff=0.9607 release=0.06
+clip brass_ride_stick 2 2 38.8889 0.0300 3521979843941898266 level=0.3972 cutoff=0.8508 release=0.009
+clip noir_throat 9 6 39.0278 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 39.0278 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 39.0278 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_pulse 9 12 39.0278 0.1806 1804081045500476557 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 39.0278 0.1806 5409030127633253767 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 39.0278 0.1806 5756046564185988101 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 39.0278 0.1806 1667057632787960439 level=0.168 pan=0.35 pitch=16
+clip brass_ride 1 2 39.1667 2.5851 4975304673972692766 level=0.0968 cutoff=0.7387 fm_depth=4.7324 pitch=15.0933 release=0.06
+clip brass_ride_body 1 2 39.1667 2.8000 8084282777775901731 level=0.088 tilt=0.1965 pitch=19.2655 release=0.06
+clip brass_ride_air 2 2 39.1667 0.8040 5204697602832665318 level=0.022 cutoff=0.945 release=0.06
+clip brass_ride_stick 2 2 39.1667 0.0300 3958679518775318587 level=0.1979 cutoff=0.8131 release=0.009
+clip noir_throat 9 6 39.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_throat_res 9 6 39.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_throat_edge 9 6 39.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_kick 9 0 39.4444 0.2500 1222 
+clip noir_kick_click 2 0 39.4444 0.0120 2608906379094414496 
+clip clap 8 1 39.4444 0.0440 1321630067491694340 level=0.7313
+clip clap_tail 2 1 39.4444 0.4500 219284951824627039 level=0.7313 decay=0.102 release=0.06
+clip brass_ride 1 2 39.4444 2.7146 4423296560664634262 level=0.1921 cutoff=0.7573 fm_depth=5.1951 pitch=15.0798 release=0.06
+clip brass_ride_body 1 2 39.4444 2.8000 3540774527966989328 level=0.1746 tilt=0.289 pitch=19.2988 release=0.06
+clip brass_ride_air 2 2 39.4444 0.8040 7885656111016916518 level=0.0436 cutoff=0.9604 release=0.06
+clip brass_ride_stick 2 2 39.4444 0.0300 1466768714608891733 level=0.3928 cutoff=0.8501 release=0.009
+clip noir_pulse 9 12 39.4444 0.1806 7000513135384912537 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 39.4444 0.1806 1665124347902878890 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 39.4444 0.1806 6626645451036713224 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 39.4444 0.1806 9098564994696966876 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 39.5833 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip noir_throat_res 9 6 39.5833 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip noir_throat_edge 9 6 39.5833 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip brass_ride 1 2 39.7222 2.5912 2774415235226897089 level=0.1008 cutoff=0.7396 fm_depth=4.7543 pitch=15.0811 release=0.06
+clip brass_ride_body 1 2 39.7222 2.8000 181435904452045380 level=0.0917 tilt=0.2009 pitch=19.2797 release=0.06
+clip brass_ride_air 2 2 39.7222 0.8040 8717710476017138486 level=0.0229 cutoff=0.9457 release=0.06
+clip brass_ride_stick 2 2 39.7222 0.0300 2836080168063830968 level=0.2063 cutoff=0.8148 release=0.009
+clip noir_pulse 9 12 39.7222 0.1806 9036690585279910870 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 39.7222 0.1806 1528732290734819556 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 39.7222 0.1806 8225494123107078395 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 39.7222 0.1806 1022215591549653361 level=0.168 pan=0.35 pitch=16
+clip noir_throat 9 6 39.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_res 9 6 39.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_edge 9 6 39.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_kick 9 0 40.0000 0.2500 1222 
+clip noir_kick_click 2 0 40.0000 0.0120 6087968292649298926 
+clip brass_ride 1 2 40.0000 2.7153 7495262205860475435 level=0.1926 cutoff=0.7573 fm_depth=5.1974 pitch=15.0852 release=0.06
+clip brass_ride_body 1 2 40.0000 2.8000 26158854955034562 level=0.1751 tilt=0.2895 pitch=19.2835 release=0.06
+clip brass_ride_air 2 2 40.0000 0.8040 5102629652214499929 level=0.0438 cutoff=0.9605 release=0.06
+clip brass_ride_stick 2 2 40.0000 0.0300 6324769460521736668 level=0.3939 cutoff=0.8503 release=0.009
+clip noir_pulse 9 12 40.0000 0.1806 1258438993182058363 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 40.0000 0.1806 3619148397319652144 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 40.0000 0.1806 4429954158210140811 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 40.0000 0.1806 5167997337675900967 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 40.1389 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 40.1389 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 40.1389 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 40.2778 2.5952 1763317925435666353 level=0.1036 cutoff=0.7402 fm_depth=4.7687 pitch=15.1062 release=0.06
+clip brass_ride_body 1 2 40.2778 2.8000 7448159492942075393 level=0.0941 tilt=0.2037 pitch=19.2605 release=0.06
+clip brass_ride_air 2 2 40.2778 0.8040 5486911006984622157 level=0.0235 cutoff=0.9462 release=0.06
+clip brass_ride_stick 2 2 40.2778 0.0300 6355063209700704910 level=0.2118 cutoff=0.816 release=0.009
+clip noir_throat 9 6 40.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 40.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 40.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_pulse 9 12 40.4167 0.1806 2245630382103261699 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 40.4167 0.1806 4374442543093170117 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 40.4167 0.1806 339078308348760742 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 40.4167 0.1806 4520548127721362918 level=0.168 pan=0.35 pitch=18
+clip noir_kick 9 0 40.5556 0.2500 1222 
+clip noir_kick_click 2 0 40.5556 0.0120 8862101148889701042 
+clip clap 8 1 40.5556 0.0440 4357579087781158310 level=0.7219
+clip clap_tail 2 1 40.5556 0.4500 2868013636140534159 level=0.7219 decay=0.1017 release=0.06
+clip brass_ride 1 2 40.5556 2.7202 7920043897757920517 level=0.1966 cutoff=0.7581 fm_depth=5.215 pitch=15.096 release=0.06
+clip brass_ride_body 1 2 40.5556 2.8000 4387739999998467665 level=0.1787 tilt=0.293 pitch=19.2964 release=0.06
+clip brass_ride_air 2 2 40.5556 0.8040 6293366789683367746 level=0.0447 cutoff=0.9611 release=0.06
+clip brass_ride_stick 2 2 40.5556 0.0300 6637225622883415424 level=0.402 cutoff=0.8517 release=0.009
+clip noir_throat 9 6 40.6944 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_res 9 6 40.6944 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_edge 9 6 40.6944 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip brass_ride 1 2 40.8333 2.5862 6993130488659209257 level=0.0975 cutoff=0.7389 fm_depth=4.7363 pitch=15.0826 release=0.06
+clip brass_ride_body 1 2 40.8333 2.8000 29758779718785870 level=0.0886 tilt=0.1973 pitch=19.2625 release=0.06
+clip brass_ride_air 2 2 40.8333 0.8040 7184985826786457262 level=0.0222 cutoff=0.9451 release=0.06
+clip brass_ride_stick 2 2 40.8333 0.0300 5369041157190667345 level=0.1994 cutoff=0.8134 release=0.009
+clip noir_pulse 9 12 40.8333 0.1806 7783732535489936362 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 40.8333 0.1806 6654259739358050521 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 40.8333 0.1806 2635381354273154564 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 40.8333 0.1806 4540333642098827966 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 40.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 40.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 40.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 41.1111 0.2500 1222 
+clip noir_kick_click 2 0 41.1111 0.0120 2264340690597517395 
+clip brass_ride 1 2 41.1111 2.7088 8196718733407912721 level=0.1874 cutoff=0.7564 fm_depth=5.1743 pitch=15.0898 release=0.06
+clip brass_ride_body 1 2 41.1111 2.8000 4961664728497335848 level=0.1704 tilt=0.2849 pitch=19.2798 release=0.06
+clip brass_ride_air 2 2 41.1111 0.8040 3925105139992336421 level=0.0426 cutoff=0.9597 release=0.06
+clip brass_ride_stick 2 2 41.1111 0.0300 4993591059750218139 level=0.3833 cutoff=0.8484 release=0.009
+clip noir_throat 9 6 41.2500 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 41.2500 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 41.2500 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_pulse 9 12 41.2500 0.1806 9154042707439016431 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 41.2500 0.1806 4779727178562630137 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 41.2500 0.1806 7964212027870061171 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 41.2500 0.1806 8122652937451612232 level=0.168 pan=0.35 pitch=18
+clip brass_ride 1 2 41.3889 2.5939 2464529604973595341 level=0.1027 cutoff=0.74 fm_depth=4.764 pitch=15.0734 release=0.06
+clip brass_ride_body 1 2 41.3889 2.8000 580312336346130764 level=0.0933 tilt=0.2028 pitch=19.2927 release=0.06
+clip brass_ride_air 2 2 41.3889 0.8040 8689949007191066644 level=0.0233 cutoff=0.946 release=0.06
+clip brass_ride_stick 2 2 41.3889 0.0300 3071858801751271921 level=0.21 cutoff=0.8156 release=0.009
+clip noir_throat 9 6 41.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_throat_res 9 6 41.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_throat_edge 9 6 41.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_kick 9 0 41.6667 0.2500 1222 
+clip noir_kick_click 2 0 41.6667 0.0120 368718137552064017 
+clip clap 8 1 41.6667 0.0440 7397655439094561216 level=0.7368
+clip clap_tail 2 1 41.6667 0.4500 620068234556806634 level=0.7368 decay=0.1022 release=0.06
+clip brass_ride 1 2 41.6667 2.7205 3737848417805850943 level=0.1968 cutoff=0.7581 fm_depth=5.216 pitch=15.1099 release=0.06
+clip brass_ride_body 1 2 41.6667 2.8000 1137933778350784299 level=0.1789 tilt=0.2932 pitch=19.2879 release=0.06
+clip brass_ride_air 2 2 41.6667 0.8040 1128539442740554433 level=0.0447 cutoff=0.9611 release=0.06
+clip brass_ride_stick 2 2 41.6667 0.0300 5668274078996207721 level=0.4025 cutoff=0.8517 release=0.009
+clip noir_pulse 9 12 41.6667 0.1806 8254943634484642572 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 41.6667 0.1806 149167380088552076 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 41.6667 0.1806 1162443214144765154 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 41.6667 0.1806 2604195520766935318 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 41.8056 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip noir_throat_res 9 6 41.8056 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip noir_throat_edge 9 6 41.8056 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip brass_ride 1 2 41.9444 2.5918 8253502440895328309 level=0.1013 cutoff=0.7397 fm_depth=4.7566 pitch=15.1088 release=0.06
+clip brass_ride_body 1 2 41.9444 2.8000 6509615420492796081 level=0.0921 tilt=0.2013 pitch=19.2653 release=0.06
+clip brass_ride_air 2 2 41.9444 0.8040 4039563968719742941 level=0.023 cutoff=0.9458 release=0.06
+clip brass_ride_stick 2 2 41.9444 0.0300 1688668879575102637 level=0.2071 cutoff=0.815 release=0.009
+clip noir_pulse 9 12 41.9444 0.1806 6530399189180043725 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 41.9444 0.1806 5659198418464805246 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 41.9444 0.1806 6744830399693490563 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 41.9444 0.1806 245487722891142564 level=0.168 pan=0.35 pitch=18
+clip noir_throat 9 6 42.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_res 9 6 42.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_edge 9 6 42.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_kick 9 0 42.2222 0.2500 1222 
+clip noir_kick_click 2 0 42.2222 0.0120 1965858528926494708 
+clip brass_ride 1 2 42.2222 2.7163 7964406008305088563 level=0.1934 cutoff=0.7575 fm_depth=5.2012 pitch=15.0761 release=0.06
+clip brass_ride_body 1 2 42.2222 2.8000 3587002817285183093 level=0.1759 tilt=0.2902 pitch=19.2747 release=0.06
+clip brass_ride_air 2 2 42.2222 0.8040 1209947847750316277 level=0.044 cutoff=0.9606 release=0.06
+clip brass_ride_stick 2 2 42.2222 0.0300 172396593005893200 level=0.3957 cutoff=0.8506 release=0.009
+clip noir_slide 9 9 42.2222 4.4444 1222 level=0.12 pitch=30
+clip noir_slide_wah 9 9 42.2222 4.4444 1222 level=1 pitch=30
+clip noir_pulse 9 12 42.2222 0.1806 2581349038254119334 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 42.2222 0.1806 5267498503679792498 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 42.2222 0.1806 1091623660814595419 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 42.2222 0.1806 3675795167300408996 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 42.3611 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 42.3611 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 42.3611 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip brass_ride 1 2 42.5000 2.5920 331545253049727859 level=0.1013 cutoff=0.7397 fm_depth=4.757 pitch=15.0741 release=0.06
+clip brass_ride_body 1 2 42.5000 2.8000 4671333949244594207 level=0.0921 tilt=0.2014 pitch=19.2635 release=0.06
+clip brass_ride_air 2 2 42.5000 0.8040 4182811215527850611 level=0.023 cutoff=0.9458 release=0.06
+clip brass_ride_stick 2 2 42.5000 0.0300 3595751075117001142 level=0.2073 cutoff=0.815 release=0.009
+clip noir_throat 9 6 42.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 42.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 42.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 42.6389 0.1806 5752799716817670350 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 42.6389 0.1806 91946836543382454 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 42.6389 0.1806 843364616229745993 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 42.6389 0.1806 6322404212836115070 level=0.168 pan=0.35 pitch=20
+clip noir_kick 9 0 42.7778 0.2500 1222 
+clip noir_kick_click 2 0 42.7778 0.0120 5123685152960475135 
+clip clap 8 1 42.7778 0.0440 6470099225337636698 level=0.7465
+clip clap_tail 2 1 42.7778 0.4500 3466782838193568295 level=0.7465 decay=0.1025 release=0.06
+clip brass_ride 1 2 42.7778 2.7236 992193599166931734 level=0.1993 cutoff=0.7585 fm_depth=5.2271 pitch=15.0899 release=0.06
+clip brass_ride_body 1 2 42.7778 2.8000 4999997787061535029 level=0.1812 tilt=0.2954 pitch=19.2917 release=0.06
+clip brass_ride_air 2 2 42.7778 0.8040 3547488233348270408 level=0.0453 cutoff=0.9615 release=0.06
+clip brass_ride_stick 2 2 42.7778 0.0300 7823662738147417025 level=0.4077 cutoff=0.8526 release=0.009
+clip noir_throat 9 6 42.9167 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 42.9167 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 42.9167 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 43.0556 2.5856 7327111379794355319 level=0.0971 cutoff=0.7388 fm_depth=4.7343 pitch=15.1088 release=0.06
+clip brass_ride_body 1 2 43.0556 2.8000 772707579606812135 level=0.0883 tilt=0.1969 pitch=19.2688 release=0.06
+clip brass_ride_air 2 2 43.0556 0.8040 8406257128603562854 level=0.0221 cutoff=0.945 release=0.06
+clip brass_ride_stick 2 2 43.0556 0.0300 4532786617357798781 level=0.1986 cutoff=0.8132 release=0.009
+clip noir_pulse 9 12 43.0556 0.1806 4514322015802875089 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 43.0556 0.1806 3259566393751050621 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 43.0556 0.1806 6051959213037717231 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 43.0556 0.1806 8437493181931287566 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 43.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 43.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 43.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_kick 9 0 43.3333 0.2500 1222 
+clip noir_kick_click 2 0 43.3333 0.0120 6089378154260198845 
+clip brass_ride 1 2 43.3333 2.7131 8582716673257167917 level=0.1908 cutoff=0.757 fm_depth=5.1895 pitch=15.0801 release=0.06
+clip brass_ride_body 1 2 43.3333 2.8000 7342186898259086610 level=0.1735 tilt=0.2879 pitch=19.2844 release=0.06
+clip brass_ride_air 2 2 43.3333 0.8040 3487715665953972412 level=0.0434 cutoff=0.9602 release=0.06
+clip brass_ride_stick 2 2 43.3333 0.0300 6665938683070039678 level=0.3903 cutoff=0.8496 release=0.009
+clip noir_throat 9 6 43.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 43.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 43.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 43.4722 0.1806 1274968596904523357 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 43.4722 0.1806 2718351337971647057 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 43.4722 0.1806 5244853933258512321 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 43.4722 0.1806 6252958793498354458 level=0.168 pan=0.35 pitch=20
+clip brass_ride 1 2 43.6111 2.5942 5823091000942521266 level=0.1028 cutoff=0.74 fm_depth=4.7649 pitch=15.0966 release=0.06
+clip brass_ride_body 1 2 43.6111 2.8000 3340875546467820742 level=0.0935 tilt=0.203 pitch=19.2772 release=0.06
+clip brass_ride_air 2 2 43.6111 0.8040 335274989118442998 level=0.0234 cutoff=0.9461 release=0.06
+clip brass_ride_stick 2 2 43.6111 0.0300 9159464936080303088 level=0.2103 cutoff=0.8157 release=0.009
+clip noir_throat 9 6 43.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_res 9 6 43.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_edge 9 6 43.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_kick 9 0 43.8889 0.2500 1222 
+clip noir_kick_click 2 0 43.8889 0.0120 6876264306339688553 
+clip clap 8 1 43.8889 0.0440 4260256884141839119 level=0.7284
+clip clap_tail 2 1 43.8889 0.4500 1767215778140593490 level=0.7284 decay=0.1019 release=0.06
+clip brass_ride 1 2 43.8889 2.7175 583668434974286600 level=0.1944 cutoff=0.7577 fm_depth=5.2053 pitch=15.1003 release=0.06
+clip brass_ride_body 1 2 43.8889 2.8000 1718699195918813760 level=0.1767 tilt=0.2911 pitch=19.2638 release=0.06
+clip brass_ride_air 2 2 43.8889 0.8040 1804076484995906238 level=0.0442 cutoff=0.9607 release=0.06
+clip brass_ride_stick 2 2 43.8889 0.0300 4519721105113061752 level=0.3975 cutoff=0.8509 release=0.009
+clip noir_pulse 9 12 43.8889 0.1806 2676959723705532376 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 43.8889 0.1806 8688148386161980301 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 43.8889 0.1806 5071781347262813171 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 43.8889 0.1806 2034589370139400568 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 44.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_res 9 6 44.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_edge 9 6 44.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip brass_ride 1 2 44.1667 2.5949 3214507480694792203 level=0.1033 cutoff=0.7402 fm_depth=4.7675 pitch=15.09 release=0.06
+clip brass_ride_body 1 2 44.1667 2.8000 2772052872171234691 level=0.0939 tilt=0.2035 pitch=19.2599 release=0.06
+clip brass_ride_air 2 2 44.1667 0.8040 8620217168980110052 level=0.0235 cutoff=0.9461 release=0.06
+clip brass_ride_stick 2 2 44.1667 0.0300 8501309224407877736 level=0.2113 cutoff=0.8159 release=0.009
+clip noir_pulse 9 12 44.1667 0.1806 582789263190663972 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 44.1667 0.1806 2173324316810844085 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 44.1667 0.1806 7679452687990168777 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 44.1667 0.1806 2614293123956075408 level=0.168 pan=0.35 pitch=20
+clip noir_throat 9 6 44.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 44.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 44.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 44.4444 0.2500 1222 
+clip noir_kick_click 2 0 44.4444 0.0120 6026198528405580468 
+clip brass_ride 1 2 44.4444 2.7106 8408699510840922845 level=0.1888 cutoff=0.7567 fm_depth=5.1806 pitch=15.0738 release=0.06
+clip brass_ride_body 1 2 44.4444 2.8000 6276734734869442829 level=0.1716 tilt=0.2861 pitch=19.2988 release=0.06
+clip brass_ride_air 2 2 44.4444 0.8040 1701492789328786322 level=0.0429 cutoff=0.9599 release=0.06
+clip brass_ride_stick 2 2 44.4444 0.0300 3333880447549654282 level=0.3862 cutoff=0.8489 release=0.009
+clip noir_pulse 9 12 44.4444 0.1806 4331849609880937939 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 44.4444 0.1806 5091883093853270032 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 44.4444 0.1806 1016755301359717035 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 44.4444 0.1806 7548646559987385049 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 44.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 44.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 44.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip brass_ride 1 2 44.7222 2.5873 4316888571644094403 level=0.0982 cutoff=0.7391 fm_depth=4.7402 pitch=15.1 release=0.06
+clip brass_ride_body 1 2 44.7222 2.8000 1620043630516606166 level=0.0893 tilt=0.198 pitch=19.2664 release=0.06
+clip brass_ride_air 2 2 44.7222 0.8040 1925553409278371881 level=0.0223 cutoff=0.9452 release=0.06
+clip brass_ride_stick 2 2 44.7222 0.0300 405100520534141489 level=0.2009 cutoff=0.8137 release=0.009
+clip noir_throat 9 6 44.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 44.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 44.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 44.8611 0.1806 6920922112628262163 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 44.8611 0.1806 6197977017287986572 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 44.8611 0.1806 305782985082533114 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 44.8611 0.1806 8267445385512268992 level=0.168 pan=0.35 pitch=20
+clip noir_kick 9 0 45.0000 0.2500 1222 
+clip noir_kick_click 2 0 45.0000 0.0120 656616108429076910 
+clip clap 8 1 45.0000 0.0440 848058234055732449 level=0.7501
+clip clap_tail 2 1 45.0000 0.4500 4346652472602552494 level=0.7501 decay=0.1026 release=0.06
+clip brass_ride 1 2 45.0000 2.7189 2496870681849226192 level=0.1955 cutoff=0.7579 fm_depth=5.2105 pitch=15.0879 release=0.06
+clip brass_ride_body 1 2 45.0000 2.8000 4178500152699713656 level=0.1778 tilt=0.2921 pitch=19.2601 release=0.06
+clip brass_ride_air 2 2 45.0000 0.8040 6284134673245129972 level=0.0444 cutoff=0.9609 release=0.06
+clip brass_ride_stick 2 2 45.0000 0.0300 1565735934450782885 level=0.4 cutoff=0.8513 release=0.009
+clip noir_throat 9 6 45.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 45.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 45.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 45.2778 2.5843 7722426012198685278 level=0.0962 cutoff=0.7386 fm_depth=4.7295 pitch=15.0926 release=0.06
+clip brass_ride_body 1 2 45.2778 2.8000 8665401146033731765 level=0.0875 tilt=0.1959 pitch=19.2806 release=0.06
+clip brass_ride_air 2 2 45.2778 0.8040 6608878350142553306 level=0.0219 cutoff=0.9449 release=0.06
+clip brass_ride_stick 2 2 45.2778 0.0300 2185894266683481577 level=0.1968 cutoff=0.8128 release=0.009
+clip noir_pulse 9 12 45.2778 0.1806 3175592831892285776 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 45.2778 0.1806 6935959865855399147 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 45.2778 0.1806 2915184099984715856 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 45.2778 0.1806 543198064280402046 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 45.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 45.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 45.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_kick 9 0 45.5556 0.2500 1222 
+clip noir_kick_click 2 0 45.5556 0.0120 8015730095000388889 
+clip brass_ride 1 2 45.5556 2.7070 4587871588923919471 level=0.186 cutoff=0.7562 fm_depth=5.1679 pitch=15.0804 release=0.06
+clip brass_ride_body 1 2 45.5556 2.8000 441809396073578695 level=0.1691 tilt=0.2836 pitch=19.2758 release=0.06
+clip brass_ride_air 2 2 45.5556 0.8040 7687012663660109056 level=0.0423 cutoff=0.9595 release=0.06
+clip brass_ride_stick 2 2 45.5556 0.0300 4112488899145635085 level=0.3804 cutoff=0.8479 release=0.009
+clip noir_throat 9 6 45.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 45.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 45.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 45.6944 0.1806 200539065455348370 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 45.6944 0.1806 4211929165697322682 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 45.6944 0.1806 7828778978000464203 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 45.6944 0.1806 1438563913620129140 level=0.168 pan=0.35 pitch=20
+clip brass_ride 1 2 45.8333 2.5876 8763455046196163508 level=0.0984 cutoff=0.7391 fm_depth=4.7413 pitch=15.0728 release=0.06
+clip brass_ride_body 1 2 45.8333 2.8000 6416975818700637469 level=0.0895 tilt=0.1983 pitch=19.2988 release=0.06
+clip brass_ride_air 2 2 45.8333 0.8040 5908066012795078040 level=0.0224 cutoff=0.9453 release=0.06
+clip brass_ride_stick 2 2 45.8333 0.0300 1734536799214167831 level=0.2013 cutoff=0.8138 release=0.009
+clip noir_throat 9 6 45.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_res 9 6 45.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_edge 9 6 45.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_kick 9 0 46.1111 0.2500 1222 
+clip noir_kick_click 2 0 46.1111 0.0120 8014339938688070336 
+clip clap 8 1 46.1111 0.0440 113937999351477263 level=0.7375
+clip clap_tail 2 1 46.1111 0.4500 6974517195971381270 level=0.7375 decay=0.1022 release=0.06
+clip brass_ride 1 2 46.1111 2.7166 7293834177766159762 level=0.1937 cutoff=0.7575 fm_depth=5.2023 pitch=15.0741 release=0.06
+clip brass_ride_body 1 2 46.1111 2.8000 9086547283213575034 level=0.1761 tilt=0.2905 pitch=19.2642 release=0.06
+clip brass_ride_air 2 2 46.1111 0.8040 1493598262942923640 level=0.044 cutoff=0.9606 release=0.06
+clip brass_ride_stick 2 2 46.1111 0.0300 695176313814208030 level=0.3962 cutoff=0.8506 release=0.009
+clip noir_pulse 9 12 46.1111 0.1806 7243575861196067006 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 46.1111 0.1806 2991049166637439832 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 46.1111 0.1806 4186288720397570763 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 46.1111 0.1806 2213138861740639201 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 46.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_res 9 6 46.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_edge 9 6 46.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip brass_ride 1 2 46.3889 2.5945 4069458320211369550 level=0.103 cutoff=0.7401 fm_depth=4.7661 pitch=15.0793 release=0.06
+clip brass_ride_body 1 2 46.3889 2.8000 3903152451176227640 level=0.0937 tilt=0.2032 pitch=19.2815 release=0.06
+clip brass_ride_air 2 2 46.3889 0.8040 7084656012993017575 level=0.0234 cutoff=0.9461 release=0.06
+clip brass_ride_stick 2 2 46.3889 0.0300 4817517023421185102 level=0.2108 cutoff=0.8157 release=0.009
+clip noir_pulse 9 12 46.3889 0.1806 9164325452371936773 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 46.3889 0.1806 309279350145505696 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 46.3889 0.1806 6592930608751981782 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 46.3889 0.1806 5300857136570553699 level=0.168 pan=0.35 pitch=20
+clip noir_throat 9 6 46.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 46.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 46.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 46.6667 0.2500 1222 
+clip noir_kick_click 2 0 46.6667 0.0120 6351262780967851956 
+clip brass_ride 1 2 46.6667 2.7240 1213272283779230959 level=0.1996 cutoff=0.7586 fm_depth=5.2285 pitch=15.0969 release=0.06
+clip brass_ride_body 1 2 46.6667 2.8000 1323291112402772254 level=0.1815 tilt=0.2957 pitch=19.2829 release=0.06
+clip brass_ride_air 2 2 46.6667 0.8040 6341768105111968136 level=0.0454 cutoff=0.9615 release=0.06
+clip brass_ride_stick 2 2 46.6667 0.0300 7206591943068623354 level=0.4083 cutoff=0.8527 release=0.009
+clip noir_slide 9 9 46.6667 4.4444 1222 level=0.12 pitch=35
+clip noir_slide_wah 9 9 46.6667 4.4444 1222 level=1 pitch=35
+clip noir_pulse 9 12 46.6667 0.1806 1279434139084105426 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 46.6667 0.1806 4456944919391287429 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 46.6667 0.1806 7193359279534848473 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 46.6667 0.1806 2430182023692571872 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 46.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 46.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 46.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip brass_ride 1 2 46.9444 2.5957 3943870683389383036 level=0.1039 cutoff=0.7403 fm_depth=4.7705 pitch=15.0998 release=0.06
+clip brass_ride_body 1 2 46.9444 2.8000 7427165297806947970 level=0.0944 tilt=0.2041 pitch=19.2706 release=0.06
+clip brass_ride_air 2 2 46.9444 0.8040 5182896995192623204 level=0.0236 cutoff=0.9462 release=0.06
+clip brass_ride_stick 2 2 46.9444 0.0300 2963267494788707499 level=0.2125 cutoff=0.8161 release=0.009
+clip noir_throat 9 6 47.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 47.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 47.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_pulse 9 12 47.0833 0.1806 3713307188656515834 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 47.0833 0.1806 1223645718801589307 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 47.0833 0.1806 4950732111720707484 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 47.0833 0.1806 4349832505671350127 level=0.168 pan=0.35 pitch=16
+clip noir_kick 9 0 47.2222 0.2500 1222 
+clip noir_kick_click 2 0 47.2222 0.0120 8222718338979359189 
+clip clap 8 1 47.2222 0.0440 4864754005125443258 level=0.7369
+clip clap_tail 2 1 47.2222 0.4500 1155902325421546041 level=0.7369 decay=0.1022 release=0.06
+clip brass_ride 1 2 47.2222 2.7072 4590646679874124535 level=0.1862 cutoff=0.7562 fm_depth=5.1687 pitch=15.0775 release=0.06
+clip brass_ride_body 1 2 47.2222 2.8000 313924181707713246 level=0.1692 tilt=0.2837 pitch=19.2869 release=0.06
+clip brass_ride_air 2 2 47.2222 0.8040 5002662865954607780 level=0.0423 cutoff=0.9595 release=0.06
+clip brass_ride_stick 2 2 47.2222 0.0300 6815699410782492693 level=0.3808 cutoff=0.848 release=0.009
+clip noir_throat 9 6 47.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_res 9 6 47.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_edge 9 6 47.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip brass_ride 1 2 47.5000 2.5907 8942373556918296566 level=0.1005 cutoff=0.7396 fm_depth=4.7526 pitch=15.0718 release=0.06
+clip brass_ride_body 1 2 47.5000 2.8000 4020975863249900431 level=0.0914 tilt=0.2005 pitch=19.2651 release=0.06
+clip brass_ride_air 2 2 47.5000 0.8040 2381179840244726616 level=0.0228 cutoff=0.9457 release=0.06
+clip brass_ride_stick 2 2 47.5000 0.0300 8775660956324728997 level=0.2056 cutoff=0.8147 release=0.009
+clip noir_pulse 9 12 47.5000 0.1806 6430294980718130635 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 47.5000 0.1806 7367713665880313314 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 47.5000 0.1806 8926099497960604539 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 47.5000 0.1806 6145522028896396559 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 47.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 47.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 47.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_kick 9 0 47.7778 0.2500 1222 
+clip noir_kick_click 2 0 47.7778 0.0120 9220441150426446600 
+clip brass_ride 1 2 47.7778 2.7132 1506131939976783815 level=0.1909 cutoff=0.7571 fm_depth=5.1901 pitch=15.0839 release=0.06
+clip brass_ride_body 1 2 47.7778 2.8000 1504929159358528094 level=0.1736 tilt=0.288 pitch=19.2833 release=0.06
+clip brass_ride_air 2 2 47.7778 0.8040 9065990531146955990 level=0.0434 cutoff=0.9602 release=0.06
+clip brass_ride_stick 2 2 47.7778 0.0300 2473338535074423516 level=0.3906 cutoff=0.8497 release=0.009
+clip noir_throat 9 6 47.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 47.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 47.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_pulse 9 12 47.9167 0.1806 2544106724740146515 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 47.9167 0.1806 4543988950330158914 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 47.9167 0.1806 2294558608422776247 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 47.9167 0.1806 6489585706313958467 level=0.168 pan=0.35 pitch=16
+clip brass_ride 1 2 48.0556 2.5904 1328470242814164254 level=0.1003 cutoff=0.7395 fm_depth=4.7514 pitch=15.0776 release=0.06
+clip brass_ride_body 1 2 48.0556 2.8000 4008102637580058500 level=0.0912 tilt=0.2003 pitch=19.2777 release=0.06
+clip brass_ride_air 2 2 48.0556 0.8040 3961044144884181897 level=0.0228 cutoff=0.9456 release=0.06
+clip brass_ride_stick 2 2 48.0556 0.0300 3075854131051792924 level=0.2051 cutoff=0.8146 release=0.009
+clip noir_throat 9 6 48.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_throat_res 9 6 48.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_throat_edge 9 6 48.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_kick 9 0 48.3333 0.2500 1222 
+clip noir_kick_click 2 0 48.3333 0.0120 5114037179719767143 
+clip clap 8 1 48.3333 0.0440 8383784318076073313 level=0.7538
+clip clap_tail 2 1 48.3333 0.4500 2175099809155099203 level=0.7538 decay=0.1027 release=0.06
+clip brass_ride 1 2 48.3333 2.7123 5499222187284097119 level=0.1902 cutoff=0.7569 fm_depth=5.1868 pitch=15.1073 release=0.06
+clip brass_ride_body 1 2 48.3333 2.8000 446681690216150404 level=0.1729 tilt=0.2874 pitch=19.2773 release=0.06
+clip brass_ride_air 2 2 48.3333 0.8040 6161048422389051654 level=0.0432 cutoff=0.9601 release=0.06
+clip brass_ride_stick 2 2 48.3333 0.0300 1481149798516071637 level=0.3891 cutoff=0.8494 release=0.009
+clip noir_pulse 9 12 48.3333 0.1806 7343474816578068652 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 48.3333 0.1806 8141098579377290995 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 48.3333 0.1806 8167571568460753171 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 48.3333 0.1806 662932016491746144 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 48.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip noir_throat_res 9 6 48.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip noir_throat_edge 9 6 48.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip brass_ride 1 2 48.6111 2.5904 14893991364688120 level=0.1003 cutoff=0.7395 fm_depth=4.7515 pitch=15.1095 release=0.06
+clip brass_ride_body 1 2 48.6111 2.8000 7844548424345273548 level=0.0912 tilt=0.2003 pitch=19.264 release=0.06
+clip brass_ride_air 2 2 48.6111 0.8040 6322604706654948725 level=0.0228 cutoff=0.9456 release=0.06
+clip brass_ride_stick 2 2 48.6111 0.0300 1914378202359547353 level=0.2052 cutoff=0.8146 release=0.009
+clip noir_pulse 9 12 48.6111 0.1806 7096987722445422478 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 48.6111 0.1806 3503630636896071343 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 48.6111 0.1806 7095189640106728491 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 48.6111 0.1806 694584499472438 level=0.168 pan=0.35 pitch=16
+clip noir_throat 9 6 48.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_res 9 6 48.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_edge 9 6 48.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_kick 9 0 48.8889 0.2500 1222 
+clip noir_kick_click 2 0 48.8889 0.0120 6503001042821839445 
+clip brass_ride 1 2 48.8889 2.7197 840301171498529800 level=0.1961 cutoff=0.758 fm_depth=5.2132 pitch=15.1052 release=0.06
+clip brass_ride_body 1 2 48.8889 2.8000 6351855138857947420 level=0.1783 tilt=0.2926 pitch=19.2919 release=0.06
+clip brass_ride_air 2 2 48.8889 0.8040 954972517881396752 level=0.0446 cutoff=0.961 release=0.06
+clip brass_ride_stick 2 2 48.8889 0.0300 5583203177689359181 level=0.4012 cutoff=0.8515 release=0.009
+clip noir_pulse 9 12 48.8889 0.1806 7578909148661442350 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 48.8889 0.1806 2796771159423515825 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 48.8889 0.1806 4757639111324177439 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 48.8889 0.1806 7051882117363639705 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 49.0278 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 49.0278 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 49.0278 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 49.1667 2.5911 204920321656729130 level=0.1008 cutoff=0.7396 fm_depth=4.7539 pitch=15.0781 release=0.06
+clip brass_ride_body 1 2 49.1667 2.8000 5628481519705961518 level=0.0916 tilt=0.2008 pitch=19.2726 release=0.06
+clip brass_ride_air 2 2 49.1667 0.8040 4737044858028707125 level=0.0229 cutoff=0.9457 release=0.06
+clip brass_ride_stick 2 2 49.1667 0.0300 4622624189378041646 level=0.2061 cutoff=0.8148 release=0.009
+clip noir_throat 9 6 49.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 49.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 49.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_pulse 9 12 49.3056 0.1806 7242600133245192611 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 49.3056 0.1806 3381747818436149877 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 49.3056 0.1806 7460240783141873714 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 49.3056 0.1806 7509959246806293235 level=0.168 pan=0.35 pitch=18
+clip noir_kick 9 0 49.4444 0.2500 1222 
+clip noir_kick_click 2 0 49.4444 0.0120 3267718775939329991 
+clip clap 8 1 49.4444 0.0440 252150074218856095 level=0.7218
+clip clap_tail 2 1 49.4444 0.4500 7136464496303227255 level=0.7218 decay=0.1017 release=0.06
+clip brass_ride 1 2 49.4444 2.7155 4148209506455370076 level=0.1928 cutoff=0.7574 fm_depth=5.1983 pitch=15.0988 release=0.06
+clip brass_ride_body 1 2 49.4444 2.8000 5343845360257627397 level=0.1753 tilt=0.2897 pitch=19.2992 release=0.06
+clip brass_ride_air 2 2 49.4444 0.8040 8621668687684039380 level=0.0438 cutoff=0.9605 release=0.06
+clip brass_ride_stick 2 2 49.4444 0.0300 5141699721762161265 level=0.3943 cutoff=0.8503 release=0.009
+clip noir_throat 9 6 49.5833 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_res 9 6 49.5833 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_edge 9 6 49.5833 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip brass_ride 1 2 49.7222 2.5921 3843153086536640852 level=0.1015 cutoff=0.7398 fm_depth=4.7577 pitch=15.0922 release=0.06
+clip brass_ride_body 1 2 49.7222 2.8000 185921040779790019 level=0.0922 tilt=0.2015 pitch=19.2744 release=0.06
+clip brass_ride_air 2 2 49.7222 0.8040 7101633817314669486 level=0.0231 cutoff=0.9458 release=0.06
+clip brass_ride_stick 2 2 49.7222 0.0300 1907277657069809722 level=0.2076 cutoff=0.8151 release=0.009
+clip noir_pulse 9 12 49.7222 0.1806 6116368900734052983 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 49.7222 0.1806 8378673344821067572 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 49.7222 0.1806 572454603733253019 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 49.7222 0.1806 4559818505662192260 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 49.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 49.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 49.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 50.0000 0.2500 1222 
+clip noir_kick_click 2 0 50.0000 0.0120 4281396987737745460 
+clip brass_ride 1 2 50.0000 2.7131 8678949682257721830 level=0.1908 cutoff=0.757 fm_depth=5.1896 pitch=15.0939 release=0.06
+clip brass_ride_body 1 2 50.0000 2.8000 8933990387447100442 level=0.1735 tilt=0.2879 pitch=19.2885 release=0.06
+clip brass_ride_air 2 2 50.0000 0.8040 133370334943338540 level=0.0434 cutoff=0.9602 release=0.06
+clip brass_ride_stick 2 2 50.0000 0.0300 8570364183853146047 level=0.3903 cutoff=0.8496 release=0.009
+clip noir_throat 9 6 50.1389 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 50.1389 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 50.1389 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_pulse 9 12 50.1389 0.1806 3220557090911065793 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 50.1389 0.1806 1317338767482106485 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 50.1389 0.1806 2198188600949533308 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 50.1389 0.1806 3519388984330947534 level=0.168 pan=0.35 pitch=18
+clip brass_ride 1 2 50.2778 2.5927 814710150590784810 level=0.1019 cutoff=0.7398 fm_depth=4.7597 pitch=15.0736 release=0.06
+clip brass_ride_body 1 2 50.2778 2.8000 2772471259910905930 level=0.0926 tilt=0.2019 pitch=19.2867 release=0.06
+clip brass_ride_air 2 2 50.2778 0.8040 3241112119326524908 level=0.0231 cutoff=0.9459 release=0.06
+clip brass_ride_stick 2 2 50.2778 0.0300 7389599550501778681 level=0.2083 cutoff=0.8152 release=0.009
+clip noir_throat 9 6 50.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_throat_res 9 6 50.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_throat_edge 9 6 50.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_kick 9 0 50.5556 0.2500 1222 
+clip noir_kick_click 2 0 50.5556 0.0120 1856912206360402911 
+clip clap 8 1 50.5556 0.0440 6247771161397114811 level=0.7502
+clip clap_tail 2 1 50.5556 0.4500 2964474378379610677 level=0.7502 decay=0.1026 release=0.06
+clip brass_ride 1 2 50.5556 2.7228 5183277573226446587 level=0.1987 cutoff=0.7584 fm_depth=5.2244 pitch=15.1003 release=0.06
+clip brass_ride_body 1 2 50.5556 2.8000 847985065102529729 level=0.1806 tilt=0.2949 pitch=19.2682 release=0.06
+clip brass_ride_air 2 2 50.5556 0.8040 1116638853099737977 level=0.0452 cutoff=0.9614 release=0.06
+clip brass_ride_stick 2 2 50.5556 0.0300 3154012318630983529 level=0.4064 cutoff=0.8524 release=0.009
+clip noir_pulse 9 12 50.5556 0.1806 864868639615588215 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 50.5556 0.1806 3661597416003995292 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 50.5556 0.1806 6950813023154321389 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 50.5556 0.1806 2595897993634424302 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 50.6944 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip noir_throat_res 9 6 50.6944 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip noir_throat_edge 9 6 50.6944 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip brass_ride 1 2 50.8333 2.5960 8938066479286747157 level=0.104 cutoff=0.7403 fm_depth=4.7714 pitch=15.0925 release=0.06
+clip brass_ride_body 1 2 50.8333 2.8000 3486248041288170182 level=0.0946 tilt=0.2043 pitch=19.26 release=0.06
+clip brass_ride_air 2 2 50.8333 0.8040 6924920173201336121 level=0.0236 cutoff=0.9463 release=0.06
+clip brass_ride_stick 2 2 50.8333 0.0300 4873024447502688723 level=0.2128 cutoff=0.8162 release=0.009
+clip noir_pulse 9 12 50.8333 0.1806 8493565077456309915 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 50.8333 0.1806 7346159441718702236 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 50.8333 0.1806 6964120724622187125 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 50.8333 0.1806 4400935535132385491 level=0.168 pan=0.35 pitch=18
+clip noir_throat 9 6 50.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_res 9 6 50.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_edge 9 6 50.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_kick 9 0 51.1111 0.2500 1222 
+clip noir_kick_click 2 0 51.1111 0.0120 2710353166187367696 
+clip brass_ride 1 2 51.1111 2.7098 7256502031399502287 level=0.1882 cutoff=0.7566 fm_depth=5.1777 pitch=15.0945 release=0.06
+clip brass_ride_body 1 2 51.1111 2.8000 702894636894174193 level=0.1711 tilt=0.2855 pitch=19.2875 release=0.06
+clip brass_ride_air 2 2 51.1111 0.8040 8783437334398330075 level=0.0428 cutoff=0.9598 release=0.06
+clip brass_ride_stick 2 2 51.1111 0.0300 1270130953743046945 level=0.3849 cutoff=0.8487 release=0.009
+clip brass_crash 1 2 51.1111 4.8918 3487928970782928727 level=0.2412 cutoff=0.7252 fm_depth=6.2837 pitch=12.6923 release=0.06
+clip brass_crash_body 1 2 51.1111 5.0000 1785151676324199819 level=0.1367 tilt=0.3067 pitch=16.764 release=0.06
+clip brass_crash_air 2 2 51.1111 2.1200 3742706952073085252 level=0.193 cutoff=0.9407 release=0.06
+clip brass_crash_stick 2 2 51.1111 0.0300 6375551967508467620 level=0.2814 cutoff=0.8381 release=0.009
+clip noir_slide 9 9 51.1111 4.4444 1222 level=0.12 pitch=30
+clip noir_slide_wah 9 9 51.1111 4.4444 1222 level=1 pitch=30
+clip noir_pulse 9 12 51.1111 0.1806 8766705120360718869 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 51.1111 0.1806 707196198848309347 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 51.1111 0.1806 3809592005214841825 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 51.1111 0.1806 1710357483521346345 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 51.2500 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 51.2500 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 51.2500 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip brass_ride 1 2 51.3889 2.5942 1746548740048925255 level=0.1029 cutoff=0.7401 fm_depth=4.7651 pitch=15.109 release=0.06
+clip brass_ride_body 1 2 51.3889 2.8000 3542969536568007310 level=0.0935 tilt=0.203 pitch=19.2939 release=0.06
+clip brass_ride_air 2 2 51.3889 0.8040 8318543657019709420 level=0.0234 cutoff=0.9461 release=0.06
+clip brass_ride_stick 2 2 51.3889 0.0300 8240589507974678225 level=0.2104 cutoff=0.8157 release=0.009
+clip noir_throat 9 6 51.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 51.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 51.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 51.5278 0.1806 6049360217886594113 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 51.5278 0.1806 5256588779963834281 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 51.5278 0.1806 5778154973302773432 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 51.5278 0.1806 5902320580590080623 level=0.168 pan=0.35 pitch=20
+clip noir_kick 9 0 51.6667 0.2500 1222 
+clip noir_kick_click 2 0 51.6667 0.0120 7354709012664449632 
+clip clap 8 1 51.6667 0.0440 5064384315653136570 level=0.7415
+clip clap_tail 2 1 51.6667 0.4500 5353307233947449529 level=0.7415 decay=0.1023 release=0.06
+clip brass_ride 1 2 51.6667 2.7200 7746803990964839899 level=0.1964 cutoff=0.758 fm_depth=5.2142 pitch=15.1043 release=0.06
+clip brass_ride_body 1 2 51.6667 2.8000 6201381920929678234 level=0.1785 tilt=0.2928 pitch=19.2639 release=0.06
+clip brass_ride_air 2 2 51.6667 0.8040 1029338932348319272 level=0.0446 cutoff=0.961 release=0.06
+clip brass_ride_stick 2 2 51.6667 0.0300 3096618146040361647 level=0.4017 cutoff=0.8516 release=0.009
+clip noir_throat 9 6 51.8056 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 51.8056 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 51.8056 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 51.9444 2.5856 5303198147493415725 level=0.0971 cutoff=0.7388 fm_depth=4.7343 pitch=15.0953 release=0.06
+clip brass_ride_body 1 2 51.9444 2.8000 2976909365790419646 level=0.0883 tilt=0.1969 pitch=19.2902 release=0.06
+clip brass_ride_air 2 2 51.9444 0.8040 7098199351599398210 level=0.0221 cutoff=0.945 release=0.06
+clip brass_ride_stick 2 2 51.9444 0.0300 1688200417416067158 level=0.1987 cutoff=0.8132 release=0.009
+clip noir_pulse 9 12 51.9444 0.1806 5035224975031332366 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 51.9444 0.1806 3754093391707669857 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 51.9444 0.1806 2128408832445422929 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 51.9444 0.1806 4457057022820911495 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 52.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 52.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 52.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_kick 9 0 52.2222 0.2500 1222 
+clip noir_kick_click 2 0 52.2222 0.0120 7352626202471141030 
+clip brass_ride 1 2 52.2222 2.7185 3369637573435809757 level=0.1952 cutoff=0.7578 fm_depth=5.209 pitch=15.1093 release=0.06
+clip brass_ride_body 1 2 52.2222 2.8000 1803114922830219423 level=0.1775 tilt=0.2918 pitch=19.264 release=0.06
+clip brass_ride_air 2 2 52.2222 0.8040 2989998680076440196 level=0.0444 cutoff=0.9609 release=0.06
+clip brass_ride_stick 2 2 52.2222 0.0300 1594465915433068063 level=0.3993 cutoff=0.8512 release=0.009
+clip noir_throat 9 6 52.3611 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 52.3611 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 52.3611 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 52.3611 0.1806 5499186316008321978 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 52.3611 0.1806 2253693125054470815 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 52.3611 0.1806 3857898437276406045 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 52.3611 0.1806 778679822533469410 level=0.168 pan=0.35 pitch=20
+clip brass_ride 1 2 52.5000 2.5895 7059417987034431952 level=0.0997 cutoff=0.7394 fm_depth=4.7481 pitch=15.0979 release=0.06
+clip brass_ride_body 1 2 52.5000 2.8000 8683085068513257836 level=0.0906 tilt=0.1996 pitch=19.2632 release=0.06
+clip brass_ride_air 2 2 52.5000 0.8040 4298079229773388195 level=0.0227 cutoff=0.9455 release=0.06
+clip brass_ride_stick 2 2 52.5000 0.0300 51832306889649236 level=0.2039 cutoff=0.8143 release=0.009
+clip noir_throat 9 6 52.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_res 9 6 52.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_edge 9 6 52.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_kick 9 0 52.7778 0.2500 1222 
+clip noir_kick_click 2 0 52.7778 0.0120 718844405511276977 
+clip clap 8 1 52.7778 0.0440 3169488437335802716 level=0.7427
+clip clap_tail 2 1 52.7778 0.4500 1306212806052339913 level=0.7427 decay=0.1023 release=0.06
+clip brass_ride 1 2 52.7778 2.7083 1224354040777369999 level=0.187 cutoff=0.7563 fm_depth=5.1725 pitch=15.0946 release=0.06
+clip brass_ride_body 1 2 52.7778 2.8000 3514717533109862785 level=0.17 tilt=0.2845 pitch=19.2872 release=0.06
+clip brass_ride_air 2 2 52.7778 0.8040 3159920345607265617 level=0.0425 cutoff=0.9596 release=0.06
+clip brass_ride_stick 2 2 52.7778 0.0300 6847671891141683882 level=0.3825 cutoff=0.8483 release=0.009
+clip noir_pulse 9 12 52.7778 0.1806 8203371534911892586 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 52.7778 0.1806 3050169439991418093 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 52.7778 0.1806 3890558093950358503 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 52.7778 0.1806 1375855566102820434 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 52.9167 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_res 9 6 52.9167 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_edge 9 6 52.9167 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip brass_ride 1 2 53.0556 2.5846 6570274048614599623 level=0.0965 cutoff=0.7387 fm_depth=4.7307 pitch=15.1011 release=0.06
+clip brass_ride_body 1 2 53.0556 2.8000 7466751956848588102 level=0.0877 tilt=0.1961 pitch=19.2717 release=0.06
+clip brass_ride_air 2 2 53.0556 0.8040 9214689208472478561 level=0.0219 cutoff=0.9449 release=0.06
+clip brass_ride_stick 2 2 53.0556 0.0300 6926155415141539765 level=0.1973 cutoff=0.8129 release=0.009
+clip noir_pulse 9 12 53.0556 0.1806 2726943881405380762 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 53.0556 0.1806 5119108725801807509 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 53.0556 0.1806 5196229914658575125 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 53.0556 0.1806 4001367030402030661 level=0.168 pan=0.35 pitch=20
+clip noir_throat 9 6 53.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 53.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 53.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 53.3333 0.2500 1222 
+clip noir_kick_click 2 0 53.3333 0.0120 8353899726284014492 
+clip brass_ride 1 2 53.3333 2.7110 8007276877842504093 level=0.1891 cutoff=0.7567 fm_depth=5.1821 pitch=15.089 release=0.06
+clip brass_ride_body 1 2 53.3333 2.8000 8960632841588815387 level=0.1719 tilt=0.2864 pitch=19.2806 release=0.06
+clip brass_ride_air 2 2 53.3333 0.8040 1787838798562150883 level=0.043 cutoff=0.96 release=0.06
+clip brass_ride_stick 2 2 53.3333 0.0300 7410765352430986044 level=0.3869 cutoff=0.849 release=0.009
+clip noir_pulse 9 12 53.3333 0.1806 1013557712474066671 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 53.3333 0.1806 3764079979089144715 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 53.3333 0.1806 8698308038643294283 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 53.3333 0.1806 583330212538182475 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 53.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 53.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 53.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip brass_ride 1 2 53.6111 2.5893 8818555675762844296 level=0.0996 cutoff=0.7393 fm_depth=4.7474 pitch=15.0896 release=0.06
+clip brass_ride_body 1 2 53.6111 2.8000 7740060421916900898 level=0.0905 tilt=0.1995 pitch=19.2711 release=0.06
+clip brass_ride_air 2 2 53.6111 0.8040 4338261535662245319 level=0.0226 cutoff=0.9455 release=0.06
+clip brass_ride_stick 2 2 53.6111 0.0300 207508740042132177 level=0.2036 cutoff=0.8143 release=0.009
+clip noir_throat 9 6 53.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 53.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 53.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 53.7500 0.1806 3988104718293215695 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 53.7500 0.1806 2032287510031674210 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 53.7500 0.1806 9093860924803443158 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 53.7500 0.1806 2500083339988494995 level=0.168 pan=0.35 pitch=20
+clip noir_kick 9 0 53.8889 0.2500 1222 
+clip noir_kick_click 2 0 53.8889 0.0120 5925873960774193133 
+clip clap 8 1 53.8889 0.0440 137486109543756916 level=0.7509
+clip clap_tail 2 1 53.8889 0.4500 7523086173326131899 level=0.7509 decay=0.1026 release=0.06
+clip brass_ride 1 2 53.8889 2.7070 4613249170823174115 level=0.186 cutoff=0.7562 fm_depth=5.1678 pitch=15.0864 release=0.06
+clip brass_ride_body 1 2 53.8889 2.8000 8668265993345312753 level=0.169 tilt=0.2836 pitch=19.2773 release=0.06
+clip brass_ride_air 2 2 53.8889 0.8040 6096803786758614918 level=0.0423 cutoff=0.9595 release=0.06
+clip brass_ride_stick 2 2 53.8889 0.0300 5701865694357321958 level=0.3804 cutoff=0.8479 release=0.009
+clip noir_throat 9 6 54.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 54.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 54.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 54.1667 2.5917 3888865352147863034 level=0.1012 cutoff=0.7397 fm_depth=4.7561 pitch=15.0722 release=0.06
+clip brass_ride_body 1 2 54.1667 2.8000 7493750371652410136 level=0.092 tilt=0.2012 pitch=19.2907 release=0.06
+clip brass_ride_air 2 2 54.1667 0.8040 7596815376689403318 level=0.023 cutoff=0.9458 release=0.06
+clip brass_ride_stick 2 2 54.1667 0.0300 3987709140236498725 level=0.207 cutoff=0.815 release=0.009
+clip noir_pulse 9 12 54.1667 0.1806 6641084688855977021 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 54.1667 0.1806 1345083083388927870 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 54.1667 0.1806 8923327757319070749 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 54.1667 0.1806 5103728793803342838 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 54.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 54.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 54.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_kick 9 0 54.4444 0.2500 1222 
+clip noir_kick_click 2 0 54.4444 0.0120 7066274975139088285 
+clip brass_ride 1 2 54.4444 2.7212 2794477135558972667 level=0.1973 cutoff=0.7582 fm_depth=5.2184 pitch=15.1064 release=0.06
+clip brass_ride_body 1 2 54.4444 2.8000 7694207288647681299 level=0.1794 tilt=0.2937 pitch=19.2911 release=0.06
+clip brass_ride_air 2 2 54.4444 0.8040 707662541263389781 level=0.0448 cutoff=0.9612 release=0.06
+clip brass_ride_stick 2 2 54.4444 0.0300 3408028013588256315 level=0.4036 cutoff=0.8519 release=0.009
+clip noir_throat 9 6 54.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 54.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 54.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 54.5833 0.1806 3988615329596124793 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 54.5833 0.1806 1659390043859547720 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 54.5833 0.1806 7783031731146624166 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 54.5833 0.1806 7890452221217975942 level=0.168 pan=0.35 pitch=20
+clip brass_ride 1 2 54.7222 2.5864 1284399096175134837 level=0.0977 cutoff=0.7389 fm_depth=4.7373 pitch=15.0876 release=0.06
+clip brass_ride_body 1 2 54.7222 2.8000 22017025792057351 level=0.0888 tilt=0.1975 pitch=19.2787 release=0.06
+clip brass_ride_air 2 2 54.7222 0.8040 5841839473194708163 level=0.0222 cutoff=0.9451 release=0.06
+clip brass_ride_stick 2 2 54.7222 0.0300 7095247984535989267 level=0.1998 cutoff=0.8134 release=0.009
+clip noir_throat 9 6 54.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_res 9 6 54.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_edge 9 6 54.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_kick 9 0 55.0000 0.2500 1222 
+clip noir_kick_click 2 0 55.0000 0.0120 817237051802642537 
+clip clap 8 1 55.0000 0.0440 132605440360328165 level=0.7519
+clip clap_tail 2 1 55.0000 0.4500 7492956136728903456 level=0.7519 decay=0.1026 release=0.06
+clip brass_ride 1 2 55.0000 2.7093 6340436438721204387 level=0.1878 cutoff=0.7565 fm_depth=5.1762 pitch=15.089 release=0.06
+clip brass_ride_body 1 2 55.0000 2.8000 3777611164469179357 level=0.1707 tilt=0.2852 pitch=19.2751 release=0.06
+clip brass_ride_air 2 2 55.0000 0.8040 1379612167214780760 level=0.0427 cutoff=0.9598 release=0.06
+clip brass_ride_stick 2 2 55.0000 0.0300 5978304523633935295 level=0.3842 cutoff=0.8486 release=0.009
+clip noir_pulse 9 12 55.0000 0.1806 2259976962981551553 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 55.0000 0.1806 4173271382337094499 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 55.0000 0.1806 1189966647034885384 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 55.0000 0.1806 771303948623497196 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 55.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_res 9 6 55.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_edge 9 6 55.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip brass_ride 1 2 55.2778 2.5839 2929922854033388149 level=0.096 cutoff=0.7386 fm_depth=4.7283 pitch=15.1038 release=0.06
+clip brass_ride_body 1 2 55.2778 2.8000 4317983601123057443 level=0.0873 tilt=0.1957 pitch=19.2838 release=0.06
+clip brass_ride_air 2 2 55.2778 0.8040 712607170743432286 level=0.0218 cutoff=0.9448 release=0.06
+clip brass_ride_stick 2 2 55.2778 0.0300 3364946257181206559 level=0.1964 cutoff=0.8127 release=0.009
+clip noir_pulse 9 12 55.2778 0.1806 7544529093930239209 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 55.2778 0.1806 1298751899751856342 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 55.2778 0.1806 7476689859385318543 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 55.2778 0.1806 196412642677706364 level=0.168 pan=0.35 pitch=20
+clip noir_throat 9 6 55.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 55.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 55.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 55.5556 0.2500 1222 
+clip noir_kick_click 2 0 55.5556 0.0120 789327592557917085 
+clip brass_ride 1 2 55.5556 2.7161 2829007099134682647 level=0.1932 cutoff=0.7575 fm_depth=5.2003 pitch=15.0951 release=0.06
+clip brass_ride_body 1 2 55.5556 2.8000 2199973450496602474 level=0.1757 tilt=0.2901 pitch=19.2621 release=0.06
+clip brass_ride_air 2 2 55.5556 0.8040 6384864916012885927 level=0.0439 cutoff=0.9606 release=0.06
+clip brass_ride_stick 2 2 55.5556 0.0300 8154609043679174800 level=0.3952 cutoff=0.8505 release=0.009
+clip noir_slide 9 9 55.5556 4.4444 1222 level=0.12 pitch=35
+clip noir_slide_wah 9 9 55.5556 4.4444 1222 level=1 pitch=35
+clip noir_pulse 9 12 55.5556 0.1806 1979347879398118247 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 55.5556 0.1806 2709682695761827293 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 55.5556 0.1806 8266811100602870055 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 55.5556 0.1806 8230916226920478788 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 55.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 55.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 55.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip brass_ride 1 2 55.8333 2.5881 4054429281658927489 level=0.0987 cutoff=0.7392 fm_depth=4.7431 pitch=15.0716 release=0.06
+clip brass_ride_body 1 2 55.8333 2.8000 1138357342038263022 level=0.0898 tilt=0.1986 pitch=19.2779 release=0.06
+clip brass_ride_air 2 2 55.8333 0.8040 8357998274564534582 level=0.0224 cutoff=0.9453 release=0.06
+clip brass_ride_stick 2 2 55.8333 0.0300 5245446459298806281 level=0.202 cutoff=0.8139 release=0.009
+clip noir_throat 9 6 55.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 55.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 55.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_pulse 9 12 55.9722 0.1806 5142759204334248185 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 55.9722 0.1806 2616139879747049108 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 55.9722 0.1806 976220035060688642 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 55.9722 0.1806 3684067600305551106 level=0.168 pan=0.35 pitch=16
+clip noir_kick 9 0 56.1111 0.2500 1222 
+clip noir_kick_click 2 0 56.1111 0.0120 1211526600794201034 
+clip clap 8 1 56.1111 0.0440 3441222800306464758 level=0.7224
+clip clap_tail 2 1 56.1111 0.4500 3769701354837457505 level=0.7224 decay=0.1017 release=0.06
+clip brass_ride 1 2 56.1111 2.7166 5480690990290473021 level=0.1937 cutoff=0.7575 fm_depth=5.2022 pitch=15.0992 release=0.06
+clip brass_ride_body 1 2 56.1111 2.8000 3484756122541181281 level=0.176 tilt=0.2904 pitch=19.2979 release=0.06
+clip brass_ride_air 2 2 56.1111 0.8040 7810068025259914845 level=0.044 cutoff=0.9606 release=0.06
+clip brass_ride_stick 2 2 56.1111 0.0300 5449860771132028826 level=0.3961 cutoff=0.8506 release=0.009
+clip noir_throat 9 6 56.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_res 9 6 56.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_edge 9 6 56.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip brass_ride 1 2 56.3889 2.5954 509186611299194071 level=0.1037 cutoff=0.7402 fm_depth=4.7694 pitch=15.0738 release=0.06
+clip brass_ride_body 1 2 56.3889 2.8000 5711730340383133049 level=0.0943 tilt=0.2039 pitch=19.2893 release=0.06
+clip brass_ride_air 2 2 56.3889 0.8040 908138443765498363 level=0.0236 cutoff=0.9462 release=0.06
+clip brass_ride_stick 2 2 56.3889 0.0300 4735325014019857143 level=0.2121 cutoff=0.816 release=0.009
+clip noir_pulse 9 12 56.3889 0.1806 2800115565304169604 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 56.3889 0.1806 8360407516900948727 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 56.3889 0.1806 5050408842342001171 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 56.3889 0.1806 4089303725832300856 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 56.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 56.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 56.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_kick 9 0 56.6667 0.2500 1222 
+clip noir_kick_click 2 0 56.6667 0.0120 6030792153121038431 
+clip brass_ride 1 2 56.6667 2.7087 35330106747085512 level=0.1873 cutoff=0.7564 fm_depth=5.1739 pitch=15.0847 release=0.06
+clip brass_ride_body 1 2 56.6667 2.8000 5228069794012842958 level=0.1703 tilt=0.2848 pitch=19.2825 release=0.06
+clip brass_ride_air 2 2 56.6667 0.8040 389321878045813148 level=0.0426 cutoff=0.9597 release=0.06
+clip brass_ride_stick 2 2 56.6667 0.0300 6844287392980971586 level=0.3831 cutoff=0.8484 release=0.009
+clip noir_throat 9 6 56.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 56.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 56.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_pulse 9 12 56.8056 0.1806 8031639223339724615 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 56.8056 0.1806 8900766955408761925 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 56.8056 0.1806 1295581126413543965 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 56.8056 0.1806 161623361394835798 level=0.168 pan=0.35 pitch=16
+clip brass_ride 1 2 56.9444 2.5848 3451128921579277056 level=0.0966 cutoff=0.7387 fm_depth=4.7315 pitch=15.0844 release=0.06
+clip brass_ride_body 1 2 56.9444 2.8000 7518274299261076371 level=0.0878 tilt=0.1963 pitch=19.2986 release=0.06
+clip brass_ride_air 2 2 56.9444 0.8040 4463692012211083837 level=0.022 cutoff=0.9449 release=0.06
+clip brass_ride_stick 2 2 56.9444 0.0300 1326753815287824827 level=0.1976 cutoff=0.813 release=0.009
+clip noir_throat 9 6 57.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_throat_res 9 6 57.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_throat_edge 9 6 57.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_kick 9 0 57.2222 0.2500 1222 
+clip noir_kick_click 2 0 57.2222 0.0120 3081915288778253194 
+clip clap 8 1 57.2222 0.0440 1138744326779306868 level=0.7428
+clip clap_tail 2 1 57.2222 0.4500 4204875366255835867 level=0.7428 decay=0.1023 release=0.06
+clip brass_ride 1 2 57.2222 2.7209 228874481438070567 level=0.1971 cutoff=0.7581 fm_depth=5.2174 pitch=15.0812 release=0.06
+clip brass_ride_body 1 2 57.2222 2.8000 1532995390070854628 level=0.1792 tilt=0.2935 pitch=19.2849 release=0.06
+clip brass_ride_air 2 2 57.2222 0.8040 7279049454281931976 level=0.0448 cutoff=0.9611 release=0.06
+clip brass_ride_stick 2 2 57.2222 0.0300 6474918350897497228 level=0.4031 cutoff=0.8519 release=0.009
+clip noir_pulse 9 12 57.2222 0.1806 116497013106569987 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 57.2222 0.1806 3553342754836725319 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 57.2222 0.1806 2190758661011505719 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 57.2222 0.1806 6133806551702230230 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 57.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip noir_throat_res 9 6 57.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip noir_throat_edge 9 6 57.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip brass_ride 1 2 57.5000 2.5870 8440921055736549938 level=0.0981 cutoff=0.739 fm_depth=4.7394 pitch=15.1058 release=0.06
+clip brass_ride_body 1 2 57.5000 2.8000 5477544429559177133 level=0.0891 tilt=0.1979 pitch=19.2958 release=0.06
+clip brass_ride_air 2 2 57.5000 0.8040 5216987407993682428 level=0.0223 cutoff=0.9452 release=0.06
+clip brass_ride_stick 2 2 57.5000 0.0300 8316591358698374560 level=0.2006 cutoff=0.8136 release=0.009
+clip noir_pulse 9 12 57.5000 0.1806 515583605413288838 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 57.5000 0.1806 140331120059582425 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 57.5000 0.1806 1949104794151475829 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 57.5000 0.1806 2143721155368449448 level=0.168 pan=0.35 pitch=16
+clip noir_throat 9 6 57.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_res 9 6 57.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_edge 9 6 57.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_kick 9 0 57.7778 0.2500 1222 
+clip noir_kick_click 2 0 57.7778 0.0120 6398606114142110076 
+clip brass_ride 1 2 57.7778 2.7060 6065265664149971494 level=0.1851 cutoff=0.756 fm_depth=5.1641 pitch=15.101 release=0.06
+clip brass_ride_body 1 2 57.7778 2.8000 3512704623543390631 level=0.1683 tilt=0.2828 pitch=19.296 release=0.06
+clip brass_ride_air 2 2 57.7778 0.8040 6050447067653451724 level=0.0421 cutoff=0.9594 release=0.06
+clip brass_ride_stick 2 2 57.7778 0.0300 8701328400862033093 level=0.3787 cutoff=0.8476 release=0.009
+clip noir_pulse 9 12 57.7778 0.1806 239821971727988626 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 57.7778 0.1806 3794527102292670022 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 57.7778 0.1806 3805548759443665605 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 57.7778 0.1806 4899771326565933044 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 57.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 57.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 57.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 58.0556 2.5870 4220782826448686541 level=0.0981 cutoff=0.739 fm_depth=4.7394 pitch=15.1086 release=0.06
+clip brass_ride_body 1 2 58.0556 2.8000 9166446653497732466 level=0.0891 tilt=0.1979 pitch=19.2634 release=0.06
+clip brass_ride_air 2 2 58.0556 0.8040 5902032604101673770 level=0.0223 cutoff=0.9452 release=0.06
+clip brass_ride_stick 2 2 58.0556 0.0300 4037550842417122940 level=0.2006 cutoff=0.8136 release=0.009
+clip noir_throat 9 6 58.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 58.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 58.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_pulse 9 12 58.1944 0.1806 4083289543384478872 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 58.1944 0.1806 5322341076607895757 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 58.1944 0.1806 4947545035927559862 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 58.1944 0.1806 6420756333824511638 level=0.168 pan=0.35 pitch=18
+clip noir_kick 9 0 58.3333 0.2500 1222 
+clip noir_kick_click 2 0 58.3333 0.0120 5635513063197442386 
+clip clap 8 1 58.3333 0.0440 1550488724323817857 level=0.7342
+clip clap_tail 2 1 58.3333 0.4500 5093775874204596018 level=0.7342 decay=0.1021 release=0.06
+clip brass_ride 1 2 58.3333 2.7185 1814028813160431355 level=0.1951 cutoff=0.7578 fm_depth=5.2088 pitch=15.0967 release=0.06
+clip brass_ride_body 1 2 58.3333 2.8000 1566111744437233638 level=0.1774 tilt=0.2918 pitch=19.2654 release=0.06
+clip brass_ride_air 2 2 58.3333 0.8040 4631698644832879661 level=0.0444 cutoff=0.9609 release=0.06
+clip brass_ride_stick 2 2 58.3333 0.0300 8627036690381836624 level=0.3992 cutoff=0.8512 release=0.009
+clip noir_throat 9 6 58.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_res 9 6 58.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_edge 9 6 58.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip brass_ride 1 2 58.6111 2.5909 4001590149491361192 level=0.1007 cutoff=0.7396 fm_depth=4.7533 pitch=15.1072 release=0.06
+clip brass_ride_body 1 2 58.6111 2.8000 4635967532256669740 level=0.0915 tilt=0.2007 pitch=19.2706 release=0.06
+clip brass_ride_air 2 2 58.6111 0.8040 8770740833289687702 level=0.0229 cutoff=0.9457 release=0.06
+clip brass_ride_stick 2 2 58.6111 0.0300 1998784071533233261 level=0.2059 cutoff=0.8147 release=0.009
+clip noir_pulse 9 12 58.6111 0.1806 6509626586628366739 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 58.6111 0.1806 6633491373068975420 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 58.6111 0.1806 5457461461013875771 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 58.6111 0.1806 392315889606859995 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 58.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 58.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 58.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 58.8889 0.2500 1222 
+clip noir_kick_click 2 0 58.8889 0.0120 6216737070255144557 
+clip brass_ride 1 2 58.8889 2.7217 5690404503898652496 level=0.1978 cutoff=0.7583 fm_depth=5.2205 pitch=15.1041 release=0.06
+clip brass_ride_body 1 2 58.8889 2.8000 3923668916267326380 level=0.1798 tilt=0.2941 pitch=19.2642 release=0.06
+clip brass_ride_air 2 2 58.8889 0.8040 7803188531568425432 level=0.045 cutoff=0.9612 release=0.06
+clip brass_ride_stick 2 2 58.8889 0.0300 4761601031081718540 level=0.4046 cutoff=0.8521 release=0.009
+clip noir_throat 9 6 59.0278 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 59.0278 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 59.0278 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_pulse 9 12 59.0278 0.1806 6602021048191554486 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 59.0278 0.1806 2802460905576972433 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 59.0278 0.1806 4837761855451335858 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 59.0278 0.1806 4990853109608523424 level=0.168 pan=0.35 pitch=18
+clip brass_ride 1 2 59.1667 2.5870 795691571063317510 level=0.0981 cutoff=0.739 fm_depth=4.7394 pitch=15.0959 release=0.06
+clip brass_ride_body 1 2 59.1667 2.8000 6361177974142742579 level=0.0891 tilt=0.1979 pitch=19.2981 release=0.06
+clip brass_ride_air 2 2 59.1667 0.8040 1019396613972883870 level=0.0223 cutoff=0.9452 release=0.06
+clip brass_ride_stick 2 2 59.1667 0.0300 884946577920035115 level=0.2006 cutoff=0.8136 release=0.009
+clip noir_throat 9 6 59.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_throat_res 9 6 59.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_throat_edge 9 6 59.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_kick 9 0 59.4444 0.2500 1222 
+clip noir_kick_click 2 0 59.4444 0.0120 5991433266598428170 
+clip clap 8 1 59.4444 0.0440 9213334953450323113 level=0.7417
+clip clap_tail 2 1 59.4444 0.4500 3768180365355856758 level=0.7417 decay=0.1023 release=0.06
+clip brass_ride 1 2 59.4444 2.7080 6970962371504676748 level=0.1868 cutoff=0.7563 fm_depth=5.1714 pitch=15.096 release=0.06
+clip brass_ride_body 1 2 59.4444 2.8000 7161316637206015908 level=0.1698 tilt=0.2843 pitch=19.2832 release=0.06
+clip brass_ride_air 2 2 59.4444 0.8040 5009002001067737085 level=0.0424 cutoff=0.9596 release=0.06
+clip brass_ride_stick 2 2 59.4444 0.0300 1588403435992394903 level=0.382 cutoff=0.8482 release=0.009
+clip noir_pulse 9 12 59.4444 0.1806 7739186193204157225 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 59.4444 0.1806 8821510308251137944 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 59.4444 0.1806 6269938624631103731 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 59.4444 0.1806 2521273512932945560 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 59.5833 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip noir_throat_res 9 6 59.5833 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip noir_throat_edge 9 6 59.5833 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip brass_ride 1 2 59.7222 2.5917 920942019897699874 level=0.1012 cutoff=0.7397 fm_depth=4.7561 pitch=15.0997 release=0.06
+clip brass_ride_body 1 2 59.7222 2.8000 8139413363245304824 level=0.092 tilt=0.2012 pitch=19.2762 release=0.06
+clip brass_ride_air 2 2 59.7222 0.8040 2877042302437464425 level=0.023 cutoff=0.9458 release=0.06
+clip brass_ride_stick 2 2 59.7222 0.0300 2699415219582401498 level=0.207 cutoff=0.815 release=0.009
+clip noir_pulse 9 12 59.7222 0.1806 3736728174895735301 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 59.7222 0.1806 2815938587229871236 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 59.7222 0.1806 4182153289522413601 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 59.7222 0.1806 2758298311683463087 level=0.168 pan=0.35 pitch=18
+clip noir_throat 9 6 59.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_res 9 6 59.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_edge 9 6 59.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_kick 9 0 60.0000 0.2500 1222 
+clip noir_kick_click 2 0 60.0000 0.0120 610357068264516054 
+clip brass_ride 1 2 60.0000 2.7255 8134365010925302371 level=0.2009 cutoff=0.7588 fm_depth=5.2341 pitch=15.0878 release=0.06
+clip brass_ride_body 1 2 60.0000 2.8000 1232922704732064254 level=0.1826 tilt=0.2968 pitch=19.2805 release=0.06
+clip brass_ride_air 2 2 60.0000 0.8040 6052981189524554069 level=0.0457 cutoff=0.9617 release=0.06
+clip brass_ride_stick 2 2 60.0000 0.0300 1668093114973440734 level=0.4109 cutoff=0.8532 release=0.009
+clip noir_slide 9 9 60.0000 4.4444 1222 level=0.12 pitch=30
+clip noir_slide_wah 9 9 60.0000 4.4444 1222 level=1 pitch=30
+clip noir_pulse 9 12 60.0000 0.1806 6799739668907732841 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 60.0000 0.1806 8836908246300540491 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 60.0000 0.1806 3750369937577861550 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 60.0000 0.1806 4259127065672643045 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 60.1389 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 60.1389 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 60.1389 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip brass_ride 1 2 60.2778 2.5953 6562700810475955988 level=0.1036 cutoff=0.7402 fm_depth=4.7688 pitch=15.0837 release=0.06
+clip brass_ride_body 1 2 60.2778 2.8000 2823702081573278172 level=0.0942 tilt=0.2038 pitch=19.2811 release=0.06
+clip brass_ride_air 2 2 60.2778 0.8040 7895176391756834616 level=0.0235 cutoff=0.9462 release=0.06
+clip brass_ride_stick 2 2 60.2778 0.0300 5914320324545084923 level=0.2119 cutoff=0.816 release=0.009
+clip noir_throat 9 6 60.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 60.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 60.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 60.4167 0.1806 661404035995708045 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 60.4167 0.1806 3889648836656223559 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 60.4167 0.1806 8663358720192910453 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 60.4167 0.1806 4991176970212610201 level=0.168 pan=0.35 pitch=20
+clip noir_kick 9 0 60.5556 0.2500 1222 
+clip noir_kick_click 2 0 60.5556 0.0120 635547477682576802 
+clip clap 8 1 60.5556 0.0440 4106359335259821832 level=0.7423
+clip clap_tail 2 1 60.5556 0.4500 2158311299197244354 level=0.7423 decay=0.1023 release=0.06
+clip brass_ride 1 2 60.5556 2.7153 7359496134301535364 level=0.1926 cutoff=0.7574 fm_depth=5.1976 pitch=15.0884 release=0.06
+clip brass_ride_body 1 2 60.5556 2.8000 2359329312840823795 level=0.1751 tilt=0.2895 pitch=19.2828 release=0.06
+clip brass_ride_air 2 2 60.5556 0.8040 1531252715231724703 level=0.0438 cutoff=0.9605 release=0.06
+clip brass_ride_stick 2 2 60.5556 0.0300 5797539394130892175 level=0.394 cutoff=0.8503 release=0.009
+clip noir_throat 9 6 60.6944 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 60.6944 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 60.6944 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 60.8333 2.5869 6548631386447628402 level=0.098 cutoff=0.739 fm_depth=4.739 pitch=15.0895 release=0.06
+clip brass_ride_body 1 2 60.8333 2.8000 5496724464829378515 level=0.0891 tilt=0.1978 pitch=19.2841 release=0.06
+clip brass_ride_air 2 2 60.8333 0.8040 4216436096195989323 level=0.0223 cutoff=0.9452 release=0.06
+clip brass_ride_stick 2 2 60.8333 0.0300 8763615238414852828 level=0.2004 cutoff=0.8136 release=0.009
+clip noir_pulse 9 12 60.8333 0.1806 6009408939185934834 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 60.8333 0.1806 6286940525251292513 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 60.8333 0.1806 2981872693457322491 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 60.8333 0.1806 3340471678158542577 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 60.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 60.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 60.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_kick 9 0 61.1111 0.2500 1222 
+clip noir_kick_click 2 0 61.1111 0.0120 363210399855536518 
+clip brass_ride 1 2 61.1111 2.7086 6634806883007388695 level=0.1872 cutoff=0.7564 fm_depth=5.1736 pitch=15.0774 release=0.06
+clip brass_ride_body 1 2 61.1111 2.8000 4279324624042321765 level=0.1702 tilt=0.2847 pitch=19.2777 release=0.06
+clip brass_ride_air 2 2 61.1111 0.8040 6242473190161390042 level=0.0426 cutoff=0.9597 release=0.06
+clip brass_ride_stick 2 2 61.1111 0.0300 7396304258486080433 level=0.383 cutoff=0.8484 release=0.009
+clip noir_throat 9 6 61.2500 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 61.2500 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 61.2500 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 61.2500 0.1806 698957479960886022 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 61.2500 0.1806 3507426714329531689 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 61.2500 0.1806 1569509001770428365 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 61.2500 0.1806 2269320624969747597 level=0.168 pan=0.35 pitch=20
+clip brass_ride 1 2 61.3889 2.5925 8162911212004432547 level=0.1017 cutoff=0.7398 fm_depth=4.7589 pitch=15.0749 release=0.06
+clip brass_ride_body 1 2 61.3889 2.8000 6435388322783458751 level=0.0925 tilt=0.2018 pitch=19.27 release=0.06
+clip brass_ride_air 2 2 61.3889 0.8040 5003815811223130956 level=0.0231 cutoff=0.9459 release=0.06
+clip brass_ride_stick 2 2 61.3889 0.0300 5123339183367753210 level=0.208 cutoff=0.8152 release=0.009
+clip noir_throat 9 6 61.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_res 9 6 61.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_edge 9 6 61.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_kick 9 0 61.6667 0.2500 1222 
+clip noir_kick_click 2 0 61.6667 0.0120 871713837827717257 
+clip clap 8 1 61.6667 0.0440 2673328284285313525 level=0.7537
+clip clap_tail 2 1 61.6667 0.4500 1795577085963696108 level=0.7537 decay=0.1027 release=0.06
+clip brass_ride 1 2 61.6667 2.7084 5327535310087842625 level=0.1871 cutoff=0.7564 fm_depth=5.1728 pitch=15.1013 release=0.06
+clip brass_ride_body 1 2 61.6667 2.8000 7769806079858012088 level=0.1701 tilt=0.2846 pitch=19.2836 release=0.06
+clip brass_ride_air 2 2 61.6667 0.8040 8069784470818655221 level=0.0425 cutoff=0.9597 release=0.06
+clip brass_ride_stick 2 2 61.6667 0.0300 4808282953243879245 level=0.3826 cutoff=0.8483 release=0.009
+clip noir_pulse 9 12 61.6667 0.1806 5672816143902163933 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 61.6667 0.1806 876831427056048690 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 61.6667 0.1806 6038512822108659741 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 61.6667 0.1806 6122295375802583839 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 61.8056 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_res 9 6 61.8056 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_edge 9 6 61.8056 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip brass_ride 1 2 61.9444 2.5953 533762443738054911 level=0.1036 cutoff=0.7402 fm_depth=4.7689 pitch=15.082 release=0.06
+clip brass_ride_body 1 2 61.9444 2.8000 4832324699516096964 level=0.0942 tilt=0.2038 pitch=19.295 release=0.06
+clip brass_ride_air 2 2 61.9444 0.8040 2713744404535384384 level=0.0235 cutoff=0.9462 release=0.06
+clip brass_ride_stick 2 2 61.9444 0.0300 3416583427039051699 level=0.2119 cutoff=0.816 release=0.009
+clip noir_pulse 9 12 61.9444 0.1806 3510218065443817456 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 61.9444 0.1806 1059533945214759801 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 61.9444 0.1806 2826543336153523113 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 61.9444 0.1806 4186478155341104307 level=0.168 pan=0.35 pitch=20
+clip noir_throat 9 6 62.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 62.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 62.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 62.2222 0.2500 1222 
+clip noir_kick_click 2 0 62.2222 0.0120 8776333027686774770 
+clip brass_ride 1 2 62.2222 2.7231 3683909499061617868 level=0.1989 cutoff=0.7585 fm_depth=5.2254 pitch=15.0802 release=0.06
+clip brass_ride_body 1 2 62.2222 2.8000 3852054855452002367 level=0.1808 tilt=0.2951 pitch=19.2859 release=0.06
+clip brass_ride_air 2 2 62.2222 0.8040 7963668735981332948 level=0.0452 cutoff=0.9614 release=0.06
+clip brass_ride_stick 2 2 62.2222 0.0300 5954586705047596462 level=0.4069 cutoff=0.8525 release=0.009
+clip noir_pulse 9 12 62.2222 0.1806 8887427281215837834 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 62.2222 0.1806 3850598829189655829 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 62.2222 0.1806 2602046750177726477 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 62.2222 0.1806 7579243508187926552 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 62.3611 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 62.3611 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 62.3611 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip brass_ride 1 2 62.5000 2.5871 2175570610927300832 level=0.0981 cutoff=0.739 fm_depth=4.7398 pitch=15.0711 release=0.06
+clip brass_ride_body 1 2 62.5000 2.8000 8587052268410386437 level=0.0892 tilt=0.198 pitch=19.2831 release=0.06
+clip brass_ride_air 2 2 62.5000 0.8040 3441821548606386133 level=0.0223 cutoff=0.9452 release=0.06
+clip brass_ride_stick 2 2 62.5000 0.0300 5369731736401039707 level=0.2007 cutoff=0.8136 release=0.009
+clip noir_throat 9 6 62.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 62.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 62.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 62.6389 0.1806 5455212891675399179 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 62.6389 0.1806 4251465409112289175 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 62.6389 0.1806 8435505647012812159 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 62.6389 0.1806 4835070985782269391 level=0.168 pan=0.35 pitch=20
+clip noir_kick 9 0 62.7778 0.2500 1222 
+clip noir_kick_click 2 0 62.7778 0.0120 302789755772439176 
+clip clap 8 1 62.7778 0.0440 8200986431565715871 level=0.7136
+clip clap_tail 2 1 62.7778 0.4500 8290454452842583714 level=0.7136 decay=0.1014 release=0.06
+clip brass_ride 1 2 62.7778 2.7121 5142724628433564829 level=0.19 cutoff=0.7569 fm_depth=5.1861 pitch=15.1001 release=0.06
+clip brass_ride_body 1 2 62.7778 2.8000 7423359922189065914 level=0.1728 tilt=0.2872 pitch=19.2838 release=0.06
+clip brass_ride_air 2 2 62.7778 0.8040 7236503808103998016 level=0.0432 cutoff=0.9601 release=0.06
+clip brass_ride_stick 2 2 62.7778 0.0300 6701686166387096070 level=0.3887 cutoff=0.8493 release=0.009
+clip noir_throat 9 6 62.9167 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 62.9167 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 62.9167 0.2778 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 63.0556 2.5845 24427935049176681 level=0.0964 cutoff=0.7387 fm_depth=4.7303 pitch=15.0811 release=0.06
+clip brass_ride_body 1 2 63.0556 2.8000 4275389289120705018 level=0.0876 tilt=0.1961 pitch=19.2658 release=0.06
+clip brass_ride_air 2 2 63.0556 0.8040 1748148845989379301 level=0.0219 cutoff=0.9449 release=0.06
+clip brass_ride_stick 2 2 63.0556 0.0300 1751170363005264706 level=0.1971 cutoff=0.8129 release=0.009
+clip noir_pulse 9 12 63.0556 0.1806 3023841683622179878 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 63.0556 0.1806 6356639643670730141 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 63.0556 0.1806 7277952193155022774 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 63.0556 0.1806 131052366291521642 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 63.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 63.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 63.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_kick 9 0 63.3333 0.2500 1222 
+clip noir_kick_click 2 0 63.3333 0.0120 4496252115152571213 
+clip brass_ride 1 2 63.3333 2.7221 687635020928724358 level=0.1981 cutoff=0.7583 fm_depth=5.2218 pitch=15.0898 release=0.06
+clip brass_ride_body 1 2 63.3333 2.8000 6447934340752374316 level=0.1801 tilt=0.2944 pitch=19.2609 release=0.06
+clip brass_ride_air 2 2 63.3333 0.8040 5649857321714847826 level=0.045 cutoff=0.9613 release=0.06
+clip brass_ride_stick 2 2 63.3333 0.0300 4291396351198892760 level=0.4052 cutoff=0.8522 release=0.009
+clip noir_throat 9 6 63.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_res 9 6 63.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_throat_edge 9 6 63.4722 0.2083 1222 duck=0.9 duck_from=1 pitch=-16
+clip noir_pulse 9 12 63.4722 0.1806 5321171331730406399 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 63.4722 0.1806 6013294399408713508 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 63.4722 0.1806 4971638817964382921 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 63.4722 0.1806 4452556023218220930 level=0.168 pan=0.35 pitch=20
+clip brass_ride 1 2 63.6111 2.5942 8377883985133208833 level=0.1029 cutoff=0.7401 fm_depth=4.7651 pitch=15.0953 release=0.06
+clip brass_ride_body 1 2 63.6111 2.8000 1885053589723494297 level=0.0935 tilt=0.203 pitch=19.2939 release=0.06
+clip brass_ride_air 2 2 63.6111 0.8040 6008226731099478736 level=0.0234 cutoff=0.9461 release=0.06
+clip brass_ride_stick 2 2 63.6111 0.0300 4094786776872224246 level=0.2104 cutoff=0.8157 release=0.009
+clip noir_throat 9 6 63.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_res 9 6 63.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_throat_edge 9 6 63.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-4
+clip noir_kick 9 0 63.8889 0.2500 1222 
+clip noir_kick_click 2 0 63.8889 0.0120 1472166754188992533 
+clip clap 8 1 63.8889 0.0440 3540472847379781727 level=0.7527
+clip clap_tail 2 1 63.8889 0.4500 1733151763687611640 level=0.7527 decay=0.1027 release=0.06
+clip brass_ride 1 2 63.8889 2.7259 6423512642474347940 level=0.2012 cutoff=0.7589 fm_depth=5.2352 pitch=15.0788 release=0.06
+clip brass_ride_body 1 2 63.8889 2.8000 4926091355935112715 level=0.1829 tilt=0.297 pitch=19.2735 release=0.06
+clip brass_ride_air 2 2 63.8889 0.8040 8186747884453882268 level=0.0457 cutoff=0.9617 release=0.06
+clip brass_ride_stick 2 2 63.8889 0.0300 1587944968441672144 level=0.4115 cutoff=0.8533 release=0.009
+clip noir_pulse 9 12 63.8889 0.1806 4295292883604434477 level=0.21 pan=-0.3 pitch=8
+clip noir_pulse 9 12 63.8889 0.1806 3441997179840627909 level=0.21 pan=0.2 pitch=11
+clip noir_pulse 9 12 63.8889 0.1806 2097114432106486287 level=0.21 pan=-0.1 pitch=15
+clip noir_pulse 9 12 63.8889 0.1806 19114200198878979 level=0.21 pan=0.35 pitch=20
+clip noir_throat 9 6 64.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_res 9 6 64.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip noir_throat_edge 9 6 64.0278 0.2778 1222 duck=0.9 duck_from=1 pitch=-13
+clip brass_ride 1 2 64.1667 2.5865 534691621665336940 level=0.0977 cutoff=0.7389 fm_depth=4.7374 pitch=15.0708 release=0.06
+clip brass_ride_body 1 2 64.1667 2.8000 8038309736028953994 level=0.0888 tilt=0.1975 pitch=19.2719 release=0.06
+clip brass_ride_air 2 2 64.1667 0.8040 3610439683525629121 level=0.0222 cutoff=0.9451 release=0.06
+clip brass_ride_stick 2 2 64.1667 0.0300 7118976961770197856 level=0.1998 cutoff=0.8135 release=0.009
+clip noir_pulse 9 12 64.1667 0.1806 8958450609187797360 level=0.168 pan=-0.3 pitch=8
+clip noir_pulse 9 12 64.1667 0.1806 6796544029968779240 level=0.168 pan=0.2 pitch=11
+clip noir_pulse 9 12 64.1667 0.1806 1558615156955276387 level=0.168 pan=-0.1 pitch=15
+clip noir_pulse 9 12 64.1667 0.1806 1575977505434590154 level=0.168 pan=0.35 pitch=20
+clip noir_throat 9 6 64.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 64.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 64.3056 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 64.4444 0.2500 1222 
+clip noir_kick_click 2 0 64.4444 0.0120 1216807310115937025 
+clip brass_ride 1 2 64.4444 2.7133 3993714757701516819 level=0.191 cutoff=0.7571 fm_depth=5.1903 pitch=15.0745 release=0.06
+clip brass_ride_body 1 2 64.4444 2.8000 5785681510834399257 level=0.1736 tilt=0.2881 pitch=19.2744 release=0.06
+clip brass_ride_air 2 2 64.4444 0.8040 1679756917519141745 level=0.0434 cutoff=0.9602 release=0.06
+clip brass_ride_stick 2 2 64.4444 0.0300 5019272109835376864 level=0.3907 cutoff=0.8497 release=0.009
+clip noir_slide 9 9 64.4444 4.4444 1222 level=0.12 pitch=35
+clip noir_slide_wah 9 9 64.4444 4.4444 1222 level=1 pitch=35
+clip noir_pulse 9 12 64.4444 0.1806 2526359961881909672 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 64.4444 0.1806 4840595111402881673 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 64.4444 0.1806 1856965878642758975 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 64.4444 0.1806 6341467443986513709 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 64.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 64.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 64.5833 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip brass_ride 1 2 64.7222 2.5856 6851398686490822451 level=0.0971 cutoff=0.7388 fm_depth=4.7342 pitch=15.0877 release=0.06
+clip brass_ride_body 1 2 64.7222 2.8000 4303678518535571025 level=0.0883 tilt=0.1968 pitch=19.2601 release=0.06
+clip brass_ride_air 2 2 64.7222 0.8040 7643028928800452727 level=0.0221 cutoff=0.945 release=0.06
+clip brass_ride_stick 2 2 64.7222 0.0300 8285716341109925659 level=0.1986 cutoff=0.8132 release=0.009
+clip noir_throat 9 6 64.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 64.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 64.8611 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_pulse 9 12 64.8611 0.1806 7733827075344941512 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 64.8611 0.1806 2459849638754446035 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 64.8611 0.1806 849298986849458125 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 64.8611 0.1806 2146110920062422557 level=0.168 pan=0.35 pitch=16
+clip noir_kick 9 0 65.0000 0.2500 1222 
+clip noir_kick_click 2 0 65.0000 0.0120 8301903285016733476 
+clip clap 8 1 65.0000 0.0440 5153573445471003886 level=0.7166
+clip clap_tail 2 1 65.0000 0.4500 9021189979454924645 level=0.7166 decay=0.1015 release=0.06
+clip brass_ride 1 2 65.0000 2.7125 4498946245396519959 level=0.1904 cutoff=0.757 fm_depth=5.1875 pitch=15.1077 release=0.06
+clip brass_ride_body 1 2 65.0000 2.8000 9114562046916901825 level=0.173 tilt=0.2875 pitch=19.2659 release=0.06
+clip brass_ride_air 2 2 65.0000 0.8040 6667872947026839025 level=0.0433 cutoff=0.9601 release=0.06
+clip brass_ride_stick 2 2 65.0000 0.0300 3409408959852871820 level=0.3894 cutoff=0.8495 release=0.009
+clip noir_throat 9 6 65.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_res 9 6 65.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_edge 9 6 65.1389 0.2778 1222 duck=0.9 duck_from=1 pitch=-7
+clip brass_ride 1 2 65.2778 2.5932 5271506475874187610 level=0.1022 cutoff=0.7399 fm_depth=4.7616 pitch=15.0898 release=0.06
+clip brass_ride_body 1 2 65.2778 2.8000 3036459436025680809 level=0.0929 tilt=0.2023 pitch=19.2779 release=0.06
+clip brass_ride_air 2 2 65.2778 0.8040 8939876366542099080 level=0.0232 cutoff=0.946 release=0.06
+clip brass_ride_stick 2 2 65.2778 0.0300 3804038272786991774 level=0.2091 cutoff=0.8154 release=0.009
+clip noir_pulse 9 12 65.2778 0.1806 3897298580104952439 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 65.2778 0.1806 7494027248350318013 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 65.2778 0.1806 7599687947633625044 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 65.2778 0.1806 8298596032454188963 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 65.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 65.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 65.4167 0.1389 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_kick 9 0 65.5556 0.2500 1222 
+clip noir_kick_click 2 0 65.5556 0.0120 1358797753105554946 
+clip brass_ride 1 2 65.5556 2.7225 1007395081737379980 level=0.1984 cutoff=0.7584 fm_depth=5.2232 pitch=15.0799 release=0.06
+clip brass_ride_body 1 2 65.5556 2.8000 7161829095614381169 level=0.1804 tilt=0.2946 pitch=19.2926 release=0.06
+clip brass_ride_air 2 2 65.5556 0.8040 4464756233214545829 level=0.0451 cutoff=0.9613 release=0.06
+clip brass_ride_stick 2 2 65.5556 0.0300 767856122432933620 level=0.4059 cutoff=0.8523 release=0.009
+clip noir_throat 9 6 65.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_res 9 6 65.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_throat_edge 9 6 65.6944 0.2083 1222 duck=0.9 duck_from=1 pitch=-8
+clip noir_pulse 9 12 65.6944 0.1806 5171577915011464848 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 65.6944 0.1806 7615199902632120989 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 65.6944 0.1806 6780090910457629950 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 65.6944 0.1806 6757302697587852125 level=0.168 pan=0.35 pitch=16
+clip brass_ride 1 2 65.8333 2.5921 747406979439580348 level=0.1014 cutoff=0.7397 fm_depth=4.7574 pitch=15.0945 release=0.06
+clip brass_ride_body 1 2 65.8333 2.8000 1605696443304415051 level=0.0922 tilt=0.2015 pitch=19.2891 release=0.06
+clip brass_ride_air 2 2 65.8333 0.8040 3231851188107901437 level=0.0231 cutoff=0.9458 release=0.06
+clip brass_ride_stick 2 2 65.8333 0.0300 7096823025207020089 level=0.2075 cutoff=0.8151 release=0.009
+clip noir_throat 9 6 65.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_throat_res 9 6 65.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_throat_edge 9 6 65.9722 0.1389 1222 duck=0.9 duck_from=1 pitch=4
+clip noir_kick 9 0 66.1111 0.2500 1222 
+clip noir_kick_click 2 0 66.1111 0.0120 8863029067069350360 
+clip clap 8 1 66.1111 0.0440 5279436332602720987 level=0.7215
+clip clap_tail 2 1 66.1111 0.4500 8946217484016732558 level=0.7215 decay=0.1017 release=0.06
+clip brass_ride 1 2 66.1111 2.7216 7188183447045652842 level=0.1977 cutoff=0.7583 fm_depth=5.2201 pitch=15.0831 release=0.06
+clip brass_ride_body 1 2 66.1111 2.8000 8211730537330859004 level=0.1797 tilt=0.294 pitch=19.2648 release=0.06
+clip brass_ride_air 2 2 66.1111 0.8040 7051860271981071859 level=0.0449 cutoff=0.9612 release=0.06
+clip brass_ride_stick 2 2 66.1111 0.0300 8033443748157917186 level=0.4044 cutoff=0.8521 release=0.009
+clip noir_pulse 9 12 66.1111 0.1806 1868793726471844741 level=0.21 pan=-0.3 pitch=4
+clip noir_pulse 9 12 66.1111 0.1806 5368414409340526728 level=0.21 pan=0.2 pitch=8
+clip noir_pulse 9 12 66.1111 0.1806 6604468445899064619 level=0.21 pan=-0.1 pitch=11
+clip noir_pulse 9 12 66.1111 0.1806 7996166404322734696 level=0.21 pan=0.35 pitch=16
+clip noir_throat 9 6 66.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip noir_throat_res 9 6 66.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip noir_throat_edge 9 6 66.2500 0.2778 1222 duck=0.9 duck_from=1 pitch=-5
+clip brass_ride 1 2 66.3889 2.5952 4492603042388694465 level=0.1036 cutoff=0.7402 fm_depth=4.7687 pitch=15.0962 release=0.06
+clip brass_ride_body 1 2 66.3889 2.8000 1996487481950848207 level=0.0941 tilt=0.2037 pitch=19.2804 release=0.06
+clip brass_ride_air 2 2 66.3889 0.8040 2802176020322174105 level=0.0235 cutoff=0.9462 release=0.06
+clip brass_ride_stick 2 2 66.3889 0.0300 3912498431715835468 level=0.2118 cutoff=0.816 release=0.009
+clip noir_pulse 9 12 66.3889 0.1806 425817071213277724 level=0.168 pan=-0.3 pitch=4
+clip noir_pulse 9 12 66.3889 0.1806 7573920591026861292 level=0.168 pan=0.2 pitch=8
+clip noir_pulse 9 12 66.3889 0.1806 8945791360822260162 level=0.168 pan=-0.1 pitch=11
+clip noir_pulse 9 12 66.3889 0.1806 1486135185687459106 level=0.168 pan=0.35 pitch=16
+clip noir_throat 9 6 66.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_res 9 6 66.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_throat_edge 9 6 66.5278 0.1389 1222 duck=0.9 duck_from=1 pitch=-7
+clip noir_kick 9 0 66.6667 0.2500 1222 
+clip noir_kick_click 2 0 66.6667 0.0120 4765414793612124284 
+clip brass_ride 1 2 66.6667 2.7161 8141648847510850995 level=0.1933 cutoff=0.7575 fm_depth=5.2005 pitch=15.1045 release=0.06
+clip brass_ride_body 1 2 66.6667 2.8000 1810837615875110812 level=0.1757 tilt=0.2901 pitch=19.2779 release=0.06
+clip brass_ride_air 2 2 66.6667 0.8040 6719964370072674617 level=0.0439 cutoff=0.9606 release=0.06
+clip brass_ride_stick 2 2 66.6667 0.0300 8615689451031363614 level=0.3953 cutoff=0.8505 release=0.009
+clip noir_pulse 9 12 66.6667 0.1806 671602418172554558 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 66.6667 0.1806 3472948956552424657 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 66.6667 0.1806 3815462721532786553 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 66.6667 0.1806 1473274422613749619 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 66.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 66.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 66.8056 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip brass_ride 1 2 66.9444 2.5891 2976971435381566271 level=0.0994 cutoff=0.7393 fm_depth=4.7467 pitch=15.076 release=0.06
+clip brass_ride_body 1 2 66.9444 2.8000 7251664200250348417 level=0.0904 tilt=0.1993 pitch=19.295 release=0.06
+clip brass_ride_air 2 2 66.9444 0.8040 3883414988575893876 level=0.0226 cutoff=0.9455 release=0.06
+clip brass_ride_stick 2 2 66.9444 0.0300 8667324583800574255 level=0.2034 cutoff=0.8142 release=0.009
+clip noir_throat 9 6 67.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 67.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 67.0833 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_pulse 9 12 67.0833 0.1806 5772982027846764919 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 67.0833 0.1806 3910169660908017888 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 67.0833 0.1806 9115567980145745010 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 67.0833 0.1806 8032094229497649509 level=0.168 pan=0.35 pitch=18
+clip noir_kick 9 0 67.2222 0.2500 1222 
+clip noir_kick_click 2 0 67.2222 0.0120 8125808319527471690 
+clip clap 8 1 67.2222 0.0440 6407498243141451563 level=0.7297
+clip clap_tail 2 1 67.2222 0.4500 4870079528783457452 level=0.7297 decay=0.1019 release=0.06
+clip brass_ride 1 2 67.2222 2.7178 1320262434625634982 level=0.1946 cutoff=0.7577 fm_depth=5.2065 pitch=15.0777 release=0.06
+clip brass_ride_body 1 2 67.2222 2.8000 5236621403898936782 level=0.1769 tilt=0.2913 pitch=19.2892 release=0.06
+clip brass_ride_air 2 2 67.2222 0.8040 5439311897412782828 level=0.0442 cutoff=0.9608 release=0.06
+clip brass_ride_stick 2 2 67.2222 0.0300 6454649616437745285 level=0.3981 cutoff=0.851 release=0.009
+clip noir_throat 9 6 67.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_res 9 6 67.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_edge 9 6 67.3611 0.2778 1222 duck=0.9 duck_from=1 pitch=-14
+clip brass_ride 1 2 67.5000 2.5951 2720126380885496098 level=0.1035 cutoff=0.7402 fm_depth=4.7682 pitch=15.0734 release=0.06
+clip brass_ride_body 1 2 67.5000 2.8000 3984020327940655882 level=0.0941 tilt=0.2036 pitch=19.285 release=0.06
+clip brass_ride_air 2 2 67.5000 0.8040 2139283347070892335 level=0.0235 cutoff=0.9462 release=0.06
+clip brass_ride_stick 2 2 67.5000 0.0300 3998342681293172902 level=0.2116 cutoff=0.8159 release=0.009
+clip noir_pulse 9 12 67.5000 0.1806 3285297249558600170 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 67.5000 0.1806 958636054855513204 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 67.5000 0.1806 2997710260592748343 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 67.5000 0.1806 7657253212548386648 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 67.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 67.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 67.6389 0.1389 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_kick 9 0 67.7778 0.2500 1222 
+clip noir_kick_click 2 0 67.7778 0.0120 7668796015290316305 
+clip brass_ride 1 2 67.7778 2.7199 3646558200112175427 level=0.1963 cutoff=0.758 fm_depth=5.2139 pitch=15.0911 release=0.06
+clip brass_ride_body 1 2 67.7778 2.8000 4267023648727040165 level=0.1785 tilt=0.2928 pitch=19.2936 release=0.06
+clip brass_ride_air 2 2 67.7778 0.8040 356780020635953477 level=0.0446 cutoff=0.961 release=0.06
+clip brass_ride_stick 2 2 67.7778 0.0300 3371008261026836117 level=0.4015 cutoff=0.8516 release=0.009
+clip noir_throat 9 6 67.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_res 9 6 67.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_throat_edge 9 6 67.9167 0.2083 1222 duck=0.9 duck_from=1 pitch=-15
+clip noir_pulse 9 12 67.9167 0.1806 4579705553910898188 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 67.9167 0.1806 326735553938482708 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 67.9167 0.1806 8906985451490001636 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 67.9167 0.1806 6459854754723709302 level=0.168 pan=0.35 pitch=18
+clip brass_ride 1 2 68.0556 2.5897 816379470683279603 level=0.0998 cutoff=0.7394 fm_depth=4.7489 pitch=15.0835 release=0.06
+clip brass_ride_body 1 2 68.0556 2.8000 2521401022100846570 level=0.0907 tilt=0.1998 pitch=19.2643 release=0.06
+clip brass_ride_air 2 2 68.0556 0.8040 8489726551239714521 level=0.0227 cutoff=0.9455 release=0.06
+clip brass_ride_stick 2 2 68.0556 0.0300 3135926930946402909 level=0.2042 cutoff=0.8144 release=0.009
+clip noir_throat 9 6 68.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_throat_res 9 6 68.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_throat_edge 9 6 68.1944 0.1389 1222 duck=0.9 duck_from=1 pitch=-3
+clip noir_kick 9 0 68.3333 0.2500 1222 
+clip noir_kick_click 2 0 68.3333 0.0120 5441637854054748486 
+clip clap 8 1 68.3333 0.0440 1434974341762880828 level=0.7204
+clip clap_tail 2 1 68.3333 0.4500 8404198544184390507 level=0.7204 decay=0.1016 release=0.06
+clip brass_ride 1 2 68.3333 2.7249 3707427599923034460 level=0.2004 cutoff=0.7587 fm_depth=5.2319 pitch=15.1083 release=0.06
+clip brass_ride_body 1 2 68.3333 2.8000 2440670446463171449 level=0.1822 tilt=0.2964 pitch=19.2942 release=0.06
+clip brass_ride_air 2 2 68.3333 0.8040 1333430377797314065 level=0.0455 cutoff=0.9616 release=0.06
+clip brass_ride_stick 2 2 68.3333 0.0300 7381721683089562469 level=0.4099 cutoff=0.853 release=0.009
+clip noir_pulse 9 12 68.3333 0.1806 8584566543754007240 level=0.21 pan=-0.3 pitch=6
+clip noir_pulse 9 12 68.3333 0.1806 5487238707107045768 level=0.21 pan=0.2 pitch=9
+clip noir_pulse 9 12 68.3333 0.1806 8203824549261962220 level=0.21 pan=-0.1 pitch=13
+clip noir_pulse 9 12 68.3333 0.1806 2854667799972721633 level=0.21 pan=0.35 pitch=18
+clip noir_throat 9 6 68.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip noir_throat_res 9 6 68.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip noir_throat_edge 9 6 68.4722 0.2778 1222 duck=0.9 duck_from=1 pitch=-12
+clip brass_ride 1 2 68.6111 2.5929 1670493493356932438 level=0.102 cutoff=0.7399 fm_depth=4.7602 pitch=15.089 release=0.06
+clip brass_ride_body 1 2 68.6111 2.8000 87601730990334454 level=0.0927 tilt=0.202 pitch=19.2668 release=0.06
+clip brass_ride_air 2 2 68.6111 0.8040 6304234334866900262 level=0.0232 cutoff=0.9459 release=0.06
+clip brass_ride_stick 2 2 68.6111 0.0300 2909532180863049834 level=0.2085 cutoff=0.8153 release=0.009
+clip noir_pulse 9 12 68.6111 0.1806 4242069547909890912 level=0.168 pan=-0.3 pitch=6
+clip noir_pulse 9 12 68.6111 0.1806 8204461246354678724 level=0.168 pan=0.2 pitch=9
+clip noir_pulse 9 12 68.6111 0.1806 4851306201693976577 level=0.168 pan=-0.1 pitch=13
+clip noir_pulse 9 12 68.6111 0.1806 4734557561012117891 level=0.168 pan=0.35 pitch=18
+clip noir_throat 9 6 68.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_res 9 6 68.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip noir_throat_edge 9 6 68.7500 0.1389 1222 duck=0.9 duck_from=1 pitch=-14
+clip brass_dark_crash 1 2 68.8889 5.8200 242559869342340966 level=0.2224 cutoff=0.6225 fm_depth=5.2 pitch=7.6412 release=0.06
+clip brass_dark_crash_body 1 2 68.8889 6.0000 5114451801064892029 level=0.0834 tilt=0.29 pitch=11.618 release=0.06
+clip brass_dark_crash_air 2 2 68.8889 1.7800 915217975444889851 level=0.09 cutoff=0.912 release=0.06
+clip brass_dark_crash_stick 2 2 68.8889 0.0300 3106552445106857062 level=0.1734 cutoff=0.7696 release=0.009
+clip noir_piano 1 8 68.8889 4.4444 3206361563478737513 pitch=-16
+clip noir_piano_hammer 2 8 68.8889 0.0300 7812298353933169625 

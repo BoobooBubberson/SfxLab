@@ -36,6 +36,9 @@ choir grown from any recording, partials resynthesis, a bendable tuning) make un
 | `low_end.py` | a new kick, snare and split bass for `wip_v` (2026-12-21): `projects/wip_v_mix2.sfx` from `wip_v_mix1.sfx`, and `projects/low_end_audition.sfx`, old then new. Its header has what was measured |
 | `space_mix.py` | `projects/wip_v_mix3.sfx` from `wip_v_mix2.sfx` (2026-12-21): the echo and room set for the song, and `sg_lead` eased in the breakdown |
 | `rolling_bass.py` | rolling basses (2026-12-21): six short pieces (`projects/roll_1_psy` .. `roll_6_fingers`), each getting its roll another way: short notes and `env>cut`, acid slides into an amp at `cab` 0, a reese under a lane-steered phaser, vowel curves, one held note cut up by lanes, and string + sine + FM knock layers. Bars 1-8 of each build the sound in steps, a marker on each. Faders in `rolling_bass_faders.json`, set by measuring stems |
+| `electro_noir.py` | electro-noir instruments (2026-12-22), measured off three reference songs and rebuilt from the lab's clip types: `noir_growl`, `noir_throat`, `noir_saw`, `noir_sub`, `noir_wall`, `noir_wire`, `noir_haze`, `noir_purr`, `noir_siren`, `noir_piano`, `noir_felt`, `noir_kick`, `noir_kick_long`. From a fourth song: `noir_slide` (a slide lead with a parked wah; write its lines with `slide()`), `noir_glass`, `noir_pulse`, `noir_climb`. Writes `projects/noir_instruments.sfx` (each alone, a marker on each), `projects/noir_sketch.sfx` (F minor, 108 BPM, all together) `projects/noir_after_hours.sfx` (the second batch, with the brass and neon metal) and `projects/noir_slide_studies.sfx` (one solo as linked notes and as drawn notes with a moving wah, `bend()`); `play()` writes a note with its layers. Two things it found: a saw falls 3 dB per octave (in third-octave bands) however open its filter, so a bright bass needs a high-passed twin with noise; and `filter` counts LP 0, BP 1, HP 2 while `filter_2` counts LP 1, BP 2, HP 3 |
+| `metal_audition.py` | the `brass` and `neon` kits (2026-12-22; hats and cymbals only, in `layer_kit.py`): one groove with each kit's metal in turn, then every new piece alone. Writes `projects/metal_audition.sfx`, `kit_brass.sfx`, `kit_neon.sfx`. What made the older metal weak: no body at 1.5-4 kHz, every band fading at one rate, and `shimmer`, which moves all of a tone's lines together so a cymbal wobbles. An overtone bank costs per harmonic whether or not a filter then removes it: set `harmonics` |
+| `../stems.py` | splits a song into drums, bass, vocals and other (Demucs, in its own environment outside the repo): `python3 tools/stems.py "clips/song.webm"` > `clips/stems/`; `--six` adds guitar and piano |
 | `post_drive_demo.py` | `post_drive` against `drive` on one acid line, loudness-matched, then a reese with it rising and roll_5's rumble without and with it |
 | `sfxsong.py` | the helper the three above use: `Song.clip()` in beats, keys checked per clip type against `Sfx.java`, slider ranges and short envelopes reported |
 | `arrange.py` | rearrange a song by its bars (2026-12-12): sections as bar ranges (`--sections groove=3-11 ...`, or the source's own markers) played in any order (`--play "intro groove tense*3 build release"`, `name:-toms` / `name:+kick,sub` to thin a turn), written as a new project with a marker per section. For hearing a dynamic score (loops, fills, a tense section held, a release) before the mod is taught to play it |
@@ -315,6 +318,16 @@ hammer-on or pull-off) or glides (0.7, a slide). The note before does not fade o
 end, so the handover is a crossfade whatever the file's four decimals did to the two times (at 140 BPM a sixteenth
 is 0.1071 s and ends and starts never quite meet). Measured on a run of eighths: picked notes dip 15-20 dB at every
 join, legato ones under 2.5 dB, and the largest sample step at a handover is no bigger than elsewhere in the phrase.
+A layered sound's layers each carry on from their own note before (2026-12-22; until then only one layer did, and the
+others attacked afresh and did not glide).
+
+**A phrase drawn as one note** (2026-12-22): for slides, overshoots and vibrato that differ from note to note, hold one
+long note and move it with a `pitch` lane, and its filter with a `cutoff` lane. A lane bends every layer on the track
+alike, where a note only plays its instrument's own curves; so give the phrase a track to itself. `bend()` in
+`electro_noir.py` writes both lanes from a list of notes; `projects/noir_slide_studies.sfx` compares it with linked notes.
+Linked notes are easier to write and to change, and the wah can still be drawn: `wah_lane()` puts one `cutoff` lane a bar
+over them (rocking on long notes, shut and open through a dive), and a wobble is a second linked note at the same pitch
+with `lfo>pitch` (`settle()`). `projects/noir_wah_template.sfx` is that, four bars to loop and redraw.
 A legato note has no pick: `play(..., legato=0.15)` leaves the `_pick` note out. In the lab **B** (bind) sets legato
 on the selected pluck or osc notes and takes their pick layers off (shift+B: a slide; again: picked, the picks back).
 A note more than 6 ms after the last one ended is a new attack, its pitch still coming from there.

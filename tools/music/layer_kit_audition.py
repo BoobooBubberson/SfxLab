@@ -146,7 +146,7 @@ if __name__ == "__main__":
     elif "--kits" in sys.argv:
         import os
         here = os.path.dirname(os.path.abspath(__file__))
-        for name in KITS:
+        for name in GAIN:                                   # brass and neon (metal only) are written by metal_audition.py
             path = os.path.join(here, "..", "..", "projects", f"kit_{name}.sfx")
             with open(path, "w") as f:
                 kit_project(name).write(f)
