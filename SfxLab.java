@@ -12531,6 +12531,11 @@ public class SfxLab extends JPanel {
         static final int D_NONE = 0, D_ATT = 1, D_DEC = 2, D_REL = 3, D_MOD = 4, D_F1 = 5, D_F2 = 6, D_POINT = 7, D_DEPTH = 8;
         String hint = "";
         final ArrayList<Object[]> hits = new ArrayList<>();   // {Rectangle, Runnable}: what a click does, rebuilt every paint
+        // the list scrolls in what room the editor under it leaves (2026-12-22: 42 lanes used to push the editor off the window)
+        boolean laneHere;                 // lanes: list only those over the selected clip
+        int listTop = 0, listRows = 0, shownCur = -1;   // the first row shown, how many fit, and the curve last scrolled to
+        static final int ROW_H = 16, UNDER_LIST = 288;  // UNDER_LIST: the settings, a full-height editor and the hint
+        Rectangle listR = new Rectangle();
         Rectangle envR = new Rectangle(), filR = new Rectangle(), edR = new Rectangle(), depthR = new Rectangle();
         /** A graph's area for the mouse: a handle on its edge is half outside it. */
         static boolean in(Rectangle r, int x, int y) { return r.width > 0 && x >= r.x - 7 && x <= r.x + r.width + 7 && y >= r.y - 7 && y <= r.y + r.height + 7; }
@@ -12548,9 +12553,17 @@ public class SfxLab extends JPanel {
                 @Override public void mouseMoved(MouseEvent e) { String h = hintAt(e.getX(), e.getY()); if (!h.equals(hint)) { hint = h; repaint(); } }
             };
             addMouseListener(m); addMouseMotionListener(m);
+            addMouseWheelListener(e -> { if (listR.contains(e.getX(), e.getY())) { listTop += e.getWheelRotation() * 3; repaint(); } });   // clamped when painted
         }
 
         // ---- what is shown
+        /** The curves or lanes listed: all of them, or with laneHere the lanes over the selected clip. */
+        int[] listed() {
+            int n = count(); Clip c = clip();
+            if (!laneMode || !laneHere || c == null) return java.util.stream.IntStream.range(0, n).toArray();
+            return java.util.stream.IntStream.range(0, n).filter(k -> laneOver(lab.lanes.get(k), c)).toArray();
+        }
+        static boolean laneOver(Curve.Lane l, Clip c) { return (l.track < 0 || l.track == c.track) && l.start < c.end() - 1e-6 && l.end() > c.start + 1e-6; }
         Clip clip() { return lab.sel; }
         Curve[] clipCurves() { Clip c = clip(); if (c == null) return new Curve[0]; Curve[] cv = lab.curveOwner(c).curves; return cv == null ? new Curve[0] : cv; }
         int count() { return laneMode ? lab.lanes.size() : clipCurves().length; }
@@ -12791,6 +12804,7 @@ public class SfxLab extends JPanel {
                 return "white: the level over the clip · blue: the mod envelope (drives env→cutoff, env→FM)";
             }
             if (c != null && in(filR, mx, my)) return "drag a dot: sideways = cutoff, up/down = resonance · 1 and 2 are the two filters";
+            if (listR.contains(mx, my) && listed().length > listRows) return "wheel: scroll the list · click: edit that one";
             if (in(edR, mx, my) && curCurve() != null) return "drag a point · double-click: add · right-click: remove · shift: snap to the grid";
             if (depthR.contains(mx, my)) return "depth: drag sideways, double-click to type";
             return "";
@@ -13177,8 +13191,24 @@ public class SfxLab extends JPanel {
                 g.setFont(F11);
                 y += 20;
             }
+            listR = new Rectangle();
+            if (laneMode && n > 0 && c != null) {
+                long over = lab.lanes.stream().filter(l -> laneOver(l, c)).count();
+                g.setFont(F11); g.setColor(DIMC);
+                g.drawString(over + " of " + n + " on this clip", PAD, y + 20);
+                bx = W - PAD - 118;
+                rowButton(g, laneHere ? "show all" : "only those", y + 21, laneHere ? CRVC : Color.GRAY, () -> { laneHere = !laneHere; listTop = 0; shownCur = -1; }, "list every lane, or only the ones over the selected clip");
+                y += 20;
+            }
             y += 8;
             g.setFont(F11);
+            int[] rows = listed();
+            if (n > 0 && rows.length == 0) {
+                g.setColor(DIMC);
+                drawWrapped(g, "No lane over the selected clip. + add puts one over its span (or the loop region); show all lists the others.", PAD, y + 20, GW);
+                edR = new Rectangle(); depthR = new Rectangle();
+                return;
+            }
             if (n == 0) {
                 g.setColor(DIMC);
                 drawWrapped(g, laneMode ? "No lanes. A lane is a shape over a stretch of the timeline that moves a param (or the volume) of every clip on a track: a filter opening across a section, a fade, a swell. + add puts one over the loop region, or the selected clip's span."
@@ -13186,10 +13216,28 @@ public class SfxLab extends JPanel {
                 edR = new Rectangle(); depthR = new Rectangle();
                 return;
             }
-            Curve sc = curCurve();
-            for (int k = 0; k < n; k++) {
+            curCurve();   // clamps cur
+            int at = Arrays.binarySearch(rows, cur);
+            if (at < 0) { at = 0; cur = rows[0]; }
+            Curve sc = curve(cur);
+            listRows = Math.max(3, Math.min(rows.length, (getHeight() - y - UNDER_LIST) / ROW_H));
+            listRows = Math.min(listRows, rows.length);
+            if (cur != shownCur) {   // another one picked, added or deleted: into view. Wheeling away from it is left alone
+                if (at < listTop) listTop = at; else if (at >= listTop + listRows) listTop = at - listRows + 1;
+                shownCur = cur;
+            }
+            listTop = Math.max(0, Math.min(rows.length - listRows, listTop));
+            boolean more = rows.length > listRows;
+            listR = new Rectangle(PAD, y + 4, GW, listRows * ROW_H);
+            if (more) {
+                int h = Math.max(12, listR.height * listRows / rows.length), sy = listR.y + (listR.height - h) * listTop / (rows.length - listRows);
+                g.setColor(new Color(30, 30, 30)); g.fillRect(PAD + GW - 5, listR.y, 5, listR.height);
+                g.setColor(new Color(100, 100, 100)); g.fillRect(PAD + GW - 5, sy, 5, h);
+            }
+            for (int i = 0; i < listRows; i++) {
+                int k = rows[listTop + i];
                 Curve u = curve(k);
-                Rectangle r = new Rectangle(PAD, y + 4 + k * 16, GW, 16);
+                Rectangle r = new Rectangle(PAD, y + 4 + i * ROW_H, more ? GW - 8 : GW, ROW_H);
                 if (k == cur) { g.setColor(new Color(44, 30, 42)); g.fillRect(r.x, r.y, r.width, r.height); }
                 g.setColor(k == cur ? CRVC : Color.GRAY);
                 String where = laneMode ? (lab.lanes.get(k).track < 0 ? "all" : "tr" + (lab.lanes.get(k).track + 1)) + String.format(Locale.ROOT, " %.1f-%.1fs", lab.lanes.get(k).start, lab.lanes.get(k).end())
@@ -13199,7 +13247,7 @@ public class SfxLab extends JPanel {
                 final int kk = k;
                 hits.add(new Object[]{r, (Runnable) () -> cur = kk});
             }
-            y += 4 + n * 16 + 18;
+            y += 4 + listRows * ROW_H + 18;
             // the selected curve's settings
             g.setFont(F12);
             final int y1 = y;

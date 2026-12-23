@@ -243,6 +243,34 @@ public class ShapeCheck {
         check("an export's copies of the clips play under the same lanes", copies.get(0).lanes == ns.get(0).lanes && copies.get(0).lanes != null);
         lab.doUndo();
         check("undo takes the lane away again", lab.lanes.isEmpty() && lab.clips.get(0).lanes == null);
+        // many lanes: the list scrolls and the editor stays on the panel
+        {
+            lab.sel = lab.clips.get(0);
+            for (int i = 0; i < 42; i++) lab.lanes.add(new Curve.Lane(0, i * 0.4, 0.4, crv("cutoff/0.1/0/s/0:0;0.5:1;1:0")));
+            lab.markEdit();
+            java.awt.Dimension was = sp.getSize();
+            boolean fits = true;
+            for (int ph : new int[]{818, 900, 1050, 1400}) {
+                sp.setSize(ShapePanel_W, ph); sp.cur = 0; sp.laneMode = true;
+                shot(sp, shots.resolve("shapes-lanes-" + ph + ".png"));
+                fits &= sp.edR.height >= 90 && sp.edR.y + sp.edR.height <= ph && sp.listRows >= 3 && sp.listR.y + sp.listR.height < sp.edR.y;
+            }
+            check("42 lanes: the editor stays on the panel at every window height, the list above it", fits);
+            sp.setSize(ShapePanel_W, 900); sp.cur = 41;
+            shot(sp, shots.resolve("shapes-lanes-end.png"));
+            check("picking a lane further down scrolls to it", sp.listTop + sp.listRows == 42);
+            int lx = sp.listR.x + 20, ly = sp.listR.y + 8;
+            sp.dispatchEvent(new java.awt.event.MouseWheelEvent(sp, java.awt.event.MouseEvent.MOUSE_WHEEL, 0, 0, lx, ly, 0, false, java.awt.event.MouseWheelEvent.WHEEL_UNIT_SCROLL, 3, -100));
+            shot(sp, shots.resolve("shapes-lanes-top.png"));
+            check("the wheel scrolls the list and stops at its top, the edited lane staying as it was", sp.listTop == 0 && sp.cur == 41);
+            sp.press(new java.awt.event.MouseEvent(sp, java.awt.event.MouseEvent.MOUSE_PRESSED, 0, 0, lx, ly + 2 * 16, 1, false));
+            check("a click takes the row under it", sp.cur == 2);
+            sp.laneHere = true;
+            shot(sp, shots.resolve("shapes-lanes-here.png"));
+            int[] here = sp.listed();
+            check("only the selected clip's lanes: " + here.length + " of 42, one of them in the editor", here.length == 2 && here[0] == 0 && here[1] == 1 && sp.cur == 0);
+            sp.laneHere = false; lab.lanes.clear(); lab.markEdit(); sp.cur = 0; sp.setSize(was);
+        }
         lab.sel = lab.clips.get(0);
         lab.sel.p[Sfx.NCOMMON + 5] = 0;   // no FM: env→FM and the mod envelope's decay are drawn dim
         shot(lab, shots.resolve("shapes-sliders.png"));
@@ -257,6 +285,7 @@ public class ShapeCheck {
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
+    static final int ShapePanel_W = 348;
     static double cost(int curves, boolean f2) {
         ArrayList<Clip> cs = new ArrayList<>();
         for (int i = 0; i < 24; i++) {

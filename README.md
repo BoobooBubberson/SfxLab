@@ -125,7 +125,8 @@ key and gesture (type to filter it), and **ctrl+K** finds and runs any command o
   the depth or the speed of a curve listed after it. On a note the curves belong to its instrument. A `~` marks the
   sliders a curve moves.
 - **lanes**: the same curves in timeline time, over a stretch of one track or all of them (a filter opening across a
-  section, a fade). They are drawn on the timeline in pink.
+  section, a fade). They are drawn on the timeline in pink. A long list scrolls (the wheel over it), and `only those`
+  lists just the lanes over the selected clip.
 
 The file form (`crv=` tokens, `lane` lines) and the costs are in [tools/music/README.md](tools/music/README.md).
 
