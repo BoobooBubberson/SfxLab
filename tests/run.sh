@@ -10,6 +10,7 @@
 #   ShapeCheck control curves, lanes, the notch and the second filter (runtime), the shapes panel headless (never saves)
 #   GuitarCheck the guitarist: voicing chords on strings, strums, cuts, ring, scratches, the lab
 #   UiCheck    the hotbar, the instrument browser, the key table (hint line, F1, ctrl+K), menu shortcut columns
+#   MenuCheck  the right-click menus with a full bank: each fits a screen, every instrument in reach, a kit swap picked
 #   LayerCheck layered instruments: bank and project lines, melodic layers following the head, the roll, making one
 #   AmpCheck   the track amp and the pluck's feedback / pick pos: format, bit-identity when off, both render paths, the lab
 #   OscCheck   the osc clip type: band-limited waves, pulse width, sync, key track, both render paths, the lab
@@ -45,6 +46,7 @@ echo "== GuiCheck";  java -Djava.awt.headless=true -cp "$CLS" GuiCheck "$PWD/.bu
 echo "== MusicCheck"; java -Djava.awt.headless=true -cp "$CLS" MusicCheck "$PWD/tests/fixtures/music" "$PWD/.build/test/music" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== ShapeCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" ShapeCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== UiCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" UiCheck "$PWD/tests/fixtures/music/kit_tr.sfx" "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+echo "== MenuCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" MenuCheck "$PWD/instrument-bank.sfx" "$PWD/tests/fixtures/music/kit_tr.sfx" "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== LayerCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" LayerCheck "$PWD/instrument-bank.sfx" "$PWD/tests/fixtures/music/kit_tr.sfx" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== AmpCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" AmpCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== GuitarCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" GuitarCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1

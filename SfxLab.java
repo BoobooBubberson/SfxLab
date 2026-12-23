@@ -319,6 +319,7 @@ import static sfxlab.runtime.BenchMixer.*;
  *          bank's, everywhere or in the selection; or every drum for the same drum of a bank kit. Each note becomes
  *          a note of the new one at its start and track, at its velocity (level against its instrument's); melody
  *          keeps its length and sounding pitch, a drum its tuning and the new drum's own length. Pads follow.
+ *          A drum's menu begins with the same drum of the other kits; the rest is by kind, drums by kit.
  *   CHOKE, TRACKS (2026-12-08)  right-click a drum note > choke: it cuts itself (a hit ends where the next begins) and
  *          cuts / is cut by other drums (`choke a b ...` lines: hat open_hat pedal_hat). After every edit a choked
  *          drum's notes take their instrument's length, trimmed at the group's next hit with a 15 ms fade, so the file
@@ -635,7 +636,7 @@ public class SfxLab extends JPanel {
         final JCheckBox autoB = new JCheckBox("play on select", true);
         LinkedHashMap<String, Clip> bank = new LinkedHashMap<>();
         String sig = "";
-        static final String[] SECTIONS = {"keys", "bells and mallets", "guitars", "strings", "winds", "voices", "cats", "synths", "fx and other", "drums", "kits"};
+        static final String[] SECTIONS = {"keys", "bells and mallets", "guitars", "strings", "winds", "voices", "cats", "synths", "electro-noir", "fx and other", "drums", "kits"};
 
         InstBrowser(SfxLab lab) {
             this.lab = lab;
@@ -733,6 +734,7 @@ public class SfxLab extends JPanel {
         static String kindOf(String name, int type) {
             String n = name.toLowerCase(Locale.ROOT);
             if (drummy(n)) return "drums";
+            if (n.startsWith("noir_")) return "electro-noir";   // tools/music/electro_noir.py (noir_purr is no cat)
             if (n.matches(".*(meow|mew|purr|kitt|cat_).*")) return "cats";
             if (type == CHOIR || n.matches(".*(choir|voice|vox|ooh|aah|sing).*")) return "voices";
             if (n.matches(".*(piano|organ|rhodes|keys|clav|harpsi|celest).*")) return "keys";
@@ -4235,18 +4237,38 @@ public class SfxLab extends JPanel {
         toast(layer + " is its own instrument again");
     }
     /** ctrl+I: the instrument menu. */
-    void showInstrumentMenu(Component at, int x, int y) {
+    void showInstrumentMenu(Component at, int x, int y) { pop(instrumentMenu(), at, x, y); }
+    JPopupMenu instrumentMenu() {
         JPopupMenu m = new JPopupMenu();
         Clip si = instOf(sel);
         if (insts.isEmpty()) { JMenuItem none = new JMenuItem("no instruments in this project yet"); none.setEnabled(false); m.add(none); }
-        for (Clip in : insts.values()) {
+        java.util.function.Function<String, JMenuItem> row = nm -> {
+            Clip in = insts.get(nm);
             int n = notesOf(in).size();
             String dh = drumHead(in.name);
             boolean layer = dh != null && !dh.equals(in.name), drum = dh != null && !layer && drumNames(dh, insts.keySet()).size() > 1;
             JCheckBoxMenuItem it = new JCheckBoxMenuItem(String.format(Locale.ROOT, "%s%s  (%s%s · %d note%s)", layer ? "   + " : "", in.name,
                     drum ? "drum · " : "", TYPE_NAMES[in.type], n, n == 1 ? "" : "s"), in.name.equals(curInst));
             it.addActionListener(ev -> { curInst = in.name; toast(in.name + ": double-click an empty track to place a note"); });
-            m.add(it);
+            return it;
+        };
+        if (insts.size() <= MENU_FLAT) for (String n : insts.keySet()) m.add(row.apply(n));
+        else {   // a big song: whole instruments by kind, their layers in a menu of their own
+            List<String> heads = units(insts);
+            kindMenus(m::add, heads, insts, row, curInst == null || !insts.containsKey(curInst) ? null : swapUnit(curInst));
+            JMenu lm = new SubMenu("a single layer");
+            LinkedHashMap<String, List<JMenu>> groups = new LinkedHashMap<>();
+            for (String h : heads) {
+                List<String> ls = unitNames(h, insts.keySet()).stream().filter(n -> !n.equals(h)).toList();
+                if (ls.isEmpty()) continue;
+                JMenu hm = new SubMenu(h);
+                for (String n : ls) hm.add(row.apply(n));
+                String g = drummy(h) ? kitLabel(kitOf(h)) : InstBrowser.kindOf(h, insts.get(h).type);
+                groups.computeIfAbsent(g, x -> new ArrayList<>()).add(hm);
+            }
+            if (groups.values().stream().mapToInt(List::size).sum() <= MENU_FLAT) groups.values().forEach(g -> g.forEach(lm::add));
+            else for (var g : groups.entrySet()) { JMenu gm = new SubMenu(g.getKey()); g.getValue().forEach(gm::add); lm.add(gm); }
+            if (lm.getItemCount() > 0) m.add(lm);
         }
         m.addSeparator();
         m.add(item("new instrument from the selected clip…", this::newInstrumentFromSel));
@@ -4274,7 +4296,7 @@ public class SfxLab extends JPanel {
         JCheckBoxMenuItem au = new JCheckBoxMenuItem("hear notes as they are placed and transposed", auditionOn);
         au.addActionListener(ev -> auditionOn = !auditionOn);
         m.add(au);
-        pop(m, at, x, y);
+        return m;
     }
     // ---- rendered playback: a heavy piece (hundreds of clips, choirs) can stutter live. shift+SPACE renders the whole
     // mix in the background with the exporter's own loop, then plays it; SPACE keeps playing the render until anything
@@ -4699,7 +4721,8 @@ public class SfxLab extends JPanel {
         toast(g.size() + " clips at " + fmtNum(pct) + " % level");
     }
     /** Right-click on a clip (or on empty track space: clip == null). */
-    void clipMenu(Clip clip, int x, int y) {
+    void clipMenu(Clip clip, int x, int y) { pop(clipMenuOf(clip, x, y), this, x, y); }
+    JPopupMenu clipMenuOf(Clip clip, int x, int y) {
         JPopupMenu m = new JPopupMenu();
         double at = tOf(x);
         if (clip == null) {
@@ -4713,8 +4736,7 @@ public class SfxLab extends JPanel {
             m.addSeparator();
             m.add(item("instruments…  (Q)", () -> showInstBrowser(true)));
             m.add(item("track " + (trk + 1) + " settings: amp, guitarist, name…", () -> trackMenu(trk, x, y)));
-            pop(m, this, x, y);
-            return;
+            return m;
         }
         List<Clip> g = selection();
         String n = g.size() > 1 ? g.size() + " clips" : clip.name;
@@ -4726,22 +4748,31 @@ public class SfxLab extends JPanel {
         m.add(item(g.size() > 1 ? "repeat after itself  (D)" : "duplicate  (D)", this::repeatSel));
         m.add(item("delete  (DEL)", this::deleteGroup));
         m.addSeparator();
-        m.add(item("quantize to the grid  (ctrl+Q)", this::quantizeSel));
-        m.add(item("humanize…", this::humanizeSel));
-        m.add(item("transpose…  (ctrl+↑↓)", () -> numberDialog("Transpose", "Semitones (negative is down):", "12", v -> transposeSel(v))));
-        m.add(item("scale level…", () -> numberDialog("Scale level", "Percent of each clip's level (50 halves it):", "80", v -> scaleLevels(selection(), v))));
-        m.add(item("turn the track up / down here, after its amp…", () -> trimDialog(clip.track, clip)));
+        JMenu ad = new SubMenu("timing, pitch and level");
+        ad.add(item("quantize to the grid  (ctrl+Q)", this::quantizeSel));
+        ad.add(item("humanize…", this::humanizeSel));
+        ad.add(item("transpose…  (ctrl+↑↓)", () -> numberDialog("Transpose", "Semitones (negative is down):", "12", v -> transposeSel(v))));
+        ad.add(item("scale level…", () -> numberDialog("Scale level", "Percent of each clip's level (50 halves it):", "80", v -> scaleLevels(selection(), v))));
+        ad.add(item("turn the track up / down here, after its amp…", () -> trimDialog(clip.track, clip)));
+        m.add(ad);
+        JMenu in = new SubMenu("name and instrument");
+        in.add(item("rename…", this::renameSel));
+        in.add(item("new instrument from this clip…", this::newInstrumentFromSel));
+        if (layerable(g)) in.add(item("make a layered instrument from these " + g.size() + "…", this::makeLayeredFromSel));
+        in.add(item("instruments…  (Q)", () -> showInstBrowser(true)));
+        m.add(in);
+        if (instOf(clip) != null) {
+            m.addSeparator();
+            addSwapMenus(m, clip);
+            boolean drum = drummy(swapUnit(clip.name));
+            JMenu dm = new SubMenu(drum ? "choke and tracks" : "tracks");
+            addChokeMenu(dm, clip);
+            addTrackMenus(dm, clip);
+            if (dm.getItemCount() == 1) m.add(dm.getItem(0)); else if (dm.getItemCount() > 1) m.add(dm);
+        }
         m.addSeparator();
-        m.add(item("rename…", this::renameSel));
-        m.add(item("new instrument from this clip…", this::newInstrumentFromSel));
-        if (layerable(g)) m.add(item("make a layered instrument from these " + g.size() + "…", this::makeLayeredFromSel));
-        addSwapMenus(m, clip);
-        addChokeMenu(m, clip);
-        addTrackMenus(m, clip);
-        m.addSeparator();
-        m.add(item("instruments…  (Q)", () -> showInstBrowser(true)));
         m.add(item("open track " + (clip.track + 1) + " as a piano roll  (ctrl+P)", () -> { sel = clip; toggleRoll(); }));
-        pop(m, this, x, y);
+        return m;
     }
 
     // ---- tracks: names (`name=` on the track line, which the runtime's parser never reads) and the header menu
@@ -5492,9 +5523,10 @@ public class SfxLab extends JPanel {
     static final int[] PIANO_KEYS = {KeyEvent.VK_A, KeyEvent.VK_W, KeyEvent.VK_S, KeyEvent.VK_E, KeyEvent.VK_D, KeyEvent.VK_F, KeyEvent.VK_T,
                                      KeyEvent.VK_G, KeyEvent.VK_Y, KeyEvent.VK_H, KeyEvent.VK_U, KeyEvent.VK_J, KeyEvent.VK_K, KeyEvent.VK_O,
                                      KeyEvent.VK_L, KeyEvent.VK_P, KeyEvent.VK_SEMICOLON, KeyEvent.VK_QUOTE};
-    /** A drum's name: one of these at the start of the name or of a word in it (open_hat, kick2, big_tom; not marimba). */
+    /** A drum's name: one of these at the start of the name or of a word in it (open_hat, kick2, big_tom; not marimba); or a
+     *  kit's splash, china or tick (brass_splash; a sound just called "tick" stays what it was). */
     static final java.util.regex.Pattern DRUMMY = java.util.regex.Pattern.compile(
-            "(?i)(^|[_\\-\\s0-9])(kick|snare|hat|hihat|hh|clap|tom|rim|crash|ride|cym|shaker|perc|drum|cowbell|tamb|conga|bongo|clave|snap|808|909)");
+            "(?i)(^|[_\\-\\s0-9])(kick|snare|hat|hihat|hh|clap|tom|rim|crash|ride|cym|shaker|perc|drum|cowbell|tamb|conga|bongo|clave|snap|808|909)|_(splash|china|tick)(_|$)");
     static boolean drummy(String name) { return DRUMMY.matcher(name).find(); }
     static final String[] PAD_ORDER = {"kick", "snare", "clap", "rim", "hat", "tom", "perc", "crash", "ride", "cym"};
     static final double GHOST = 0.45, ACCENT = 1.35;
@@ -5905,7 +5937,7 @@ public class SfxLab extends JPanel {
             }
         }
     }
-    void addChokeMenu(JPopupMenu m, Clip clip) {
+    void addChokeMenu(JMenu m, Clip clip) {
         String h = instOf(clip) != null ? drumHead(clip.name) : null;
         if (h == null || !drummy(h)) return;
         JMenu cm = new SubMenu("choke");
@@ -5915,11 +5947,21 @@ public class SfxLab extends JPanel {
         cm.add(self);
         cm.addSeparator();
         JMenuItem hd = new JMenuItem("cuts and is cut by:"); hd.setEnabled(false); cm.add(hd);
-        for (String n : insts.keySet()) {
-            if (n.equals(h) || !n.equals(drumHead(n)) || !drummy(n)) continue;
+        List<String> others = units(insts).stream().filter(n -> drummy(n) && !n.equals(h)).toList();
+        java.util.function.Function<String, JMenuItem> row = n -> {
             JCheckBoxMenuItem it = new JCheckBoxMenuItem(shortDrum(n), gr != null && gr.contains(n));
             it.addActionListener(ev -> toggleChokeWith(h, n));
-            cm.add(it);
+            return it;
+        };
+        if (others.size() <= MENU_FLAT) for (String n : others) cm.add(row.apply(n));
+        else {   // several kits in the song: its own kit's drums here, the rest by theirs
+            String mine = kitOf(h);
+            LinkedHashMap<String, JMenu> by = new LinkedHashMap<>();
+            for (String n : others) {
+                String k = kitOf(n);
+                if (k.equals(mine)) cm.add(row.apply(n)); else by.computeIfAbsent(k, x -> new SubMenu(kitLabel(x))).add(row.apply(n));
+            }
+            by.values().forEach(cm::add);
         }
         m.add(cm);
     }
@@ -5996,7 +6038,7 @@ public class SfxLab extends JPanel {
         markEdit();
         toast(moved == 0 ? "every drum already has its own track" : moved + " drum" + (moved == 1 ? "" : "s") + " moved: one track each (names on the tracks)");
     }
-    void addTrackMenus(JPopupMenu m, Clip clip) {
+    void addTrackMenus(JMenu m, Clip clip) {
         if (instOf(clip) == null) return;
         String u = swapUnit(clip.name);
         boolean shared;
@@ -6140,38 +6182,77 @@ public class SfxLab extends JPanel {
         LinkedHashMap<String, List<String>> kits = bankDrumsByKit(bank, bankKits());
         if (drumHead(clip.name) != null && drummy(drumHead(clip.name)) && !kits.isEmpty()) {
             JMenu km = new SubMenu("swap " + (part ? "the selected" : "every") + " drum for a kit's");
-            for (String k : kits.keySet()) km.add(item(k + (k.endsWith("drums") ? "" : " kit"), () -> swapKit(k, scope)));
+            for (String k : kits.keySet()) km.add(item(kitLabel(k), () -> swapKit(k, scope)));
             m.add(km);
         }
     }
+    /** What `from`'s notes can be swapped for: for a drum the same drum of every other kit first, then the song's
+     *  instruments, then the bank by kind, its drums by kit (2026-12-22: it was two flat lists, the bank's under the
+     *  song's, and both had grown past the screen). Whole instruments only: a layer comes with its head. */
     JMenu swapTargets(String title, String from, List<Clip> scope, LinkedHashMap<String, Clip> bank) {
         JMenu sm = new SubMenu(title);
-        boolean any = false;
-        for (String n : insts.keySet()) {
-            if (n.equals(from) || !n.equals(swapUnit(n))) continue;   // heads and plain instruments, not layers
-            int k = unitNames(n, insts.keySet()).size();
-            sm.add(item(n + (k > 1 ? "  (" + k + " layers)" : "  (" + TYPE_NAMES[insts.get(n).type] + ")"), () -> doSwap(from, n, scope)));
-            any = true;
-        }
-        if (!any) { JMenuItem e = new JMenuItem("no other instrument in the project"); e.setEnabled(false); sm.add(e); }
-        JMenu bm = new SubMenu("from the bank");
         LinkedHashMap<String, List<String>> kits = bankDrumsByKit(bank, bankKits());
-        HashSet<String> inKits = new HashSet<>();
-        for (var e : kits.entrySet()) {
-            JMenu km = new SubMenu(e.getKey() + (e.getKey().endsWith("drums") ? "" : " kit"));
-            for (String h : e.getValue()) {
-                List<String> ns = drumNames(h, bank.keySet());
-                inKits.addAll(ns);
-                if (!h.equals(from)) km.add(item(shortDrum(h) + (ns.size() > 1 ? "  (" + ns.size() + " layers)" : ""), () -> doSwap(from, h, scope)));
-            }
-            bm.add(km);
+        if (drummy(from)) {
+            ArrayList<JMenuItem> same = new ArrayList<>();
+            for (var e : kits.entrySet()) for (String h : e.getValue())
+                if (!h.equals(from) && shortDrum(h).equals(shortDrum(from))) same.add(item(kitLabel(e.getKey()) + "'s " + shortDrum(h), () -> doSwap(from, h, scope)));
+            if (!same.isEmpty()) { sm.add(menuHead("the same drum from another kit")); same.forEach(sm::add); sm.addSeparator(); }
         }
-        if (!kits.isEmpty()) bm.addSeparator();
-        for (Clip b : bank.values()) if (!inKits.contains(b.name) && !b.name.equals(from))
-            bm.add(item(b.name + "  (" + TYPE_NAMES[b.type] + ")", () -> doSwap(from, b.name, scope)));
+        List<String> song = units(insts).stream().filter(n -> !n.equals(from)).toList();
+        java.util.function.Function<String, JMenuItem> mine = n -> item(unitLabel(n, insts), () -> doSwap(from, n, scope));
+        if (song.isEmpty()) sm.add(menuHead("no other instrument in the song"));
+        else if (song.size() <= 6) { sm.add(menuHead("in this song")); for (String n : song) sm.add(mine.apply(n)); }
+        else { JMenu in = new SubMenu("in this song  (" + song.size() + ")"); byKind(in::add, song, insts, mine, null); sm.add(in); }
         sm.addSeparator();
-        sm.add(bm);
+        sm.add(menuHead("from the bank"));
+        JMenu dm = new SubMenu("drums");
+        for (var e : kits.entrySet()) {
+            JMenu km = new SubMenu(kitLabel(e.getKey()));
+            for (String h : e.getValue()) {
+                int k = drumNames(h, bank.keySet()).size();
+                if (!h.equals(from)) km.add(item(shortDrum(h) + (k > 1 ? "  (" + k + " layers)" : ""), () -> doSwap(from, h, scope)));
+            }
+            if (km.getItemCount() > 0) dm.add(km);
+        }
+        if (dm.getItemCount() > 0) sm.add(dm);
+        kindMenus(sm::add, units(bank).stream().filter(n -> !drummy(n) && !n.equals(from)).toList(), bank, n -> item(unitLabel(n, bank), () -> doSwap(from, n, scope)), null);
         return sm;
+    }
+
+    // ---- long lists of instruments in menus (2026-12-22): by the browser's kinds, each a submenu
+    static final int MENU_FLAT = 16;     // up to this many names stay one flat list
+    static JMenuItem menuHead(String label) { JMenuItem h = new JMenuItem(label); h.setEnabled(false); return h; }
+    /** The declared kit a drum's name belongs to ("other drums": none's). */
+    String kitOf(String n) {
+        String best = null, plain = "other drums"; int len = 0;
+        for (String[] k : kitDecl) if (k[1].equals("-")) plain = k[0]; else if (n.startsWith(k[1]) && k[1].length() > len) { best = k[0]; len = k[1].length(); }
+        return best != null ? best : plain;
+    }
+    static String kitLabel(String kit) { return kit + (kit.endsWith("drums") ? "" : " kit"); }
+    /** The whole instruments among `from`: a drum's or a layered instrument's head, not its layers. */
+    static List<String> units(Map<String, Clip> from) {
+        return from.keySet().stream().filter(n -> { String h = drumHead(n, from.keySet()); return h == null || h.equals(n); }).toList();
+    }
+    static String unitLabel(String n, Map<String, Clip> from) {
+        int k = drumHead(n, from.keySet()) != null ? drumNames(n, from.keySet()).size() : 1;
+        return n + (k > 1 ? "  (" + k + " layers)" : "  (" + TYPE_NAMES[from.get(n).type] + ")");
+    }
+    void byKind(java.util.function.Consumer<JMenuItem> to, List<String> names, Map<String, Clip> from, java.util.function.Function<String, JMenuItem> mk, String cur) {
+        if (names.size() <= MENU_FLAT) for (String n : names) to.accept(mk.apply(n)); else kindMenus(to, names, from, mk, cur);
+    }
+    /** One submenu per kind of instrument in `names`; the one holding `cur` is marked. */
+    void kindMenus(java.util.function.Consumer<JMenuItem> to, List<String> names, Map<String, Clip> from, java.util.function.Function<String, JMenuItem> mk, String cur) {
+        for (String kind : InstBrowser.SECTIONS) {
+            List<String> ns = names.stream().filter(n -> InstBrowser.kindOf(n, from.get(n).type).equals(kind)).toList();
+            if (ns.isEmpty()) continue;
+            JMenu km = new SubMenu(kind + "  (" + ns.size() + ")" + (cur != null && ns.contains(cur) ? "  ✓" : ""));
+            if (kind.equals("drums") && ns.size() > MENU_FLAT) {   // several kits: a menu each
+                LinkedHashMap<String, JMenu> by = new LinkedHashMap<>();
+                for (String n : ns) by.computeIfAbsent(kitOf(n), k -> new SubMenu(kitLabel(k) + (cur != null && kitOf(cur).equals(k) && ns.contains(cur) ? "  ✓" : ""))).add(mk.apply(n));
+                by.values().forEach(km::add);
+            } else for (String n : ns) km.add(mk.apply(n));
+            to.accept(km);
+        }
     }
 
     // kits: `kit <name> <prefix>` lines in the bank (and in a kit's project, which --bank carries over) group drums
@@ -6595,7 +6676,8 @@ public class SfxLab extends JPanel {
     }
     /** A pad's menu (pad -1: the keys): the instrument it plays (a drum whole, with its layers), a drum from the bank,
      *  a swap of the notes already written, layers on top, a single layer alone, the bank's kit. */
-    void padMenu(int pad, int x, int y) {
+    void padMenu(int pad, int x, int y) { pop(padMenuOf(pad, x, y), this, x, y); }
+    JPopupMenu padMenuOf(int pad, int x, int y) {
         String cur = pad < 0 ? jamKeys : pads[pad];
         JPopupMenu m = new JPopupMenu();
         JMenuItem hd = new JMenuItem(pad < 0 ? "the keys (A … ') play:" : "pad " + PAD_CHARS.charAt(pad) + " plays:");
@@ -6610,10 +6692,12 @@ public class SfxLab extends JPanel {
             String sp = unitSpec(n);
             int k = sp.split("\\+").length;
             if (k > 1) one.add(item(n + "  (" + TYPE_NAMES[insts.get(n).type] + ", without its layers)", () -> setSpec(pad, n)));
-            JCheckBoxMenuItem it = new JCheckBoxMenuItem(n + (k > 1 ? "  (" + k + " layers)" : "  (" + TYPE_NAMES[insts.get(n).type] + ")"), sp.equals(cur));
-            it.addActionListener(ev -> setSpec(pad, sp));
-            m.add(it);
         }
+        byKind(m::add, units(insts), insts, n -> {
+            JCheckBoxMenuItem it = new JCheckBoxMenuItem(unitLabel(n, insts), unitSpec(n).equals(cur));
+            it.addActionListener(ev -> setSpec(pad, unitSpec(n)));
+            return it;
+        }, cur == null ? null : swapUnit(layers.get(0)));
         LinkedHashMap<String, Clip> bank = loadBank();
         LinkedHashMap<String, List<String>> bkits = bankDrumsByKit(bank, bankKits());
         if (pad >= 0 && !bkits.isEmpty()) {   // a drum straight from the bank: it joins the project, layers and all
@@ -6634,7 +6718,7 @@ public class SfxLab extends JPanel {
             if (pad >= 0 && notes > 0) m.add(swapTargets("swap every " + from + " already written (" + notes + " notes) for", from, null, bank));
             m.addSeparator();
             JMenu lay = new SubMenu("layer on top of " + specLabel(cur));
-            for (String n : insts.keySet()) if (!layers.contains(n)) lay.add(item(n, () -> setSpec(pad, cur + "+" + n)));
+            byKind(lay::add, insts.keySet().stream().filter(n -> !layers.contains(n)).toList(), insts, n -> item(n, () -> setSpec(pad, cur + "+" + n)), null);
             m.add(lay);
             if (layers.size() > 1) {
                 JMenu rm = new SubMenu("take a layer off");
@@ -6652,7 +6736,7 @@ public class SfxLab extends JPanel {
             m.add(fk);
         }
         m.add(item("add instruments from the bank…  (ctrl+I)", () -> showInstrumentMenu(this, x, y)));
-        pop(m, this, x, y);
+        return m;
     }
 
     void toggleJam() {
@@ -8363,6 +8447,21 @@ public class SfxLab extends JPanel {
         }
         return scr;
     }
+    /** Folds what a menu has past `max` pixels of height into a "more" submenu at its end (which folds again when it
+     *  opens, if it must): whatever a list grows to, every entry can be reached. True when it had to. */
+    static boolean fit(JPopupMenu m, int max) {
+        if (m.getPreferredSize().height <= max || m.getComponentCount() < 4) return false;
+        ArrayList<Component> tail = new ArrayList<>();
+        JMenu more = new SubMenu("more");
+        m.add(more);
+        while (m.getPreferredSize().height > max && m.getComponentCount() > 3) {
+            Component last = m.getComponent(m.getComponentCount() - 2);
+            m.remove(last);
+            tail.add(0, last);
+        }
+        for (Component x : tail) more.getPopupMenu().add(x);
+        return true;
+    }
     /** Shows a popup menu at (x, y) on `c`, kept inside menuArea: flipped left / up when it would run off it. */
     static void pop(JPopupMenu m, Component c, int x, int y) {
         if (GraphicsEnvironment.isHeadless() || !c.isShowing()) { m.show(c, x, y); return; }
@@ -8370,6 +8469,7 @@ public class SfxLab extends JPanel {
         Point p = new Point(x, y);
         SwingUtilities.convertPointToScreen(p, c);
         Rectangle a = menuArea(c, p, d);
+        if (fit(m, a.height)) { d = m.getPreferredSize(); a = menuArea(c, p, d); }
         int sx = p.x, sy = p.y;
         if (sx + d.width > a.x + a.width) sx = p.x - d.width;
         if (sy + d.height > a.y + a.height) sy = p.y - d.height;
@@ -8383,6 +8483,13 @@ public class SfxLab extends JPanel {
      *  rather than off the bottom. */
     static class SubMenu extends JMenu {
         SubMenu(String label) { super(label); }
+        @Override public void setPopupMenuVisible(boolean b) {
+            if (b && !GraphicsEnvironment.isHeadless() && isShowing()) {
+                Point s = getLocationOnScreen();
+                fit(getPopupMenu(), menuArea(this, new Point(s.x + getWidth() / 2, s.y + getHeight() / 2), getPopupMenu().getPreferredSize()).height);
+            }
+            super.setPopupMenuVisible(b);
+        }
         @Override protected Point getPopupMenuOrigin() {
             Point o = super.getPopupMenuOrigin();
             if (GraphicsEnvironment.isHeadless() || !isShowing()) return o;

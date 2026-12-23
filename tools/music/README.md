@@ -496,7 +496,8 @@ now (tune: the note its first pitched layer plays; decay: the head's decay; tone
 macro, or drag onto the tick (it is sticky), to put it back: every layer to its own reference value. Right-click: type
 a value, all four back, or the whole drum back to the reference. Tune moves the pitched layers only; noise layers'
 filters belong to tone. Right-click a note to **swap** its instrument (or drum) for another from the project or the bank,
-everywhere or in the selection, or every drum for the same drum of a kit: the notes keep their timing, velocity
+everywhere or in the selection, or every drum for the same drum of a kit (a kit without that drum leaves it: `brass` and
+`neon` change only the metal): the notes keep their timing, velocity
 (level against the instrument's) and pitch (melody: the sounding note; drums: their tuning), and the pads follow.
 `projects/hen_raid.sfx` with its noise kit swapped for each kit, measured over its loop (RMS): studio's kick and
 snare land where the noise kit's were (-19 dB), hats and toms ~4 dB up; tr's kick and snare ~6 dB up. Right-click a drum note > **choke**: it cuts
