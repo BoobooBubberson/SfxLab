@@ -111,6 +111,9 @@ key and gesture (type to filter it), and **ctrl+K** finds and runs any command o
 
 `Y` docks the shapes panel beside the timeline (and the bench). For the selected clip it shows:
 
+- **the oscillators** (osc clips): two cycles of the wave, each oscillator faint and their mix bright, and the
+  spectrum. Drag the wave sideways to shift oscillator 2 against oscillator 1: that is `phase`, which has no slider.
+  Click `phase` above the picture (or right-click the wave) for the quarter turns, double-click the wave to type.
 - **the envelope**: the level over the clip (white) and the mod envelope that drives `env→cutoff` and `env→FM`
   (blue). Drag `A` (attack), `D` (sideways: how fast the level falls after the attack; up and down: where it settles),
   `R` (release) and `M` (the mod envelope's own decay). These are the attack, release, decay time, sustain lvl and

@@ -328,9 +328,14 @@ public final class Sfx {
                 new PSpec("legato", 0, 1, 0),
                 // unison: the note as this many copies of the oscillator pair, detuned evenly over +-`spread` cents and
                 // laid across the stereo field: 2-3 at 6-10 cents a chorus, 7 at 15-25 a supersaw. As loud as one copy
-                new PSpec("unison", 1, 7, 1), new PSpec("spread", 0, 50, 12)),
+                new PSpec("unison", 1, 7, 1), new PSpec("spread", 0, 50, 12),
+                // 2026-12-23: how far into its cycle oscillator 2 is, in degrees, against oscillator 1 (with `sync`: where it restarts).
+                // Two waves at one pitch share their harmonics, so this decides whether those add or cancel. A pulse and a saw here
+                // open downward: a sine is in step with a saw or a square at 180, with a triangle at 270. The panel's four columns
+                // are full, so the lab has no slider for it: it is dragged in the oscillator picture (SfxLab.ShapePanel)
+                new PSpec("phase", 0, 360, 0)),
     };
-    public static final int OS_W1 = 0, OS_W2 = 1, OS_WIDTH = 2, OS_ITV = 3, OS_DET = 4, OS_MIX = 5, OS_SYNC = 6, OS_NOISE = 7, OS_KTRK = 8, OS_LEG = 9, OS_UNI = 10, OS_SPREAD = 11;
+    public static final int OS_W1 = 0, OS_W2 = 1, OS_WIDTH = 2, OS_ITV = 3, OS_DET = 4, OS_MIX = 5, OS_SYNC = 6, OS_NOISE = 7, OS_KTRK = 8, OS_LEG = 9, OS_UNI = 10, OS_SPREAD = 11, OS_PHASE = 12;
     public static final String[] WAVE_NAMES = {"saw", "pulse", "triangle", "sine"};
     public static int nParams(int type) { return NCOMMON + EXTRAS[type].length; }
     public static PSpec spec(int type, int i) { return i < NCOMMON ? COMMON[i] : EXTRAS[type][i - NCOMMON]; }

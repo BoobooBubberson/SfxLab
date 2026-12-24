@@ -58,7 +58,7 @@ public class OscCheck {
         check("an osc clip line loads: type, waves, width, mix, sync, noise, key track", r0.type == Sfx.OSC && r0.p[Sfx.NCOMMON + Sfx.OS_W1] == 1
               && r0.p[Sfx.NCOMMON + Sfx.OS_W2] == 2 && r0.p[Sfx.NCOMMON + Sfx.OS_WIDTH] == 0.2 && r0.p[Sfx.NCOMMON + Sfx.OS_MIX] == 0.4 && r0.p[Sfx.NCOMMON + Sfx.OS_SYNC] == 1
               && r0.p[Sfx.NCOMMON + Sfx.OS_NOISE] == 0.3 && r0.p[Sfx.NCOMMON + Sfx.OS_KTRK] == 0.7 && r0.p[Sfx.NCOMMON + Sfx.OS_ITV] == 7 && r0.p[Sfx.NCOMMON + Sfx.OS_DET] == 12);
-        check("osc has at most 52 params: the amp column fits under the last sliders of the fourth column", Sfx.nParams(Sfx.OSC) > 48 && Sfx.nParams(Sfx.OSC) <= 52);
+        check("osc has at most 52 sliders: the amp column fits under the last of the fourth column", SfxLab.sliderCount(r0) > 48 && SfxLab.sliderCount(r0) <= 52);
 
         // ---- post drive (2026-12-21): distortion after the filter
         {
@@ -117,6 +117,38 @@ public class OscCheck {
         // ---- mix
         check("mix 0: oscillator 2's settings change nothing", Arrays.equals(one(osc(0, 0.3, 7)), one(osc(0, 0.3, 7, "wave_2", 3, "interval", 5, "detune", 20))));
         check("mix 1: oscillator 1's wave changes nothing", Arrays.equals(one(osc(0, 0.3, 7, "mix", 1)), one(osc(0, 0.3, 7, "mix", 1, "wave_1", 2))));
+
+        // ---- phase (2026-12-23): oscillator 2 shifted against oscillator 1
+        {
+            Object[] eight = {"wave_1", 1, "wave_2", 3, "mix", 0.5};   // a square and a sine at one pitch
+            double[] p0 = one(osc(0, 1, 0, eight)), p180 = osc1(eight, "phase", 180);
+            double d0 = at(p0, f, .2, .8), d180 = at(p180, f, .2, .8), th0 = at(p0, 3 * f, .2, .8), th180 = at(p180, 3 * f, .2, .8);
+            check(String.format("phase: a sine under a square is %.1f dB more fundamental at 180 than at 0 (4/pi + 1 over 4/pi - 1: 18.4), the 3rd harmonic unmoved (%.2f dB)", d180 - d0, th180 - th0),
+                  Math.abs(d180 - d0 - 18.4) < 0.3 && Math.abs(th180 - th0) < 0.05);
+            check("phase 360 is phase 0", Arrays.equals(p0, osc1(eight, "phase", 360)));
+            double[] ss = one(osc(0, 1, 0, "wave_1", 0, "wave_2", 0, "mix", 0.5, "phase", 180));
+            check(String.format("two saws half a cycle apart: no fundamental (%.0f dB under the 2nd harmonic)", at(ss, f, .2, .8) - at(ss, 2 * f, .2, .8)), at(ss, f, .2, .8) - at(ss, 2 * f, .2, .8) < -60);
+            check("phase: nothing at mix 0", Arrays.equals(one(osc(0, 0.3, 7)), one(osc(0, 0.3, 7, "phase", 130))));
+            Clip sy = osc(0, 1, 7, "wave_2", 1, "width", 0.3, "mix", 0.7, "sync", 1, "interval", 14, "phase", 77), un = osc(0.2, 1, 3, "unison", 3, "mix", 0.4, "phase", 200);
+            check("phase: both render paths agree to the bit (sync, unison)", same(render(List.of(sy, un), null, 1.3, true), render(List.of(sy, un), null, 1.3, false)));
+            // hard sync restarting at a phase is as clean as restarting at 0: what lies between the harmonics of a high note
+            StringBuilder sb = new StringBuilder(); boolean clean = true;
+            for (int w = 0; w < 4; w++) {
+                double worst0 = 0, worst = -300;
+                for (double deg : new double[]{0, 1, 45, 90, 180, 251, 270, 359}) {
+                    double[] x = one(osc(0, 1, 40, "wave_2", w, "width", 0.3, "mix", 1, "sync", 1, "interval", 8.3, "phase", deg));
+                    double fn = hz(40), on = -300, off = -300;
+                    for (int h = 1; h <= 8; h++) { on = Math.max(on, at(x, h * fn, .2, .8)); for (double q : new double[]{.21, .37, .5, .68, .83}) off = Math.max(off, at(x, (h - 1 + q) * fn, .2, .8)); }
+                    if (deg == 0) worst0 = off - on; else worst = Math.max(worst, off - on);
+                }
+                sb.append(String.format(" %s %.0f / %.0f", Sfx.WAVE_NAMES[w], worst0, worst)); clean &= worst < Math.max(worst0 + 8, -45);
+            }
+            check("sync to a phase: the loudest between the harmonics, at 0 / the worst other phase:" + sb + " dB", clean);
+            Clip sw = SfxFormat.parseProject(List.of("clip o 9 0 0.0 1.0 5 level=0.1 wave_1=3 wave_2=3 mix=0.5 crv=phase/360/0.25/l/0:0;1:1"), new boolean[1], null, null).get(0);
+            double[] x = one(sw); double jump = 0; for (int i = 3000; i < x.length - 3000; i++) jump = Math.max(jump, Math.abs(x[i] - x[i - 1]));
+            double[] still = one(osc(0, 1, 0, "wave_1", 3)); double plain = 0; for (int i = 3000; i < still.length - 3000; i++) plain = Math.max(plain, Math.abs(still[i] - still[i - 1]));
+            check(String.format("a looping curve on phase goes round and round without a click (largest step %.5f, a sine's %.5f)", jump, plain), sw.curves != null && jump < plain * 1.1);
+        }
 
         // ---- unison
         check("unison 1: spread changes nothing", Arrays.equals(one(osc(0, 0.3, 7)), one(osc(0, 0.3, 7, "spread", 40))));
@@ -258,7 +290,7 @@ public class OscCheck {
         Clip g2 = osc(0, 1, 7); g2.track = 2;
         synchronized (lab.lock) { lab.clips.add(g2); }
         lab.trackAmp[2] = Amp.defaults(); lab.sel = g2;
-        check("the amp sits under the fourth column's sliders (column " + lab.ampCol() + ", row " + lab.ampRow + ")", lab.ampCol() == 3 && lab.ampRow == Sfx.nParams(Sfx.OSC) - 48);
+        check("the amp sits under the fourth column's sliders (column " + lab.ampCol() + ", row " + lab.ampRow + ")", lab.ampCol() == 3 && lab.ampRow == SfxLab.sliderCount(g2) - 48);
         java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(1400, 931, java.awt.image.BufferedImage.TYPE_INT_RGB);
         java.awt.Graphics2D gg = img.createGraphics(); lab.paint(gg); gg.dispose();
         javax.imageio.ImageIO.write(img, "png", new java.io.File(System.getProperty("osccheck.shot", "/tmp/osccheck_panel.png")));
@@ -279,6 +311,35 @@ public class OscCheck {
             int lit = 0;
             for (int y = 44; y < 130; y++) for (int x = 14; x < 200; x++) { int rgb = si.getRGB(x, y); if ((rgb & 0xff) > 200 && ((rgb >> 8) & 0xff) > 180) lit++; }
             check("the shapes panel draws the wave of an osc clip (" + lit + " bright pixels in its box)", lit > 150);
+        }
+
+        // phase has no slider: it is dragged in the oscillator picture
+        {
+            Clip oc = osc(0, 1, 0, "wave_1", 1, "wave_2", 3, "mix", 0.5); oc.track = 4; oc.p[Sfx.NCOMMON + Sfx.OS_PHASE] = 0;
+            int pi = SfxLab.sliderless(oc);
+            synchronized (lab.lock) { lab.clips.add(oc); }
+            lab.sel = oc; lab.multi.clear();
+            java.util.function.Consumer<String> shoot = nm -> {
+                java.awt.image.BufferedImage si = new java.awt.image.BufferedImage(SfxLab.ShapePanel.W, 918, java.awt.image.BufferedImage.TYPE_INT_RGB);
+                java.awt.Graphics2D sg = si.createGraphics(); sp.paintComponent(sg); sg.dispose();
+                try { javax.imageio.ImageIO.write(si, "png", new java.io.File(shot.replace(".png", nm + ".png"))); } catch (java.io.IOException ex) { throw new RuntimeException(ex); }
+            };
+            shoot.accept("_phase0");
+            check("phase is the osc's one param without a slider, and the ones after it close the gap", Sfx.key(Sfx.OSC, pi).equals("phase") && lab.paramRect(oc, pi).isEmpty()
+                  && lab.paramRect(oc, pi - 1).equals(lab.sliderRect(pi - 1)) && lab.paramRect(oc, pi + 1).equals(lab.sliderRect(pi)));
+            int y = sp.oscR.y + 40, x0 = sp.oscR.x + 100, half = sp.oscR.width / 4;   // two cycles across: a quarter of the width is half a cycle
+            java.util.function.BiFunction<Integer, Integer, java.awt.event.MouseEvent> ev = (id, x) -> new java.awt.event.MouseEvent(sp, id, 0, 0, x, y, 1, false, java.awt.event.MouseEvent.BUTTON1);
+            sp.press(ev.apply(java.awt.event.MouseEvent.MOUSE_PRESSED, x0));
+            sp.dragTo(ev.apply(java.awt.event.MouseEvent.MOUSE_DRAGGED, x0 - 20)); double part = oc.p[pi];
+            sp.dragTo(ev.apply(java.awt.event.MouseEvent.MOUSE_DRAGGED, x0 - half)); double full = oc.p[pi];
+            sp.dragTo(ev.apply(java.awt.event.MouseEvent.MOUSE_DRAGGED, x0 + half / 2)); double back = oc.p[pi];
+            sp.dragTo(ev.apply(java.awt.event.MouseEvent.MOUSE_DRAGGED, x0 - half));
+            check(String.format("dragging the wave left moves oscillator 2 on (%.0f°), half a cycle is 180 (%.0f°), right of the start goes round (%.0f°)", part, full, back), part > 60 && part < 80 && full == 180 && back == 270);
+            shoot.accept("_phase180");
+            sp.drag = 0; lab.pendingSnap = null;
+            check("the picture's label reads " + lab.fmtVal(oc, pi) + ", and the project keeps it", lab.fmtVal(oc, pi).equals("180°") && lab.projectText().contains("phase=180"));
+            lab.doUndo();
+            check("one undo takes the whole drag back", lab.clips.stream().filter(c -> c.track == 4).findFirst().get().p[pi] == 0);
         }
 
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");

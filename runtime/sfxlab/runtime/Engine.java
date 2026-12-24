@@ -260,8 +260,17 @@ public class Engine {
             default -> sinT(ph);
         };
     }
+    /** What wave() rounds just after a hard sync that restarted the wave at phase `off`: an edge (a saw's wrap, a
+     *  pulse's two) that lies behind the restart and so was never crossed. pos: the phases moved since it. */
+    static double unmade(int w, double q, double dt, double wd, double pos) {
+        if (w > 1) return 0;
+        double r = q < dt && q >= pos ? blep(q, dt) : 0;
+        if (w == 1) { double e = frac(q + wd); if (e < dt && e >= pos) r -= blep(e, dt); }
+        return r;
+    }
     /** One sample of an osc clip, before the clip's filter. Both oscillators start at one phase (the seed's), so a
-     *  note's first cycles are the same shape every time and only `detune` moves them apart. */
+     *  note's first cycles are the same shape every time and only `detune` moves them apart. `phase` is added where
+     *  oscillator 2 is read, never kept in its own count: a curve can move it, and at 0 nothing changes. */
     public static final int UNI_MAX = 7;
     public void oscVoice(Voice v, double[] p, double lt, double f0, double[] o) {
         if (v.legFrom > 0) {   // legato: from the note before's pitch, at once (a hammer-on) or gliding (a slide)
@@ -292,6 +301,7 @@ public class Engine {
             if (ia != v.oia) { v.oia = ia; v.oiv = Math.pow(2, ia / 12.0); }
             oiv = v.oiv;
         }
+        double off = p[NCOMMON + OS_PHASE] / 360; if (off >= 1) off -= 1;
         double sL = 0, sR = 0;
         for (int k = 0; k < n; k++) {
             int i1 = 2 * k, i2 = i1 + 1;
@@ -304,26 +314,27 @@ public class Engine {
                 double dt2 = Math.min(0.45, dt1 * oiv);
                 if (!sync) {
                     ph[i2] += dt2; if (ph[i2] >= 1) ph[i2] -= 1;
-                    b = wave(w2, ph[i2], dt2, wd);
+                    b = wave(w2, off == 0 ? ph[i2] : frac(ph[i2] + off), dt2, wd);
                 } else {
-                    // hard sync: oscillator 2 goes back to phase 0 at the instant oscillator 1 wraps. That is a jump from
+                    // hard sync: oscillator 2 goes back to phase 0 (or to `phase`) at the instant oscillator 1 wraps. That is a jump from
                     // wherever its wave stood to its start, rounded like any other: this sample if the wrap has just
                     // happened, the one before if it is about to
                     if (wrapped) {
                         double since = ph[i1] / dt1;                             // samples since the wrap, 0..1
                         double at = frac(ph[i2] + dt2 * (1 - since));            // where oscillator 2 stood then
-                        double jump = waveRaw(w2, 0, wd) - waveRaw(w2, at, wd);
+                        double jump = waveRaw(w2, off, wd) - waveRaw(w2, off == 0 ? at : frac(at + off), wd);
                         ph[i2] = dt2 * since;
                         double r = since + since - since * since - 1;
                         // wave() rounds a whole wrap here (a saw's or pulse's fall of 2): that is taken back, the real jump put in
-                        b = wave(w2, ph[i2], dt2, wd) + (w2 <= 1 ? r : 0) + 0.5 * jump * r;
+                        if (off == 0) b = wave(w2, ph[i2], dt2, wd) + (w2 <= 1 ? r : 0) + 0.5 * jump * r;
+                        else { double q = frac(ph[i2] + off); b = wave(w2, q, dt2, wd) + unmade(w2, q, dt2, wd, ph[i2]) + 0.5 * jump * r; }
                     } else {
                         ph[i2] += dt2; if (ph[i2] >= 1) ph[i2] -= 1;
-                        b = wave(w2, ph[i2], dt2, wd);
+                        b = wave(w2, off == 0 ? ph[i2] : frac(ph[i2] + off), dt2, wd);
                         if (ph[i1] > 1 - dt1) {
                             double t = (ph[i1] - 1) / dt1;                       // -1..0: samples until the wrap
                             double at = frac(ph[i2] - dt2 * t);
-                            double jump = waveRaw(w2, 0, wd) - waveRaw(w2, at, wd);
+                            double jump = waveRaw(w2, off, wd) - waveRaw(w2, off == 0 ? at : frac(at + off), wd);
                             b += 0.5 * jump * (t * t + t + t + 1);
                         }
                     }

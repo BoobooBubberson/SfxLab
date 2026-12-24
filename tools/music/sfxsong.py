@@ -38,7 +38,7 @@ ring formant burst jitter misfire flicker snap divide
 decay sus_level env>cut env>fm mod_decay
 feedback pick_pos
 filter_2 cutoff_2 res_2 cut_2_follow
-wave_1 wave_2 width mix sync noise key_track legato unison palm_mute even_ring
+wave_1 wave_2 width mix sync noise key_track legato unison phase palm_mute even_ring
 """.split())
 NOT_SLIDERS = {"file", "keyed"}
 # Python-friendly spellings of the keys with > or / in them

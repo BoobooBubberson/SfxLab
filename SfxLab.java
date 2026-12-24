@@ -1912,7 +1912,7 @@ public class SfxLab extends JPanel {
     int ampCol() {
         if (benchOn || sel == null || drumView() != null) return -1;
         if (trackAmp[sel.track] == null && sel.type != PLUCK && sel.type != OSC) return -1;
-        int col = (sel.p.length + SLIDER_ROWS - 1) / SLIDER_ROWS, used = sel.p.length % SLIDER_ROWS;
+        int ns = sliderCount(sel), col = (ns + SLIDER_ROWS - 1) / SLIDER_ROWS, used = ns % SLIDER_ROWS;
         ampRow = 0;
         // a last column with only a few sliders in it (osc: 52 params, four in the fourth) has room for the amp under them
         if (used > 0 && used + Amp.SPECS.length <= SLIDER_ROWS) { col--; ampRow = used; }   // its last slider may sit one row under the column's (2026-12-20: twelve of them)
@@ -11172,6 +11172,14 @@ public class SfxLab extends JPanel {
         int col = i / SLIDER_ROWS, row = i % SLIDER_ROWS;
         return new Rectangle(14 + col * 310 + 92, panelY() + 30 + row * 22, 150, 13);
     }
+    /** The param with no slider: an osc clip's `phase`, dragged in the shapes panel's oscillator picture (the panel is full). -1: none. */
+    static int sliderless(Clip c) { return c.type == OSC ? NCOMMON + OS_PHASE : -1; }
+    static int sliderCount(Clip c) { return c.p.length - (sliderless(c) >= 0 ? 1 : 0); }
+    /** Param i's slider for clip c: the ones after a sliderless param move up a place, and it has a rectangle nothing can hit. */
+    Rectangle paramRect(Clip c, int i) {
+        int no = sliderless(c);
+        return no < 0 || i < no ? sliderRect(i) : i > no ? sliderRect(i - 1) : new Rectangle(-9999, -9999, 0, 0);
+    }
     Rectangle clipRect(Clip c) {
         int x = xOf(c.start), x2 = xOf(c.end());
         int pad = slimLanes() ? 1 : 3;
@@ -11393,7 +11401,7 @@ public class SfxLab extends JPanel {
                     if (ampPress(e, mx, my)) return;
                     if (sel != null)
                         for (int i = 0; i < sel.p.length; i++) {
-                            Rectangle r = sliderRect(i);
+                            Rectangle r = paramRect(sel, i);
                             if (new Rectangle(r.x - 4, r.y - 5, r.width + 8, r.height + 10).contains(mx, my)) {
                                 if (SwingUtilities.isRightMouseButton(e) && benchOn) { sliderMenu(i, mx, my); return; }
                                 if (SwingUtilities.isRightMouseButton(e)) { timelineSliderMenu(i, mx, my); return; }
@@ -11557,7 +11565,7 @@ public class SfxLab extends JPanel {
                     if (sel == null || drumView() != null) return;
                     if (ampWheel(e)) return;
                     for (int i = 0; i < sel.p.length; i++) {
-                        Rectangle r = sliderRect(i);
+                        Rectangle r = paramRect(sel, i);
                         if (new Rectangle(r.x - 96, r.y - 4, r.width + 160, r.height + 8).contains(e.getX(), e.getY())) {
                             wheelParam(i, e);
                             return;
@@ -12049,6 +12057,7 @@ public class SfxLab extends JPanel {
         TIPS.put("wave 2", "Oscillator 2's shape. It is silent until mix is raised.");
         TIPS.put("width", "The pulse waves' duty cycle: 0.5 is a square, lower is a thinner, more nasal pulse (and quieter). A narrow pulse has the spectrum of a string picked near the bridge. A looping curve on it (shapes panel, Y) is pulse-width modulation. Does nothing to the other waves.");
         TIPS.put("mix", "The balance of the two oscillators: 0 is oscillator 1 alone, 0.5 both, 1 oscillator 2 alone.");
+        TIPS.put("phase", "How far oscillator 2 is shifted along its cycle against oscillator 1: drag the wave sideways, or click here. At one pitch the two share harmonics, and this decides whether those add or cancel. A sine under a saw or a square is in step at 180° (full, rounded: the 808) and hollows it out at 0°; under a triangle, 270°. Two saws half a cycle apart lose their fundamental. With detune up the two drift through every phase anyway. A curve on it sweeps like a phaser. With sync: where oscillator 2 restarts.");
         TIPS.put("sync", "Hard sync: oscillator 2 restarts every time oscillator 1 completes a cycle. The note stays oscillator 1's pitch; interval then changes the tone, not the pitch (raise it, or sweep it with a curve, for the tearing lead sound). Listen with mix at 1.");
         TIPS.put("key track", "How much the filter's cutoff follows the note. At 1 a note an octave higher has its cutoff an octave higher, so every note is equally bright; the cutoff slider is then the cutoff at A2 (pitch 0). At 0 the cutoff is the same for every note, so high notes come out duller. Filter 2 follows too.");
         TIPS.put("legato", "Above 0 the note carries on from the note before it on the track instead of starting afresh: no new attack, the pitch moving there at once (under 0.4: a hammer-on or pull-off) or gliding (above: a slide, longer the higher). The note before must still be sounding, or have just ended. B sets it on the selected notes and takes their pick layers off.");
@@ -12071,6 +12080,7 @@ public class SfxLab extends JPanel {
             case "wave 2" -> c.p[NCOMMON + OS_MIX] < 0.001 ? "mix is 0: only oscillator 1 sounds" : null;
             case "wave 1" -> c.p[NCOMMON + OS_MIX] > 0.999 ? "mix is 1: only oscillator 2 sounds" : null;
             case "sync" -> c.p[NCOMMON + OS_MIX] < 0.001 ? "mix is 0: oscillator 2 is not heard" : null;
+            case "phase" -> c.p[NCOMMON + OS_MIX] < 0.001 ? "mix is 0: oscillator 2 is not heard" : c.p[NCOMMON + OS_MIX] > 0.999 && c.p[NCOMMON + OS_SYNC] < 0.5 ? "mix is 1: there is no oscillator 1 to be in or out of step with" : null;
             case "spread" -> c.type == OSC && Math.round(c.p[NCOMMON + OS_UNI]) <= 1 ? "unison is off" : null;
             case "lfo rate", "lfo shape" -> c.p[lb + 1] == 0 && c.p[lb + 2] == 0 && c.p[lb + 3] == 0 && c.p[lb + 7] <= 0.005 && c.p[lb + 15] < 0 ? "no lfo→ depth is raised (and no flange rides it)" : null;
             default -> null;
@@ -12081,7 +12091,7 @@ public class SfxLab extends JPanel {
         if (tb != null) return tb;
         if (sel == null || e.getY() < panelY() || drumView() != null) return null;
         for (int i = 0; i < sel.p.length; i++) {
-            Rectangle r = sliderRect(i);
+            Rectangle r = paramRect(sel, i);
             if (new Rectangle(r.x - 96, r.y - 4, r.width + 100, r.height + 8).contains(e.getX(), e.getY())) {
                 PSpec s = spec(sel.type, i);
                 String tip = TIPS.get(s.name()), why = inert(sel, i);
@@ -12097,7 +12107,7 @@ public class SfxLab extends JPanel {
     void setParam(int mx) {
         if (sel == null || dragParam < 0 || dragParam >= sel.p.length) return;
         PSpec s = spec(sel.type, dragParam);
-        Rectangle r = sliderRect(dragParam);
+        Rectangle r = paramRect(sel, dragParam);
         double u = Math.max(0, Math.min(1, (mx - r.x) / (double) r.width));
         double val = s.min() + (s.max() - s.min()) * u;
         if (discrete(sel.type, dragParam)) val = Math.round(val);
@@ -12122,6 +12132,7 @@ public class SfxLab extends JPanel {
             case "unison" -> Math.round(v) <= 1 ? "off" : Math.round(v) + " copies";
             case "spread" -> c.type == OSC ? String.format(Locale.ROOT, "±%.0f cents", v) : String.format(Locale.ROOT, "%.2f", v);
             case "key track" -> String.format(Locale.ROOT, "%.2f%s", v, v < 0.005 ? " off" : v > 0.995 ? " full" : "");
+            case "phase" -> String.format(Locale.ROOT, "%.0f°", v);
             case "detune" -> c.type == OSC ? String.format(Locale.ROOT, "%.0f cents", v) : String.format(Locale.ROOT, "%.2f", v);
             case "interval" -> c.type == OSC ? String.format(Locale.ROOT, "%+.2f st", v) : String.format(Locale.ROOT, "%.2f", v);
             case "env curve" -> v > 0.05 ? String.format(Locale.ROOT, "%.2f perc", v)
@@ -12510,8 +12521,9 @@ public class SfxLab extends JPanel {
             Clip live = benchOn ? liveRef(sel, selSpell) : sel;   // a spell layer's ticks and marks come from the palette layer it blends into
             double[] smod = benchOn ? live.mod : null;
             for (int i = 0; i < sel.p.length; i++) {
+                if (i == sliderless(sel)) continue;
                 PSpec s = spec(sel.type, i);
-                Rectangle r = sliderRect(i);
+                Rectangle r = paramRect(sel, i);
                 boolean dim = inert(sel, i) != null;
                 g.setColor(dim ? new Color(78, 78, 78) : Color.GRAY);
                 g.drawString(label(s), r.x - 92, r.y + 11);
@@ -12594,7 +12606,7 @@ public class SfxLab extends JPanel {
         if (rollTallOn() || paramFoldOn()) return;   // the roll (or the lanes) has the rest: only the panel's title line shows under it (` brings the panel back)
 
         // ---- little Lissajous, because it would be wrong to lose it
-        drawScope(g, w - 105, sel != null && sel.p.length > 3 * SLIDER_ROWS ? panelY() + 30 + SLIDER_ROWS * 22 - 86 : panelY() + 88, 82);   // under a fourth slider column
+        drawScope(g, w - 105, sel != null && sliderCount(sel) > 3 * SLIDER_ROWS ? panelY() + 30 + SLIDER_ROWS * 22 - 86 : panelY() + 88, 82);   // under a fourth slider column
 
     }
 
@@ -12747,7 +12759,7 @@ public class SfxLab extends JPanel {
         boolean laneMode;                 // the curve list shows the project's lanes, not the clip's curves
         int cur = 0;                      // which curve / lane of the list is in the editor
         int drag = 0, dragPt = -1; double dragV0; int dragX0, dragY0; boolean dragged;
-        static final int D_NONE = 0, D_ATT = 1, D_DEC = 2, D_REL = 3, D_MOD = 4, D_F1 = 5, D_F2 = 6, D_POINT = 7, D_DEPTH = 8;
+        static final int D_NONE = 0, D_ATT = 1, D_DEC = 2, D_REL = 3, D_MOD = 4, D_F1 = 5, D_F2 = 6, D_POINT = 7, D_DEPTH = 8, D_PHASE = 9;
         String hint = "";
         final ArrayList<Object[]> hits = new ArrayList<>();   // {Rectangle, Runnable}: what a click does, rebuilt every paint
         // the list scrolls in what room the editor under it leaves (2026-12-22: 42 lanes used to push the editor off the window)
@@ -12755,6 +12767,7 @@ public class SfxLab extends JPanel {
         int listTop = 0, listRows = 0, shownCur = -1;   // the first row shown, how many fit, and the curve last scrolled to
         static final int ROW_H = 16, UNDER_LIST = 288;  // UNDER_LIST: the settings, a full-height editor and the hint
         Rectangle listR = new Rectangle();
+        Rectangle oscR = new Rectangle();   // the oscillators' wave (osc clips; empty otherwise)
         Rectangle envR = new Rectangle(), filR = new Rectangle(), edR = new Rectangle(), depthR = new Rectangle();
         /** A graph's area for the mouse: a handle on its edge is half outside it. */
         static boolean in(Rectangle r, int x, int y) { return r.width > 0 && x >= r.x - 7 && x <= r.x + r.width + 7 && y >= r.y - 7 && y <= r.y + r.height + 7; }
@@ -12989,6 +13002,25 @@ public class SfxLab extends JPanel {
             pop(m, this, x, y);
         }
 
+        /** What a slider's right-click offers, for the one param without a slider, and its quarter turns. */
+        void phaseMenu(int x, int y) {
+            Clip c = clip();
+            if (c == null || c.type != OSC) return;
+            int i = sliderless(c);
+            JPopupMenu m = new JPopupMenu();
+            String[] nm = {"0°", "90°", "180°  (a sine in step with a saw or a square)", "270°  (a sine in step with a triangle)"};
+            for (int k = 0; k < 4; k++) { final double v = 90 * k; m.add(item(nm[k], () -> { lab.grabUndo(); lab.shapeSet(i, v); lab.pendingSnap = null; lab.pendingBench = null; repaint(); })); }
+            m.add(item("type a value…", () -> lab.typeParam(i)));
+            Clip in = lab.benchOn ? null : lab.instOf(c);
+            if (in != null && lab.overrides(c, in, i)) {
+                m.addSeparator();
+                m.add(item("reset phase to the instrument's (" + Math.round(in.p[i]) + "°)", () -> lab.resetToInst(c, i)));
+                m.add(item("push phase = " + Math.round(c.p[i]) + "° into " + in.name + " (every note following it)", () -> lab.pushToInst(c, i)));
+            }
+            if (lab.benchOn) { m.addSeparator(); m.add(item("range, note, binds…", () -> { Point q = SwingUtilities.convertPoint(this, x, y, lab); lab.sliderMenu(i, q.x, q.y); })); }
+            pop(m, this, x, y);
+        }
+
         // ---- geometry shared by paint and the mouse
         int envX(Clip c, double t) { return envR.x + (int) Math.round(t / span(c) * envR.width); }
         int envY(double v) { return envR.y + envR.height - (int) Math.round(v * (envR.height - 8)); }
@@ -13016,6 +13048,10 @@ public class SfxLab extends JPanel {
 
         String hintAt(int mx, int my) {
             Clip c = clip();
+            if (c != null && oscR.contains(mx, my)) {
+                String why = inert(c, sliderless(c));
+                return why != null ? "phase: " + why : "drag sideways: oscillator 2's phase · double-click: type · right-click: menu";
+            }
             if (c != null && in(envR, mx, my)) {
                 Point[] h = envHandles(c);
                 String[] nm = {"attack: drag sideways", "decay and sustain: sideways = how fast it falls, up/down = where it settles", "release: drag sideways", "mod envelope's own decay: drag sideways (far left = follows the level)"};
@@ -13038,6 +13074,12 @@ public class SfxLab extends JPanel {
             Clip c = clip();
             dragged = false; dragX0 = mx; dragY0 = my;
             for (Object[] h : hits) if (((Rectangle) h[0]).contains(mx, my)) { ((Runnable) h[1]).run(); return; }
+            if (c != null && oscR.contains(mx, my)) {
+                if (SwingUtilities.isRightMouseButton(e)) { phaseMenu(mx, my); return; }
+                if (e.getClickCount() >= 2) { lab.typeParam(sliderless(c)); return; }
+                lab.grabUndo(); drag = D_PHASE; dragV0 = c.p[sliderless(c)];
+                return;
+            }
             if (c != null && in(envR, mx, my)) {
                 Point[] h = envHandles(c);
                 int best = -1; double bd = 12;
@@ -13090,7 +13132,7 @@ public class SfxLab extends JPanel {
             Clip c = clip();
             int mx = e.getX(), my = e.getY();
             if (drag == D_NONE) return;
-            if (drag <= D_F2 && c == null) return;
+            if ((drag <= D_F2 || drag == D_PHASE) && c == null) return;
             switch (drag) {
                 case D_ATT, D_DEC, D_REL, D_MOD -> {
                     int lb = c.p.length - N_TAIL;
@@ -13107,6 +13149,15 @@ public class SfxLab extends JPanel {
                     double res = Math.max(0, Math.min(1, (filR.y + filR.height - 12 - my) / (double) (filR.height - 24)));
                     lab.shapeSet(drag == D_F1 ? P_CUT : lb + 23, u);
                     lab.shapeSet(drag == D_F1 ? P_RES : lb + 24, res);
+                }
+                case D_PHASE -> {   // oscillator 2's wave goes with the mouse: right is later, so less phase
+                    if (c.type != OSC) return;
+                    double cyc = oscR.width / 2.0 / Math.pow(2, (c.p[NCOMMON + OS_ITV] + c.p[NCOMMON + OS_DET] * 0.01) / 12);   // pixels a cycle of it takes
+                    double v = dragV0 - (mx - dragX0) / cyc * 360 * (e.isShiftDown() ? 0.1 : 1);
+                    v = Math.rint(v - 360 * Math.floor(v / 360));
+                    double q = Math.rint(v / 90) * 90;
+                    if (!e.isShiftDown() && Math.abs(v - q) <= 4) v = q;   // the quarter turns hold it a little
+                    lab.shapeSet(sliderless(c), v >= 360 ? 0 : v);
                 }
                 case D_DEPTH -> {
                     Curve u = curCurve();
@@ -13164,8 +13215,15 @@ public class SfxLab extends JPanel {
             y += 10;
 
             // ---- oscillators (osc clips): the wave the filter is given, and its spectrum
+            oscR = new Rectangle();
             if (c != null && c.type == OSC) {
                 g.setColor(Color.GRAY); g.drawString("oscillators", PAD, y + 11);
+                int pi = sliderless(c);
+                Clip in = lab.benchOn ? null : lab.instOf(c);
+                String ps = (lab.curveOn(c, pi) ? "~ " : "") + "phase " + lab.fmtVal(c, pi);   // ~ and orange as on a slider: a curve moves it, the note's own value
+                Color pc = inert(c, pi) != null ? new Color(78, 78, 78) : in != null && lab.overrides(c, in, pi) ? new Color(255, 160, 60) : new Color(200, 165, 100);
+                final int py = y + 14;
+                button(g, ps, PAD + GW * 3 / 5 - 16 - g.getFontMetrics(F12).stringWidth(ps), y + 11, pc, () -> phaseMenu(PAD + GW * 3 / 10, py), "<html><div style='width:320px'>" + TIPS.get("phase") + "</div></html>");
                 paintOsc(g, c, new Rectangle(PAD, y + 16, GW, 86));
                 y += 16 + 86 + 16;
             }
@@ -13212,6 +13270,7 @@ public class SfxLab extends JPanel {
             final int CYC = 256, N = 2048;   // samples a cycle; 8 cycles for the spectrum
             int ww = r.width * 3 / 5 - 6;
             Rectangle wr = new Rectangle(r.x, r.y, ww, r.height), sr = new Rectangle(r.x + ww + 12, r.y, r.width - ww - 12, r.height);
+            oscR = wr;
             g.setColor(new Color(30, 30, 30)); g.drawRect(wr.x, wr.y, wr.width, wr.height); g.drawRect(sr.x, sr.y, sr.width, sr.height);
             g.setColor(new Color(45, 45, 45)); g.drawLine(wr.x, wr.y + wr.height / 2, wr.x + wr.width, wr.y + wr.height / 2);
             g.drawLine(wr.x + wr.width / 2, wr.y, wr.x + wr.width / 2, wr.y + wr.height);
@@ -13235,7 +13294,7 @@ public class SfxLab extends JPanel {
             g.setClip(wr.x + 1, wr.y + 1, wr.width - 1, wr.height - 1);
             for (int k = 0; k < 3; k++) {
                 if (ws[k] == null || k < 2 && (mix < 0.001 || mix > 0.999)) continue;   // one oscillator sounding: the mix is it
-                g.setColor(cols[k]); g.setStroke(new BasicStroke(k == 2 ? 1.6f : 1f));
+                g.setColor(k == 1 && drag == D_PHASE ? new Color(255, 200, 110) : cols[k]); g.setStroke(new BasicStroke(k == 2 ? 1.6f : 1f));
                 java.awt.geom.Path2D path = new java.awt.geom.Path2D.Double();
                 for (int i = 0; i <= 2 * CYC; i++) {
                     double x = wr.x + i * wr.width / (2.0 * CYC), yy = wr.y + wr.height / 2.0 - ws[k][4 * CYC + i] / pk * (wr.height / 2.0 - 5);   // cycles 5 and 6: a sync has settled
