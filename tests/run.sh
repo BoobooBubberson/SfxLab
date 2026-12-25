@@ -17,6 +17,7 @@
 #   OscCheck   the osc clip type: band-limited waves, pulse width, sync, key track, both render paths, the lab
 #   CompCheck  the track compressor: format, bit-identity when off, the curve, attack and release, before an amp, the lab
 #   TrackCheck more tracks (a project's own count; move, insert, remove a track whole) and trims: fader lanes after the amp
+#   CurveCheck curves as blocks on the timeline: sections carry them, the strips (pick, drag, box, copy, split, open)
 #   MixCheck   track solo, the track and mix meters, loudness (LUFS), safer saves and the versions they keep
 #   EqCheck    the track equaliser: off is off, the response it has against the one it draws, sends, the lab
 #   SpaceCheck the echo and room: off is off, the defaults, times, length, thinning, ducking, tempo, the lab
@@ -55,6 +56,7 @@ echo "== GuitarCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -c
 echo "== OscCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -Dosccheck.shot="$PWD/.build/test/shots/osc_panel.png" -cp "$CLS" OscCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== CompCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" CompCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== TrackCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" TrackCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+echo "== CurveCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" CurveCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== MixCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" MixCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== EqCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" EqCheck "$PWD/.build/test/shots" | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 echo "== SpaceCheck"; java -Djava.awt.headless=true -Dsfxlab.noautosave=true -cp "$CLS" SpaceCheck | grep -vE '^PASS' ; [ "${PIPESTATUS[0]}" -eq 0 ] || status=1

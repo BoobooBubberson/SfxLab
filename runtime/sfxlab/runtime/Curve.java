@@ -131,10 +131,20 @@ public final class Curve {
 
     /** A lane: a curve in timeline time, for every clip on a track (track -1: every track). Outside its span it adds
      *  nothing. Chains do not cross into lanes: a lane moves a param or the volume.
-     *  File form:  lane <track|all> <start> <dur> <curve token without the crv=> */
+     *  File form:  lane <track|all> <start> <dur> <curve token without the crv=> [g=<link>] [s=<shape>]
+     *  The last two are the lab's (2026-12-24) and change nothing that sounds: lanes of one link are one curve on several
+     *  tracks, lanes of one shape name are drawn from the same points. A reader that does not know them skips them. */
     public static final class Lane {
         public final int track; public final double start, dur; public final Curve curve;
-        public Lane(int track, double start, double dur, Curve curve) { this.track = track; this.start = start; this.dur = Math.max(0.001, dur); this.curve = curve; }
+        public final int group; public final String shape;   // 0 / null: none
+        public Lane(int track, double start, double dur, Curve curve) { this(track, start, dur, curve, 0, null); }
+        public Lane(int track, double start, double dur, Curve curve, int group, String shape) {
+            this.track = track; this.start = start; this.dur = Math.max(0.001, dur); this.curve = curve; this.group = group; this.shape = shape;
+        }
+        public Lane at(int track, double start, double dur) { return new Lane(track, start, dur, curve, group, shape); }
+        public Lane with(Curve c) { return new Lane(track, start, dur, c, group, shape); }
+        public Lane linked(int g) { return new Lane(track, start, dur, curve, g, shape); }
+        public Lane named(String s) { return new Lane(track, start, dur, curve, group, s); }
         public double end() { return start + dur; }
         public boolean covers(Clip c) { return !curve.isFader() && (track < 0 || track == c.track) && c.start < end() && c.end() > start && (curve.isVolume() || curve.paramIdx(c.type) >= 0); }
         /** A fader lane's gain at timeline time t: 1 outside its stretch, never below 0. */
@@ -150,13 +160,15 @@ public final class Curve {
         }
         /** The dB a flat fader lane turns its track by (its depth at y = 1). */
         public double trimDb() { return 20 * Math.log10(Math.max(1e-6, 1 + curve.depth)); }
-        public String line() { return String.format(Locale.ROOT, "lane %s %.4f %.4f %s%n", track < 0 ? "all" : String.valueOf(track), start, dur, curve.token().substring(4)); }
+        public String line() { return String.format(Locale.ROOT, "lane %s %.4f %.4f %s%s%s%n", track < 0 ? "all" : String.valueOf(track), start, dur, curve.token().substring(4), group > 0 ? " g=" + group : "", shape != null ? " s=" + shape : ""); }
         public static Lane parse(String[] t) {
             if (t.length < 5) throw new IllegalArgumentException("a lane line needs: lane track|all start dur curve");
             try {
                 Curve c = Curve.parse(t[4]);
                 if (c.isChain()) throw new IllegalArgumentException("a lane moves a param or the volume, not another curve");
-                return new Lane(t[1].equals("all") ? -1 : Integer.parseInt(t[1]), Double.parseDouble(t[2]), Double.parseDouble(t[3]), c);
+                int g = 0; String sh = null;
+                for (int i = 5; i < t.length; i++) if (t[i].startsWith("g=")) g = Math.max(0, Integer.parseInt(t[i].substring(2))); else if (t[i].startsWith("s=") && t[i].length() > 2) sh = t[i].substring(2);
+                return new Lane(t[1].equals("all") ? -1 : Integer.parseInt(t[1]), Double.parseDouble(t[2]), Double.parseDouble(t[3]), c, g, sh);
             } catch (NumberFormatException e) { throw new IllegalArgumentException("bad number in lane line"); }
         }
     }

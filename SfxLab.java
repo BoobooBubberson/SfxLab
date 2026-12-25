@@ -280,9 +280,18 @@ import static sfxlab.runtime.BenchMixer.*;
  *   TRIMS (2026-12-20)  a clip's level goes INTO its track's compressor and amp, so on a driven amp it changes the
  *          tone more than the loudness. A trim turns a stretch of a track up or down after them: mark the stretch as the
  *          loop region (or select its clips), right-click the track number or a clip > turn it up / down, give the dB.
- *          It is a flat lane on the track's fader (`lane <track> <start> <dur> fader/...`, Curve.Lane.trim), drawn green
- *          over the stretch with its dB, the middle of the lane being unity; the shapes panel's lanes edit it, and any
+ *          It is a flat lane on the track's fader (`lane <track> <start> <dur> fader/...`, Curve.Lane.trim), a block
+ *          in the track's curve strip with its dB; the shapes panel's lanes edit it, and any
  *          shape drawn on the `track fader` target is a fade or a swell of the whole track.
+ *   CURVES ON THE TIMELINE (2026-12-24)  every lane is a block in a strip along the foot of its track: click, shift-click
+ *          or box it, drag it (in time, to another track, along with selected clips), resize it by its ends; D, X, DEL,
+ *          ctrl+C / X / V and the arrows work on it. A picked one opens in the shapes panel (Y). shift+Y or a double-click
+ *          opens a track's strip, overlapping curves in rows. Green or orange (a boost) is the track's fader, after its
+ *          amp; pink moves the notes under it. A box inside a strip takes only curves, over one track's notes only clips.
+ *          A linked curve (×3) is one on several tracks, a depth on each: a click takes all of it, alt-click one track's;
+ *          its menu puts it on more tracks. A named shape is drawn once for every curve that uses it. ctrl+K "link" links
+ *          the curves already drawn alike at the same time.
+ *          Sections carry their curves: a long one is parted at the section's ends so both parts sound as they did.
  *   SOLO, METERS (2026-12-21)  the track header has M and S boxes: S solos (ctrl-click: only that one; \ the selected
  *          track, shift+\ all off). While anything is soloed only that is heard, muted or not; it is for listening: not
  *          saved, not an edit, and an export plays the whole song. Under each fader is the track's level after its
@@ -1855,6 +1864,7 @@ public class SfxLab extends JPanel {
         if (s.pads != null) { System.arraycopy(s.pads, 0, pads, 0, pads.length); jamKeys = s.keys; }   // an undone swap gives the pads back too
         if (s.layerLines != null) { projLayerLines.clear(); projLayerLines.addAll(s.layerLines); refreshLayers(); }
         lanes.clear(); if (s.lanes != null) lanes.addAll(s.lanes);
+        selLanes.clear();
         nTracks = Math.max(MIN_TRACKS, s.ntr); clampTrackScroll();
         if (s.ids != null) {
             int m = 0;
@@ -1894,7 +1904,7 @@ public class SfxLab extends JPanel {
     }
     void markEdit() {
         if (!benchOn && !chokeGroups.isEmpty()) applyChokes();
-        if (!benchOn) { synchronized (lock) { Curve.attach(clips, lanes); } trackFaders = Curve.faders(lanes); fitTracks(); }
+        if (!benchOn) { tidyLinks(); synchronized (lock) { Curve.attach(clips, lanes); } trackFaders = Curve.faders(lanes); fitTracks(); curvesChanged(); }
         if (shapes != null) shapes.repaint();
         if (benchOn) benchDirty = true;
         else dirty = true;
@@ -2911,7 +2921,8 @@ public class SfxLab extends JPanel {
         parseExtras(f, ms, vid, rt);
         loadMusic(Files.readAllLines(f));
         lanes.clear(); lanes.addAll(SfxFormat.parseLanes(Files.readAllLines(f)));
-        trackFaders = Curve.faders(lanes); fitTracks(); clampTrackScroll();
+        selLanes.clear(); openStrip = -1;
+        trackFaders = Curve.faders(lanes); fitTracks(); curvesChanged(); clampTrackScroll();
         rootHz = rt[0] > 0 ? rt[0] : ROOT_DEFAULT;
         markers.clear(); markers.addAll(ms);
         if (vid[0] == null) { video = null; return; }
@@ -3379,6 +3390,8 @@ public class SfxLab extends JPanel {
         add.accept(new String[]{"any", "windows", "H", "bench / timeline (shift+H: send the clip)"}, this::toggleBench);
         add.accept(new String[]{"any", "windows", "U", "the machine"}, this::showMachine);
         add.accept(new String[]{"any", "windows", "Y", "shapes panel"}, this::toggleShapes);
+        add.accept(new String[]{"tl", "view", "shift+Y", "open / close the selected track's curve strip"}, () -> toggleStrip(selTrack));
+        add.accept(new String[]{"tl", "song", "", "link the curves drawn alike on several tracks"}, this::linkAlike);
         add.accept(new String[]{"tl", "windows", "M", "monitor window"}, this::toggleMonitor);
         add.accept(new String[]{"any", "windows", "F1", "this sheet"}, this::toggleKeySheet);
         add.accept(new String[]{"any", "windows", "ctrl+K", "search commands and instruments"}, this::showSearch);
@@ -3454,12 +3467,15 @@ public class SfxLab extends JPanel {
         if (!inRoll() && my >= tracksY() && my < tracksY() + tracksH()) {
             int tr = trackAt(my);
             if (mx < tlX()) return "track " + (tr + 1) + " · M / number: mute · S: solo (ctrl: only this) · bar: volume · under it: level, 0 dB at the tick, its peak in dB · r-click: menu · wheel: scroll";
+            if (tr < nTracks && stripOn(tr) && my >= stripY(tr)) return laneAt(mx, my) != null ? "curve · drag: move (up / down: track) · edges: resize · alt: this track's alone · dbl-click: open the strip · X split · D repeat · r-click: menu"
+                    : "curves of track " + (tr + 1) + " · drag: box select curves · dbl-click: " + (openStrip == tr ? "close" : "open") + " the strip (shift+Y) · r-click: a new curve, paste";
             Clip hit = null;
             synchronized (lock) { for (Clip c : clips) if (c.track == tr && clipRect(c).contains(mx, my)) hit = c; }
             if (hit != null) return "clip · drag: move (up / down: track) · edges: trim / resize · shift-drag: other snap · alt-click: one layer · r-click: menu · P plays";
             return "lane · dbl-click: a note of " + (curInst != null ? curInst : "the current instrument") + " · drag: box select · r-click: paste, piano roll, instruments";
         }
         if (my >= panelY() && sel != null) return "slider · drag · wheel: fine · dbl-click: type a value · r-click: type, reset, push to the instrument · hover: what it does";
+        if (sel == null && !laneSel().isEmpty()) return curves(laneSel().size()) + " selected · D repeat · X split at the playhead · ctrl+C copy · ← → nudge · ↑↓ track · DEL delete";
         if (sel != null) return "selected · D duplicate · X split · ctrl+C copy · ← → nudge · ctrl+↑↓ transpose · DEL delete · P play";
         return "1-9 the hotbar · Q instruments · SPACE play · ctrl+P piano roll · ctrl+G step grid · ctrl+J jam";
     }
@@ -4394,7 +4410,7 @@ public class SfxLab extends JPanel {
     final LinkedHashSet<Clip> multi = new LinkedHashSet<>();
     int boxX0 = -1, boxY0, boxX1, boxY1;
     boolean boxAdd, boxTouch;        // shift on the press adds to the selection; alt on the release takes whatever the box touches
-    double boxT0, boxLane0;          // where the box began, as a time and a lane, so it holds its corner while the view scrolls under it
+    double boxT0; int boxTr0, boxOff; // where the box began, as a time and a place in a lane, so it holds its corner while the view scrolls under it
     int boxTick;
     HashMap<Clip, double[]> groupFrom = null;   // a group drag: each clip's start and track when it began
     Clip groupLead;
@@ -4415,9 +4431,10 @@ public class SfxLab extends JPanel {
     }
     void selectAll() {
         synchronized (lock) { multi.clear(); multi.addAll(clips); sel = clips.isEmpty() ? null : clips.get(0); }
-        toast(selection().size() + " clips selected");
+        selectLanes(inRoll() || inSteps() ? List.of() : lanes);
+        toast(selection().size() + " clips" + andCurves(selLanes.size()) + " selected");
     }
-    void clearSelection() { sel = null; multi.clear(); }
+    void clearSelection() { sel = null; multi.clear(); selLanes.clear(); laneAlone = false; }
     /** The step a box's sides snap to: the grid, or the beat or the bar when the grid's cells are too fine to aim at
      *  at this zoom. 0: no snapping (no tempo, or snap off). */
     double boxGrid() {
@@ -4441,7 +4458,7 @@ public class SfxLab extends JPanel {
     /** The box's fixed corner, back into pixels at the view's scroll now. */
     void boxSync() {
         boxX0 = xOf(boxT0);
-        boxY0 = tracksY() + (int) Math.round((boxLane0 - trackScroll) * trackH());
+        boxY0 = laneY(boxTr0) + boxOff;
     }
     /** While a box is being drawn with the pointer at (or past) an edge of the lanes, the view scrolls under it:
      *  called by the frame timer, since a pointer held still sends no events. */
@@ -4465,31 +4482,44 @@ public class SfxLab extends JPanel {
         double t0 = b[0], t1 = b[1];
         int tr0 = (int) b[2], tr1 = (int) b[3];
         boolean byStart = boxByStart();
+        int what = boxTakes();
+        ArrayList<Curve.Lane> ls = new ArrayList<>(boxAdd ? laneSel() : List.of());
         if (boxAdd) adoptSel(); else multi.clear();
         Clip first = null;
-        synchronized (lock) {
+        if (what != BOX_CLIPS) for (Curve.Lane l : lanes) {
+            double a = laneAnchor(l);
+            if ((l.track < 0 ? tr0 == 0 && tr1 == nTracks - 1 : l.track >= tr0 && l.track <= tr1) && (byStart ? a >= t0 - 1e-6 && a < t1 - 1e-6 : l.start < t1 && l.end() > t0)) ls.add(l);
+        }
+        if (what != BOX_CURVES) synchronized (lock) {
             for (Clip c : clips)
                 if (c.track >= tr0 && c.track <= tr1 && (byStart ? c.start >= t0 - 1e-6 && c.start < t1 - 1e-6 : c.start < t1 && c.end() > t0)) { multi.add(c); if (first == null) first = c; }
         }
         if (sel == null || !multi.contains(sel)) sel = first;
         if (sel != null) selTrack = sel.track;
-        toast(sel == null ? "nothing in the box" : selection().size() + " selected · drag moves them all · D repeats · ctrl+C copies · right-click for more");
+        if (what == BOX_CURVES) ls = new ArrayList<>(withLinked(ls));   // a linked curve comes with all its tracks; boxed with clips, only what is in the box
+        selectLanes(ls);
+        toast(sel == null && ls.isEmpty() ? "nothing in the box" : (sel == null ? curves(ls.size()) : selection().size() + andCurves(ls.size())) + " selected · drag moves them all · D repeats · ctrl+C copies · right-click for more");
     }
     void grabGroup(Clip lead) {
         List<Clip> g = selection();
-        if (g.size() < 2) { groupFrom = null; return; }
+        laneFrom = grabbedLanes();
+        if (g.size() < 2 && laneFrom.isEmpty()) { groupFrom = null; return; }
         groupFrom = new HashMap<>();
         for (Clip c : g) groupFrom.put(c, new double[]{c.start, c.track});
         groupLead = lead;
     }
     void moveGroup(double leadStart, int leadTrack) {
         double[] l = groupFrom.get(groupLead);
-        if (l == null) return;
-        double dt = leadStart - l[0];
-        int dtr = leadTrack - (int) l[1], lo = nTracks, hi = -1;
-        for (double[] f : groupFrom.values()) { lo = Math.min(lo, (int) f[1]); hi = Math.max(hi, (int) f[1]); }
-        dtr = Math.max(-lo, Math.min(nTracks - 1 - hi, dtr));   // the group keeps its shape at the edges
-        for (var e : groupFrom.entrySet()) { e.getKey().start = e.getValue()[0] + dt; e.getKey().track = (int) e.getValue()[1] + dtr; }
+        if (l != null) moveAll(leadStart - l[0], leadTrack - (int) l[1]);
+    }
+    /** The grabbed clips and curves, dt later and dtr tracks down from where they were grabbed. */
+    void moveAll(double dt, int dtr) {
+        int lo = nTracks, hi = -1;
+        if (groupFrom != null) for (double[] f : groupFrom.values()) { lo = Math.min(lo, (int) f[1]); hi = Math.max(hi, (int) f[1]); }
+        for (var f : laneFrom.entrySet()) if (f.getValue().track >= 0) { lo = Math.min(lo, f.getValue().track); hi = Math.max(hi, f.getValue().track); }
+        dtr = hi < 0 ? 0 : Math.max(-lo, Math.min(nTracks - 1 - hi, dtr));   // the group keeps its shape at the edges
+        if (groupFrom != null) for (var e : groupFrom.entrySet()) { e.getKey().start = e.getValue()[0] + dt; e.getKey().track = (int) e.getValue()[1] + dtr; }
+        for (var f : laneFrom.entrySet()) { Curve.Lane l = f.getValue(); setLane(f.getKey(), moved(l, dt, l.track < 0 ? -1 : l.track + dtr)); }
     }
     /** How far a repeat (D on a group) moves: whole bars covering the starts plus a grid cell, so one bar of a
      *  pattern lands on the next bar whatever its notes ring into. Without a tempo: right after the group's end. */
@@ -4516,21 +4546,24 @@ public class SfxLab extends JPanel {
     }
     void repeatSel() {
         List<Clip> g = selection();
-        if (g.size() < 2) { dupSel(); return; }
+        List<Curve.Lane> ls = List.copyOf(laneSel());
+        if (g.size() < 2 && ls.isEmpty()) { dupSel(); return; }
         pushUndo("");
-        double off = repeatOffset(g);
-        addCopies(g, off);
+        double off = copyOffset(g, ls);
+        addCopies(g, off); addLaneCopies(ls, off);
         markEdit();
-        toast(g.size() + " clips repeated " + (hasTempo() ? beatsLen(off) : String.format(Locale.ROOT, "%.2fs", off)) + " later — D again for the next");
+        toast((g.isEmpty() ? curves(ls.size()) : g.size() + " clips" + andCurves(ls.size())) + " repeated " + (hasTempo() ? beatsLen(off) : String.format(Locale.ROOT, "%.2fs", off)) + " later — D again for the next");
     }
     void deleteGroup() {
         List<Clip> g = selection();
-        if (g.size() < 2) { deleteSel(); return; }
+        List<Curve.Lane> ls = List.copyOf(laneSel());
+        if (g.size() < 2 && ls.isEmpty()) { deleteSel(); return; }
         pushUndo("");
         synchronized (lock) { clips.removeAll(new HashSet<>(g)); }
+        lanes.removeAll(new HashSet<>(ls));
         clearSelection();
         markEdit();
-        toast(g.size() + " clips deleted");
+        toast((g.isEmpty() ? curves(ls.size()) : g.size() + " clips" + andCurves(ls.size())) + " deleted");
     }
     // ---- sections: the loop region (shift-drag the ruler) as a stretch of the song on every track. A clip belongs to
     // the section it STARTS in and moves with it whole, ringing on over whatever follows, as tools/music/arrange.py cuts.
@@ -4554,7 +4587,8 @@ public class SfxLab extends JPanel {
         multi.clear(); multi.addAll(g);
         sel = g.isEmpty() ? null : g.get(0);
         if (sel != null) selTrack = sel.track;
-        toast(g.isEmpty() ? "no clip starts in the region" : g.size() + " clips in " + spanName(loopA, loopB) + " · every track · drag moves them · ctrl+shift+C / X: the section");
+        selectLanes(lanes.stream().filter(l -> inRegion(l, loopA, loopB)).toList());
+        toast(g.isEmpty() && selLanes.isEmpty() ? "no clip starts in the region" : g.size() + " clips" + andCurves(selLanes.size()) + " in " + spanName(loopA, loopB) + " · every track · drag moves them · ctrl+shift+C / X: the section");
     }
     /** Everything from a time on moves by dt: the clips starting there or later, the markers, the lanes. */
     void ripple(double from, double dt) {
@@ -4562,7 +4596,7 @@ public class SfxLab extends JPanel {
         for (Marker m : markers) if (m.t >= from - 1e-6) m.t += dt;
         for (int i = 0; i < lanes.size(); i++) {
             Curve.Lane l = lanes.get(i);
-            if (l.start >= from - 1e-6) lanes.set(i, new Curve.Lane(l.track, l.start + dt, l.dur, l.curve));
+            if (laneAnchor(l) >= from - 1e-6) setLane(i, moved(l, dt, l.track));
         }
     }
     /** ctrl+shift+C: the region to the clipboard as a section. ctrl+shift+X: and out of the song, everything after
@@ -4573,6 +4607,7 @@ public class SfxLab extends JPanel {
         double a = loopA, b = loopB;
         clipboard.clear();
         for (Clip c : g) clipboard.add(twin(c));
+        clipLanes.clear(); clipLanes.addAll(regionLanes(a, b));
         clipRegion = true; clipT0 = a; clipLen = b - a;
         clipMarkers.clear();
         for (Marker m : markers) if (m.t >= a - 1e-6 && m.t < b - 1e-6) clipMarkers.add(new Marker(m.t - a, m.name));
@@ -4580,13 +4615,13 @@ public class SfxLab extends JPanel {
             pushUndo("");
             synchronized (lock) { clips.removeAll(new HashSet<>(g)); }
             markers.removeIf(m -> m.t >= a - 1e-6 && m.t < b - 1e-6);
-            ripple(b, a - b);
+            closeTime(a, b);
             clearSelection();
             loopA = loopB = 0;
             seekTo = a;
             markEdit();
         }
-        toast((cut ? "cut " : "copied ") + spanName(a, b) + ", " + g.size() + " clips" + (cut ? " · the rest moved up" : "")
+        toast((cut ? "cut " : "copied ") + spanName(a, b) + ", " + g.size() + " clips" + andCurves(clipLanes.size()) + (cut ? " · the rest moved up" : "")
                 + " — ctrl+shift+V inserts it at the playhead (ctrl+V lays it over)");
     }
     /** Where a paste lands: a section of whole bars on a bar line, anything else on the grid. */
@@ -4598,20 +4633,20 @@ public class SfxLab extends JPanel {
     /** ctrl+shift+V: the clipboard goes in at t and everything from there on moves later by its length (a section's
      *  own; a plain copy's whole bars). The region then sits on what was inserted. */
     void insertPaste(double t) {
-        if (clipboard.isEmpty()) { toast("the clipboard is empty — ctrl+shift+C copies the region, ctrl+C the selection"); return; }
-        double a = clipRegion ? clipT0 : clipboard.stream().mapToDouble(c -> c.start).min().orElse(0);
-        double len = clipRegion ? clipLen : repeatOffset(clipboard);
+        if (clipEmpty()) { toast("the clipboard is empty — ctrl+shift+C copies the region, ctrl+C the selection"); return; }
+        double a = clipRegion ? clipT0 : clipStart();
+        double len = clipRegion ? clipLen : copyOffset(clipboard, clipLanes);
         t = pasteSnap(t);
         pushUndo("");
-        ripple(t, len);
-        List<Clip> out = addCopies(clipboard, t - a);
+        openTime(t, len);
+        List<Clip> out = addCopies(clipboard, t - a); addLaneCopies(clipLanes, t - a);
         if (clipRegion) for (Marker m : clipMarkers) {
             if (markers.stream().noneMatch(x -> x.name.equals(m.name))) markers.add(new Marker(t + m.t, m.name));   // a second copy doesn't double a section's name
         }
         markers.sort(Comparator.comparingDouble(m -> m.t));
         loopA = t; loopB = t + len;
         markEdit();
-        toast("inserted " + out.size() + " clips at " + (hasTempo() ? barBeat(t) : String.format(Locale.ROOT, "%.2fs", t)) + " · the rest moved "
+        toast("inserted " + out.size() + " clips" + andCurves(clipLanes.size()) + " at " + (hasTempo() ? barBeat(t) : String.format(Locale.ROOT, "%.2fs", t)) + " · the rest moved "
                 + (hasTempo() ? beatsLen(len) : String.format(Locale.ROOT, "%.2fs", len)) + " later");
     }
     /** ctrl+shift+D: a copy of the region inserted right after it, the rest of the song moving later. The region
@@ -4621,8 +4656,8 @@ public class SfxLab extends JPanel {
         List<Clip> g = regionClips();
         double a = loopA, b = loopB;
         pushUndo("");
-        ripple(b, b - a);
-        addCopies(g, b - a);
+        List<Curve.Lane> ls = repeatLanes(a, b);
+        addCopies(g, b - a); addLaneCopies(ls, b - a);
         loopA = b; loopB = b + (b - a);
         markEdit();
         toast(spanName(a, b) + " repeated after itself · the rest moved later · ctrl+shift+D again for another");
@@ -4631,7 +4666,7 @@ public class SfxLab extends JPanel {
     void openGap() {
         if (!needRegion()) return;
         pushUndo("");
-        ripple(loopA, loopB - loopA);
+        openTime(loopA, loopB - loopA);
         clearSelection();
         markEdit();
         toast("a gap of " + (hasTempo() ? beatsLen(loopB - loopA) : String.format(Locale.ROOT, "%.2fs", loopB - loopA)) + " opened at " + (hasTempo() ? barBeat(loopA) : String.format(Locale.ROOT, "%.2fs", loopA)));
@@ -4655,7 +4690,7 @@ public class SfxLab extends JPanel {
             hint.setEnabled(false);
             m.add(hint);
         }
-        if (!clipboard.isEmpty()) {
+        if (!clipEmpty()) {
             m.addSeparator();
             m.add(item("insert the " + (clipRegion ? "copied section" : "copied clips") + " at " + here + ", the rest moving later  (ctrl+shift+V at the playhead)", () -> insertPaste(at)));
             m.add(item("paste over at " + here + "  (ctrl+V at the playhead)", () -> paste(at)));
@@ -4666,22 +4701,24 @@ public class SfxLab extends JPanel {
     }
     void copySel(boolean cut) {
         List<Clip> g = selection();
-        if (g.isEmpty()) { toast("nothing selected"); return; }
+        List<Curve.Lane> ls = List.copyOf(laneSel());
+        if (g.isEmpty() && ls.isEmpty()) { toast("nothing selected"); return; }
+        clipLanes.clear(); clipLanes.addAll(ls);
         clipRegion = false; clipMarkers.clear();
         clipboard.clear();
         for (Clip c : g) clipboard.add(twin(c));
-        if (cut) { pushUndo(""); synchronized (lock) { clips.removeAll(new HashSet<>(g)); } clearSelection(); markEdit(); }
-        toast((cut ? "cut " : "copied ") + g.size() + " clip" + (g.size() == 1 ? "" : "s") + " — ctrl+V pastes at the playhead");
+        if (cut) { pushUndo(""); synchronized (lock) { clips.removeAll(new HashSet<>(g)); } lanes.removeAll(new HashSet<>(ls)); clearSelection(); markEdit(); }
+        toast((cut ? "cut " : "copied ") + (g.isEmpty() ? curves(ls.size()) : g.size() + " clip" + (g.size() == 1 ? "" : "s") + andCurves(ls.size())) + " — ctrl+V pastes at the playhead");
     }
     /** Pastes the clipboard so its first clip lands on t (on the grid), each clip on its own track. */
     void paste(double t) {
-        if (clipboard.isEmpty()) { toast("the clipboard is empty — ctrl+C copies the selection"); return; }
-        double a = clipRegion ? clipT0 : clipboard.stream().mapToDouble(c -> c.start).min().orElse(0);   // a section keeps its place against its own start
+        if (clipEmpty()) { toast("the clipboard is empty — ctrl+C copies the selection"); return; }
+        double a = clipRegion ? clipT0 : clipStart();   // a section keeps its place against its own start
         t = pasteSnap(t);
         pushUndo("");
-        List<Clip> out = addCopies(clipboard, t - a);
+        List<Clip> out = addCopies(clipboard, t - a); addLaneCopies(clipLanes, t - a);
         markEdit();
-        toast("pasted " + out.size() + " at " + (hasTempo() ? barBeat(t) : String.format(Locale.ROOT, "%.2fs", t)));
+        toast("pasted " + (out.isEmpty() ? curves(clipLanes.size()) : out.size() + andCurves(clipLanes.size())) + " at " + (hasTempo() ? barBeat(t) : String.format(Locale.ROOT, "%.2fs", t)));
     }
     /** ctrl+Q: every selected clip's start onto the nearest grid line. */
     void quantizeSel() {
@@ -4732,7 +4769,7 @@ public class SfxLab extends JPanel {
         double at = tOf(x);
         if (clip == null) {
             m.add(item("paste here  (ctrl+V pastes at the playhead)", () -> paste(at)));
-            if (!clipboard.isEmpty()) m.add(item("insert here, the rest of the song moving later  (ctrl+shift+V at the playhead)", () -> insertPaste(at)));
+            if (!clipEmpty()) m.add(item("insert here, the rest of the song moving later  (ctrl+shift+V at the playhead)", () -> insertPaste(at)));
             if (loopRegion()) m.add(item("select the region's clips, every track  (ctrl+shift+A)", this::selectRegion));
             m.add(item("select all  (ctrl+A)", this::selectAll));
             int trk = Math.max(0, Math.min(nTracks - 1, trackAt(y)));
@@ -4813,7 +4850,9 @@ public class SfxLab extends JPanel {
         double[] sp = trimSpan(tr, null);
         m.add(item(sp != null ? "turn it up / down over " + spanName(sp[0], sp[1]) + ", after its amp…" : "turn a stretch up / down after its amp: mark a region (shift-drag the ruler) or select its clips first", () -> trimDialog(tr, null)));
         long nTrim = lanes.stream().filter(l -> l.track == tr && l.curve.isFader()).count();
-        if (nTrim > 0) m.add(item("clear its " + nTrim + (nTrim == 1 ? " trim" : " trims"), () -> { pushUndo(""); lanes.removeIf(l -> l.track == tr && l.curve.isFader()); markEdit(); }));
+        m.add(item(openStrip == tr ? "close its curves  (shift+Y)" : "open its curves  (shift+Y)", () -> toggleStrip(tr)));
+        m.add(newCurveMenu(tr, loopRegion() ? loopA : playPos));
+        if (nTrim > 0) m.add(item("clear its " + nTrim + (nTrim == 1 ? " fader curve" : " fader curves"), () -> { pushUndo(""); lanes.removeIf(l -> l.track == tr && l.curve.isFader()); markEdit(); }));
         m.addSeparator();
         if (tr > 0) m.add(item("move it up  (with its name, fader, amp, compressor, guitarist, lanes)", () -> swapTracks(tr, tr - 1)));
         if (tr < nTracks - 1) m.add(item("move it down", () -> swapTracks(tr, tr + 1)));
@@ -4839,7 +4878,8 @@ public class SfxLab extends JPanel {
         int sm = 0; int[] id = new int[TRACKS];
         for (int i = 0; i < TRACKS; i++) { id[to[i]] = trackId[i]; if (soloed(i)) sm |= 1 << to[i]; }
         trackId = id; soloMask = sm;
-        lanes.replaceAll(l -> l.track < 0 ? l : new Curve.Lane(to[l.track], l.start, l.dur, l.curve));
+        for (int i = 0; i < lanes.size(); i++) { Curve.Lane l = lanes.get(i); if (l.track >= 0 && to[l.track] != l.track) setLane(i, moved(l, 0, to[l.track])); }
+        if (openStrip >= 0) openStrip = to[openStrip];
         if (rollTrack >= 0) rollTrack = to[rollTrack];
         selTrack = to[Math.max(0, Math.min(TRACKS - 1, selTrack))];
         for (var dm : List.of(ampDialogs, compDialogs, eqDialogs, guitarDialogs)) for (JDialog d : new ArrayList<>(dm.values())) d.dispose();   // each was opened on a track number
@@ -4885,6 +4925,7 @@ public class SfxLab extends JPanel {
         if (!trackEmpty(tr)) { toast("track " + (tr + 1) + " still holds clips: move or delete them first"); return; }
         pushUndo("");
         lanes.removeIf(l -> l.track == tr);
+        if (openStrip == tr) openStrip = -1;
         trackAmp[tr] = null; trackComp[tr] = null; trackEq[tr] = null; trackGuitar[tr] = null; trackName[tr] = null; trackVol[tr] = 1; mute[tr] = false; soloMask &= ~(1 << tr);
         int[] to = new int[TRACKS];
         for (int i = 0; i < TRACKS; i++) to[i] = i < tr ? i : i == tr ? nTracks - 1 : i < nTracks ? i - 1 : i;
@@ -4938,6 +4979,623 @@ public class SfxLab extends JPanel {
         if (Math.abs(db) > 0.01) lanes.add(Curve.Lane.trim(tr, st, b - st, db));
         markEdit();
         toast(Math.abs(db) > 0.01 ? String.format(Locale.ROOT, "track %d %+.1f dB over %s, after its amp · the shapes panel's lanes edit it", tr + 1, db, spanName(a, b)) : "trim off");
+    }
+
+    // ---- curves on the timeline (2026-12-24): every lane is a block in a strip along the foot of its track, picked, dragged,
+    //      resized, copied and boxed like a clip, alone or with clips. The strip is thin; opened (shift+Y, a double-click) it
+    //      takes the room of a track or two and lays overlapping curves out in rows. A fader curve acts on the whole track
+    //      while it lasts (green; a boost orange), any other on the notes under it (pink). A Lane never changes: an edit puts
+    //      a new one in its place (setLane), and the selection follows it.
+    final LinkedHashSet<Curve.Lane> selLanes = new LinkedHashSet<>();   // read it through laneSel()
+    final ArrayList<Curve.Lane> clipLanes = new ArrayList<>();          // the clipboard's curves, beside `clipboard`
+    Clip laneKey; int laneKeyN;     // the clip selection the picked curves belong to (keyLanes)
+    LinkedHashMap<Integer, Curve.Lane> laneFrom = new LinkedHashMap<>();   // a drag: the curves by index, as they were grabbed
+    Curve.Lane laneLead;            // the one under the mouse, as it was grabbed
+    static final int DR_CMOVE = 14, DR_CSIZE = 15, DR_CSIZEL = 16;
+    static final int BOX_BOTH = 0, BOX_CLIPS = 1, BOX_CURVES = 2;
+    static final double LEAD = 0.03;   // a curve may start this much ahead of the grid line it belongs to (a trim's ramp is 0.02 s)
+    int openStrip = -1, stripRows = 1, stripTracks = 1, stripMask;      // the open strip's track, its rows, the tracks' room it takes; which tracks have curves
+    final IdentityHashMap<Curve.Lane, Integer> stripRow = new IdentityHashMap<>();
+
+    static String curves(int n) { return n + (n == 1 ? " curve" : " curves"); }
+    static String andCurves(int n) { return n == 0 ? "" : " and " + curves(n); }
+    int clipSelN() { return multi.size() < 2 ? 0 : multi.size(); }
+    void keyLanes() { laneKey = sel; laneKeyN = clipSelN(); }
+    /** The picked curves. Much code selects clips without knowing of curves: once the clip selection is not the one they
+     *  were picked with, they are let go, so DEL never takes a curve picked long ago. None in the roll, the grid, the bench. */
+    Set<Curve.Lane> laneSel() {
+        if (benchOn || inRoll() || inSteps()) return Set.of();
+        if (!selLanes.isEmpty() && (laneKey != sel || laneKeyN != clipSelN())) { selLanes.clear(); laneAlone = false; }
+        return selLanes;
+    }
+    void selectLanes(Collection<Curve.Lane> ls) {
+        List<Curve.Lane> l = List.copyOf(ls);
+        selLanes.clear(); selLanes.addAll(l); keyLanes(); laneAlone = false;
+        if (sel == null && !l.isEmpty() && shapes != null) shapes.showLane(l.get(0));
+    }
+    void setLane(int i, Curve.Lane nu) { Curve.Lane old = lanes.set(i, nu); if (selLanes.remove(old)) selLanes.add(nu); }
+    static Curve.Lane moved(Curve.Lane l, double dt, int track) { return l.at(track, l.start + dt, l.dur); }
+    LinkedHashMap<Integer, Curve.Lane> grabbedLanes() {
+        LinkedHashMap<Integer, Curve.Lane> m = new LinkedHashMap<>();
+        Set<Curve.Lane> ls = laneSel();
+        if (!ls.isEmpty()) for (int i = 0; i < lanes.size(); i++) if (ls.contains(lanes.get(i))) m.put(i, lanes.get(i));
+        return m;
+    }
+
+    // ---- where a curve belongs, and cutting one in time
+    /** The time a curve belongs to: its start, or the sixteenth just after it when it only leads into that (a trim's ramp). */
+    double laneAnchor(Curve.Lane l) {
+        if (!hasTempo()) return isTrim(l) && l.start > 0 ? l.start + 0.02 : l.start;
+        double g = beatS() / 4, n = Math.ceil(l.start / g - 1e-4) * g;
+        return n - l.start <= LEAD ? n : l.start;
+    }
+    boolean inRegion(Curve.Lane l, double a, double b) { double t = laneAnchor(l); return t >= a - 1e-6 && t < b - 1e-6; }
+    static boolean wholeLoops(Curve.Lane l, double dt) { Curve u = l.curve; double n = dt / u.len; return u.loop && u.len > 0 && Math.abs(n - Math.rint(n)) < 2e-3; }
+    static Curve.Lane trimOf(Curve.Lane l, double a, double b) { return Curve.Lane.trim(l.track, a, b - a, l.trimDb()).linked(l.group); }
+    /** A curve through points at timeline times (thinned to what a curve holds). */
+    static Curve.Lane through(Curve.Lane l, ArrayList<double[]> p) {
+        while (p.size() > Curve.MAX_POINTS) p.remove(p.size() / 2);
+        double a = p.get(0)[0], d = Math.max(0.001, p.get(p.size() - 1)[0] - a);
+        double[] x = new double[p.size()], y = new double[p.size()];
+        for (int i = 0; i < x.length; i++) { x[i] = (p.get(i)[0] - a) / d; y[i] = p.get(i)[1]; }
+        return new Curve.Lane(l.track, a, d, l.curve.withLen(0).withLoop(false).withPoints(x, y), l.group, null);   // drawn anew: not its shape's any more
+    }
+    /** The part of a curve from a to b, sounding as it did there: a loop keeps its phase, a shape its place. A gain cut
+     *  off its unity gets a 20 ms ramp (ahead of a, inside b), so nothing clicks. */
+    static Curve.Lane slice(Curve.Lane l, double a, double b) {
+        a = Math.max(a, l.start); b = Math.min(b, l.end());
+        boolean cutA = a > l.start + 1e-6, cutB = b < l.end() - 1e-6;
+        if (!cutA && !cutB) return l;
+        if (isTrim(l)) return trimOf(l, cutA ? Math.max(0, a - 0.02) : a, b);
+        Curve u = l.curve;
+        double span = u.len > 0 ? u.len : l.dur;
+        if (u.loop) {
+            double ph = (a - l.start) / span; ph -= Math.floor(ph);
+            u = u.withLen(span);
+            if (ph > 2e-3 && ph < 1 - 2e-3) {   // starting inside a pass: the pass is turned round to begin there
+                ArrayList<double[]> p = new ArrayList<>();
+                p.add(new double[]{0, u.at(ph)});
+                for (int i = 0; i < u.x.length; i++) if (u.x[i] > ph) p.add(new double[]{u.x[i] - ph, u.y[i]});
+                for (int i = 0; i < u.x.length; i++) if (u.x[i] < ph) p.add(new double[]{u.x[i] + 1 - ph, u.y[i]});
+                p.add(new double[]{1, u.at(ph)});
+                u = through(l, p).curve.withLen(span).withLoop(true);
+            }
+            return new Curve.Lane(l.track, a, b - a, u, l.group, drawnAlike(u, l.curve) ? l.shape : null);
+        }
+        ArrayList<double[]> p = new ArrayList<>();
+        double ya = u.at(u.phase((a - l.start) / span)), yb = u.at(u.phase((b - l.start) / span));
+        boolean gain = (u.isFader() || u.isVolume()) && u.interp != Curve.HOLD && b - a > 0.05;
+        if (cutA && gain && Math.abs(ya) > 0.02 && a > 0.02) p.add(new double[]{a - 0.02, 0});
+        p.add(new double[]{a, ya});
+        boolean ramp = cutB && gain && Math.abs(yb) > 0.02;
+        double last = ramp ? b - 0.02 : b;
+        for (int i = 0; i < u.x.length; i++) { double t = l.start + u.x[i] * span; if (t > a + 1e-9 && t < last - 1e-9) p.add(new double[]{t, u.y[i]}); }
+        if (ramp) p.add(new double[]{last, u.at(u.phase((last - l.start) / span))});
+        p.add(new double[]{b, ramp ? 0 : yb});
+        return through(l, p);
+    }
+    /** A curve that began before a, with a..b taken out of the song: the shape's two sides meet at a. */
+    static List<Curve.Lane> without(Curve.Lane l, double a, double b) {
+        if (l.end() <= b + LEAD) return List.of(slice(l, l.start, a));
+        if (isTrim(l)) return List.of(trimOf(l, l.start, l.end() - (b - a)));
+        Curve u = l.curve;
+        if (wholeLoops(l, b - a)) return List.of(l.at(l.track, l.start, l.dur - (b - a)));
+        if (u.loop) return List.of(slice(l, l.start, a), moved(slice(l, b, l.end()), a - b, l.track));
+        double span = u.len > 0 ? u.len : l.dur;
+        ArrayList<double[]> p = new ArrayList<>();
+        for (int i = 0; i < u.x.length; i++) { double t = l.start + u.x[i] * span; if (t < a - 1e-9) p.add(new double[]{t, u.y[i]}); }
+        p.add(new double[]{a, u.at(u.phase((a - l.start) / span))});
+        p.add(new double[]{a, u.at(u.phase((b - l.start) / span))});
+        for (int i = 0; i < u.x.length; i++) { double t = l.start + u.x[i] * span; if (t > b + 1e-9 && t < l.end() - 1e-9) p.add(new double[]{t - (b - a), u.y[i]}); }
+        p.add(new double[]{l.end() - (b - a), u.at(u.phase((l.end() - l.start) / span))});
+        return List.of(through(l, p));
+    }
+    /** Began before the section and reaches into it. */
+    boolean spans(Curve.Lane l, double a) { return laneAnchor(l) < a - 1e-6 && l.end() > a + LEAD; }
+    /** A curve that starts in a section ending at b goes with it whole when it only rings on past it, under a bar (as a
+     *  crash does); one that goes on for longer is the following bars' too (a trim over twenty), and is parted at b. */
+    boolean tail(Curve.Lane l, double b) { return l.end() < b + (hasTempo() ? barS() : 2) - LEAD; }
+    /** A section's curves: those that start in it, and the part over it of any that began before or go on long after. */
+    List<Curve.Lane> regionLanes(double a, double b) {
+        ArrayList<Curve.Lane> out = new ArrayList<>();
+        for (Curve.Lane l : lanes) if (inRegion(l, a, b)) out.add(tail(l, b) ? l : slice(l, a, b)); else if (spans(l, a)) out.add(slice(l, a, b));
+        return out;
+    }
+    void replaceLanes(java.util.function.Function<Curve.Lane, List<Curve.Lane>> f) {
+        ArrayList<Curve.Lane> out = new ArrayList<>();
+        for (Curve.Lane l : lanes) out.addAll(f.apply(l));
+        lanes.clear(); lanes.addAll(out); selLanes.clear();
+    }
+    /** What regionLanes took, out of the song, and everything after it moved up to close the gap. */
+    void closeTime(double a, double b) {
+        ArrayList<Curve.Lane> later = new ArrayList<>();
+        replaceLanes(l -> {
+            if (!inRegion(l, a, b)) return spans(l, a) ? without(l, a, b) : List.of(l);
+            if (!tail(l, b)) later.add(moved(slice(l, b, l.end()), a - b, l.track));
+            return List.of();
+        });
+        ripple(b, a - b);
+        lanes.addAll(later);
+    }
+    /** Room for dt at t: everything from there on moves later, and a curve across t is parted there, so what goes in
+     *  plays under its own curves only. */
+    void openTime(double t, double dt) {
+        ArrayList<Curve.Lane> later = new ArrayList<>();
+        replaceLanes(l -> { if (!spans(l, t)) return List.of(l); later.add(moved(slice(l, t, l.end()), dt, l.track)); return List.of(slice(l, l.start, t)); });
+        ripple(t, dt);
+        lanes.addAll(later);
+    }
+    /** Moves everything from b on later by the region's length, and gives the curves for a copy of a..b put in at b. One that covers the region and more grows over the copy instead when
+     *  that is the same thing (a trim, whole loops); any other is parted at b. */
+    List<Curve.Lane> repeatLanes(double a, double b) {
+        ArrayList<Curve.Lane> copy = new ArrayList<>(), later = new ArrayList<>();
+        double dt = b - a;
+        replaceLanes(l -> {
+            boolean in = inRegion(l, a, b);
+            if (in && tail(l, b)) { copy.add(l); return List.of(l); }
+            if (!in && !spans(l, a)) return List.of(l);
+            boolean covers = l.end() > b - LEAD && laneAnchor(l) < a + 1e-6;
+            if (covers && isTrim(l)) return List.of(trimOf(l, l.start, l.end() + dt));
+            if (covers && wholeLoops(l, dt)) return List.of(l.at(l.track, l.start, l.dur + dt));
+            copy.add(slice(l, a, b));
+            if (l.end() <= b + LEAD) return List.of(l);
+            later.add(moved(slice(l, b, l.end()), dt, l.track));
+            return List.of(slice(l, l.start, b));
+        });
+        ripple(b, dt);
+        lanes.addAll(later);
+        return copy;
+    }
+    boolean clipEmpty() { return clipboard.isEmpty() && clipLanes.isEmpty(); }
+    double clipStart() { return Math.min(clipboard.stream().mapToDouble(c -> c.start).min().orElse(1e9), clipLanes.stream().mapToDouble(this::laneAnchor).min().orElse(1e9)); }
+    /** How far D moves a copy: clips by whole bars (repeatOffset), far enough for the curves with them; curves alone right
+     *  after themselves, on the sixteenths. */
+    double copyOffset(List<Clip> g, Collection<Curve.Lane> ls) {
+        if (ls.isEmpty()) return repeatOffset(g);
+        double a = ls.stream().mapToDouble(this::laneAnchor).min().orElse(0), len = ls.stream().mapToDouble(Curve.Lane::end).max().orElse(0) - a;
+        double cell = !hasTempo() ? 0 : g.isEmpty() ? beatS() / 4 : barS();
+        if (cell > 0) len = Math.max(1, Math.ceil(len / cell - 1e-3)) * cell;
+        return g.isEmpty() ? len : Math.max(len, repeatOffset(g));
+    }
+    /** Copies dt later, picked together with whatever clips are selected (call it after addCopies). */
+    void addLaneCopies(Collection<Curve.Lane> src, double dt) {
+        HashMap<Integer, Integer> ids = new HashMap<>(); int[] next = {newLink()};   // the copies are linked among themselves
+        List<Curve.Lane> out = src.stream().map(l -> moved(l, dt, l.track).linked(l.group == 0 ? 0 : ids.computeIfAbsent(l.group, g -> next[0]++))).toList();
+        lanes.addAll(out);
+        selectLanes(out);
+    }
+    /** X with only curves picked: each parted at the playhead. */
+    void splitLanes(double t) {
+        List<Curve.Lane> ls = laneSel().stream().filter(l -> t > l.start + 0.05 && t < l.end() - 0.05).toList();
+        if (ls.isEmpty()) { toast("put the playhead inside the curve to split it"); return; }
+        pushUndo("");
+        ArrayList<Curve.Lane> right = new ArrayList<>();
+        for (Curve.Lane l : ls) { lanes.set(lanes.indexOf(l), slice(l, l.start, t)); right.add(slice(l, t, l.end())); }
+        lanes.addAll(right); selectLanes(right);
+        markEdit();
+        toast(curves(ls.size()) + " split — the right " + (ls.size() == 1 ? "half is" : "halves are") + " picked");
+    }
+
+    // ---- links and shapes (2026-12-24). A link (Lane.group, `g=` in the file): one curve on several tracks, the same time
+    //      and shape with a depth of its own on each. A click picks all of it and an edit reaches all of it; alt-click takes
+    //      one track's alone. A shape name (Lane.shape, `s=`): curves drawn from one shape wherever they are; redraw one and
+    //      all follow, as notes follow an instrument. Both are kept honest after every edit (tidyLinks): what no longer
+    //      stands together or is drawn alike is no longer linked.
+    boolean laneAlone;              // picked with alt: edits reach this one curve, and it leaves its link and its shape
+    boolean depthAll;               // the shapes panel's depth moves every track of a linked curve, in proportion
+    HashMap<Integer, Double> depthFrom;   // while it is dragged: the linked depths by track as they were, so a pass through 0 loses nothing
+    void grabDepths(int k) { depthFrom = new HashMap<>(); for (Curve.Lane m : linked(lanes.get(k))) depthFrom.put(m.track, m.curve.depth); }
+    static boolean drawnAlike(Curve a, Curve b) {
+        if (a.x.length != b.x.length || a.interp != b.interp) return false;
+        for (int i = 0; i < a.x.length; i++) if (Math.abs(a.x[i] - b.x[i]) > 1e-4 || Math.abs(a.y[i] - b.y[i]) > 1e-4) return false;
+        return true;
+    }
+    /** The same curve but for its track and depth. */
+    static boolean sameButDepth(Curve.Lane a, Curve.Lane b) {
+        return Math.abs(a.start - b.start) < 2e-4 && Math.abs(a.dur - b.dur) < 2e-4 && a.curve.target.equals(b.curve.target) && a.curve.loop == b.curve.loop
+            && Math.abs(a.curve.len - b.curve.len) < 1e-4 && drawnAlike(a.curve, b.curve);
+    }
+    int newLink() { int n = 0; for (Curve.Lane l : lanes) n = Math.max(n, l.group); return n + 1; }
+    /** The curve and those linked to it, itself first. */
+    List<Curve.Lane> linked(Curve.Lane l) {
+        ArrayList<Curve.Lane> out = new ArrayList<>(List.of(l));
+        if (l.group > 0) for (Curve.Lane k : lanes) if (k != l && k.group == l.group) out.add(k);
+        return out;
+    }
+    List<Curve.Lane> withLinked(Collection<Curve.Lane> ls) {
+        LinkedHashSet<Curve.Lane> out = new LinkedHashSet<>();
+        for (Curve.Lane l : ls) out.addAll(linked(l));
+        return List.copyOf(out);
+    }
+    void tidyLinks() {
+        HashMap<String, Curve.Lane> shape = new HashMap<>();
+        TreeMap<Integer, ArrayList<ArrayList<Integer>>> by = new TreeMap<>();
+        for (int i = 0; i < lanes.size(); i++) {
+            Curve.Lane l = lanes.get(i);
+            if (l.shape != null) { Curve.Lane f = shape.putIfAbsent(l.shape, l); if (f != null && !drawnAlike(f.curve, l.curve)) setLane(i, l = l.named(null)); }
+            if (l.group <= 0) continue;
+            ArrayList<ArrayList<Integer>> parts = by.computeIfAbsent(l.group, k -> new ArrayList<>());
+            ArrayList<Integer> in = null;
+            for (ArrayList<Integer> p : parts) if (sameButDepth(lanes.get(p.get(0)), l)) { in = p; break; }
+            if (in == null) parts.add(in = new ArrayList<>());
+            final int tr = l.track;
+            if (in.stream().anyMatch(k -> lanes.get(k).track == tr)) setLane(i, l.linked(0)); else in.add(i);
+        }
+        if (by.isEmpty()) return;
+        int next = by.lastKey() + 1;
+        for (var e : by.entrySet()) {
+            ArrayList<Integer> most = e.getValue().get(0);
+            for (ArrayList<Integer> p : e.getValue()) if (p.size() > most.size()) most = p;
+            for (ArrayList<Integer> p : e.getValue()) {
+                int id = p.size() < 2 ? 0 : p == most ? e.getKey() : next++;
+                for (int i : p) if (lanes.get(i).group != id) setLane(i, lanes.get(i).linked(id));
+            }
+        }
+    }
+    /** An edit from the shapes panel to curve k: to its links with it, each at its own depth, and a redrawn shape to every
+     *  curve of its name. Picked with alt: to that one, which leaves both. */
+    void editLane(int k, Curve nu) {
+        Curve.Lane l = lanes.get(k);
+        Curve old = l.curve;
+        boolean redrawn = !drawnAlike(old, nu), moves = !old.target.equals(nu.target);
+        if (laneAlone) { setLane(k, (redrawn ? l.named(null) : l).with(nu)); return; }
+        if (!redrawn && !moves && old.len == nu.len && old.loop == nu.loop) {   // only its depth
+            double was = depthFrom != null ? depthFrom.getOrDefault(l.track, 0.0) : old.depth;
+            if (depthAll && was != 0) for (Curve.Lane m : linked(l)) if (m != l) {
+                double d = (depthFrom != null ? depthFrom.getOrDefault(m.track, 0.0) : m.curve.depth) * nu.depth / was;
+                setLane(lanes.indexOf(m), m.with(m.curve.withDepth(nu.isFader() || nu.isVolume() ? Math.max(-1, Math.min(4, d)) : d)));
+            }
+            setLane(k, l.with(nu));
+            return;
+        }
+        for (Curve.Lane m : linked(l)) setLane(lanes.indexOf(m), m.with(m == l || moves ? nu : nu.withDepth(m.curve.depth)));
+        if (redrawn && l.shape != null) for (int i = 0; i < lanes.size(); i++) {
+            Curve.Lane m = lanes.get(i);
+            if (l.shape.equals(m.shape)) setLane(i, m.with(m.curve.withPoints(nu.x, nu.y).withInterp(nu.interp)));
+        }
+    }
+    long shapeUses(String name) { return lanes.stream().filter(l -> name.equals(l.shape)).count(); }
+    /** Names a curve's shape (or renames it, everywhere): its links and every unnamed curve drawn the same take the name. */
+    boolean nameShape(Curve.Lane l, String name) {
+        name = name.trim().replaceAll("\\s+", "_");
+        if (name.isEmpty() || name.equals(l.shape)) return false;
+        if (isTrim(l)) { toast("a trim is only a level: it has no shape to name"); return false; }
+        if (shapeUses(name) > 0) { toast("there is a shape called " + name + " already: pick it from the list to use it here"); return false; }
+        pushUndo("");
+        for (int i = 0; i < lanes.size(); i++) {
+            Curve.Lane m = lanes.get(i);
+            if (l.shape != null ? l.shape.equals(m.shape) : m == l || m.shape == null && drawnAlike(m.curve, l.curve)) setLane(i, m.named(name));
+        }
+        markEdit();
+        toast(name + ": " + curves((int) shapeUses(name)) + " drawn from it · redraw one and all follow · alt-click one to change it alone");
+        return true;
+    }
+    /** The picked curves take a shape of the song, each at its own depth, loop and time. */
+    void useShape(String name) {
+        Curve.Lane from = lanes.stream().filter(l -> name.equals(l.shape)).findFirst().orElse(null);
+        List<Curve.Lane> ls = laneSel().stream().filter(l -> !isTrim(l)).toList();
+        if (from == null || ls.isEmpty()) { toast("pick curves on the timeline to give them a shape (a trim is only a level)"); return; }
+        pushUndo("");
+        for (Curve.Lane l : ls) setLane(lanes.indexOf(l), l.with(l.curve.withPoints(from.curve.x, from.curve.y).withInterp(from.curve.interp)).named(name));
+        markEdit();
+        toast(curves(ls.size()) + " drawn from " + name);
+    }
+    void dropShape() {
+        List<Curve.Lane> ls = List.copyOf(laneSel());
+        pushUndo("");
+        for (Curve.Lane l : ls) setLane(lanes.indexOf(l), l.named(null));
+        markEdit();
+        toast(curves(ls.size()) + " on " + (ls.size() == 1 ? "its" : "their") + " own shape now");
+    }
+    /** The curve on one more track, linked; or off that track when it is there already. */
+    void linkTrack(Curve.Lane l, int tr) {
+        if (l.track < 0 || l.track == tr) return;
+        pushUndo("");
+        Curve.Lane there = linked(l).stream().filter(k -> k.track == tr).findFirst().orElse(null);
+        if (there != null) { lanes.remove(there); selLanes.remove(there); markEdit(); toast("off track " + (tr + 1)); return; }
+        if (l.group == 0) { Curve.Lane g = l.linked(newLink()); setLane(lanes.indexOf(l), g); l = g; }
+        lanes.add(moved(l, 0, tr));
+        sel = null; multi.clear(); selectLanes(linked(l));
+        markEdit();
+        toast("on track " + (tr + 1) + " too, linked · each track keeps its own depth");
+    }
+    void unlinkSel() {
+        List<Curve.Lane> ls = List.copyOf(laneSel());
+        pushUndo("");
+        for (Curve.Lane l : ls) setLane(lanes.indexOf(l), l.linked(0));
+        markEdit();
+        toast(curves(ls.size()) + " each on its own again");
+    }
+    /** The unlinked curves standing at the same time and drawn alike on different tracks, as one link each. */
+    List<List<Curve.Lane>> alike() {
+        ArrayList<List<Curve.Lane>> out = new ArrayList<>();
+        for (Curve.Lane l : lanes) {
+            if (l.group > 0 || l.track < 0) continue;
+            List<Curve.Lane> in = null;
+            for (List<Curve.Lane> p : out) if (sameButDepth(p.get(0), l) && p.stream().noneMatch(k -> k.track == l.track)) { in = p; break; }
+            if (in == null) out.add(in = new ArrayList<>());
+            in.add(l);
+        }
+        out.removeIf(p -> p.size() < 2);
+        return out;
+    }
+    void linkAlike() {
+        List<List<Curve.Lane>> ps = alike();
+        if (ps.isEmpty()) { toast("no unlinked curves at the same time and drawn alike on several tracks"); return; }
+        pushUndo("");
+        int id = newLink(), n = 0;
+        for (List<Curve.Lane> p : ps) { for (Curve.Lane l : p) { setLane(lanes.indexOf(l), l.linked(id)); n++; } id++; }
+        selectLanes(withLinked(List.copyOf(laneSel())));
+        markEdit();
+        toast(n + " curves are now " + ps.size() + " linked ones · a click picks one on all its tracks, alt-click on a single track");
+    }
+    JMenu shapeMenu(Curve.Lane l) {
+        JMenu m = new SubMenu(l.shape != null ? "shape: " + l.shape + "  (" + curves((int) shapeUses(l.shape)) + ")" : "shape");
+        m.add(item(l.shape != null ? "rename it…" : "name it…  (every curve drawn the same shares it)", () -> {
+            String in = (String) JOptionPane.showInputDialog(this, "The shape's name:", "Shape", JOptionPane.PLAIN_MESSAGE, null, null, l.shape != null ? l.shape : "");
+            if (in != null && lanes.contains(l)) nameShape(l, in);
+        }));
+        if (l.shape != null) {
+            m.add(item("pick every curve drawn from it", () -> { sel = null; multi.clear(); selectLanes(lanes.stream().filter(k -> l.shape.equals(k.shape)).toList()); toast(curves(selLanes.size()) + " picked"); }));
+            m.add(item("let the picked ones go their own way", this::dropShape));
+        }
+        TreeSet<String> names = new TreeSet<>();
+        for (Curve.Lane k : lanes) if (k.shape != null && !k.shape.equals(l.shape)) names.add(k.shape);
+        if (!names.isEmpty()) m.addSeparator();
+        for (String n : names) m.add(item("use " + n + "  (" + shapeUses(n) + ")", () -> useShape(n)));
+        return m;
+    }
+
+    // ---- the strip
+    boolean stripsShown() { return !benchOn && !inRoll() && !inSteps(); }
+    boolean stripOn(int tr) { return tr >= 0 && stripsShown() && ((stripMask >>> tr & 1) != 0 || tr == openStrip); }
+    int stripH() { return slimLanes() ? Math.max(5, laneH * 2 / 5) : Math.max(13, Math.min(26, laneH * 4 / 11)); }   // 16 of a full lane's 44
+    int stripY(int tr) { return laneY(tr) + trackH() - stripH(); }
+    int stripBottom(int tr) { return laneY(tr) + trackH() * (1 + (tr == openStrip ? stripRoom(trackScroll) : 0)); }
+    /** How many tracks' room the open strip takes when scrolled to s: less when its track is near the bottom. */
+    int stripRoom(int s) {
+        int full = lanesRoom() / trackH();
+        return openStrip < s || openStrip < 0 || openStrip >= s + full || !stripsShown() ? 0 : Math.max(0, Math.min(stripTracks, full - 1 - (openStrip - s)));
+    }
+    boolean curveDragging() { return dragMode == DR_CMOVE || dragMode == DR_CSIZE || dragMode == DR_CSIZEL || dragMode == DR_MOVE; }
+    /** Which tracks have curves, and the open strip's rows (the first free one, in order of time). */
+    void curvesChanged() {
+        int m = 0;
+        for (Curve.Lane l : lanes) m |= l.track < 0 ? -1 : 1 << l.track;
+        stripMask = m;
+        if (openStrip >= nTracks) openStrip = -1;
+        stripRow.clear();
+        if (openStrip < 0) return;
+        ArrayList<Double> ends = new ArrayList<>();
+        for (Curve.Lane l : lanes.stream().filter(l -> l.track < 0 || l.track == openStrip).sorted(Comparator.comparingDouble((Curve.Lane l) -> l.start).thenComparingDouble(l -> -l.dur)).toList()) {
+            int r = 0;
+            while (r < ends.size() && ends.get(r) > l.start + LEAD) r++;
+            if (r == ends.size()) ends.add(l.end()); else ends.set(r, l.end());
+            stripRow.put(l, r);
+        }
+        stripRows = Math.max(1, ends.size());
+        if (!curveDragging()) stripTracks = Math.max(1, Math.min(Math.max(1, 110 / trackH()), (int) Math.ceil((stripRows * 20 + 2 - stripH()) / (double) trackH())));   // the tracks below hold still while something is dragged
+    }
+    void toggleStrip(int tr) {
+        if (!stripsShown()) { toast("the curve strips are on the timeline's tracks"); return; }
+        openStrip = openStrip == tr || tr < 0 || tr >= nTracks ? -1 : tr;
+        curvesChanged();
+        if (openStrip >= 0) { showTrack(tr); while (trackScroll < tr && stripRoom(trackScroll) < stripTracks) trackScroll++; selTrack = tr; }
+        clampTrackScroll();
+        toast(openStrip < 0 ? "curve strip closed" : "curves of track " + (tr + 1) + (trackName[tr] != null ? " · " + trackName[tr] : "") + " · shift+Y closes the strip");
+        repaint();
+    }
+    Rectangle laneRect(Curve.Lane l, int tr) {
+        int x = xOf(l.start), w = Math.max(3, xOf(l.end()) - x), y = stripY(tr), h = stripBottom(tr) - y - 1;
+        if (tr != openStrip) return new Rectangle(x, y, w, h);
+        double rh = Math.min(26, h / (double) stripRows);
+        int r = stripRow.getOrDefault(l, 0), y0 = y + (int) (r * rh), y1 = y + (int) ((r + 1) * rh);
+        return new Rectangle(x, y0, w, Math.max(3, y1 - y0 - 1));
+    }
+    /** The curve under the mouse: the shortest there, which is the one drawn on top. */
+    Curve.Lane laneAt(int mx, int my) {
+        if (!stripsShown() || mx < tlX() || my < tracksY() || my >= tracksY() + tracksH()) return null;
+        int tr = trackAt(my);
+        if (tr >= nTracks || !stripOn(tr) || my < stripY(tr)) return null;
+        Curve.Lane hit = null;
+        for (Curve.Lane l : lanes) if ((l.track < 0 || l.track == tr) && laneRect(l, tr).contains(mx, my) && (hit == null || l.dur < hit.dur)) hit = l;
+        return hit;
+    }
+    /** What a box takes: inside one track's strip only curves, over one track's notes only clips, else both. */
+    int boxTakes() {
+        int a = Math.min(boxY0, boxY1), b = Math.max(boxY0, boxY1), ta = trackAt(a), tb = trackAt(b);
+        if (ta != tb || !stripOn(ta)) return BOX_BOTH;
+        return a >= stripY(ta) ? BOX_CURVES : b < stripY(ta) ? BOX_CLIPS : BOX_BOTH;
+    }
+    /** A press in a track's strip. False: on nothing, and it goes on as a press on empty track space (scrub, box). */
+    boolean curvePress(MouseEvent e, int tr, int mx, int my) {
+        Curve.Lane l = laneAt(mx, my);
+        boolean right = SwingUtilities.isRightMouseButton(e);
+        if (l == null) {
+            if (right) { curveMenu(null, tr, mx, my); return true; }
+            if (e.getClickCount() == 2) { toggleStrip(tr); return true; }
+            return false;
+        }
+        Set<Curve.Lane> ls = laneSel();
+        if (e.isShiftDown() && !right) {
+            ArrayList<Curve.Lane> nw = new ArrayList<>(ls);
+            List<Curve.Lane> all = e.isAltDown() ? List.of(l) : linked(l);
+            if (nw.contains(l)) nw.removeAll(all); else { nw.removeAll(all); nw.addAll(0, all); }
+            selectLanes(nw);
+            toast((sel == null ? "" : selection().size() + " selected and ") + curves(nw.size()));
+            return true;
+        }
+        boolean alone = e.isAltDown() && !right;
+        if (alone || laneAlone || !ls.contains(l)) { sel = null; multi.clear(); selectLanes(alone ? List.of(l) : linked(l)); laneAlone = alone; }
+        else if (shapes != null && sel == null) shapes.cur = lanes.indexOf(l);
+        selTrack = tr;
+        if (right) { curveMenu(l, tr, mx, my); return true; }
+        if (e.getClickCount() == 2) { if (openStrip != tr) toggleStrip(tr); showShapes(true); return true; }
+        pendingSnap = snapshot();
+        Rectangle r = laneRect(l, tr);
+        int edge = r.width >= 18 ? 6 : r.width >= 12 ? 3 : 0;
+        dragMode = mx >= r.x + r.width - edge ? DR_CSIZE : mx < r.x + edge ? DR_CSIZEL : DR_CMOVE;
+        laneLead = l; laneFrom = grabbedLanes(); grabOff = tOfRaw(mx); dragTrack = tr;
+        groupFrom = null;
+        if (sel != null) { groupFrom = new HashMap<>(); for (Clip c : selection()) groupFrom.put(c, new double[]{c.start, c.track}); }
+        return true;
+    }
+    /** Dragging a block moves everything picked; an edge resizes that one curve. What snaps is the time the curve belongs
+     *  to (laneAnchor), so a trim goes on starting its ramp just ahead of the line. */
+    void curveDrag(MouseEvent e, int mx, int my) {
+        Curve.Lane l = laneLead;
+        if (l == null) return;
+        double an = laneAnchor(l), d = tOfRaw(mx) - grabOff;
+        if (dragMode == DR_CMOVE) {
+            int nt = Math.max(0, Math.min(nTracks - 1, trackAt(my)));
+            if (!laneShown(nt)) showTrack(nt);
+            double dt = Math.abs(d * pps) < 3 && pendingSnap != null ? 0 : snap(an + d, e) - an;
+            if (dt == 0 && nt == dragTrack && pendingSnap != null) return;   // a click that shook: nothing moved yet
+            commitPending();
+            moveAll(dt, nt - dragTrack);
+            markEdit();
+            return;
+        }
+        if (Math.abs(d * pps) < 3 && pendingSnap != null) return;
+        commitPending();
+        double a = l.start, b = l.end();
+        if (dragMode == DR_CSIZE) b = Math.max(a + 0.05, snap(b + d, e)); else a = Math.min(b - 0.05, snap(an + d, e) - (an - l.start));
+        for (var f : laneFrom.entrySet()) {   // it, and its links with it
+            Curve.Lane k = f.getValue();
+            if (k == l || l.group > 0 && k.group == l.group) setLane(f.getKey(), isTrim(k) ? trimOf(k, a, b) : k.at(k.track, a, b - a));
+        }
+        markEdit();
+    }
+    /** Brings a curve picked in the shapes panel's list into view. */
+    void revealLane(Curve.Lane l) {
+        if (l.track >= 0) { selTrack = l.track; showTrack(l.track); }
+        double wide = (getWidth() - 12 - tlX()) / pps;
+        if (l.end() < scroll || l.start > scroll + wide) scroll = Math.max(0, l.start - wide * 0.2);
+        repaint();
+    }
+    void newCurve(int tr, double at, String target) {
+        double a, b;
+        if (loopRegion() && at >= loopA - 1e-6 && at < loopB) { a = loopA; b = loopB; }
+        else if (hasTempo()) { a = Math.floor(at / barS() + 1e-6) * barS(); b = a + barS(); }
+        else { a = at; b = at + 1; }
+        Curve u = new Curve(target, 0.5, 0, false, Curve.LINEAR, new double[]{0, 1}, new double[]{0, 1});
+        if (u.isFader() || u.isVolume()) u = u.withDepth(-1).withPoints(new double[]{0, 1}, new double[]{1, 0});   // a fade in
+        else for (int t = 0; t < TYPE_NAMES.length; t++) if (u.paramIdx(t) >= 0) { PSpec s = spec(t, u.paramIdx(t)); u = u.withDepth((s.max() - s.min()) * 0.25); break; }
+        pushUndo("");
+        Curve.Lane l = new Curve.Lane(tr, a, b - a, u);
+        lanes.add(l);
+        sel = null; multi.clear(); selectLanes(List.of(l)); selTrack = tr;
+        markEdit();
+        toast("a curve on track " + (tr + 1) + " over " + spanName(a, b) + " · the shapes panel (Y) edits its shape");
+    }
+    JMenu newCurveMenu(int tr, double at) {
+        JMenu m = new SubMenu("new curve on track " + (tr + 1) + (loopRegion() && at >= loopA - 1e-6 && at < loopB ? " over the region" : hasTempo() ? " over a bar" : ""));
+        m.add(item("track fader  (the whole track, after its amp)", () -> newCurve(tr, at, Curve.FADER)));
+        m.add(item("volume  (the notes' level, into its amp)", () -> newCurve(tr, at, Curve.VOLUME)));
+        m.add(item("cutoff", () -> newCurve(tr, at, "cutoff")));
+        m.add(item("pitch", () -> newCurve(tr, at, "pitch")));
+        m.add(item("pan", () -> newCurve(tr, at, "pan")));
+        return m;   // any other param: the shapes panel's `moves`
+    }
+    void curveMenu(Curve.Lane l, int tr, int x, int y) { pop(curveMenuOf(l, tr, x), this, x, y); }
+    JPopupMenu curveMenuOf(Curve.Lane l, int tr, int x) {
+        JPopupMenu m = new JPopupMenu();
+        double at = tOf(x);
+        if (l != null) {
+            String n = laneSel().size() + selection().size() > 1 ? "all picked" : "it";
+            m.add(item("edit its shape  (Y)", () -> showShapes(true)));
+            if (isTrim(l)) m.add(item("set its level…  (" + String.format(Locale.ROOT, "%+.1f dB", l.trimDb()) + ")", () -> numberDialog("Trim", "dB, after the track's compressor and amp:", fmtNum(Math.rint(l.trimDb() * 10) / 10), v -> {
+                int i = lanes.indexOf(l);
+                if (i < 0) return;
+                pushUndo(""); setLane(i, Curve.Lane.trim(l.track, l.start, l.dur, Math.max(-60, Math.min(12, v))).linked(l.group)); markEdit();
+            })));
+            m.addSeparator();
+            m.add(item("copy " + n + "  (ctrl+C)", () -> copySel(false)));
+            m.add(item("cut " + n + "  (ctrl+X)", () -> copySel(true)));
+            m.add(item("repeat " + n + " after itself  (D)", this::repeatSel));
+            if (sel == null) m.add(item("split " + n + " at the playhead  (X)", this::splitSel));
+            m.add(item("delete " + n + "  (DEL)", this::deleteGroup));
+            m.addSeparator();
+            if (l.track >= 0) {
+                List<Curve.Lane> links = linked(l);
+                JMenu on = new SubMenu(links.size() > 1 ? "on " + links.size() + " tracks, linked" : "also on track");
+                for (int t = 0; t < nTracks; t++) {
+                    final int tt = t;
+                    if (t != l.track) on.add(item((links.stream().anyMatch(k -> k.track == tt) ? "✓ " : "   ") + (t + 1) + (trackName[t] != null ? "  " + trackName[t] : ""), () -> { if (lanes.contains(l)) linkTrack(l, tt); }));
+                }
+                m.add(on);
+            }
+            if (laneSel().stream().anyMatch(k -> k.group > 0)) m.add(item("unlink " + n, this::unlinkSel));
+            if (!isTrim(l)) m.add(shapeMenu(l));
+            m.addSeparator();
+        } else {
+            m.add(newCurveMenu(tr, at));
+            if (!clipEmpty()) m.add(item("paste here  (ctrl+V pastes at the playhead)", () -> paste(at)));
+            m.addSeparator();
+        }
+        int al = alike().size();
+        if (al > 0) m.add(item("link the curves drawn alike on several tracks, whole song  (" + al + ")", this::linkAlike));
+        m.add(item(openStrip == tr ? "close the strip  (shift+Y)" : "open the strip  (shift+Y)", () -> toggleStrip(tr)));
+        return m;
+    }
+    String laneTip(Curve.Lane l) {
+        Curve u = l.curve;
+        String how = isTrim(l) ? String.format(Locale.ROOT, "%+.1f dB", l.trimDb()) : String.format(Locale.ROOT, "depth %+.3f", u.depth) + (u.loop ? ", looping" : "");
+        return "<html><b>" + ShapePanel.targetName(u) + "</b> " + how + "<br>" + spanName(laneAnchor(l), l.end()) + "<br>" + (u.isFader() ? "the whole track, after its amp" : "the notes under it")
+             + (l.shape != null ? "<br>shape " + l.shape + ", " + curves((int) shapeUses(l.shape)) : "") + (l.group > 0 ? "<br>linked: track" + linked(l).stream().sorted(Comparator.comparingInt(k -> k.track)).map(k -> " " + (k.track + 1) + (trackName[k.track] != null ? " " + trackName[k.track] : "")).collect(java.util.stream.Collectors.joining(",")) + "<br>alt-click: this track's alone" : "") + "</html>";
+    }
+    static final Color FADC = new Color(90, 200, 160), BOOSTC = new Color(240, 170, 70), PARC = new Color(255, 120, 220);
+    void paintCurves(Graphics2D g, int w) {
+        Set<Curve.Lane> ls = laneSel();
+        List<Curve.Lane> byLen = lanes.stream().sorted(Comparator.comparingDouble((Curve.Lane l) -> -l.dur)).toList();   // the short ones over the long ones
+        for (int tr = trackScroll; tr < trackScroll + visTracks(); tr++) {
+            if (!stripOn(tr)) continue;
+            int y = stripY(tr);
+            g.setColor(new Color(9, 11, 13)); g.fillRect(tlX(), y - 1, w - 12 - tlX(), stripBottom(tr) - y + 1);
+            g.setColor(new Color(42, 46, 50)); g.fillRect(tlX(), y - 1, w - 12 - tlX(), 1);
+            for (Curve.Lane l : byLen) if (l.track < 0 || l.track == tr) paintCurve(g, l, tr, w, ls.contains(l));
+        }
+        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+    }
+    void paintCurve(Graphics2D g, Curve.Lane l, int tr, int w, boolean picked) {
+        Rectangle r = laneRect(l, tr);
+        int xa = Math.max(tlX(), r.x), xb = Math.min(w - 12, r.x + r.width);
+        if (xb <= xa) return;
+        Curve u = l.curve;
+        boolean gain = u.isFader() || u.isVolume(), open = tr == openStrip;
+        double top = 1;   // a gain's block is full at the loudest it gets, unity or more
+        if (gain) for (double yv : u.y) top = Math.max(top, 1 + u.depth * yv);
+        Color c = !u.isFader() ? PARC : top > 1.001 ? BOOSTC : FADC;
+        g.setColor(new Color(c.getRed() / 7, c.getGreen() / 7, c.getBlue() / 7)); g.fillRect(xa, r.y, xb - xa, r.height);
+        int alpha = picked ? 235 : heard(tr) ? 150 : 60;
+        g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), alpha));
+        double sg = Math.signum(u.depth);
+        int px = -1, py = 0;
+        for (int x = xa; x < xb; x++) {
+            double rel = Math.max(0, tOfRaw(x) - l.start), v = u.at(u.phase(rel / (u.len > 0 ? u.len : l.dur)));
+            if (gain) { int h = (int) Math.round(Math.max(0, 1 + u.depth * v) / top * r.height); g.fillRect(x, r.y + r.height - h, 1, h); }
+            else { int h = (int) Math.round(v * sg * (r.height / 2.0)), m = r.y + r.height / 2; g.fillRect(x, h >= 0 ? m - h : m, 1, Math.max(1, Math.abs(h))); }
+        }
+        g.setColor(picked ? Color.WHITE : new Color(c.getRed(), c.getGreen(), c.getBlue(), 200));
+        if (picked || open) g.drawRect(xa, r.y, xb - xa - 1, r.height - 1); else { g.fillRect(xa, r.y, 1, r.height); g.fillRect(xb - 1, r.y, 1, r.height); }
+        String tag = isTrim(l) ? String.format(Locale.ROOT, "%+.1f dB", l.trimDb()) : l.shape != null ? l.shape : open ? ShapePanel.targetName(u) : null;
+        if (l.group > 0) { int k = (int) lanes.stream().filter(m -> m.group == l.group).count(); tag = (tag == null ? "" : tag + " ") + "×" + k; }
+        if (tag != null && r.height >= 9) {
+            g.setFont(new Font(Font.MONOSPACED, Font.BOLD, r.height >= 13 ? 10 : 9));
+            int tw = g.getFontMetrics().stringWidth(tag) + 6, th = Math.min(r.height - 1, 11);
+            // a bare count never covers a short curve's shape
+            if (xb - xa > (tag.startsWith("×") ? 3 * tw : tw + 6)) { g.setColor(new Color(10, 10, 10, 220)); g.fillRect(xa + 1, r.y + 1, tw, th - 1); g.setColor(c); g.drawString(tag, xa + 4, r.y + th - 2); }
+        }
+        if (!picked) return;   // a picked one is also drawn over its track's notes, at full height: a gain's middle is unity
+        g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 230));
+        int ly = laneY(tr), lh = trackH() - stripH();
+        for (int x = xa; x < xb; x += 2) {
+            double rel = Math.max(0, tOfRaw(x) - l.start), v = u.at(u.phase(rel / (u.len > 0 ? u.len : l.dur)));
+            if (gain) v = Math.max(-1, Math.min(1, u.depth * v));
+            int yy = ly + lh / 2 - (int) Math.round(v * (lh / 2 - 4));
+            if (px >= 0) g.drawLine(px, py, x, yy);
+            px = x; py = yy;
+        }
     }
 
     // ---- the piano roll
@@ -10172,6 +10830,7 @@ public class SfxLab extends JPanel {
     static final double XFADE = 0.005;   // crossfade length at a split
     /** X: split the selected clip at the playhead. */
     void splitSel() {
+        if (sel == null && !laneSel().isEmpty()) { splitLanes(playPos); return; }
         if (sel == null) { toast("select a clip first"); return; }
         double t = playPos;
         if (t <= sel.start + 0.01 || t >= sel.end() - 0.01) { toast("put the playhead inside the clip to split it"); return; }
@@ -10612,7 +11271,7 @@ public class SfxLab extends JPanel {
         Arrays.fill(trackName, null); rollTrack = -1; scaleIdx = 0;
         Arrays.fill(pads, null); jamKeys = null; jamC = 3; projKitLines.clear(); projLayerLines.clear(); refreshLayers(); chokeGroups.clear();
         Arrays.fill(hotbar, null); hotbarSet = false;
-        lanes.clear();
+        lanes.clear(); selLanes.clear(); openStrip = -1;
         nTracks = MIN_TRACKS; trackScroll = 0; selTrack = Math.min(selTrack, nTracks - 1);
         lastStampName = null;
         markEdit(); wsSeq = editSeq;
@@ -11132,7 +11791,9 @@ public class SfxLab extends JPanel {
         repaint();
     }
     /** As many lanes as fit that room at the lane height, up to all of them. */
-    int visTracks() { return Math.max(1, Math.min(nTracks, lanesRoom() / trackH())); }
+    int visTracks() { return visAt(trackScroll); }
+    /** The tracks shown when scrolled to s: an open curve strip takes the room of whole tracks (stripRows of them). */
+    int visAt(int s) { return Math.max(1, openStrip < 0 ? Math.min(nTracks, lanesRoom() / trackH()) : Math.min(nTracks - s, lanesRoom() / trackH() - stripRoom(s))); }
     void setLaneH(int h) {
         h = Math.max(LANE_MIN, Math.min(LANE_MAX, h));
         if (h == laneH) return;
@@ -11146,18 +11807,25 @@ public class SfxLab extends JPanel {
     }
     int tracksH() {   // a tall roll runs down to the panel's title line
         boolean lanesView = !benchOn && rollTrack < 0 && !stepsOn;   // the roll, the step grid and the bench keep the full-height area
-        int th = lanesView ? visTracks() * trackH() : Math.max(1, Math.min(nTracks, lanesRoom() / LANE_FULL)) * LANE_FULL;
+        int th = lanesView ? (visTracks() + stripRoom(trackScroll)) * trackH() : Math.max(1, Math.min(nTracks, lanesRoom() / LANE_FULL)) * LANE_FULL;
         return rollTallOn() || (lanesView && paramFoldOn()) ? Math.max(th, getHeight() - tracksY() - 34) : th;
     }
-    int laneY(int tr) { return tracksY() + (tr - trackScroll) * trackH(); }
-    int trackAt(int y) { return trackScroll + Math.floorDiv(y - tracksY(), trackH()); }
+    int laneY(int tr) { return tracksY() + (tr - trackScroll + (openStrip >= trackScroll && tr > openStrip ? stripRoom(trackScroll) : 0)) * trackH(); }
+    int trackAt(int y) {
+        int d = Math.floorDiv(y - tracksY(), trackH()), o = openStrip - trackScroll;
+        return trackScroll + (openStrip >= 0 && o >= 0 && d > o ? Math.max(o, d - stripRoom(trackScroll)) : d);
+    }
     boolean laneShown(int tr) { return tr >= trackScroll && tr < trackScroll + visTracks(); }
-    void clampTrackScroll() { trackScroll = Math.max(0, Math.min(nTracks - visTracks(), trackScroll)); }
+    void clampTrackScroll() {
+        int max = nTracks - visAt(0);
+        if (openStrip >= 0) { max = 0; while (max < nTracks - 1 && (max + visAt(max) < nTracks || openStrip >= max && stripRoom(max) < Math.min(stripTracks, lanesRoom() / trackH() - 1))) max++; }
+        trackScroll = Math.max(0, Math.min(max, trackScroll));
+    }
     void scrollTracks(int d) { trackScroll += d; clampTrackScroll(); }
     /** Scrolls the lanes just enough to show a track. */
     void showTrack(int tr) {
         if (tr < trackScroll) trackScroll = tr;
-        else if (tr >= trackScroll + visTracks()) trackScroll = tr - visTracks() + 1;
+        else while (!laneShown(tr) && trackScroll < nTracks - 1) trackScroll++;
         clampTrackScroll();
     }
     int xOf(double t) { return tlX() + (int) Math.round((t - scroll) * pps); }
@@ -11183,7 +11851,7 @@ public class SfxLab extends JPanel {
     Rectangle clipRect(Clip c) {
         int x = xOf(c.start), x2 = xOf(c.end());
         int pad = slimLanes() ? 1 : 3;
-        return new Rectangle(x, laneY(c.track) + pad, Math.max(pps < 20 ? 2 : 6, x2 - x), trackH() - 2 * pad);
+        return new Rectangle(x, laneY(c.track) + pad, Math.max(pps < 20 ? 2 : 6, x2 - x), trackH() - 2 * pad - (stripOn(c.track) ? stripH() : 0));
     }
     static final Color[] TYPE_COLORS = {
         new Color(90, 255, 190), new Color(255, 215, 120), new Color(150, 170, 255),
@@ -11273,6 +11941,7 @@ public class SfxLab extends JPanel {
         if (kc == KeyEvent.VK_H) { if (e.isShiftDown()) sendSelToBench(); else toggleBench(); return; }
         if (kc == KeyEvent.VK_J) { toggleBenchPanel(); return; }
         if (kc == KeyEvent.VK_U) { showMachine(); return; }
+        if (kc == KeyEvent.VK_Y && e.isShiftDown() && !e.isControlDown()) { toggleStrip(selTrack); return; }
         if (kc == KeyEvent.VK_Y && !e.isControlDown()) { toggleShapes(); return; }
         if (kc == KeyEvent.VK_M && e.isShiftDown()) { monoOut = !monoOut; saveCfg(); toast(monoOut ? "mono: the mix as the game plays it (one positional source)" : "stereo"); repaint(); return; }
         if (benchOn) {   // the bench's own bindings; everything timeline-only is inert here
@@ -11441,8 +12110,9 @@ public class SfxLab extends JPanel {
                 if (inSteps() && my >= tracksY() && my < tracksY() + tracksH()) { stepsPress(e, mx, my); return; }
                 if (my >= tracksY() && my < tracksY() + tracksH()) {
                     int tr = trackAt(my);
-                    if (tr >= nTracks) { if (!e.isShiftDown()) { sel = null; multi.clear(); } return; }   // under the last lane (the panel folded): nothing there
+                    if (tr >= nTracks) { if (!e.isShiftDown()) clearSelection(); return; }   // under the last lane (the panel folded): nothing there
                     if (mx < tlX()) {
+                        if (my >= laneY(tr) + trackH() && !SwingUtilities.isRightMouseButton(e)) { toggleStrip(tr); return; }   // beside an open curve strip
                         if (SwingUtilities.isRightMouseButton(e)) { trackMenu(tr, mx, my); return; }
                         // track header: M and S, the volume bar at the bottom, the number and name = mute too
                         if (headBox(tr, 1).contains(mx, my)) { toggleSolo(tr, e.isControlDown() || e.isAltDown()); return; }
@@ -11456,6 +12126,7 @@ public class SfxLab extends JPanel {
                         }
                         return;
                     }
+                    if (stripOn(tr) && my >= stripY(tr) && curvePress(e, tr, mx, my)) return;
                     Clip hit = null;
                     synchronized (lock) {
                         for (Clip c : clips) if (c.track == tr && clipRect(c).contains(mx, my)) hit = c;
@@ -11463,10 +12134,11 @@ public class SfxLab extends JPanel {
                     if (hit != null) {
                         List<Clip> whole = e.isAltDown() ? List.of(hit) : hitOf(hit);   // a drum's hit comes whole; alt: one layer
                         if (!e.isAltDown() && strike(hit) && whole.size() > 1 && !strike(whole.get(0))) hit = whole.get(0);   // a strike layer drawn over its note's start: the click takes the note (its head), as anywhere else on it
-                        if (e.isShiftDown() && SwingUtilities.isLeftMouseButton(e)) { toggleHit(whole, hit); return; }
-                        boolean inGroup = !e.isAltDown() && selection().size() > 1 && selection().contains(hit);
+                        if (e.isShiftDown() && SwingUtilities.isLeftMouseButton(e)) { List<Curve.Lane> keep = List.copyOf(laneSel()); toggleHit(whole, hit); selectLanes(keep); return; }
+                        boolean inGroup = !e.isAltDown() && (selection().size() > 1 || !laneSel().isEmpty()) && selection().contains(hit);
                         if (!inGroup) { multi.clear(); if (whole.size() > 1) multi.addAll(whole); }
                         sel = hit; selTrack = tr;
+                        if (inGroup) keyLanes(); else { selLanes.clear(); laneAlone = false; if (shapes != null) shapes.showClip(); }
                         if (instOf(hit) != null) { curInst = hit.name; lastPitch.put(hit.name, hit.p[P_PITCH]); }
                         if (SwingUtilities.isRightMouseButton(e)) { clipMenu(hit, mx, my); return; }
                         pendingSnap = snapshot();
@@ -11480,11 +12152,11 @@ public class SfxLab extends JPanel {
                     } else if (SwingUtilities.isRightMouseButton(e)) {
                         clipMenu(null, mx, my);
                     } else {
-                        if (!e.isShiftDown()) { sel = null; multi.clear(); }
+                        if (!e.isShiftDown()) clearSelection();
                         selTrack = tr;
                         dragMode = DR_SEEK; seekTo = tOf(mx);
                         boxX0 = mx; boxY0 = my; boxX1 = mx; boxY1 = my; boxAdd = e.isShiftDown(); boxTouch = false;
-                        boxT0 = tOfRaw(mx); boxLane0 = trackScroll + (my - tracksY()) / (double) trackH();
+                        boxT0 = tOfRaw(mx); boxTr0 = tr; boxOff = my - laneY(tr);
                     }
                 }
             }
@@ -11534,6 +12206,7 @@ public class SfxLab extends JPanel {
                         trimStart(sel, snap(tOfRaw(mx), e));
                         markEdit();
                     }
+                    case DR_CMOVE, DR_CSIZE, DR_CSIZEL -> curveDrag(e, mx, my);
                     case DR_SLIDER -> setParam(mx);
                     case DR_AMP -> setAmpParam(mx);
                     case DR_LEVEL -> setLevel(mx);
@@ -11552,8 +12225,9 @@ public class SfxLab extends JPanel {
                 if (dragMode == DR_BOX) { boxSync(); boxTouch = e.isAltDown(); selectBox(); }
                 if (dragMode == DR_DRUM) releaseDrum();
                 if (dragMode >= DR_RMOVE) rollRelease();
-                boxX0 = -1; groupFrom = null;
+                boxX0 = -1; groupFrom = null; laneFrom = new LinkedHashMap<>(); laneLead = null;
                 dragMode = DR_NONE; dragParam = -1; dragTrack = -1; pendingSnap = null; pendingBench = null;
+                curvesChanged();
                 if (inRoll()) rollHover(e.getX(), e.getY());
             }
             @Override public void mouseMoved(MouseEvent e) { mouseX = e.getX(); mouseY = e.getY(); if (inRoll() || hoverY >= 0) rollHover(e.getX(), e.getY()); }
@@ -11917,22 +12591,28 @@ public class SfxLab extends JPanel {
         return big ? 0.1 : 0.01;
     }
     void nudge(double d) {
-        if (sel == null) return;
+        List<Curve.Lane> ls = List.copyOf(laneSel());
+        if (sel == null && ls.isEmpty()) return;
         pushUndo("nudge");
         List<Clip> g = selection();
-        if (g.size() > 1) for (Clip c : g) c.start += d;
+        for (Curve.Lane l : ls) setLane(lanes.indexOf(l), moved(l, d, l.track));
+        if (g.isEmpty()) { markEdit(); return; }
+        if (g.size() > 1 || !ls.isEmpty()) for (Clip c : g) c.start += d;
         else if (sel.vlink) moveVideoBy(d); else sel.start += d;
         markEdit();
     }
 
     void moveTrack(int d) {
-        if (sel == null) return;
         List<Clip> g = selection();
+        List<Curve.Lane> ls = laneSel().stream().filter(l -> l.track >= 0).toList();
+        if (g.isEmpty() && ls.isEmpty()) return;
         for (Clip c : g) if (c.track + d < 0 || c.track + d >= nTracks) return;   // a group keeps its shape at the edges
+        for (Curve.Lane l : ls) if (l.track + d < 0 || l.track + d >= nTracks) return;
         pushUndo("mvtrack");
         for (Clip c : g) c.track += d;
-        selTrack = sel.track;
-        showTrack(sel.track);
+        for (Curve.Lane l : ls) setLane(lanes.indexOf(l), moved(l, 0, l.track + d));
+        selTrack = sel != null ? sel.track : ls.get(0).track + d;
+        showTrack(selTrack);
         markEdit();
     }
 
@@ -12089,6 +12769,8 @@ public class SfxLab extends JPanel {
     @Override public String getToolTipText(MouseEvent e) {
         String tb = topBarTip(e.getX(), e.getY());
         if (tb != null) return tb;
+        Curve.Lane tl = laneAt(e.getX(), e.getY());
+        if (tl != null) return laneTip(tl);
         if (sel == null || e.getY() < panelY() || drumView() != null) return null;
         for (int i = 0; i < sel.p.length; i++) {
             Rectangle r = paramRect(sel, i);
@@ -12326,6 +13008,7 @@ public class SfxLab extends JPanel {
         else if (inSteps()) paintSteps(g, w);
         else {
         // ---- tracks (the lanes shown; a bar at the numbers' edge says where they sit among all nTracks)
+        curvesChanged();
         clampTrackScroll();
         if (visTracks() < nTracks) {
             int sh = tracksH(), bh = Math.max(12, sh * visTracks() / nTracks), by = tracksY() + sh * trackScroll / nTracks;
@@ -12335,7 +13018,7 @@ public class SfxLab extends JPanel {
         for (int tr = trackScroll; tr < trackScroll + visTracks(); tr++) {
             int y = laneY(tr);
             g.setColor(tr % 2 == 0 ? new Color(16, 16, 16) : new Color(23, 23, 23));
-            g.fillRect(tlX(), y, w - 12 - tlX(), trackH());
+            g.fillRect(tlX(), y, w - 12 - tlX(), stripBottom(tr) - y);
             paintHead(g, tr);
         }
 
@@ -12402,42 +13085,7 @@ public class SfxLab extends JPanel {
                 if (slim) g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
             }
         }
-        for (int li = 0; li < lanes.size(); li++) {   // lanes: each one's shape over its stretch of its track (every shown track for an `all` lane)
-            Curve.Lane l = lanes.get(li);
-            int x0 = Math.max(tlX(), xOf(l.start)), x1 = Math.min(w - 12, xOf(l.end()));
-            if (x1 <= x0) continue;
-            boolean cur = shapes != null && shapes.laneMode && shapes.cur == li;
-            for (int tr = trackScroll; tr < trackScroll + visTracks(); tr++) {
-                if (l.track >= 0 && l.track != tr) continue;
-                int ly = laneY(tr), lh = trackH();
-                boolean fad = l.curve.isFader();   // a fader lane draws the track's gain: the middle is unity, the top +6 dB
-                g.setColor(fad ? new Color(90, 200, 160, cur ? 230 : 150) : new Color(255, 120, 220, cur ? 190 : 90));
-                if (fad && isTrim(l)) {   // a trim: a band along the foot of the lane over its stretch, and its dB on a tag (clips would hide a line)
-                    Color tc = l.curve.depth < 0 ? new Color(90, 200, 160) : new Color(240, 170, 70);
-                    g.setColor(new Color(tc.getRed(), tc.getGreen(), tc.getBlue(), cur ? 255 : 200));
-                    g.fillRect(x0, ly + lh - 3, x1 - x0, 3);
-                    if (x1 - x0 > 46) {
-                        String tag = String.format(Locale.ROOT, "%+.1f dB", l.trimDb());
-                        g.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
-                        int tw = g.getFontMetrics().stringWidth(tag) + 6, ty = ly + lh - 13;
-                        g.setColor(new Color(10, 10, 10, 220)); g.fillRect(x0, ty, tw, 10);
-                        g.setColor(tc); g.drawString(tag, x0 + 3, ty + 8);
-                        g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-                    }
-                    continue;
-                }
-                int px = -1, py = 0;
-                for (int x = x0; x <= x1; x += 2) {
-                    double rel = tOfRaw(x) - l.start;
-                    double yv = l.curve.at(l.curve.phase(rel / (l.curve.len > 0 ? l.curve.len : l.dur)));
-                    if (fad) yv = Math.max(-1, Math.min(1, l.curve.depth * yv));
-                    int y = ly + lh / 2 - (int) Math.round(yv * (lh / 2 - 4));
-                    if (px >= 0) g.drawLine(px, py, x, y);
-                    px = x; py = y;
-                }
-                g.drawLine(x0, ly + 2, x0, ly + lh - 2); g.drawLine(x1, ly + 2, x1, ly + lh - 2);
-            }
-        }
+        paintCurves(g, w);
         for (Clip c : pendingClips()) {   // recorded, joining as the loop comes round
             if (!laneShown(c.track)) continue;
             Rectangle r = clipRect(c);
@@ -12451,7 +13099,7 @@ public class SfxLab extends JPanel {
         if (dragMode == DR_BOX) {   // the selection box, drawn as what it will take: whole lanes, its sides on the grid
             double[] b = boxSpan();
             int xa = Math.max(tlX(), xOf(b[0])), xb = Math.min(w - 12, xOf(b[1]));
-            int ya = Math.max(tracksY(), laneY((int) b[2])), yb = Math.min(tracksY() + tracksH(), laneY((int) b[3]) + trackH());
+            int ya = Math.max(tracksY(), laneY((int) b[2])), yb = Math.min(tracksY() + tracksH(), stripBottom((int) b[3]));
             if (xb > xa && yb > ya) {
                 g.setColor(new Color(255, 255, 255, 25));
                 g.fillRect(xa, ya, xb - xa, yb - ya);
@@ -12460,7 +13108,7 @@ public class SfxLab extends JPanel {
                 String lb = (hasTempo() ? barBeat(Math.max(0, b[0])) + " – " + barBeat(Math.max(0, b[1])) + " (" + beatsLen(b[1] - Math.max(0, b[0])) + ")"
                                         : String.format(Locale.ROOT, "%.2fs – %.2fs", Math.max(0, b[0]), b[1]))
                         + " · track" + (b[2] == b[3] ? " " + ((int) b[2] + 1) : "s " + ((int) b[2] + 1) + "–" + ((int) b[3] + 1))
-                        + (boxByStart() ? " · clips starting in it (alt: touching it)" : " · clips touching it");
+                        + " · " + (boxTakes() == BOX_CLIPS ? "clips" : boxTakes() == BOX_CURVES ? "curves" : "clips and curves") + (boxByStart() ? " starting in it (alt: touching it)" : " touching it");
                 g.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
                 int lw = g.getFontMetrics().stringWidth(lb), lx = Math.max(tlX() + 2, Math.min(w - 14 - lw, xa + 4)), ly = tracksY() - 3;
                 g.setColor(new Color(0, 0, 0, 215)); g.fillRect(lx - 3, ly - 11, lw + 6, 14);
@@ -12600,6 +13248,7 @@ public class SfxLab extends JPanel {
         } else {
             g.setColor(Color.GRAY);
             g.drawString(benchOn ? "no layer selected — click a row, or add with the palette / keys 1-9, W import, A browser"
+                                 : !laneSel().isEmpty() ? curves(laneSel().size()) + " picked — drag to move, edges resize, X splits, D repeats; the shape is in the shapes panel (Y)"
                                  : "no clip selected — click one, or add one: the hotbar's keys 1-9 and the primitives land at the playhead, Q browses instruments", 14, panelY() + 16);
         }
 
@@ -12763,6 +13412,12 @@ public class SfxLab extends JPanel {
         String hint = "";
         final ArrayList<Object[]> hits = new ArrayList<>();   // {Rectangle, Runnable}: what a click does, rebuilt every paint
         // the list scrolls in what room the editor under it leaves (2026-12-22: 42 lanes used to push the editor off the window)
+        boolean laneAll;                  // lanes: list every one, though some are picked on the timeline (else only those)
+        boolean laneAuto;                 // laneMode came from picking a curve on the timeline: picking a clip goes back
+        /** A curve picked on the timeline: the editor shows it. */
+        void showLane(Curve.Lane l) { if (!laneMode) { laneMode = true; laneAuto = true; } laneAll = false; cur = Math.max(0, lab.lanes.indexOf(l)); shownCur = -1; repaint(); }
+        void showClip() { if (laneAuto) { laneMode = laneAuto = false; cur = 0; repaint(); } }
+        boolean picked() { return laneMode && !lab.laneSel().isEmpty(); }
         boolean laneHere;                 // lanes: list only those over the selected clip
         int listTop = 0, listRows = 0, shownCur = -1;   // the first row shown, how many fit, and the curve last scrolled to
         static final int ROW_H = 16, UNDER_LIST = 288;  // UNDER_LIST: the settings, a full-height editor and the hint
@@ -12781,7 +13436,7 @@ public class SfxLab extends JPanel {
             MouseAdapter m = new MouseAdapter() {
                 @Override public void mousePressed(MouseEvent e) { press(e); repaint(); }
                 @Override public void mouseDragged(MouseEvent e) { dragTo(e); repaint(); }
-                @Override public void mouseReleased(MouseEvent e) { drag = D_NONE; dragPt = -1; lab.pendingSnap = null; lab.pendingBench = null; lab.requestFocusInWindow(); repaint(); }
+                @Override public void mouseReleased(MouseEvent e) { drag = D_NONE; dragPt = -1; lab.depthFrom = null; lab.pendingSnap = null; lab.pendingBench = null; lab.requestFocusInWindow(); repaint(); }
                 @Override public void mouseMoved(MouseEvent e) { String h = hintAt(e.getX(), e.getY()); if (!h.equals(hint)) { hint = h; repaint(); } }
             };
             addMouseListener(m); addMouseMotionListener(m);
@@ -12792,6 +13447,7 @@ public class SfxLab extends JPanel {
         /** The curves or lanes listed: all of them, or with laneHere the lanes over the selected clip. */
         int[] listed() {
             int n = count(); Clip c = clip();
+            if (picked() && !laneAll) { Set<Curve.Lane> ls = lab.laneSel(); return java.util.stream.IntStream.range(0, n).filter(k -> ls.contains(lab.lanes.get(k))).toArray(); }
             if (!laneMode || !laneHere || c == null) return java.util.stream.IntStream.range(0, n).toArray();
             return java.util.stream.IntStream.range(0, n).filter(k -> laneOver(lab.lanes.get(k), c)).toArray();
         }
@@ -12829,13 +13485,13 @@ public class SfxLab extends JPanel {
         String lenName(Curve u) {
             if (u.len <= 0) return laneMode ? "the lane's length" : "the clip's length";
             String s = String.format(Locale.ROOT, "%.3f s", u.len);
-            if (lab.hasTempo()) { double b = u.len / lab.beatS(); if (Math.abs(b * 8 - Math.rint(b * 8)) < 1e-3) s += " (" + fmtNum(b) + " beat" + (b == 1 ? "" : "s") + ")"; }
+            if (lab.hasTempo()) { double b = u.len / lab.beatS(); if (Math.abs(b * 8 - Math.rint(b * 8)) < 1e-3) b = Math.rint(b * 8) / 8; s += " (" + fmtNum(b) + " beat" + (b == 1 ? "" : "s") + ")"; }
             return s;
         }
 
         // ---- edits
         void put(int k, Curve nu) {
-            if (laneMode) { Curve.Lane l = lab.lanes.get(k); lab.lanes.set(k, new Curve.Lane(l.track, l.start, l.dur, nu)); lab.markEdit(); return; }
+            if (laneMode) { lab.editLane(k, nu); lab.markEdit(); return; }
             Curve[] cv = clipCurves().clone();
             cv[k] = nu;
             lab.setCurves(clip(), cv);
@@ -12853,11 +13509,13 @@ public class SfxLab extends JPanel {
             u = u.withDepth(s == null ? 0.5 : (s.max() - s.min()) * 0.25);
             lab.pushUndo("");
             if (laneMode) {
-                double a = lab.loopRegion() ? lab.loopA : c != null ? c.start : 0, b = lab.loopRegion() ? lab.loopB : c != null ? c.end() : Math.max(1, timelineEnd(lab.clips));
-                lab.lanes.add(new Curve.Lane(c != null ? c.track : -1, a, b - a, u.withPoints(new double[]{0, 1}, new double[]{0, 1})));
+                Curve.Lane by = c == null && !lab.laneSel().isEmpty() && cur < lab.lanes.size() ? lab.lanes.get(cur) : null;   // beside the curve picked on the timeline
+                double a = lab.loopRegion() ? lab.loopA : c != null ? c.start : by != null ? by.start : 0, b = lab.loopRegion() ? lab.loopB : c != null ? c.end() : by != null ? by.end() : Math.max(1, timelineEnd(lab.clips));
+                lab.lanes.add(new Curve.Lane(c != null ? c.track : by != null ? by.track : -1, a, b - a, u.withPoints(new double[]{0, 1}, new double[]{0, 1})));
                 cur = lab.lanes.size() - 1;
+                if (by != null) lab.selectLanes(List.of(lab.lanes.get(cur)));
                 lab.markEdit();
-                lab.toast("lane on " + (c != null ? "track " + (c.track + 1) : "every track") + (lab.loopRegion() ? " over the loop region" : c != null ? " over the selected clip's span" : "") + " — drag its points; click its span to move it");
+                lab.toast("lane on " + (lab.lanes.get(cur).track >= 0 ? "track " + (lab.lanes.get(cur).track + 1) : "every track") + (lab.loopRegion() ? " over the loop region" : c != null ? " over the selected clip's span" : "") + " — drag its points; its block is in the track's curve strip");
                 return;
             }
             Curve[] cv = clipCurves();
@@ -12870,7 +13528,7 @@ public class SfxLab extends JPanel {
         void removeCur() {
             if (curCurve() == null) return;
             lab.pushUndo("");
-            if (laneMode) { lab.lanes.remove(cur); lab.markEdit(); }
+            if (laneMode) { List<Curve.Lane> ls = lab.laneAlone ? List.of(lab.lanes.get(cur)) : lab.linked(lab.lanes.get(cur)); lab.lanes.removeAll(ls); lab.selLanes.removeAll(ls); lab.markEdit(); }
             else {
                 // curves after the removed one move up a place: chains that pointed past it follow, chains onto it go
                 Curve[] cv = clipCurves(); ArrayList<Curve> out = new ArrayList<>();
@@ -12890,7 +13548,7 @@ public class SfxLab extends JPanel {
         void dupCur() {
             Curve u = curCurve();
             if (u == null) return;
-            if (laneMode) { lab.pushUndo(""); Curve.Lane l = lab.lanes.get(cur); lab.lanes.add(new Curve.Lane(l.track, l.start, l.dur, l.curve)); cur = lab.lanes.size() - 1; lab.markEdit(); return; }
+            if (laneMode) { lab.pushUndo(""); Curve.Lane l = lab.lanes.get(cur); lab.lanes.add(l.linked(0)); cur = lab.lanes.size() - 1; if (!lab.laneSel().isEmpty()) lab.selectLanes(List.of(lab.lanes.get(cur))); lab.markEdit(); return; }
             Curve[] cv = clipCurves();
             if (cv.length >= Curve.MAX) { lab.toast("a clip takes " + Curve.MAX + " curves"); return; }
             if (u.isChain()) { lab.toast("a chained curve is not duplicated: it would have to move itself"); return; }
@@ -12982,22 +13640,24 @@ public class SfxLab extends JPanel {
         void laneSpanMenu(int x, int y) {
             Curve.Lane l = lab.lanes.get(cur);
             JPopupMenu m = new JPopupMenu();
-            java.util.function.Consumer<Curve.Lane> set = nl -> { lab.pushUndo(""); lab.lanes.set(cur, nl); lab.markEdit(); };
-            if (lab.loopRegion()) m.add(item(String.format(Locale.ROOT, "over the loop region (%.2f .. %.2f s)", lab.loopA, lab.loopB), () -> set.accept(new Curve.Lane(l.track, lab.loopA, lab.loopB - lab.loopA, l.curve))));
+            java.util.function.Consumer<Curve.Lane> set = nl -> { lab.pushUndo(""); 
+                for (Curve.Lane k : lab.laneAlone || nl.track != l.track ? List.of(l) : lab.linked(l)) lab.setLane(lab.lanes.indexOf(k), isTrim(k) ? trimOf(k, nl.start, nl.end()).at(k == l ? nl.track : k.track, nl.start, nl.dur) : k.at(k == l ? nl.track : k.track, nl.start, nl.dur));
+                lab.markEdit(); };
+            if (lab.loopRegion()) m.add(item(String.format(Locale.ROOT, "over the loop region (%.2f .. %.2f s)", lab.loopA, lab.loopB), () -> set.accept(l.at(l.track, lab.loopA, lab.loopB - lab.loopA))));
             Clip c = clip();
-            if (c != null) m.add(item(String.format(Locale.ROOT, "over the selected clip (%.2f .. %.2f s)", c.start, c.end()), () -> set.accept(new Curve.Lane(l.track, c.start, c.dur, l.curve))));
+            if (c != null) m.add(item(String.format(Locale.ROOT, "over the selected clip (%.2f .. %.2f s)", c.start, c.end()), () -> set.accept(l.at(l.track, c.start, c.dur))));
             double end = Math.max(1, timelineEnd(lab.clips));
-            m.add(item(String.format(Locale.ROOT, "over the whole timeline (0 .. %.2f s)", end), () -> set.accept(new Curve.Lane(l.track, 0, end, l.curve))));
+            m.add(item(String.format(Locale.ROOT, "over the whole timeline (0 .. %.2f s)", end), () -> set.accept(l.at(l.track, 0, end))));
             m.add(item("type start and length…", () -> {
                 String in = JOptionPane.showInputDialog(lab, "Start and length in seconds:", String.format(Locale.ROOT, "%.3f %.3f", l.start, l.dur));
                 if (in == null) return;
-                try { String[] t = in.trim().split("[\\s,]+"); set.accept(new Curve.Lane(l.track, Math.max(0, Double.parseDouble(t[0])), Double.parseDouble(t[1]), l.curve)); }
+                try { String[] t = in.trim().split("[\\s,]+"); set.accept(l.at(l.track, Math.max(0, Double.parseDouble(t[0])), Double.parseDouble(t[1]))); }
                 catch (RuntimeException ex) { lab.toast("couldn't parse \"" + in + "\""); }
             }));
             m.addSeparator();
-            m.add(item("on every track", () -> set.accept(new Curve.Lane(-1, l.start, l.dur, l.curve))));
+            m.add(item("on every track", () -> set.accept(l.at(-1, l.start, l.dur))));
             JMenu tm = new SubMenu("on track");
-            for (int t = 0; t < lab.nTracks; t++) { final int tt = t; tm.add(item((t + 1) + (lab.trackName[t] != null ? "  " + lab.trackName[t] : ""), () -> set.accept(new Curve.Lane(tt, l.start, l.dur, l.curve)))); }
+            for (int t = 0; t < lab.nTracks; t++) { final int tt = t; tm.add(item((t + 1) + (lab.trackName[t] != null ? "  " + lab.trackName[t] : ""), () -> set.accept(l.at(tt, l.start, l.dur)))); }
             m.add(tm);
             pop(m, this, x, y);
         }
@@ -13105,6 +13765,7 @@ public class SfxLab extends JPanel {
                     return;
                 }
                 lab.grabUndo(); drag = D_DEPTH; dragV0 = u.depth;
+                if (laneMode) lab.grabDepths(cur);
                 return;
             }
             if (u != null && in(edR, mx, my)) {
@@ -13437,8 +14098,8 @@ public class SfxLab extends JPanel {
         void paintCurves(Graphics2D g, Clip c, int y) {
             g.setFont(F12);
             bx = PAD;
-            rowButton(g, "clip curves", y, laneMode ? DIMC : CRVC, () -> { laneMode = false; cur = 0; }, "curves in the selected clip's own time: each note or hit plays them from its start. On a note they are its instrument's, or after shift+I its own");
-            rowButton(g, "lanes" + (lab.lanes.isEmpty() ? "" : " " + lab.lanes.size()), y, laneMode ? CRVC : DIMC, () -> { laneMode = true; cur = 0; }, "curves in timeline time: a shape over a section, for every clip on a track (or on all of them)");
+            rowButton(g, "clip curves", y, laneMode ? DIMC : CRVC, () -> { laneMode = laneAuto = false; cur = 0; }, "curves in the selected clip's own time: each note or hit plays them from its start. On a note they are its instrument's, or after shift+I its own");
+            rowButton(g, "lanes" + (lab.lanes.isEmpty() ? "" : " " + lab.lanes.size()), y, laneMode ? CRVC : DIMC, () -> { laneMode = true; laneAuto = false; laneAll = true; cur = 0; }, "curves in timeline time: a shape over a section, for every clip on a track (or on all of them)");
             if (laneMode && lab.benchOn) { g.setColor(DIMC); g.setFont(F11); g.drawString("lanes belong to the timeline (H)", PAD, y + 22); return; }
             if (!laneMode && c == null) { g.setColor(DIMC); g.setFont(F11); g.drawString("select a clip to give it curves", PAD, y + 22); return; }
             int n = count();
@@ -13470,7 +14131,13 @@ public class SfxLab extends JPanel {
                 y += 20;
             }
             listR = new Rectangle();
-            if (laneMode && n > 0 && c != null) {
+            if (n > 0 && picked()) {
+                g.setFont(F11); g.setColor(DIMC);
+                g.drawString(curves(lab.laneSel().size()) + " picked, of " + n, PAD, y + 20);
+                bx = W - PAD - 118;
+                rowButton(g, laneAll ? "only those" : "show all", y + 21, laneAll ? Color.GRAY : CRVC, () -> { laneAll = !laneAll; listTop = 0; shownCur = -1; }, "list every curve of the song, or only the ones picked on the timeline");
+                y += 20;
+            } else if (laneMode && n > 0 && c != null) {
                 long over = lab.lanes.stream().filter(l -> laneOver(l, c)).count();
                 g.setFont(F11); g.setColor(DIMC);
                 g.drawString(over + " of " + n + " on this clip", PAD, y + 20);
@@ -13520,10 +14187,11 @@ public class SfxLab extends JPanel {
                 g.setColor(k == cur ? CRVC : Color.GRAY);
                 String where = laneMode ? (lab.lanes.get(k).track < 0 ? "all" : "tr" + (lab.lanes.get(k).track + 1)) + String.format(Locale.ROOT, " %.1f-%.1fs", lab.lanes.get(k).start, lab.lanes.get(k).end())
                                         : (u.len <= 0 ? "clip" : fmtNum(Math.rint(u.len * 1000) / 1000) + "s") + (u.loop ? " loop" : "");
+                if (picked() && !laneAll && lab.lanes.get(k).track >= 0) { int t = lab.lanes.get(k).track; where = "tr" + (t + 1) + (lab.trackName[t] != null ? " " + lab.trackName[t] : ""); }   // times are on the timeline
                 String s = String.format(Locale.ROOT, "%d %-18s %+.3f  %s", k + 1, targetName(u), u.depth, where);
                 g.drawString(s, r.x + 4, r.y + 12);
                 final int kk = k;
-                hits.add(new Object[]{r, (Runnable) () -> cur = kk});
+                hits.add(new Object[]{r, (Runnable) () -> { cur = kk; if (laneMode && lab.sel == null && !lab.laneSel().contains(lab.lanes.get(kk))) { lab.selectLanes(lab.linked(lab.lanes.get(kk))); cur = kk; laneAll = true; lab.revealLane(lab.lanes.get(kk)); } }});
             }
             y += 4 + listRows * ROW_H + 18;
             // the selected curve's settings
@@ -13531,6 +14199,9 @@ public class SfxLab extends JPanel {
             final int y1 = y;
             g.setColor(Color.GRAY); g.drawString("moves", PAD, y);
             button(g, targetName(sc) + " ▾", PAD + 46, y, CRVC, () -> targetMenu(PAD + 46, y1 + 4, t -> edit("", u -> { Curve nu = u.withTarget(t); PSpec ns = targetSpec(nu); double lim = ns == null ? 4 : ns.max() - ns.min(); return nu.withDepth(Math.max(-lim, Math.min(lim, ns == null ? (Math.abs(u.depth) > 1 ? 0.5 : u.depth) : u.depth))); }), cur), "what this curve moves");
+            Curve.Lane cl = laneMode ? lab.lanes.get(cur) : null;
+            if (cl != null && (cl.group > 0 || cl.shape != null) && lab.laneAlone) { g.setColor(new Color(255, 160, 60)); g.setFont(F11); g.drawString("this one alone", W - PAD - 118, y); g.setFont(F12); }
+            else if (cl != null && cl.group > 0) { bx = W - PAD - 118; rowButton(g, lab.depthAll ? "depth: all" : "depth: this", y, lab.depthAll ? CRVC : Color.GRAY, () -> lab.depthAll = !lab.depthAll, "the depth moves this track's curve, or every linked track's in proportion. The shape is always all of theirs"); }
             y += 20;
             g.setColor(Color.GRAY); g.drawString("depth", PAD, y);
             depthR = new Rectangle(PAD + 46, y - 11, 150, 14);
@@ -13556,6 +14227,12 @@ public class SfxLab extends JPanel {
             rowButton(g, INTERP[sc.interp], y, Color.WHITE, () -> edit("", u -> u.withInterp((u.interp + 1) % 3)), "how the points are joined: straight lines, eased (smooth), or held as steps");
             rowButton(g, "presets ▾", y, Color.WHITE, () -> presetMenu(PAD + 46, y3 + 4), "ready-made shapes, flip, reverse");
             if (laneMode) rowButton(g, "where ▾", y, Color.WHITE, () -> laneSpanMenu(PAD + 46, y3 + 4), "the lane's track and its stretch of the timeline");
+            if (cl != null && !isTrim(cl)) {
+                String nm = cl.shape == null ? "name ▾" : (cl.shape.length() > 9 ? cl.shape.substring(0, 8) + "…" : cl.shape) + " ▾";
+                final int bx0 = bx;
+                rowButton(g, nm, y, cl.shape != null ? CRVC : Color.GRAY, () -> { if (lab.laneSel().isEmpty()) lab.selectLanes(lab.linked(cl)); pop(lab.shapeMenu(cl).getPopupMenu(), this, bx0, y3 + 4); },
+                          cl.shape != null ? cl.shape + ": " + curves((int) lab.shapeUses(cl.shape)) + " drawn from it. Redraw it here and all follow" : "name this shape, or use one the song has: curves of one shape are redrawn together");
+            }
             y += 12;
             // the editor
             edR = new Rectangle(PAD, y, GW, Math.max(90, Math.min(190, getHeight() - y - 44)));

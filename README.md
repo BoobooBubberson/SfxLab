@@ -128,8 +128,15 @@ key and gesture (type to filter it), and **ctrl+K** finds and runs any command o
   the depth or the speed of a curve listed after it. On a note the curves belong to its instrument. A `~` marks the
   sliders a curve moves.
 - **lanes**: the same curves in timeline time, over a stretch of one track or all of them (a filter opening across a
-  section, a fade). They are drawn on the timeline in pink. A long list scrolls (the wheel over it), and `only those`
-  lists just the lanes over the selected clip.
+  section, a fade). On the timeline each is a block in a **strip** along the foot of its track: click, shift-click or
+  box it, drag it (in time, to another track, together with selected clips), resize it by its ends; D repeats, X splits
+  at the playhead, DEL, ctrl+C / X / V and the arrows work as on clips. A picked one opens in this panel. **shift+Y** (or a
+  double-click) opens a track's strip, with overlapping curves in rows; right-click it for a new curve. Green (orange: a
+  boost) is the track's fader and acts on the whole track after its amp; pink moves the notes under it. `show all` lists
+  every lane; a long list scrolls. A curve can be **linked** across tracks (right-click > also on track): one time and one
+  shape, a depth on each (`depth: all` moves them in proportion); a click takes all of it, **alt-click** one track's alone.
+  `link the curves drawn alike` (its menu, or ctrl+K) links what an older song has as copies. A **shape** can be named
+  (`name ▾`): every curve using it is redrawn together, wherever it is.
 
 The file form (`crv=` tokens, `lane` lines) and the costs are in [tools/music/README.md](tools/music/README.md).
 
@@ -184,10 +191,11 @@ The timeline began as a one-shot editor; these make it work for a piece (details
   is a `master` line in the file, and exports use it
 - **trims**: a clip's level drives its track's compressor and amp, so through a hot amp it barely changes the
   loudness. To turn a section down, mark it as the loop region (or select its clips), right-click the track number
-  or a clip > **turn it up / down … after its amp**, and give the dB. The trim draws as a green line over that
-  stretch of the track (the middle is unity) with its dB; asking again over the same stretch changes it, 0 takes it
+  or a clip > **turn it up / down … after its amp**, and give the dB. The trim is a block over that stretch in
+  the track's curve strip, with its dB; asking again over the same stretch changes it, 0 takes it
   off. It is a lane on the track's fader, so the shapes panel's lanes list edits it like any other
-- **sections**: the loop region is a stretch of the song on every track, made of the clips that start in it.
+- **sections**: the loop region is a stretch of the song on every track, made of the clips that start in it, and its
+  curves (one reaching past the section by a bar or more is parted there, so both parts sound as they did).
   **ctrl+shift+A** selects them, **ctrl+shift+C** copies the section, **ctrl+shift+X** cuts it and closes the gap,
   **ctrl+shift+V** inserts it at the playhead with the rest of the song moving later, **ctrl+shift+D** repeats it
   after itself. Markers move along. Right-click the ruler for the same as a menu
@@ -333,6 +341,8 @@ tests/run.sh            # about 50 s; exits non-zero on any failure
   rendered mix, the loudness against reference tones, and saves: whole or not at all, versions kept and opened.
 - `EqCheck`: the track equaliser: off is bit-identical, its measured response against the drawn one, sends, both render paths, the lab.
 - `SpaceCheck`: the shared echo and room: off is bit-identical, the defaults against the fixed ones, times, decay, thinning, ducking, tempo, the lab.
+- `CurveCheck`: curves as blocks on the timeline: every track's fader as it was after a section is cut, moved or
+  repeated, then the strips by mouse events (pick, drag with clips, resize, box, copy, split, the opened strip).
 - `MasterCheck`: the master stage: off is the old curve, the limiter's ceiling without clipping, glue, warmth, exports that
   aren't late, switching and comparing while it plays, the lab.
 - `MusicCheck`: the timeline's music features headless: tempo, grid and loop region; plain projects loading exactly as the
