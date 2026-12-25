@@ -1,0 +1,1440 @@
+# SfxLab project v2: clip name type track start dur seed key=value...
+loop 0
+inst heavy_dive 4 level=0.66667 attack=0.00200 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.30000 sustain=0.97000 pick=0.90000 interval=0.00000 feedback=0.00000 pick_pos=0.13000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/-12/0/-/0:0;0.35:0;0.7:0.3;1:1
+inst heavy_sway_2 4 level=0.66667 attack=0.00200 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.30000 sustain=0.97000 pick=0.90000 interval=0.00000 feedback=0.00000 pick_pos=0.13000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/1/0.2273/ls/0:0;0.5:1;1:0
+inst heavy_sway_3 4 level=0.66667 attack=0.00200 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.30000 sustain=0.97000 pick=0.90000 interval=0.00000 feedback=0.00000 pick_pos=0.13000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/1/0.1515/ls/0:0;0.5:1;1:0
+inst heavy_wow_1 4 level=0.66667 attack=0.00200 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.30000 sustain=0.97000 pick=0.90000 interval=0.00000 feedback=0.00000 pick_pos=0.13000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=cutoff/-0.85/0.4545/ls/0:0;0.45:1;1:0
+inst heavy_wow_2 4 level=0.66667 attack=0.00200 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.30000 sustain=0.97000 pick=0.90000 interval=0.00000 feedback=0.00000 pick_pos=0.13000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=cutoff/-0.85/0.2273/ls/0:0;0.45:1;1:0
+inst heavy_wow_3 4 level=0.66667 attack=0.00200 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.30000 sustain=0.97000 pick=0.90000 interval=0.00000 feedback=0.00000 pick_pos=0.13000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=cutoff/-0.85/0.1515/ls/0:0;0.45:1;1:0
+inst bass_dive 4 level=0.73333 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.38000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.50000 sustain=0.95000 pick=0.17333 interval=0.00000 feedback=0.00000 pick_pos=0.04333 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/-12/0/-/0:0;0.35:0;0.7:0.3;1:1
+inst bass_sway_2 4 level=0.73333 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.38000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.50000 sustain=0.95000 pick=0.17333 interval=0.00000 feedback=0.00000 pick_pos=0.04333 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/1/0.2273/ls/0:0;0.5:1;1:0
+inst bass_sway_3 4 level=0.73333 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.38000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.50000 sustain=0.95000 pick=0.17333 interval=0.00000 feedback=0.00000 pick_pos=0.04333 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/1/0.1515/ls/0:0;0.5:1;1:0
+inst bass_wow_1 4 level=0.73333 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.38000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.50000 sustain=0.95000 pick=0.17333 interval=0.00000 feedback=0.00000 pick_pos=0.04333 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=cutoff/-0.3/0.4545/ls/0:0;0.45:1;1:0
+inst bass_wow_2 4 level=0.73333 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.38000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.50000 sustain=0.95000 pick=0.17333 interval=0.00000 feedback=0.00000 pick_pos=0.04333 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=cutoff/-0.3/0.2273/ls/0:0;0.45:1;1:0
+inst bass_wow_3 4 level=0.73333 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.38000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.50000 sustain=0.95000 pick=0.17333 interval=0.00000 feedback=0.00000 pick_pos=0.04333 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=cutoff/-0.3/0.1515/ls/0:0;0.45:1;1:0
+inst low_dive 9 level=0.80000 attack=0.00400 release=0.55238 pitch=0.00000 pitch_swp=0.00000 cutoff=0.45000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.35000 wave_1=3.00000 wave_2=2.00000 width=0.15152 interval=0.00000 detune=0.00000 mix=0.30000 sync=0.00000 noise=0.00000 key_track=0.00000 legato=0.00000 unison=1.00000 spread=12.00000 phase=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.75000 duck_from=8.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.50000 sus_level=0.60000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20667 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/-12/0/-/0:0;0.35:0;0.7:0.3;1:1
+root 65.4064
+tempo 132 4/4
+layers voice_ah voice_ah_f2 voice_ah_f3
+layers sg_lead sg_lead_pick
+layers sg_clean sg_clean_pick
+layers sg_rhythm sg_rhythm_pick
+choke brass_open_hat brass_hat
+choke brass_crash
+track 0 0.768 0 name=lead
+track 1 0.697 0 name=lead_rhythm
+track 2 0.625 0 name=sg_lead
+track 3 0.891 0 name=guitar_room
+track 4 0.707 0 name=heavy
+track 5 0.441 0 name=bass
+track 6 0.297 0 name=bass_low
+track 7 0.758 0 name=kick
+track 8 0.543 0 name=snare
+track 9 0.430 0 name=hats
+track 10 0.658 0 name=cymbals
+track 11 0.717 0 name=toms
+track 12 0.789 0 name=ocarina
+track 13 0.846 0 name=nylon_room
+track 14 0.686 0 name=voices
+track 15 0.871 0 name=ooh
+track 16 1.042 0 name=scream
+amp 0 gain=-0.6 tight=0.1733 boost=0.2933 bass=0 mid=0.2133 treble=0 presence=0.5 cab=2 gate=0.2467 level=0.4933 dynamics=0 double=1
+amp 1 gain=-0.15 tight=0.1733 boost=0.2933 bass=0 mid=0.2133 treble=0 presence=0.5 cab=1 gate=0.2467 level=0.5638 dynamics=0 double=1
+amp 2 gain=1 tight=0.45 boost=0.44 bass=-0.3067 mid=0.4933 treble=1 presence=1 cab=1 gate=0.4133 level=0.7733 dynamics=0 double=1
+amp 29 gain=1 tight=0.45 boost=0.44 bass=-0.3067 mid=0.4933 treble=1 presence=1 cab=1 gate=0.4133 level=0.7733 dynamics=0 double=1
+amp 30 gain=1 tight=0.45 boost=0.44 bass=-0.3067 mid=0.4933 treble=1 presence=1 cab=1 gate=0.4133 level=0.7733 dynamics=0 double=1
+amp 3 gain=0.5867 tight=0.45 boost=0.44 bass=-0.3067 mid=0.1467 treble=0.5333 presence=0.7533 cab=1 gate=0.1533 level=0.7733 dynamics=0 double=1
+amp 4 gain=0.62 tight=0.5 boost=0.7 bass=0 mid=-0.5 treble=0 presence=0.2 cab=1 gate=0.45 level=1 dynamics=0 double=0.85
+amp 5 gain=0.6 tight=0.45 boost=0.28 bass=0 mid=0.2267 treble=0 presence=0.5 cab=1 gate=0.2133 level=1.2 dynamics=0 double=0.6
+amp 16 gain=0.6 tight=0.45 boost=0.7 bass=0 mid=-0.5 treble=0 presence=0.5 cab=1 gate=0.4 level=1 dynamics=0 double=0
+comp 0 thresh=-20.16 ratio=4.002 attack=3.0339 release=150 makeup=11.79
+comp 1 thresh=-20.4 ratio=4.534 attack=10 release=150 makeup=13.86
+comp 2 thresh=-20.4 ratio=2.995 attack=2.9512 release=151.7387 makeup=14.82
+comp 29 thresh=-20.4 ratio=2.995 attack=2.9512 release=151.7387 makeup=14.82
+comp 30 thresh=-20.4 ratio=2.995 attack=2.9512 release=151.7387 makeup=14.82
+comp 3 thresh=-36 ratio=8 attack=8 release=250 makeup=14
+comp 4 thresh=-26 ratio=5 attack=3 release=120 makeup=8
+comp 5 thresh=-18.24 ratio=2.995 attack=3.9994 release=129.7591 makeup=11.55
+comp 7 thresh=-20 ratio=2.5 attack=20 release=200 makeup=3
+comp 8 thresh=-16 ratio=4 attack=3 release=90 makeup=6
+comp 9 thresh=-25.5 ratio=4 attack=5.7677 release=150 makeup=7.65
+comp 10 thresh=-27.18 ratio=6.073 attack=4.4978 release=140.3192 makeup=11.67
+eq 2 lowcut=20 low=0 lowf=100 b1=-3 b1f=3200 b1q=0.7 b2=0 b2f=2500 b2q=1 high=-2 highf=6000
+eq 29 lowcut=20 low=0 lowf=100 b1=-3 b1f=3200 b1q=0.7 b2=0 b2f=2500 b2q=1 high=-2 highf=6000
+eq 30 lowcut=20 low=0 lowf=100 b1=-3 b1f=3200 b1q=0.7 b2=0 b2f=2500 b2q=1 high=-2 highf=6000
+eq 3 lowcut=150 low=0 lowf=100 b1=-4 b1f=380 b1q=0.7 b2=2 b2f=2200 b2q=0.8 high=0 highf=6000
+eq 4 lowcut=90 low=0 lowf=100 b1=-1.5 b1f=300 b1q=0.8 b2=-2 b2f=1900 b2q=0.7 high=0 highf=6000
+eq 5 lowcut=150 low=0 lowf=100 b1=-3 b1f=300 b1q=0.8 b2=4 b2f=1100 b2q=0.6 high=0 highf=6000
+eq 6 lowcut=36 low=-3 lowf=58 b1=0 b1f=300 b1q=0.8 b2=0 b2f=2500 b2q=1 high=0 highf=6000
+eq 7 lowcut=32 low=0 lowf=100 b1=-3 b1f=320 b1q=0.9 b2=5 b2f=3000 b2q=0.6 high=0 highf=6000
+eq 8 lowcut=110 low=0 lowf=100 b1=-3 b1f=400 b1q=0.9 b2=3 b2f=2200 b2q=0.7 high=0 highf=6000
+eq 13 lowcut=140 low=0 lowf=100 b1=-1.5 b1f=450 b1q=0.7 b2=2.5 b2f=3500 b2q=0.6 high=0 highf=6000
+master glue=-15.96 ratio=2.21 attack=30 release=200 volume=1.548 warmth=0.101 ceiling=-1 recovery=120
+space echo_left=0.22727 echo_right=0.45455 repeats=0.35 echo_dark=5000 echo_thin=250 echo_level=-2 echo_duck=0.4 room_pre=35 room_length=2.8 room_damp=0.45 room_thin=200 room_level=-2 room_duck=0.35
+guitar 0 strum=1.2 pattern=0 accent=0 ring=0 scratch=0 tuning=0 legato=0.126 anchor=1 wander=1
+guitar 1 strum=10.005 pattern=0 accent=0.203 ring=0.199 scratch=0.383 tuning=0 legato=0 anchor=1 wander=1
+guitar 4 strum=5 pattern=0 accent=0.471 ring=0.073 scratch=0 tuning=0 legato=0 anchor=0.264 wander=1
+inst ocarina 8 level=0.16000 attack=0.54667 release=0.25410 pitch=31.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.30000 drive=0.20000 jitter=0.00000 burst=0.97480 color=0.26000 misfire=0.00000 flicker=0.00000 snap=0.00000 divide=0.00000 ring=1.00000 formant=12.00000 lfo_rate=5.00000 lfo>pitch=0.08400 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.45000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.30460 ph_stages=6.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.59482 sus_level=0.68000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 len=0.6667
+inst studio_pedal_hat 1 level=0.12800 attack=0.00600 release=0.01500 pitch=27.54550 pitch_swp=0.00000 cutoff=0.87450 cutoff_swp=0.00000 resonance=0.35000 filter=1.00000 pan=-0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=6.80000 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.41420 fm_depth=3.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01200 sus_level=0.00000 env>cut=0.00000 env>fm=0.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.0500
+inst studio_tom 1 level=0.47300 attack=0.00100 release=0.06000 pitch=3.02480 pitch_swp=-2.50000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=1.20000 bank=0.90000 odd/even=0.00000 tilt=-0.70000 stretch=-0.30000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.20000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.22000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.01000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.7000
+inst studio_tom_stick 2 level=0.15800 attack=0.00100 release=0.01200 pitch=0.00000 pitch_swp=0.00000 cutoff=0.72580 cutoff_swp=0.00000 resonance=0.25000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.20000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00800 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.0400
+inst heavy_gtr8 4 level=0.66667 attack=0.00200 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.30000 sustain=0.97000 pick=0.90000 interval=0.00000 feedback=0.00000 pick_pos=0.13000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+inst heavy_gtr8_trem 4 level=0.66667 attack=0.00000 release=0.00000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.56667 cutoff_swp=0.00000 resonance=0.34667 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.30000 drive=0.30000 damp=0.30000 sustain=0.98000 pick=1.00000 interval=0.00000 feedback=0.00000 pick_pos=0.13000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=-0.58667 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00870 sus_level=0.08182 env>cut=-0.18667 env>fm=1.00000 mod_decay=0.00000 filter_2=3.00000 cutoff_2=0.06000 res_2=0.35333 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+inst bass_gtr 4 level=0.73333 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.38000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 damp=0.50000 sustain=0.95000 pick=0.17333 interval=0.00000 feedback=0.00000 pick_pos=0.04333 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+inst nylon 4 level=0.34667 attack=0.00200 release=0.30000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.80000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.50000 drive=0.00000 damp=0.45000 sustain=0.96500 pick=0.50000 interval=0.00000 feedback=0.00000 pick_pos=0.20000 palm_mute=0.00000 legato=0.00000 even_ring=0.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.50000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+inst lead_sigh 4 level=0.12667 attack=0.00400 release=0.38000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.48000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.22000 drive=0.21333 damp=0.68000 sustain=0.76000 pick=0.23333 interval=-10.56000 feedback=0.28667 pick_pos=0.18000 palm_mute=0.00000 legato=0.00000 even_ring=1.00000 sustainer=0.00000 even_pick=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.48000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.42667 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=0.00000 env>cut=0.05333 env>fm=0.52667 mod_decay=2.33333 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/-1/0/-/0:0;0.25617:0;0.51235:1;1:1
+inst ooh_soft 0 level=0.16000 attack=0.50000 release=0.80000 pitch=12.00000 pitch_swp=0.00000 cutoff=0.60000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 voices=8.00000 gather=1.00000 drift=0.15000 timbre=1.00000 chord=5.00000 sub=0.00000 gather_swp=0.00000 lfo_rate=4.50000 lfo>pitch=0.05000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.60000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+inst voice_ah 1 level=0.26860 attack=0.15000 release=0.50000 pitch=24.00000 pitch_swp=0.00000 cutoff=0.56390 cutoff_swp=0.00000 resonance=0.50000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=1.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=5.40000 lfo>pitch=0.35000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.60000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=2.00000 cutoff_2=0.56390 res_2=0.50000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+inst voice_ah_f2 1 level=0.16150 attack=0.15000 release=0.50000 pitch=24.00000 pitch_swp=0.00000 cutoff=0.63050 cutoff_swp=0.00000 resonance=0.50000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=1.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=5.40000 lfo>pitch=0.35000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.60000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=2.00000 cutoff_2=0.63050 res_2=0.50000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+inst voice_ah_f3 1 level=0.10710 attack=0.15000 release=0.50000 pitch=24.00000 pitch_swp=0.00000 cutoff=0.77580 cutoff_swp=0.00000 resonance=0.50000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=1.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=5.40000 lfo>pitch=0.35000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.60000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=2.00000 cutoff_2=0.77580 res_2=0.50000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+inst sg_lead 9 level=0.80000 attack=0.00200 release=0.00000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.58840 cutoff_swp=0.00000 resonance=0.14000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 wave_1=0.00000 wave_2=1.00000 width=0.34640 interval=0.00000 detune=8.33333 mix=0.40000 sync=0.00000 noise=0.00000 key_track=0.70000 legato=0.00000 unison=1.00000 spread=12.00000 phase=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=-0.33333 reverb=0.38000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.93333 sus_level=0.70000 env>cut=0.21333 env>fm=1.00000 mod_decay=0.60000 filter_2=3.00000 cutoff_2=0.14000 res_2=0.14000 cut_2_follow=1.00000 post_drive=0.00000 keyed=3 crv=pitch/0.18/0.09/-/0:1;0.25:0.3;1:0 crv=c3.depth/1/1.2/-/0:-1;0.3:-1;0.6:0;1:0 crv=pitch/0.22/0.1818/ls/0:0;0.25:1;0.5:0;0.75:-1;1:0
+inst sg_lead_pick 2 level=0.28667 attack=0.00050 release=0.01100 pitch=0.00000 pitch_swp=0.00000 cutoff=0.67350 cutoff_swp=0.00000 resonance=0.25000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.10000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.30000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 len=0.0120
+inst sg_clean 9 level=0.25000 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.63050 cutoff_swp=0.00000 resonance=0.08000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 wave_1=0.00000 wave_2=1.00000 width=0.12240 interval=0.00000 detune=10.00000 mix=0.29333 sync=0.00000 noise=0.00000 key_track=0.60000 legato=0.00000 unison=3.00000 spread=8.33333 phase=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.49333 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.90000 sus_level=0.12000 env>cut=0.32000 env>fm=1.00000 mod_decay=0.25000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/0.18/0.09/-/0:1;0.25:0.44944;1:0
+inst sg_clean_pick 2 level=0.50000 attack=0.00050 release=0.01100 pitch=0.00000 pitch_swp=0.00000 cutoff=0.74150 cutoff_swp=0.00000 resonance=0.25000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.10000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.30000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 len=0.0120
+inst sg_rhythm 9 level=0.80000 attack=0.00200 release=0.05000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.56390 cutoff_swp=0.00000 resonance=0.12000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 wave_1=0.00000 wave_2=1.00000 width=0.18000 interval=0.00000 detune=5.00000 mix=0.45000 sync=0.00000 noise=0.15200 key_track=0.60000 legato=0.00000 unison=1.00000 spread=12.00000 phase=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=1.40000 sus_level=0.35000 env>cut=0.28000 env>fm=1.00000 mod_decay=0.30000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 crv=pitch/0.18/0.09/-/0:1;0.25:0.3;1:0
+inst sg_rhythm_pick 2 level=0.50000 attack=0.00050 release=0.01100 pitch=0.00000 pitch_swp=0.00000 cutoff=0.74150 cutoff_swp=0.00000 resonance=0.25000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.10000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.30000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3 len=0.0120
+inst mk_kick 1 level=0.62000 attack=0.00100 release=0.05000 pitch=-12.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.12000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.07500 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.2600 crv=pitch/24/0.045/-/0:1;0.15:0.55;0.4:0.2;1:0
+inst mk_kick_knock 1 level=0.30000 attack=0.00100 release=0.02000 pitch=3.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.01800 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.0800 crv=pitch/14/0.02/-/0:1;0.3:0.4;1:0
+inst mk_kick_beater 2 level=0.90000 attack=0.00050 release=0.01000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.78000 cutoff_swp=0.00000 resonance=0.20000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00600 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.0300
+inst mk_snare 2 level=0.70000 attack=0.00100 release=0.08000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.65640 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.15000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.22000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.07750 sus_level=0.00000 env>cut=0.08000 env>fm=1.00000 mod_decay=0.03000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.2735
+inst mk_snare_body 1 level=0.60000 attack=0.00100 release=0.04000 pitch=9.50000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.10000 interval=0.00000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=0.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.04559 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.1641 crv=pitch/10/0.03/-/0:1;0.3:0.4;1:0
+inst mk_snare_crack 2 level=0.75000 attack=0.00100 release=0.01500 pitch=0.00000 pitch_swp=0.00000 cutoff=0.74000 cutoff_swp=0.00000 resonance=0.20000 filter=1.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.30000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00912 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.0365
+inst bass_low 9 level=0.80000 attack=0.00400 release=0.55238 pitch=0.00000 pitch_swp=0.00000 cutoff=0.45000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.35000 wave_1=3.00000 wave_2=2.00000 width=0.15152 interval=0.00000 detune=0.00000 mix=0.30000 sync=0.00000 noise=0.00000 key_track=0.00000 legato=0.00000 unison=1.00000 spread=12.00000 phase=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.75000 duck_from=8.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.50000 sus_level=0.60000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20667 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+inst brass_hat 1 level=0.48000 attack=0.00100 release=0.06000 pitch=18.32380 pitch_swp=0.00000 cutoff=0.84290 cutoff_swp=0.00000 resonance=0.05000 filter=2.00000 pan=-0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=5.37000 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.41420 fm_depth=5.00000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.04200 sus_level=0.00000 env>cut=0.00000 env>fm=0.50000 mod_decay=0.03360 filter_2=1.00000 cutoff_2=1.00000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.2400 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_hat_body 1 level=0.25600 attack=0.00100 release=0.06000 pitch=22.77740 pitch_swp=0.00000 cutoff=0.68940 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=-0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=7.13000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=1.00000 odd/even=0.00000 tilt=0.35000 stretch=0.30000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=9.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.03400 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=1.00000 cutoff_2=0.85540 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.2400
+inst brass_hat_air 2 level=0.25600 attack=0.00100 release=0.04230 pitch=0.00000 pitch_swp=0.00000 cutoff=0.97060 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=-0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.02800 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.1410
+inst brass_hat_stick 2 level=0.48000 attack=0.00050 release=0.00900 pitch=0.00000 pitch_swp=0.00000 cutoff=0.85540 cutoff_swp=0.00000 resonance=0.05000 filter=1.00000 pan=-0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00400 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.0300
+inst brass_open_hat 1 level=0.32200 attack=0.00100 release=0.06000 pitch=18.32380 pitch_swp=0.00000 cutoff=0.80460 cutoff_swp=0.00000 resonance=0.05000 filter=2.00000 pan=-0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=5.37000 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.41420 fm_depth=5.50000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.26000 sus_level=0.00000 env>cut=0.00000 env>fm=0.35000 mod_decay=0.20800 filter_2=1.00000 cutoff_2=1.00000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=1.3000 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_open_hat_body 1 level=0.14900 attack=0.00100 release=0.06000 pitch=22.77740 pitch_swp=0.00000 cutoff=0.65640 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=-0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=7.13000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=1.00000 odd/even=0.00000 tilt=0.35000 stretch=0.30000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=9.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.30000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=1.00000 cutoff_2=0.85540 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=1.3000
+inst brass_open_hat_air 2 level=0.18400 attack=0.00300 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.95960 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=-0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.17000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.8530
+inst brass_open_hat_stick 2 level=0.32200 attack=0.00050 release=0.00900 pitch=0.00000 pitch_swp=0.00000 cutoff=0.85540 cutoff_swp=0.00000 resonance=0.05000 filter=1.00000 pan=-0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00400 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.0300
+inst brass_crash 1 level=0.30000 attack=0.00600 release=0.06000 pitch=12.69410 pitch_swp=0.00000 cutoff=0.73380 cutoff_swp=0.00000 resonance=0.05000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=5.83000 timbre=1.00000 detune=0.00000 shimmer=0.00000 fm_ratio=1.61800 fm_depth=6.50000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.25000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.80107 sus_level=0.00000 env>cut=0.00000 env>fm=0.75000 mod_decay=0.80000 filter_2=1.00000 cutoff_2=1.00000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=4.0053 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst brass_crash_body 1 level=0.17000 attack=0.00100 release=0.06000 pitch=16.78260 pitch_swp=0.00000 cutoff=0.51840 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 interval=7.13000 timbre=2.00000 detune=0.00000 shimmer=0.00000 fm_ratio=2.00000 fm_depth=0.00000 bank=1.00000 odd/even=0.00000 tilt=0.35000 stretch=0.30000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=12.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.25000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=1.00134 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=1.00000 cutoff_2=0.85540 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=4.0053
+inst brass_crash_air 2 level=0.24000 attack=0.02000 release=0.06000 pitch=0.00000 pitch_swp=0.00000 cutoff=0.94790 cutoff_swp=0.00000 resonance=0.00000 filter=2.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.25000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.33645 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=1.6983
+inst brass_crash_stick 2 level=0.35000 attack=0.00050 release=0.00900 pitch=0.00000 pitch_swp=0.00000 cutoff=0.85540 cutoff_swp=0.00000 resonance=0.05000 filter=1.00000 pan=0.25000 pan_swp=0.00000 echo=0.00000 drive=0.00000 color=0.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00561 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=0 len=0.0240
+inst noir_felt 1 level=0.50000 attack=0.00600 release=0.35000 pitch=0.00000 pitch_swp=0.00000 cutoff=1.00000 cutoff_swp=0.00000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.25000 drive=0.00000 interval=0.00000 timbre=2.00000 detune=0.03000 shimmer=0.00000 fm_ratio=1.00000 fm_depth=0.90000 bank=0.00000 odd/even=0.00000 tilt=0.00000 stretch=0.00000 gather=0.00000 chord=1.00000 bank_shimmer=0.00000 harmonics=24.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=0.00000 reverb=0.50000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.42000 sus_level=0.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.25000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 keyed=3
+track 17 1.000 0 name=new_kick
+track 18 1.100 0 name=new_snare
+track 19 0.800 0 name=new_metal
+track 20 0.600 0 name=boom
+track 21 0.600 0 name=new_sub
+track 22 0.800 0 name=growl
+track 24 0.250 0 name=riser
+track 29 0.400 0 name=sg_twin
+track 30 0.330 0 name=sg_twin_2
+layers dub_kick dub_kick_click
+layers dub_snare dub_snare_crack dub_snare_tail
+layers growl_3 growl_3_mouth growl_3_teeth
+layers snarl snarl_mouth snarl_teeth
+layers bark bark_mouth bark_teeth
+amp 22 tight=0 boost=0 bass=0 mid=0 treble=0 presence=0 cab=0 gate=0 gain=0.35 level=2 double=0.4
+eq 22 high=5 highf=2200
+inst dub_kick 9 wave_1=3 pitch=-13.5 attack=0.001 decay=0.12 sus_level=0 release=0.05 level=0.95 post_drive=0.25 keyed=0 len=0.26 crv=pitch/30/0.1/-/0:1;0.12:0.45;0.4:0.12;1:0
+inst dub_kick_click 2 filter=1 cutoff=0.7936 resonance=0.1 attack=0.0005 release=0.012 level=0.6 keyed=0 len=0.014
+inst dub_snare 9 wave_1=3 wave_2=2 mix=0.35 pitch=9.9 attack=0.001 decay=0.075 sus_level=0 release=0.05 level=0.9 post_drive=0.3 reverb=0.06 keyed=0 len=0.24 crv=pitch/10/0.04/-/0:1;0.3:0.3;1:0
+inst dub_snare_crack 2 color=0.2 filter=1 cutoff=0.6992 resonance=0.15 attack=0.0005 decay=0.022 sus_level=0 release=0.02 level=0.6 keyed=0 len=0.09
+inst dub_snare_tail 2 color=0.05 filter=2 cutoff=0.6564 attack=0.001 decay=0.1 sus_level=0 release=0.1 level=0.6 post_drive=0.15 reverb=0.22 keyed=0 len=0.42
+inst neon_crash 1 level=0.364 pitch=17.9929 interval=6.37 timbre=1 fm_ratio=1.531 fm_depth=4 env>fm=0.7 mod_decay=0.56 filter=2 cutoff=0.756 resonance=0.15 attack=0.001 decay=0.7 sus_level=0 pan=0.25 filter_2=1 cutoff_2=1 reverb=0.2 keyed=0 release=0.06 len=3.6 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst neon_crash_air 2 level=0.504 color=0 filter=2 cutoff=0.8917 attack=0.004 decay=0.5 sus_level=0 pan=0.25 reverb=0.2 keyed=0 release=0.06 len=2.504
+inst neon_crash_stick 2 level=0.42 color=0 filter=1 cutoff=0.8745 resonance=0.05 attack=0.0005 decay=0.005 sus_level=0 pan=0.25 keyed=0 release=0.009 len=0.03
+inst tr_clap 8 level=1 pitch=-1.65 snap=0 burst=3 jitter=0.15 color=0 filter=1 cutoff=0.6002 resonance=0.3 release=0.002 attack=0.001 keyed=0 len=0.044
+inst tr_clap_tail 2 level=1 color=0.05 filter=1 cutoff=0.6002 resonance=0.3 attack=0.036 decay=0.11 sus_level=0 reverb=0.25 keyed=0 release=0.06 len=0.45
+inst dub_sub 9 wave_1=3 wave_2=2 mix=0.2 attack=0.006 release=0.03 level=0.8 duck=0.85 duck_from=18
+inst boom 9 wave_1=3 pitch=-4 pitch_swp=-20 attack=0.003 decay=0.7 sus_level=0 release=0.3 level=0.8 post_drive=0.15 reverb=0.15 keyed=0
+inst fall 2 color=0.2 filter=0 cutoff=0.9354 cutoff_swp=-0.5 attack=0.002 decay=0.9 sus_level=0 release=0.3 level=0.5 reverb=0.4
+inst growl_3 1 timbre=2 interval=0 fm_ratio=1 fm_depth=0.4 env>fm=0 attack=0.003 release=0.02 level=0.7 post_drive=0.45 cutoff=0.8099 filter_2=3 cutoff_2=0.1832 crv=fm_depth/6/0.1515/ls/0:0.3;0.3:1;0.65:0.45;1:0.05
+inst growl_3_mouth 1 timbre=2 interval=0 fm_ratio=1 fm_depth=0.4 env>fm=0 attack=0.003 release=0.02 detune=0.12 level=0.8 filter=1 cutoff=0 resonance=0.7 post_drive=0.4 crv=fm_depth/6/0.1515/ls/0:0.3;0.3:1;0.65:0.45;1:0.05 crv=cutoff/1/0.1515/ls/0:0.5535;0.5:0.6234;1:0.5535
+inst growl_3_teeth 9 wave_1=0 wave_2=1 width=0.12 mix=0.5 detune=18 noise=0.35 attack=0.003 release=0.02 level=0.6 filter=2 cutoff=0.756 post_drive=0.35 crv=volume/-1/0.1515/ls/0:0.7;0.3:0;0.65:0.55;1:0.95
+inst snarl 1 timbre=2 interval=0 fm_ratio=0.5 fm_depth=0.4 env>fm=0 attack=0.003 release=0.02 level=0.7 post_drive=0.45 cutoff=0.8099 filter_2=3 cutoff_2=0.1832 crv=fm_depth/7.5/0/s/0:0.1;0.5:0.6;0.85:1;1:0.3
+inst snarl_mouth 1 timbre=2 interval=0 fm_ratio=0.5 fm_depth=0.4 env>fm=0 attack=0.003 release=0.02 detune=0.12 level=0.8 filter=1 cutoff=0 resonance=0.7 post_drive=0.4 crv=fm_depth/7.5/0/s/0:0.1;0.5:0.6;0.85:1;1:0.3 crv=cutoff/1/0/s/0:0.5184;0.25:0.5535;0.5:0.6234;0.75:0.7039;1:0.7338
+inst snarl_teeth 9 wave_1=0 wave_2=1 width=0.12 mix=0.5 detune=18 noise=0.35 attack=0.003 release=0.02 level=0.6 filter=2 cutoff=0.756 post_drive=0.35 crv=volume/-1/0/s/0:0.9;0.5:0.4;0.85:0;1:0.7
+inst bark 1 timbre=2 interval=0 fm_ratio=1.5 fm_depth=0.4 env>fm=0 attack=0.003 release=0.02 level=0.7 post_drive=0.45 cutoff=0.8099 filter_2=3 cutoff_2=0.1832 crv=fm_depth/7/0/s/0:1;0.4:0.55;1:0
+inst bark_mouth 1 timbre=2 interval=0 fm_ratio=1.5 fm_depth=0.4 env>fm=0 attack=0.003 release=0.02 detune=0.12 level=0.8 filter=1 cutoff=0 resonance=0.7 post_drive=0.4 crv=fm_depth/7/0/s/0:1;0.4:0.55;1:0 crv=cutoff/1/0/s/0:0.6234;0.5:0.7039;1:0.5184
+inst bark_teeth 9 wave_1=0 wave_2=1 width=0.12 mix=0.5 detune=18 noise=0.35 attack=0.003 release=0.02 level=0.6 filter=2 cutoff=0.756 post_drive=0.35 crv=volume/-1/0/s/0:0;0.4:0.45;1:1
+inst new_brass_china 1 level=0.18 pitch=10.0883 interval=4.27 timbre=1 fm_ratio=1.273 fm_depth=7.5 env>fm=0.6 mod_decay=0.44 filter=2 cutoff=0.6564 resonance=0.05 attack=0.004 decay=0.55 sus_level=0 pan=-0.4 filter_2=1 cutoff_2=1 reverb=0.2 drive=0.25 keyed=0 release=0.06 len=3.2 crv=cutoff_2/-0.2/0/-/0:0;0.12:0.3;0.5:0.8;1:1
+inst new_brass_china_body 1 level=0.112 pitch=13.8633 interval=7.13 timbre=2 bank=1 stretch=0.3 tilt=0.35 filter_2=1 cutoff_2=0.8554 harmonics=13 filter=2 cutoff=0.5426 decay=0.65 sus_level=0 pan=-0.4 reverb=0.2 attack=0.001 keyed=0 release=0.06 len=3.2
+inst new_brass_china_air 2 level=0.135 color=0 filter=2 cutoff=0.9354 attack=0.012 decay=0.28 sus_level=0 pan=-0.4 reverb=0.2 keyed=0 release=0.06 len=1.412
+inst new_brass_china_stick 2 level=0.262 color=0 filter=1 cutoff=0.8099 resonance=0.05 attack=0.0005 decay=0.006 sus_level=0 pan=-0.4 keyed=0 release=0.009 len=0.03
+marker 0.0000 as_it_is
+marker 12.7273 the_blast_before
+marker 16.3636 as_written_then_it_moves
+marker 23.6364 growls_answer
+marker 30.9091 chopped_under_long_notes
+marker 38.1818 slam_one_hit_a_bar
+marker 45.4545 end
+lane 2 30.9091 7.2727 fader/-0.4/1.8182/l/0:1;0.025:1;0.1:0;0.373:0;0.375:1;0.4:1;0.475:0;0.498:0;0.5:1;0.525:1;0.6:0;0.998:0;1:1
+lane 4 0.0000 7.2727 fader/0.25893/0/-/0:0;0.00058:1;0.99942:1;1:0
+lane 4 12.7273 3.6364 fader/0.25893/0/-/0:0;0.00058:1;0.99942:1;1:0
+lane 4 16.3636 32.5455 fader/0.5/0/-/0:1;1:1
+lane 4 16.3636 7.2727 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 4 18.6364 0.4545 fader/-0.97/0.2273/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 19.0909 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 19.5455 0.4545 fader/-0.97/0.0758/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 21.3636 0.4545 fader/-1/0/-/0:0;0.06:1;0.3:0.93;0.6:0.7;0.93:0;0.96:1;1:1
+lane 4 21.8182 1.5909 fader/-1/0/s/0:0;0.3:0.05;0.62:1;1:1
+lane 4 23.6364 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.1855:0;0.1875:1;0.2125:1;0.2625:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 4 30.9091 0.4545 fader/-0.97/0.2273/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 30.9091 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.373:0;0.375:1;0.4:1;0.45:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 4 31.3636 0.4545 fader/-0.97/0.2273/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 31.8182 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 32.2727 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 32.7273 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 33.1818 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 33.6364 0.4545 fader/-0.97/0.1136/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 34.0909 0.4545 fader/-0.97/0.1136/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 34.5455 0.4545 fader/-0.97/0.1136/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 35.0000 0.4545 fader/-0.97/0.1136/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 35.4545 0.4545 fader/-0.97/0.0758/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 35.9091 0.4545 fader/-0.97/0.0758/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 4 36.3636 0.9091 fader/-0.75/0.2273/ls/0:0;0.45:1;1:0
+lane 4 36.3636 1.8182 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 4 37.2727 0.9091 fader/-0.75/0.1515/ls/0:0;0.45:1;1:0
+lane 4 37.7273 0.4545 fader/-1/0/-/0:0;0.06:1;0.3:0.93;0.6:0.7;0.93:0;0.96:1;1:1
+lane 4 38.1818 10.8636 fader/0.26/0/-/0:1;1:1
+lane 4 38.1818 1.8182 fader/-0.75/0.4545/ls/0:0;0.45:1;1:0
+lane 4 38.1818 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 4 40.0000 1.8182 fader/-1/0/s/0:0;0.3:0.05;0.62:1;1:1
+lane 4 44.0909 1.3636 fader/-1/0/-/0:1;0.3:0.93;0.6:0.7;0.93:0;0.96:1;1:1
+lane 5 0.0000 7.2727 fader/0.25893/0/-/0:0;0.00058:1;0.99942:1;1:0
+lane 5 12.7273 3.6364 fader/0.25893/0/-/0:0;0.00058:1;0.99942:1;1:0
+lane 5 16.3636 32.5455 fader/0.5/0/-/0:1;1:1
+lane 5 16.3636 7.2727 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 5 18.6364 0.4545 fader/-0.97/0.2273/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 19.0909 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 19.5455 0.4545 fader/-0.97/0.0758/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 21.3636 0.4545 fader/-1/0/-/0:0;0.06:1;0.3:0.93;0.6:0.7;0.93:0;0.96:1;1:1
+lane 5 21.8182 1.5909 fader/-1/0/s/0:0;0.3:0.05;0.62:1;1:1
+lane 5 23.6364 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.1855:0;0.1875:1;0.2125:1;0.2625:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 5 30.9091 0.4545 fader/-0.97/0.2273/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 30.9091 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.373:0;0.375:1;0.4:1;0.45:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 5 31.3636 0.4545 fader/-0.97/0.2273/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 31.8182 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 32.2727 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 32.7273 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 33.1818 0.4545 fader/-0.97/0.1515/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 33.6364 0.4545 fader/-0.97/0.1136/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 34.0909 0.4545 fader/-0.97/0.1136/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 34.5455 0.4545 fader/-0.97/0.1136/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 35.0000 0.4545 fader/-0.97/0.1136/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 35.4545 0.4545 fader/-0.97/0.0758/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 35.9091 0.4545 fader/-0.97/0.0758/l/0:0;0.45:0.1;0.6:1;0.95:1;1:0
+lane 5 36.3636 0.9091 fader/-0.75/0.2273/ls/0:0;0.45:1;1:0
+lane 5 36.3636 1.8182 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 5 37.2727 0.9091 fader/-0.75/0.1515/ls/0:0;0.45:1;1:0
+lane 5 37.7273 0.4545 fader/-1/0/-/0:0;0.06:1;0.3:0.93;0.6:0.7;0.93:0;0.96:1;1:1
+lane 5 38.1818 10.8636 fader/0.26/0/-/0:1;1:1
+lane 5 38.1818 1.8182 fader/-0.75/0.4545/ls/0:0;0.45:1;1:0
+lane 5 38.1818 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 5 40.0000 1.8182 fader/-1/0/s/0:0;0.3:0.05;0.62:1;1:1
+lane 5 44.0909 1.3636 fader/-1/0/-/0:1;0.3:0.93;0.6:0.7;0.93:0;0.96:1;1:1
+lane 6 0.0000 7.2727 fader/0.25893/0/-/0:0;0.00058:1;0.99942:1;1:0
+lane 6 12.7273 3.6364 fader/0.25893/0/-/0:0;0.00058:1;0.99942:1;1:0
+lane 6 16.3636 32.5455 fader/0.2589/0/-/0:1;1:1
+lane 6 16.3636 7.2727 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 6 23.6364 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.1855:0;0.1875:1;0.2125:1;0.2625:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 6 30.9091 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.373:0;0.375:1;0.4:1;0.45:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 6 36.3636 1.8182 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 6 38.1818 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 22 16.3636 7.2727 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 22 21.8182 1.5909 fader/-0.97/0/s/0:1;0.2:0.9;0.58:0;1:0
+lane 22 23.6364 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.1855:0;0.1875:1;0.2125:1;0.2625:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 22 30.9091 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.373:0;0.375:1;0.4:1;0.45:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 22 36.3636 1.8182 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 22 38.1818 5.4545 fader/-0.35/1.8182/l/0:1;0.025:1;0.075:0;0.498:0;0.5:1;0.525:1;0.575:0;0.998:0;1:1
+lane 22 38.1818 7.2727 fader/0.2589/0/-/0:1;1:1
+lane 22 40.0000 1.8182 fader/-0.97/0/s/0:1;0.2:0.9;0.58:0;1:0
+lane 29 30.9091 7.2727 fader/-0.4/1.8182/l/0:1;0.025:1;0.1:0;0.373:0;0.375:1;0.4:1;0.475:0;0.498:0;0.5:1;0.525:1;0.6:0;0.998:0;1:1
+lane 30 30.9091 7.2727 fader/-0.4/1.8182/l/0:1;0.025:1;0.1:0;0.373:0;0.375:1;0.4:1;0.475:0;0.498:0;0.5:1;0.525:1;0.6:0;0.998:0;1:1
+clip heavy_gtr8_trem 4 4 0.0000 0.1364 9165659016955548777 pitch=7.00000
+clip sg_rhythm 9 5 0.0000 0.4455 -778567267612696567 pitch=-2.00000
+clip sg_rhythm_pick 2 5 0.0000 0.0120 3289071154108847768
+clip bass_low 9 6 0.0000 0.4419 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 0.0000 0.0818 3362837555614042679 level=0.49600
+clip mk_kick_knock 1 7 0.0000 0.0800 3362837555614042679 level=0.24000
+clip mk_kick_beater 2 7 0.0000 0.0300 3362837555614042679 level=0.72000
+clip brass_open_hat 1 10 0.0000 0.2272 5954871347171999471 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 0.0000 0.2272 -5696345574749042110 release=0.01500
+clip brass_open_hat_air 2 10 0.0000 0.2272 3995280544249799145 release=0.01500
+clip brass_open_hat_stick 2 10 0.0000 0.0300 577654356778550788
+clip brass_crash 1 10 0.0000 3.6363 51291523833228703 release=0.01500 crv=-
+clip brass_crash_body 1 10 0.0000 3.6363 -2489536690677431005 release=0.01500
+clip brass_crash_air 2 10 0.0000 1.6983 -3928968293356915099
+clip brass_crash_stick 2 10 0.0000 0.0240 -2324347805735916995
+clip heavy_gtr8_trem 4 4 0.1136 0.1364 9034333194979125113 pitch=7.00000
+clip mk_kick 1 7 0.1136 0.0818 5917487056400683368 level=0.37200
+clip mk_kick_knock 1 7 0.1136 0.0800 5917487056400683368 level=0.18000
+clip mk_kick_beater 2 7 0.1136 0.0300 5917487056400683368 level=0.54000
+clip mk_snare 2 8 0.1136 0.2735 4895051258167440887 level=0.38503
+clip mk_snare_body 1 8 0.1136 0.1641 4895051258167440887 level=0.33002
+clip mk_snare_crack 2 8 0.1136 0.0365 4895051258167440887 level=0.41253
+clip heavy_gtr8_trem 4 4 0.2272 0.1364 -2318332666095299493 pitch=7.00000
+clip mk_kick 1 7 0.2272 0.0818 8860417942491727390 level=0.49600
+clip mk_kick_knock 1 7 0.2272 0.0800 8860417942491727390 level=0.24000
+clip mk_kick_beater 2 7 0.2272 0.0300 8860417942491727390 level=0.72000
+clip brass_open_hat 1 10 0.2272 0.2273 5984639647415844969 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 0.2272 0.2273 3636792654953602372 release=0.01500
+clip brass_open_hat_air 2 10 0.2272 0.2273 -1932267253796043456 release=0.01500
+clip brass_open_hat_stick 2 10 0.2272 0.0300 -7263562614141892291
+clip heavy_gtr8_trem 4 4 0.3409 0.1364 -7191691280889675719 pitch=7.00000
+clip mk_kick 1 7 0.3409 0.0818 1470616888826042764 level=0.37200
+clip mk_kick_knock 1 7 0.3409 0.0800 1470616888826042764 level=0.18000
+clip mk_kick_beater 2 7 0.3409 0.0300 1470616888826042764 level=0.54000
+clip mk_snare 2 8 0.3409 0.2735 1929159751063371753 level=0.38503
+clip mk_snare_body 1 8 0.3409 0.1641 1929159751063371753 level=0.33002
+clip mk_snare_crack 2 8 0.3409 0.0365 1929159751063371753 level=0.41253
+clip heavy_gtr8_trem 4 4 0.4545 0.1364 -6257757021886042576 pitch=7.00000
+clip sg_rhythm 9 5 0.4545 0.4455 8032328774373850692 pitch=-2.00000
+clip sg_rhythm_pick 2 5 0.4545 0.0120 -1418564258506584947
+clip bass_low 9 6 0.4545 0.4464 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 0.4545 0.0818 6521932979008404063 level=0.49600
+clip mk_kick_knock 1 7 0.4545 0.0800 6521932979008404063 level=0.24000
+clip mk_kick_beater 2 7 0.4545 0.0300 6521932979008404063 level=0.72000
+clip brass_open_hat 1 10 0.4545 0.2273 2692831968269730522 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 0.4545 0.2273 -2490642029439462822 release=0.01500
+clip brass_open_hat_air 2 10 0.4545 0.2273 5483222783518263730 release=0.01500
+clip brass_open_hat_stick 2 10 0.4545 0.0300 -6881834055547744829
+clip heavy_gtr8_trem 4 4 0.5682 0.1364 6650321040980674582 pitch=7.00000
+clip mk_kick 1 7 0.5682 0.0818 2873885506350279109 level=0.37200
+clip mk_kick_knock 1 7 0.5682 0.0800 2873885506350279109 level=0.18000
+clip mk_kick_beater 2 7 0.5682 0.0300 2873885506350279109 level=0.54000
+clip mk_snare 2 8 0.5682 0.2735 3471719155142804368 level=0.38503
+clip mk_snare_body 1 8 0.5682 0.1641 3471719155142804368 level=0.33002
+clip mk_snare_crack 2 8 0.5682 0.0365 3471719155142804368 level=0.41253
+clip heavy_gtr8_trem 4 4 0.6818 0.1364 7646484608453998210 pitch=7.00000
+clip mk_kick 1 7 0.6818 0.0818 786352585505353142 level=0.49600
+clip mk_kick_knock 1 7 0.6818 0.0800 786352585505353142 level=0.24000
+clip mk_kick_beater 2 7 0.6818 0.0300 786352585505353142 level=0.72000
+clip brass_open_hat 1 10 0.6818 0.2273 668584711584756231 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 0.6818 0.2273 -2213507064199077829 release=0.01500
+clip brass_open_hat_air 2 10 0.6818 0.2273 -4282726307755143985 release=0.01500
+clip brass_open_hat_stick 2 10 0.6818 0.0300 -7671943303946724824
+clip heavy_gtr8_trem 4 4 0.7954 0.1364 3391297140211122547 pitch=7.00000
+clip mk_kick 1 7 0.7954 0.0818 6510590100685547759 level=0.37200
+clip mk_kick_knock 1 7 0.7954 0.0800 6510590100685547759 level=0.18000
+clip mk_kick_beater 2 7 0.7954 0.0300 6510590100685547759 level=0.54000
+clip mk_snare 2 8 0.7954 0.2735 8842112155261453198 level=0.38503
+clip mk_snare_body 1 8 0.7954 0.1641 8842112155261453198 level=0.33002
+clip mk_snare_crack 2 8 0.7954 0.0365 8842112155261453198 level=0.41253
+clip sg_clean 9 2 0.9090 0.4545 4034626619043861802 pitch=36.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 0.9090 0.0120 1142589728308517954 pitch=-2.00000
+clip heavy_gtr8_trem 4 4 0.9091 0.1364 -8648507809373321205 pitch=5.00000
+clip sg_rhythm 9 5 0.9091 0.4455 -6607216796952025542 pitch=-2.00000
+clip sg_rhythm_pick 2 5 0.9091 0.0120 -159346916277629776
+clip bass_low 9 6 0.9091 0.4410 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 0.9091 0.0818 2750962143691514800 level=0.49600
+clip mk_kick_knock 1 7 0.9091 0.0800 2750962143691514800 level=0.24000
+clip mk_kick_beater 2 7 0.9091 0.0300 2750962143691514800 level=0.72000
+clip brass_open_hat 1 10 0.9091 0.2272 4705102008109297644 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 0.9091 0.2272 3044536113201152243 release=0.01500
+clip brass_open_hat_air 2 10 0.9091 0.2272 -269229709907373667 release=0.01500
+clip brass_open_hat_stick 2 10 0.9091 0.0300 -7294638999982270062
+clip heavy_gtr8_trem 4 4 1.0227 0.1364 901216827301074228 pitch=5.00000
+clip mk_kick 1 7 1.0227 0.0818 757445465540466932 level=0.37200
+clip mk_kick_knock 1 7 1.0227 0.0800 757445465540466932 level=0.18000
+clip mk_kick_beater 2 7 1.0227 0.0300 757445465540466932 level=0.54000
+clip mk_snare 2 8 1.0227 0.2735 2896942875727517194 level=0.38503
+clip mk_snare_body 1 8 1.0227 0.1641 2896942875727517194 level=0.33002
+clip mk_snare_crack 2 8 1.0227 0.0365 2896942875727517194 level=0.41253
+clip heavy_gtr8_trem 4 4 1.1363 0.1364 1206247788087345203 pitch=5.00000
+clip mk_kick 1 7 1.1363 0.0818 1223888129966023216 level=0.49600
+clip mk_kick_knock 1 7 1.1363 0.0800 1223888129966023216 level=0.24000
+clip mk_kick_beater 2 7 1.1363 0.0300 1223888129966023216 level=0.72000
+clip brass_open_hat 1 10 1.1363 0.2273 8975197371373971255 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 1.1363 0.2273 4779442472266090594 release=0.01500
+clip brass_open_hat_air 2 10 1.1363 0.2273 -4085930672485369069 release=0.01500
+clip brass_open_hat_stick 2 10 1.1363 0.0300 9061225732510259769
+clip heavy_gtr8_trem 4 4 1.2500 0.1364 -3450355319167978644 pitch=5.00000
+clip mk_kick 1 7 1.2500 0.0818 2715227130478345176 level=0.37200
+clip mk_kick_knock 1 7 1.2500 0.0800 2715227130478345176 level=0.18000
+clip mk_kick_beater 2 7 1.2500 0.0300 2715227130478345176 level=0.54000
+clip mk_snare 2 8 1.2500 0.2735 2278553621440750762 level=0.38503
+clip mk_snare_body 1 8 1.2500 0.1641 2278553621440750762 level=0.33002
+clip mk_snare_crack 2 8 1.2500 0.0365 2278553621440750762 level=0.41253
+clip sg_clean 9 2 1.3636 0.4545 -8879245748628236865 pitch=34.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 1.3636 0.0120 9198242139447305914
+clip heavy_gtr8_trem 4 4 1.3636 0.1364 -3826495951959396119 pitch=5.00000
+clip sg_rhythm 9 5 1.3636 0.4455 8389315799417713343 pitch=-2.00000
+clip sg_rhythm_pick 2 5 1.3636 0.0120 -2321899486259916173
+clip bass_low 9 6 1.3636 0.4455 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 1.3636 0.0818 6409629972151871260 level=0.49600
+clip mk_kick_knock 1 7 1.3636 0.0800 6409629972151871260 level=0.24000
+clip mk_kick_beater 2 7 1.3636 0.0300 6409629972151871260 level=0.72000
+clip brass_open_hat 1 10 1.3636 0.2273 -6912491217181790774 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 1.3636 0.2273 4546199896316431035 release=0.01500
+clip brass_open_hat_air 2 10 1.3636 0.2273 8186135592105137823 release=0.01500
+clip brass_open_hat_stick 2 10 1.3636 0.0300 -3932288803347702804
+clip heavy_gtr8_trem 4 4 1.4772 0.1364 7441292930484849499 pitch=5.00000
+clip mk_kick 1 7 1.4772 0.0818 5126638549490410439 level=0.37200
+clip mk_kick_knock 1 7 1.4772 0.0800 5126638549490410439 level=0.18000
+clip mk_kick_beater 2 7 1.4772 0.0300 5126638549490410439 level=0.54000
+clip mk_snare 2 8 1.4772 0.2735 858966422657739937 level=0.38503
+clip mk_snare_body 1 8 1.4772 0.1641 858966422657739937 level=0.33002
+clip mk_snare_crack 2 8 1.4772 0.0365 858966422657739937 level=0.41253
+clip heavy_gtr8_trem 4 4 1.5909 0.1364 -7836559291730060363 pitch=5.00000
+clip mk_kick 1 7 1.5909 0.0818 7685751380463450640 level=0.49600
+clip mk_kick_knock 1 7 1.5909 0.0800 7685751380463450640 level=0.24000
+clip mk_kick_beater 2 7 1.5909 0.0300 7685751380463450640 level=0.72000
+clip brass_open_hat 1 10 1.5909 0.2273 -2589693070250313924 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 1.5909 0.2273 8674137049105732359 release=0.01500
+clip brass_open_hat_air 2 10 1.5909 0.2273 8380766508274759329 release=0.01500
+clip brass_open_hat_stick 2 10 1.5909 0.0300 3787502527674740365
+clip heavy_gtr8_trem 4 4 1.7045 0.1364 -3915152026464203113 pitch=5.00000
+clip mk_kick 1 7 1.7045 0.0818 8560341499156904192 level=0.37200
+clip mk_kick_knock 1 7 1.7045 0.0800 8560341499156904192 level=0.18000
+clip mk_kick_beater 2 7 1.7045 0.0300 8560341499156904192 level=0.54000
+clip mk_snare 2 8 1.7045 0.2735 2204121871816498054 level=0.38503
+clip mk_snare_body 1 8 1.7045 0.1641 2204121871816498054 level=0.33002
+clip mk_snare_crack 2 8 1.7045 0.0365 2204121871816498054 level=0.41253
+clip vocals/107033__thebardofblasphemy__long-scream 6 16 1.7045 2.5000 8484081359887261781 level=0.56667 attack=0.56000 release=0.20000 pitch=0.94275 pitch_swp=2.40000 cutoff=0.43333 cutoff_swp=0.52000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 start=0.00000 speed=1.00000 voices=7.00000 gather=0.50000 drift=0.20000 chord=12.00000 wander=10.08000 scatter=0.30000 gather_swp=0.00000 lfo_rate=9.25400 lfo>pitch=0.00000 lfo>cut=0.17000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=-0.37333 reverb=0.30000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 file=vocals/107033__thebardofblasphemy__long-scream.wav keyed=2
+clip sg_clean 9 2 1.8181 0.6818 -8689536945275897533 pitch=33.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 1.8181 0.0120 7349406376665010535 pitch=2.00000
+clip heavy_gtr8_trem 4 4 1.8182 0.1364 6891191779068103182 pitch=4.00000
+clip sg_rhythm 9 5 1.8182 0.4455 6121317768761035932 pitch=-2.00000
+clip sg_rhythm_pick 2 5 1.8182 0.0120 2822407001503267891
+clip bass_low 9 6 1.8182 0.4501 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 1.8182 0.0818 1239574410877748250 level=0.49600
+clip mk_kick_knock 1 7 1.8182 0.0800 1239574410877748250 level=0.24000
+clip mk_kick_beater 2 7 1.8182 0.0300 1239574410877748250 level=0.72000
+clip brass_open_hat 1 10 1.8182 0.2272 4191379342156601177 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 1.8182 0.2272 -7070412232753682016 release=0.01500
+clip brass_open_hat_air 2 10 1.8182 0.2272 8568208046091132142 release=0.01500
+clip brass_open_hat_stick 2 10 1.8182 0.0300 322464793471459473
+clip heavy_gtr8_trem 4 4 1.9318 0.1364 -3975014924603542648 pitch=4.00000
+clip mk_kick 1 7 1.9318 0.0818 7217007944634657183 level=0.37200
+clip mk_kick_knock 1 7 1.9318 0.0800 7217007944634657183 level=0.18000
+clip mk_kick_beater 2 7 1.9318 0.0300 7217007944634657183 level=0.54000
+clip studio_pedal_hat 1 10 1.9318 0.0500 -6057881832072959819
+clip heavy_gtr8_trem 4 4 2.0454 0.1364 -8852514277192575256 pitch=4.00000
+clip mk_kick 1 7 2.0454 0.0818 3272896746308792561 level=0.49600
+clip mk_kick_knock 1 7 2.0454 0.0800 3272896746308792561 level=0.24000
+clip mk_kick_beater 2 7 2.0454 0.0300 3272896746308792561 level=0.72000
+clip brass_hat 1 9 2.0454 0.2273 2337055363199334359 release=0.01500 crv=-
+clip brass_hat_body 1 9 2.0454 0.2273 -6889974744668898748 release=0.01500
+clip brass_hat_air 2 9 2.0454 0.1410 -8206485430809569770
+clip brass_hat_stick 2 9 2.0454 0.0300 -5122872027673112523
+clip brass_open_hat 1 10 2.0454 0.2273 -2767008987531258722 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 2.0454 0.2273 -6625639559651808586 release=0.01500
+clip brass_open_hat_air 2 10 2.0454 0.2273 -3414906933432093362 release=0.01500
+clip brass_open_hat_stick 2 10 2.0454 0.0300 -4563769347015099007
+clip studio_pedal_hat 1 10 2.1590 0.0500 -5937684414212438660
+clip heavy_gtr8_trem 4 4 2.1591 0.1364 5912511058271464217 pitch=4.00000
+clip mk_kick 1 7 2.1591 0.0818 6978283945497074801 level=0.37200
+clip mk_kick_knock 1 7 2.1591 0.0800 6978283945497074801 level=0.18000
+clip mk_kick_beater 2 7 2.1591 0.0300 6978283945497074801 level=0.54000
+clip heavy_gtr8_trem 4 4 2.2727 0.1364 6593604954406993297 pitch=4.00000
+clip sg_rhythm 9 5 2.2727 0.4455 -6852002145759999289 pitch=-2.00000
+clip sg_rhythm_pick 2 5 2.2727 0.0120 -423861258578835316
+clip bass_low 9 6 2.2727 0.4446 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 2.2727 0.0818 8574675826002538288 level=0.49600
+clip mk_kick_knock 1 7 2.2727 0.0800 8574675826002538288 level=0.24000
+clip mk_kick_beater 2 7 2.2727 0.0300 8574675826002538288 level=0.72000
+clip brass_hat 1 9 2.2727 0.2273 -8658816950589560274 release=0.01500 crv=-
+clip brass_hat_body 1 9 2.2727 0.2273 -6476376226442053954 release=0.01500
+clip brass_hat_air 2 9 2.2727 0.1410 4635483831873074723
+clip brass_hat_stick 2 9 2.2727 0.0300 -2767222465333586891
+clip brass_open_hat 1 10 2.2727 0.2273 -2408894446067316034 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 2.2727 0.2273 -1514137826574930739 release=0.01500
+clip brass_open_hat_air 2 10 2.2727 0.2273 5917470180158201853 release=0.01500
+clip brass_open_hat_stick 2 10 2.2727 0.0300 -2160128190610006917
+clip heavy_gtr8_trem 4 4 2.3863 0.1364 -2106616764985639509 pitch=4.00000
+clip mk_kick 1 7 2.3863 0.0818 4087160836351862184 level=0.37200
+clip mk_kick_knock 1 7 2.3863 0.0800 4087160836351862184 level=0.18000
+clip mk_kick_beater 2 7 2.3863 0.0300 4087160836351862184 level=0.54000
+clip studio_pedal_hat 1 10 2.3863 0.0500 -5562530108053996456
+clip sg_clean 9 2 2.4999 0.2273 -6480934470367076857 pitch=24.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 2.4999 0.0120 5311536628726742895
+clip heavy_gtr8_trem 4 4 2.5000 0.1364 2060779629164741053 pitch=4.00000
+clip mk_kick 1 7 2.5000 0.0818 5996782888186574063 level=0.49600
+clip mk_kick_knock 1 7 2.5000 0.0800 5996782888186574063 level=0.24000
+clip mk_kick_beater 2 7 2.5000 0.0300 5996782888186574063 level=0.72000
+clip brass_hat 1 9 2.5000 0.2272 656100086119564704 release=0.01500 crv=-
+clip brass_hat_body 1 9 2.5000 0.2272 -730115766735849813 release=0.01500
+clip brass_hat_air 2 9 2.5000 0.1410 4450897648170472819
+clip brass_hat_stick 2 9 2.5000 0.0300 3228608864795036293
+clip brass_open_hat 1 10 2.5000 0.2272 -5580715842085479137 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 2.5000 0.2272 -856533627514292419 release=0.01500
+clip brass_open_hat_air 2 10 2.5000 0.2272 -236922218572100562 release=0.01500
+clip brass_open_hat_stick 2 10 2.5000 0.0300 -95912412274000207
+clip heavy_gtr8_trem 4 4 2.6136 0.1364 5386549527489987405 pitch=4.00000
+clip mk_kick 1 7 2.6136 0.0818 2286410803731137100 level=0.37200
+clip mk_kick_knock 1 7 2.6136 0.0800 2286410803731137100 level=0.18000
+clip mk_kick_beater 2 7 2.6136 0.0300 2286410803731137100 level=0.54000
+clip studio_pedal_hat 1 10 2.6136 0.0500 5562311706667705261
+clip sg_clean 9 2 2.7272 0.3409 1382785995641282826 pitch=33.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 2.7272 0.0120 -7536046311077168973 pitch=12.00000
+clip heavy_gtr8_trem 4 4 2.7272 0.1364 2908016539223229663 pitch=-2.00000
+clip sg_rhythm 9 5 2.7272 0.4455 1918212684653224403 pitch=-2.00000
+clip sg_rhythm_pick 2 5 2.7272 0.0120 -7350375094602476312
+clip bass_low 9 6 2.7272 0.4491 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 2.7272 0.0818 3999572664118112455 level=0.49600
+clip mk_kick_knock 1 7 2.7272 0.0800 3999572664118112455 level=0.24000
+clip mk_kick_beater 2 7 2.7272 0.0300 3999572664118112455 level=0.72000
+clip brass_open_hat 1 10 2.7272 0.2273 -7838871837819913890 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 2.7272 0.2273 -730940909539194703 release=0.01500
+clip brass_open_hat_air 2 10 2.7272 0.2273 8027612707094798979 release=0.01500
+clip brass_open_hat_stick 2 10 2.7272 0.0300 5885331414475914729
+clip studio_tom 1 11 2.7272 0.7000 8717129875140726951 pitch=9.00000
+clip studio_tom_stick 2 11 2.7272 0.0400 9077794564973429239
+clip heavy_gtr8_trem 4 4 2.8409 0.1364 -3657745598119613654 pitch=-2.00000
+clip mk_kick 1 7 2.8409 0.0818 8287587916955961831 level=0.37200
+clip mk_kick_knock 1 7 2.8409 0.0800 8287587916955961831 level=0.18000
+clip mk_kick_beater 2 7 2.8409 0.0300 8287587916955961831 level=0.54000
+clip studio_tom 1 11 2.8409 0.7000 8292021157016945663 pitch=9.00000
+clip studio_tom_stick 2 11 2.8409 0.0400 8605534080446419738
+clip heavy_gtr8_trem 4 4 2.9545 0.1364 4671815430582934713 pitch=-2.00000
+clip mk_kick 1 7 2.9545 0.0818 7964712790361568381 level=0.49600
+clip mk_kick_knock 1 7 2.9545 0.0800 7964712790361568381 level=0.24000
+clip mk_kick_beater 2 7 2.9545 0.0300 7964712790361568381 level=0.72000
+clip brass_open_hat 1 10 2.9545 0.2273 -7632920309267797561 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 2.9545 0.2273 -7013986276055585367 release=0.01500
+clip brass_open_hat_air 2 10 2.9545 0.2273 4579285667391389591 release=0.01500
+clip brass_open_hat_stick 2 10 2.9545 0.0300 7217348588945951483
+clip studio_tom 1 11 2.9545 0.7000 2155394269470752405 pitch=6.00000
+clip studio_tom_stick 2 11 2.9545 0.0400 105333680914662111
+clip sg_clean 9 2 3.0113 0.3409 -6315287671030114969 pitch=33.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 3.0113 0.0120 -551867257486282649 pitch=12.00000
+clip sg_clean 9 2 3.0113 0.3409 -753362583173284082 pitch=34.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 3.0113 0.0120 -6735919691306082076 pitch=12.00000
+clip heavy_gtr8_trem 4 4 3.0682 0.1364 -6117622275029563838 pitch=-2.00000
+clip mk_kick 1 7 3.0682 0.0818 2821323841304898609 level=0.37200
+clip mk_kick_knock 1 7 3.0682 0.0800 2821323841304898609 level=0.18000
+clip mk_kick_beater 2 7 3.0682 0.0300 2821323841304898609 level=0.54000
+clip studio_tom 1 11 3.0682 0.7000 1927012985760522794 pitch=6.00000
+clip studio_tom_stick 2 11 3.0682 0.0400 2535913685870886883
+clip heavy_gtr8_trem 4 4 3.1818 0.1364 2503744080249454390 pitch=-2.00000
+clip sg_rhythm 9 5 3.1818 0.4455 -744616087249168727 pitch=-2.00000
+clip sg_rhythm_pick 2 5 3.1818 0.0120 -1787960181887733415
+clip bass_low 9 6 3.1818 0.4437 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 3.1818 0.0818 6030810971456922117 level=0.49600
+clip mk_kick_knock 1 7 3.1818 0.0800 6030810971456922117 level=0.24000
+clip mk_kick_beater 2 7 3.1818 0.0300 6030810971456922117 level=0.72000
+clip brass_open_hat 1 10 3.1818 0.2273 3977648665531578333 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 3.1818 0.2273 7133154413916874488 release=0.01500
+clip brass_open_hat_air 2 10 3.1818 0.2273 2751772850892766836 release=0.01500
+clip brass_open_hat_stick 2 10 3.1818 0.0300 831389102010661975
+clip studio_tom 1 11 3.1818 0.7000 549717933485519860 pitch=3.00000
+clip studio_tom_stick 2 11 3.1818 0.0400 7092250926684376194
+clip heavy_gtr8_trem 4 4 3.2954 0.1364 -3990195371035293348 pitch=-2.00000
+clip mk_kick 1 7 3.2954 0.0818 7104108808065630809 level=0.37200
+clip mk_kick_knock 1 7 3.2954 0.0800 7104108808065630809 level=0.18000
+clip mk_kick_beater 2 7 3.2954 0.0300 7104108808065630809 level=0.54000
+clip studio_tom 1 11 3.2954 0.7000 5380658029880339935 pitch=3.00000
+clip studio_tom_stick 2 11 3.2954 0.0400 125885053425064435
+clip sg_clean 9 2 3.3522 0.3409 -6692556819374897994 pitch=34.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 3.3522 0.0120 7845939235829518524 pitch=12.00000
+clip sg_clean 9 2 3.3522 0.3409 -2934011143044412142 pitch=33.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 3.3522 0.0120 2684469229927896335 pitch=12.00000
+clip heavy_gtr8_trem 4 4 3.4091 0.1364 4168544737270552439 pitch=-2.00000
+clip mk_kick 1 7 3.4091 0.0818 6348767880239734321 level=0.49600
+clip mk_kick_knock 1 7 3.4091 0.0800 6348767880239734321 level=0.24000
+clip mk_kick_beater 2 7 3.4091 0.0300 6348767880239734321 level=0.72000
+clip brass_open_hat 1 10 3.4091 1.3000 4724305622110510808 crv=-
+clip brass_open_hat_body 1 10 3.4091 1.3000 -4309329523948101562
+clip brass_open_hat_air 2 10 3.4091 0.8530 -1734770209911041251
+clip brass_open_hat_stick 2 10 3.4091 0.0300 -1808154786360284036
+clip studio_tom 1 11 3.4091 0.7000 6792296063251447515 pitch=0.00000
+clip studio_tom_stick 2 11 3.4091 0.0400 4383607957426914220
+clip heavy_gtr8_trem 4 4 3.5227 0.1364 -6274523937842988485 pitch=-2.00000
+clip mk_kick 1 7 3.5227 0.0818 5735765897280724546 level=0.37200
+clip mk_kick_knock 1 7 3.5227 0.0800 5735765897280724546 level=0.18000
+clip mk_kick_beater 2 7 3.5227 0.0300 5735765897280724546 level=0.54000
+clip studio_tom 1 11 3.5227 0.7000 2326726443382500979 pitch=0.00000
+clip studio_tom_stick 2 11 3.5227 0.0400 6426576528235891806
+clip lead_sigh 4 2 3.6363 2.2727 2186891037352155985 pitch=34.20000 phaser_rate=0.20920 ph_stages=6.00000
+clip heavy_gtr8 4 4 3.6363 0.9545 -6914869168194524739 pitch=-14.00000
+clip bass_gtr 4 5 3.6363 0.9071 -1106581390662291858 pitch=-14.00000
+clip bass_low 9 6 3.6363 0.9091 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 3.6363 0.2600 2993073668966481445
+clip mk_kick_knock 1 7 3.6363 0.0800 2993073668966481445
+clip mk_kick_beater 2 7 3.6363 0.0300 2993073668966481445
+clip brass_crash 1 10 3.6363 0.9091 7766662755049940882 release=0.01500 crv=-
+clip brass_crash_body 1 10 3.6363 0.9091 -9120885948785895364 release=0.01500
+clip brass_crash_air 2 10 3.6363 0.9091 6358809484877851767 release=0.01500
+clip brass_crash_stick 2 10 3.6363 0.0240 3074125871399043601
+clip voice_ah 1 14 3.6363 3.4091 -568194104217554652 pitch=22.00000
+clip voice_ah_f2 1 14 3.6363 3.4091 -3323814876249195722 pitch=22.00000
+clip voice_ah_f3 1 14 3.6363 3.4091 9193315402926608440 pitch=22.00000
+clip vocals/107033__thebardofblasphemy__long-scream 6 16 3.6363 2.9545 7112373754622240391 level=0.49333 attack=0.30000 release=0.60000 pitch=-5.05725 pitch_swp=0.00000 cutoff=0.82667 cutoff_swp=-0.42667 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 start=0.00000 speed=0.64000 voices=3.00000 gather=1.00000 drift=0.20000 chord=1.00000 wander=7.00000 scatter=0.30000 gather_swp=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=-0.00400 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 file=vocals/107033__thebardofblasphemy__long-scream.wav keyed=2 crv=pitch/8.4375/0/-/0:1;0.50617:-0.01124;0.75926:0.52809
+clip heavy_gtr8 4 4 3.6443 0.9545 5937659223891895022 pitch=-2.00000
+clip heavy_gtr8 4 4 4.5454 1.0909 2489770191923045489 pitch=-15.00000
+clip bass_gtr 4 5 4.5454 0.9071 -3520150746957155500 pitch=-15.00000
+clip bass_low 9 6 4.5454 0.9089 1207 release=0.03000 pitch=-3.00000
+clip mk_kick 1 7 4.5454 0.2600 6139514080736961040
+clip mk_kick_knock 1 7 4.5454 0.0800 6139514080736961040
+clip mk_kick_beater 2 7 4.5454 0.0300 6139514080736961040
+clip mk_snare 2 8 4.5454 0.2735 6696221087748074078
+clip mk_snare_body 1 8 4.5454 0.1641 6696221087748074078
+clip mk_snare_crack 2 8 4.5454 0.0365 6696221087748074078
+clip brass_crash 1 10 4.5454 0.9091 8896839391595597704 release=0.01500 crv=-
+clip brass_crash_body 1 10 4.5454 0.9091 -1159774435471146846 release=0.01500
+clip brass_crash_air 2 10 4.5454 0.9091 -4694669232465444527 release=0.01500
+clip brass_crash_stick 2 10 4.5454 0.0240 -1104030970425199395
+clip heavy_gtr8 4 4 4.5534 1.0909 3285748465709731786 pitch=-3.00000
+clip heavy_gtr8 4 4 5.4545 1.5909 -3686155570694587185 pitch=-15.00000
+clip bass_gtr 4 5 5.4545 1.5909 5416604658883002673 pitch=-15.00000
+clip bass_low 9 6 5.4545 1.5918 1207 release=0.03000 pitch=-3.00000
+clip mk_kick 1 7 5.4545 0.2600 858714806746609353
+clip mk_kick_knock 1 7 5.4545 0.0800 858714806746609353
+clip mk_kick_beater 2 7 5.4545 0.0300 858714806746609353
+clip brass_crash 1 10 5.4545 4.0053 -7085971951809717590 crv=-
+clip brass_crash_body 1 10 5.4545 4.0053 2500686032280925968
+clip brass_crash_air 2 10 5.4545 1.6983 -1911161432905773527
+clip brass_crash_stick 2 10 5.4545 0.0240 -5453609983450945672
+clip heavy_gtr8 4 4 5.4625 1.5909 84060419425858000 pitch=-3.00000
+clip noir_felt 1 11 7.2727 1.0455 4549356044210660528 pitch=29.00000
+clip ocarina 8 12 7.2727 1.0455 8266564611559714482 pitch=17.00000
+clip nylon 4 13 7.2727 1.8182 8637586565562471428 level=0.29381 pitch=-3.00000
+clip ooh_soft 0 15 7.2727 2.0455 893908460565902609 pitch=9.00000
+clip nylon 4 13 7.5000 0.7273 2283749908675397065 level=0.29381 pitch=9.00000
+clip nylon 4 13 7.7272 0.7273 8436558884654080888 level=0.29381 pitch=12.00000
+clip nylon 4 13 7.9545 0.7273 8487123948445963480 level=0.29381 pitch=16.00000
+clip noir_felt 1 11 8.1818 1.0455 -2417703827775333254 pitch=33.00000
+clip ocarina 8 12 8.1818 1.0455 5543496687385401609 pitch=21.00000
+clip nylon 4 13 8.1818 0.7273 7078008843952907757 level=0.29381 pitch=12.00000
+clip nylon 4 13 8.4091 0.7273 6204924598180032783 level=0.29381 pitch=9.00000
+clip nylon 4 13 8.6363 0.7273 9199132346600717105 level=0.29381 pitch=4.00000
+clip nylon 4 13 8.8636 0.7273 8404219622912750200 level=0.29381 pitch=9.00000
+clip noir_felt 1 11 9.0909 1.0455 6203526224592726656 pitch=31.00000
+clip ocarina 8 12 9.0909 1.0455 6958259688941299723 pitch=19.00000
+clip nylon 4 13 9.0909 1.8182 1004396929883949644 level=0.29381 pitch=-2.00000
+clip ooh_soft 0 15 9.0909 2.0455 4706884591353012027 pitch=10.00000 chord=2.00000
+clip nylon 4 13 9.3182 0.7273 1424916215614808463 level=0.29381 pitch=10.00000
+clip nylon 4 13 9.5454 0.7273 754336467990026246 level=0.29381 pitch=14.00000
+clip nylon 4 13 9.7727 0.7273 4163985437857427167 level=0.29381 pitch=17.00000
+clip noir_felt 1 11 10.0000 1.0455 -4653517098498147336 pitch=29.00000
+clip ocarina 8 12 10.0000 1.0455 3723023367783451446 pitch=17.00000
+clip nylon 4 13 10.0000 0.7273 1638972489194744940 level=0.29381 pitch=14.00000
+clip nylon 4 13 10.2272 0.7273 2239751370919664090 level=0.29381 pitch=10.00000
+clip nylon 4 13 10.4545 0.7273 3637918516380827734 level=0.29381 pitch=5.00000
+clip nylon 4 13 10.6818 0.7273 4667039309658139706 level=0.29381 pitch=10.00000
+clip heavy_gtr8_trem 4 4 12.7273 0.1364 9165659016955548777 pitch=7.00000
+clip sg_rhythm 9 5 12.7273 0.4455 -778567267612696567 pitch=-2.00000
+clip sg_rhythm_pick 2 5 12.7273 0.0120 3289071154108847768
+clip bass_low 9 6 12.7273 0.4419 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 12.7273 0.0818 3362837555614042679 level=0.49600
+clip mk_kick_knock 1 7 12.7273 0.0800 3362837555614042679 level=0.24000
+clip mk_kick_beater 2 7 12.7273 0.0300 3362837555614042679 level=0.72000
+clip brass_open_hat 1 10 12.7273 0.2272 5954871347171999471 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 12.7273 0.2272 -5696345574749042110 release=0.01500
+clip brass_open_hat_air 2 10 12.7273 0.2272 3995280544249799145 release=0.01500
+clip brass_open_hat_stick 2 10 12.7273 0.0300 577654356778550788
+clip brass_crash 1 10 12.7273 3.6363 51291523833228703 release=0.01500 crv=-
+clip brass_crash_body 1 10 12.7273 3.6363 -2489536690677431005 release=0.01500
+clip brass_crash_air 2 10 12.7273 1.6983 -3928968293356915099
+clip brass_crash_stick 2 10 12.7273 0.0240 -2324347805735916995
+clip heavy_gtr8_trem 4 4 12.8409 0.1364 9034333194979125113 pitch=7.00000
+clip mk_kick 1 7 12.8409 0.0818 5917487056400683368 level=0.37200
+clip mk_kick_knock 1 7 12.8409 0.0800 5917487056400683368 level=0.18000
+clip mk_kick_beater 2 7 12.8409 0.0300 5917487056400683368 level=0.54000
+clip mk_snare 2 8 12.8409 0.2735 4895051258167440887 level=0.38503
+clip mk_snare_body 1 8 12.8409 0.1641 4895051258167440887 level=0.33002
+clip mk_snare_crack 2 8 12.8409 0.0365 4895051258167440887 level=0.41253
+clip heavy_gtr8_trem 4 4 12.9545 0.1364 -2318332666095299493 pitch=7.00000
+clip mk_kick 1 7 12.9545 0.0818 8860417942491727390 level=0.49600
+clip mk_kick_knock 1 7 12.9545 0.0800 8860417942491727390 level=0.24000
+clip mk_kick_beater 2 7 12.9545 0.0300 8860417942491727390 level=0.72000
+clip brass_open_hat 1 10 12.9545 0.2273 5984639647415844969 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 12.9545 0.2273 3636792654953602372 release=0.01500
+clip brass_open_hat_air 2 10 12.9545 0.2273 -1932267253796043456 release=0.01500
+clip brass_open_hat_stick 2 10 12.9545 0.0300 -7263562614141892291
+clip heavy_gtr8_trem 4 4 13.0682 0.1364 -7191691280889675719 pitch=7.00000
+clip mk_kick 1 7 13.0682 0.0818 1470616888826042764 level=0.37200
+clip mk_kick_knock 1 7 13.0682 0.0800 1470616888826042764 level=0.18000
+clip mk_kick_beater 2 7 13.0682 0.0300 1470616888826042764 level=0.54000
+clip mk_snare 2 8 13.0682 0.2735 1929159751063371753 level=0.38503
+clip mk_snare_body 1 8 13.0682 0.1641 1929159751063371753 level=0.33002
+clip mk_snare_crack 2 8 13.0682 0.0365 1929159751063371753 level=0.41253
+clip heavy_gtr8_trem 4 4 13.1818 0.1364 -6257757021886042576 pitch=7.00000
+clip sg_rhythm 9 5 13.1818 0.4455 8032328774373850692 pitch=-2.00000
+clip sg_rhythm_pick 2 5 13.1818 0.0120 -1418564258506584947
+clip bass_low 9 6 13.1818 0.4464 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 13.1818 0.0818 6521932979008404063 level=0.49600
+clip mk_kick_knock 1 7 13.1818 0.0800 6521932979008404063 level=0.24000
+clip mk_kick_beater 2 7 13.1818 0.0300 6521932979008404063 level=0.72000
+clip brass_open_hat 1 10 13.1818 0.2273 2692831968269730522 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 13.1818 0.2273 -2490642029439462822 release=0.01500
+clip brass_open_hat_air 2 10 13.1818 0.2273 5483222783518263730 release=0.01500
+clip brass_open_hat_stick 2 10 13.1818 0.0300 -6881834055547744829
+clip heavy_gtr8_trem 4 4 13.2955 0.1364 6650321040980674582 pitch=7.00000
+clip mk_kick 1 7 13.2955 0.0818 2873885506350279109 level=0.37200
+clip mk_kick_knock 1 7 13.2955 0.0800 2873885506350279109 level=0.18000
+clip mk_kick_beater 2 7 13.2955 0.0300 2873885506350279109 level=0.54000
+clip mk_snare 2 8 13.2955 0.2735 3471719155142804368 level=0.38503
+clip mk_snare_body 1 8 13.2955 0.1641 3471719155142804368 level=0.33002
+clip mk_snare_crack 2 8 13.2955 0.0365 3471719155142804368 level=0.41253
+clip heavy_gtr8_trem 4 4 13.4091 0.1364 7646484608453998210 pitch=7.00000
+clip mk_kick 1 7 13.4091 0.0818 786352585505353142 level=0.49600
+clip mk_kick_knock 1 7 13.4091 0.0800 786352585505353142 level=0.24000
+clip mk_kick_beater 2 7 13.4091 0.0300 786352585505353142 level=0.72000
+clip brass_open_hat 1 10 13.4091 0.2273 668584711584756231 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 13.4091 0.2273 -2213507064199077829 release=0.01500
+clip brass_open_hat_air 2 10 13.4091 0.2273 -4282726307755143985 release=0.01500
+clip brass_open_hat_stick 2 10 13.4091 0.0300 -7671943303946724824
+clip heavy_gtr8_trem 4 4 13.5227 0.1364 3391297140211122547 pitch=7.00000
+clip mk_kick 1 7 13.5227 0.0818 6510590100685547759 level=0.37200
+clip mk_kick_knock 1 7 13.5227 0.0800 6510590100685547759 level=0.18000
+clip mk_kick_beater 2 7 13.5227 0.0300 6510590100685547759 level=0.54000
+clip mk_snare 2 8 13.5227 0.2735 8842112155261453198 level=0.38503
+clip mk_snare_body 1 8 13.5227 0.1641 8842112155261453198 level=0.33002
+clip mk_snare_crack 2 8 13.5227 0.0365 8842112155261453198 level=0.41253
+clip sg_clean 9 2 13.6363 0.4545 4034626619043861802 pitch=36.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 13.6363 0.0120 1142589728308517954 pitch=-2.00000
+clip heavy_gtr8_trem 4 4 13.6364 0.1364 -8648507809373321205 pitch=5.00000
+clip sg_rhythm 9 5 13.6364 0.4455 -6607216796952025542 pitch=-2.00000
+clip sg_rhythm_pick 2 5 13.6364 0.0120 -159346916277629776
+clip bass_low 9 6 13.6364 0.4410 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 13.6364 0.0818 2750962143691514800 level=0.49600
+clip mk_kick_knock 1 7 13.6364 0.0800 2750962143691514800 level=0.24000
+clip mk_kick_beater 2 7 13.6364 0.0300 2750962143691514800 level=0.72000
+clip brass_open_hat 1 10 13.6364 0.2272 4705102008109297644 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 13.6364 0.2272 3044536113201152243 release=0.01500
+clip brass_open_hat_air 2 10 13.6364 0.2272 -269229709907373667 release=0.01500
+clip brass_open_hat_stick 2 10 13.6364 0.0300 -7294638999982270062
+clip heavy_gtr8_trem 4 4 13.7500 0.1364 901216827301074228 pitch=5.00000
+clip mk_kick 1 7 13.7500 0.0818 757445465540466932 level=0.37200
+clip mk_kick_knock 1 7 13.7500 0.0800 757445465540466932 level=0.18000
+clip mk_kick_beater 2 7 13.7500 0.0300 757445465540466932 level=0.54000
+clip mk_snare 2 8 13.7500 0.2735 2896942875727517194 level=0.38503
+clip mk_snare_body 1 8 13.7500 0.1641 2896942875727517194 level=0.33002
+clip mk_snare_crack 2 8 13.7500 0.0365 2896942875727517194 level=0.41253
+clip heavy_gtr8_trem 4 4 13.8636 0.1364 1206247788087345203 pitch=5.00000
+clip mk_kick 1 7 13.8636 0.0818 1223888129966023216 level=0.49600
+clip mk_kick_knock 1 7 13.8636 0.0800 1223888129966023216 level=0.24000
+clip mk_kick_beater 2 7 13.8636 0.0300 1223888129966023216 level=0.72000
+clip brass_open_hat 1 10 13.8636 0.2273 8975197371373971255 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 13.8636 0.2273 4779442472266090594 release=0.01500
+clip brass_open_hat_air 2 10 13.8636 0.2273 -4085930672485369069 release=0.01500
+clip brass_open_hat_stick 2 10 13.8636 0.0300 9061225732510259769
+clip heavy_gtr8_trem 4 4 13.9773 0.1364 -3450355319167978644 pitch=5.00000
+clip mk_kick 1 7 13.9773 0.0818 2715227130478345176 level=0.37200
+clip mk_kick_knock 1 7 13.9773 0.0800 2715227130478345176 level=0.18000
+clip mk_kick_beater 2 7 13.9773 0.0300 2715227130478345176 level=0.54000
+clip mk_snare 2 8 13.9773 0.2735 2278553621440750762 level=0.38503
+clip mk_snare_body 1 8 13.9773 0.1641 2278553621440750762 level=0.33002
+clip mk_snare_crack 2 8 13.9773 0.0365 2278553621440750762 level=0.41253
+clip sg_clean 9 2 14.0909 0.4545 -8879245748628236865 pitch=34.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 14.0909 0.0120 9198242139447305914
+clip heavy_gtr8_trem 4 4 14.0909 0.1364 -3826495951959396119 pitch=5.00000
+clip sg_rhythm 9 5 14.0909 0.4455 8389315799417713343 pitch=-2.00000
+clip sg_rhythm_pick 2 5 14.0909 0.0120 -2321899486259916173
+clip bass_low 9 6 14.0909 0.4455 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 14.0909 0.0818 6409629972151871260 level=0.49600
+clip mk_kick_knock 1 7 14.0909 0.0800 6409629972151871260 level=0.24000
+clip mk_kick_beater 2 7 14.0909 0.0300 6409629972151871260 level=0.72000
+clip brass_open_hat 1 10 14.0909 0.2273 -6912491217181790774 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 14.0909 0.2273 4546199896316431035 release=0.01500
+clip brass_open_hat_air 2 10 14.0909 0.2273 8186135592105137823 release=0.01500
+clip brass_open_hat_stick 2 10 14.0909 0.0300 -3932288803347702804
+clip heavy_gtr8_trem 4 4 14.2045 0.1364 7441292930484849499 pitch=5.00000
+clip mk_kick 1 7 14.2045 0.0818 5126638549490410439 level=0.37200
+clip mk_kick_knock 1 7 14.2045 0.0800 5126638549490410439 level=0.18000
+clip mk_kick_beater 2 7 14.2045 0.0300 5126638549490410439 level=0.54000
+clip mk_snare 2 8 14.2045 0.2735 858966422657739937 level=0.38503
+clip mk_snare_body 1 8 14.2045 0.1641 858966422657739937 level=0.33002
+clip mk_snare_crack 2 8 14.2045 0.0365 858966422657739937 level=0.41253
+clip heavy_gtr8_trem 4 4 14.3182 0.1364 -7836559291730060363 pitch=5.00000
+clip mk_kick 1 7 14.3182 0.0818 7685751380463450640 level=0.49600
+clip mk_kick_knock 1 7 14.3182 0.0800 7685751380463450640 level=0.24000
+clip mk_kick_beater 2 7 14.3182 0.0300 7685751380463450640 level=0.72000
+clip brass_open_hat 1 10 14.3182 0.2273 -2589693070250313924 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 14.3182 0.2273 8674137049105732359 release=0.01500
+clip brass_open_hat_air 2 10 14.3182 0.2273 8380766508274759329 release=0.01500
+clip brass_open_hat_stick 2 10 14.3182 0.0300 3787502527674740365
+clip heavy_gtr8_trem 4 4 14.4318 0.1364 -3915152026464203113 pitch=5.00000
+clip mk_kick 1 7 14.4318 0.0818 8560341499156904192 level=0.37200
+clip mk_kick_knock 1 7 14.4318 0.0800 8560341499156904192 level=0.18000
+clip mk_kick_beater 2 7 14.4318 0.0300 8560341499156904192 level=0.54000
+clip mk_snare 2 8 14.4318 0.2735 2204121871816498054 level=0.38503
+clip mk_snare_body 1 8 14.4318 0.1641 2204121871816498054 level=0.33002
+clip mk_snare_crack 2 8 14.4318 0.0365 2204121871816498054 level=0.41253
+clip vocals/107033__thebardofblasphemy__long-scream 6 16 14.4318 2.5000 8484081359887261781 level=0.56667 attack=0.56000 release=0.20000 pitch=0.94275 pitch_swp=2.40000 cutoff=0.43333 cutoff_swp=0.52000 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 start=0.00000 speed=1.00000 voices=7.00000 gather=0.50000 drift=0.20000 chord=12.00000 wander=10.08000 scatter=0.30000 gather_swp=0.00000 lfo_rate=9.25400 lfo>pitch=0.00000 lfo>cut=0.17000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=-0.37333 reverb=0.30000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 file=vocals/107033__thebardofblasphemy__long-scream.wav keyed=2
+clip sg_clean 9 2 14.5454 0.6818 -8689536945275897533 pitch=33.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 14.5454 0.0120 7349406376665010535 pitch=2.00000
+clip heavy_gtr8_trem 4 4 14.5455 0.1364 6891191779068103182 pitch=4.00000
+clip sg_rhythm 9 5 14.5455 0.4455 6121317768761035932 pitch=-2.00000
+clip sg_rhythm_pick 2 5 14.5455 0.0120 2822407001503267891
+clip bass_low 9 6 14.5455 0.4501 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 14.5455 0.0818 1239574410877748250 level=0.49600
+clip mk_kick_knock 1 7 14.5455 0.0800 1239574410877748250 level=0.24000
+clip mk_kick_beater 2 7 14.5455 0.0300 1239574410877748250 level=0.72000
+clip brass_open_hat 1 10 14.5455 0.2272 4191379342156601177 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 14.5455 0.2272 -7070412232753682016 release=0.01500
+clip brass_open_hat_air 2 10 14.5455 0.2272 8568208046091132142 release=0.01500
+clip brass_open_hat_stick 2 10 14.5455 0.0300 322464793471459473
+clip heavy_gtr8_trem 4 4 14.6591 0.1364 -3975014924603542648 pitch=4.00000
+clip mk_kick 1 7 14.6591 0.0818 7217007944634657183 level=0.37200
+clip mk_kick_knock 1 7 14.6591 0.0800 7217007944634657183 level=0.18000
+clip mk_kick_beater 2 7 14.6591 0.0300 7217007944634657183 level=0.54000
+clip studio_pedal_hat 1 10 14.6591 0.0500 -6057881832072959819
+clip heavy_gtr8_trem 4 4 14.7727 0.1364 -8852514277192575256 pitch=4.00000
+clip mk_kick 1 7 14.7727 0.0818 3272896746308792561 level=0.49600
+clip mk_kick_knock 1 7 14.7727 0.0800 3272896746308792561 level=0.24000
+clip mk_kick_beater 2 7 14.7727 0.0300 3272896746308792561 level=0.72000
+clip brass_hat 1 9 14.7727 0.2273 2337055363199334359 release=0.01500 crv=-
+clip brass_hat_body 1 9 14.7727 0.2273 -6889974744668898748 release=0.01500
+clip brass_hat_air 2 9 14.7727 0.1410 -8206485430809569770
+clip brass_hat_stick 2 9 14.7727 0.0300 -5122872027673112523
+clip brass_open_hat 1 10 14.7727 0.2273 -2767008987531258722 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 14.7727 0.2273 -6625639559651808586 release=0.01500
+clip brass_open_hat_air 2 10 14.7727 0.2273 -3414906933432093362 release=0.01500
+clip brass_open_hat_stick 2 10 14.7727 0.0300 -4563769347015099007
+clip studio_pedal_hat 1 10 14.8863 0.0500 -5937684414212438660
+clip heavy_gtr8_trem 4 4 14.8864 0.1364 5912511058271464217 pitch=4.00000
+clip mk_kick 1 7 14.8864 0.0818 6978283945497074801 level=0.37200
+clip mk_kick_knock 1 7 14.8864 0.0800 6978283945497074801 level=0.18000
+clip mk_kick_beater 2 7 14.8864 0.0300 6978283945497074801 level=0.54000
+clip heavy_gtr8_trem 4 4 15.0000 0.1364 6593604954406993297 pitch=4.00000
+clip sg_rhythm 9 5 15.0000 0.4455 -6852002145759999289 pitch=-2.00000
+clip sg_rhythm_pick 2 5 15.0000 0.0120 -423861258578835316
+clip bass_low 9 6 15.0000 0.4446 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 15.0000 0.0818 8574675826002538288 level=0.49600
+clip mk_kick_knock 1 7 15.0000 0.0800 8574675826002538288 level=0.24000
+clip mk_kick_beater 2 7 15.0000 0.0300 8574675826002538288 level=0.72000
+clip brass_hat 1 9 15.0000 0.2273 -8658816950589560274 release=0.01500 crv=-
+clip brass_hat_body 1 9 15.0000 0.2273 -6476376226442053954 release=0.01500
+clip brass_hat_air 2 9 15.0000 0.1410 4635483831873074723
+clip brass_hat_stick 2 9 15.0000 0.0300 -2767222465333586891
+clip brass_open_hat 1 10 15.0000 0.2273 -2408894446067316034 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 15.0000 0.2273 -1514137826574930739 release=0.01500
+clip brass_open_hat_air 2 10 15.0000 0.2273 5917470180158201853 release=0.01500
+clip brass_open_hat_stick 2 10 15.0000 0.0300 -2160128190610006917
+clip heavy_gtr8_trem 4 4 15.1136 0.1364 -2106616764985639509 pitch=4.00000
+clip mk_kick 1 7 15.1136 0.0818 4087160836351862184 level=0.37200
+clip mk_kick_knock 1 7 15.1136 0.0800 4087160836351862184 level=0.18000
+clip mk_kick_beater 2 7 15.1136 0.0300 4087160836351862184 level=0.54000
+clip studio_pedal_hat 1 10 15.1136 0.0500 -5562530108053996456
+clip sg_clean 9 2 15.2272 0.2273 -6480934470367076857 pitch=24.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 15.2272 0.0120 5311536628726742895
+clip heavy_gtr8_trem 4 4 15.2273 0.1364 2060779629164741053 pitch=4.00000
+clip mk_kick 1 7 15.2273 0.0818 5996782888186574063 level=0.49600
+clip mk_kick_knock 1 7 15.2273 0.0800 5996782888186574063 level=0.24000
+clip mk_kick_beater 2 7 15.2273 0.0300 5996782888186574063 level=0.72000
+clip brass_hat 1 9 15.2273 0.2272 656100086119564704 release=0.01500 crv=-
+clip brass_hat_body 1 9 15.2273 0.2272 -730115766735849813 release=0.01500
+clip brass_hat_air 2 9 15.2273 0.1410 4450897648170472819
+clip brass_hat_stick 2 9 15.2273 0.0300 3228608864795036293
+clip brass_open_hat 1 10 15.2273 0.2272 -5580715842085479137 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 15.2273 0.2272 -856533627514292419 release=0.01500
+clip brass_open_hat_air 2 10 15.2273 0.2272 -236922218572100562 release=0.01500
+clip brass_open_hat_stick 2 10 15.2273 0.0300 -95912412274000207
+clip heavy_gtr8_trem 4 4 15.3409 0.1364 5386549527489987405 pitch=4.00000
+clip mk_kick 1 7 15.3409 0.0818 2286410803731137100 level=0.37200
+clip mk_kick_knock 1 7 15.3409 0.0800 2286410803731137100 level=0.18000
+clip mk_kick_beater 2 7 15.3409 0.0300 2286410803731137100 level=0.54000
+clip studio_pedal_hat 1 10 15.3409 0.0500 5562311706667705261
+clip sg_clean 9 2 15.4545 0.3409 1382785995641282826 pitch=33.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 15.4545 0.0120 -7536046311077168973 pitch=12.00000
+clip heavy_gtr8_trem 4 4 15.4545 0.1364 2908016539223229663 pitch=-2.00000
+clip sg_rhythm 9 5 15.4545 0.4455 1918212684653224403 pitch=-2.00000
+clip sg_rhythm_pick 2 5 15.4545 0.0120 -7350375094602476312
+clip bass_low 9 6 15.4545 0.4491 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 15.4545 0.0818 3999572664118112455 level=0.49600
+clip mk_kick_knock 1 7 15.4545 0.0800 3999572664118112455 level=0.24000
+clip mk_kick_beater 2 7 15.4545 0.0300 3999572664118112455 level=0.72000
+clip brass_open_hat 1 10 15.4545 0.2273 -7838871837819913890 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 15.4545 0.2273 -730940909539194703 release=0.01500
+clip brass_open_hat_air 2 10 15.4545 0.2273 8027612707094798979 release=0.01500
+clip brass_open_hat_stick 2 10 15.4545 0.0300 5885331414475914729
+clip studio_tom 1 11 15.4545 0.7000 8717129875140726951 pitch=9.00000
+clip studio_tom_stick 2 11 15.4545 0.0400 9077794564973429239
+clip heavy_gtr8_trem 4 4 15.5682 0.1364 -3657745598119613654 pitch=-2.00000
+clip mk_kick 1 7 15.5682 0.0818 8287587916955961831 level=0.37200
+clip mk_kick_knock 1 7 15.5682 0.0800 8287587916955961831 level=0.18000
+clip mk_kick_beater 2 7 15.5682 0.0300 8287587916955961831 level=0.54000
+clip studio_tom 1 11 15.5682 0.7000 8292021157016945663 pitch=9.00000
+clip studio_tom_stick 2 11 15.5682 0.0400 8605534080446419738
+clip heavy_gtr8_trem 4 4 15.6818 0.1364 4671815430582934713 pitch=-2.00000
+clip mk_kick 1 7 15.6818 0.0818 7964712790361568381 level=0.49600
+clip mk_kick_knock 1 7 15.6818 0.0800 7964712790361568381 level=0.24000
+clip mk_kick_beater 2 7 15.6818 0.0300 7964712790361568381 level=0.72000
+clip brass_open_hat 1 10 15.6818 0.2273 -7632920309267797561 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 15.6818 0.2273 -7013986276055585367 release=0.01500
+clip brass_open_hat_air 2 10 15.6818 0.2273 4579285667391389591 release=0.01500
+clip brass_open_hat_stick 2 10 15.6818 0.0300 7217348588945951483
+clip studio_tom 1 11 15.6818 0.7000 2155394269470752405 pitch=6.00000
+clip studio_tom_stick 2 11 15.6818 0.0400 105333680914662111
+clip sg_clean 9 2 15.7386 0.3409 -6315287671030114969 pitch=33.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 15.7386 0.0120 -551867257486282649 pitch=12.00000
+clip sg_clean 9 2 15.7386 0.3409 -753362583173284082 pitch=34.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 15.7386 0.0120 -6735919691306082076 pitch=12.00000
+clip heavy_gtr8_trem 4 4 15.7955 0.1364 -6117622275029563838 pitch=-2.00000
+clip mk_kick 1 7 15.7955 0.0818 2821323841304898609 level=0.37200
+clip mk_kick_knock 1 7 15.7955 0.0800 2821323841304898609 level=0.18000
+clip mk_kick_beater 2 7 15.7955 0.0300 2821323841304898609 level=0.54000
+clip studio_tom 1 11 15.7955 0.7000 1927012985760522794 pitch=6.00000
+clip studio_tom_stick 2 11 15.7955 0.0400 2535913685870886883
+clip heavy_gtr8_trem 4 4 15.9091 0.1364 2503744080249454390 pitch=-2.00000
+clip sg_rhythm 9 5 15.9091 0.4455 -744616087249168727 pitch=-2.00000
+clip sg_rhythm_pick 2 5 15.9091 0.0120 -1787960181887733415
+clip bass_low 9 6 15.9091 0.4437 1207 release=0.03000 pitch=-2.00000
+clip mk_kick 1 7 15.9091 0.0818 6030810971456922117 level=0.49600
+clip mk_kick_knock 1 7 15.9091 0.0800 6030810971456922117 level=0.24000
+clip mk_kick_beater 2 7 15.9091 0.0300 6030810971456922117 level=0.72000
+clip brass_open_hat 1 10 15.9091 0.2273 3977648665531578333 release=0.01500 crv=-
+clip brass_open_hat_body 1 10 15.9091 0.2273 7133154413916874488 release=0.01500
+clip brass_open_hat_air 2 10 15.9091 0.2273 2751772850892766836 release=0.01500
+clip brass_open_hat_stick 2 10 15.9091 0.0300 831389102010661975
+clip studio_tom 1 11 15.9091 0.7000 549717933485519860 pitch=3.00000
+clip studio_tom_stick 2 11 15.9091 0.0400 7092250926684376194
+clip heavy_gtr8_trem 4 4 16.0227 0.1364 -3990195371035293348 pitch=-2.00000
+clip mk_kick 1 7 16.0227 0.0818 7104108808065630809 level=0.37200
+clip mk_kick_knock 1 7 16.0227 0.0800 7104108808065630809 level=0.18000
+clip mk_kick_beater 2 7 16.0227 0.0300 7104108808065630809 level=0.54000
+clip studio_tom 1 11 16.0227 0.7000 5380658029880339935 pitch=3.00000
+clip studio_tom_stick 2 11 16.0227 0.0400 125885053425064435
+clip sg_clean 9 2 16.0795 0.3409 -6692556819374897994 pitch=34.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 16.0795 0.0120 7845939235829518524 pitch=12.00000
+clip sg_clean 9 2 16.0795 0.3409 -2934011143044412142 pitch=33.00000 detune=0.00000 mix=0.14667 crv=pitch/0.18/0.09/-/0:0;0.26235:0.83146;1:0
+clip sg_clean_pick 2 2 16.0795 0.0120 2684469229927896335 pitch=12.00000
+clip heavy_gtr8_trem 4 4 16.1364 0.1364 4168544737270552439 pitch=-2.00000
+clip mk_kick 1 7 16.1364 0.0818 6348767880239734321 level=0.49600
+clip mk_kick_knock 1 7 16.1364 0.0800 6348767880239734321 level=0.24000
+clip mk_kick_beater 2 7 16.1364 0.0300 6348767880239734321 level=0.72000
+clip brass_open_hat 1 10 16.1364 1.3000 4724305622110510808 crv=-
+clip brass_open_hat_body 1 10 16.1364 1.3000 -4309329523948101562
+clip brass_open_hat_air 2 10 16.1364 0.8530 -1734770209911041251
+clip brass_open_hat_stick 2 10 16.1364 0.0300 -1808154786360284036
+clip studio_tom 1 11 16.1364 0.7000 6792296063251447515 pitch=0.00000
+clip studio_tom_stick 2 11 16.1364 0.0400 4383607957426914220
+clip heavy_gtr8_trem 4 4 16.2500 0.1364 -6274523937842988485 pitch=-2.00000
+clip mk_kick 1 7 16.2500 0.0818 5735765897280724546 level=0.37200
+clip mk_kick_knock 1 7 16.2500 0.0800 5735765897280724546 level=0.18000
+clip mk_kick_beater 2 7 16.2500 0.0300 5735765897280724546 level=0.54000
+clip studio_tom 1 11 16.2500 0.7000 2326726443382500979 pitch=0.00000
+clip studio_tom_stick 2 11 16.2500 0.0400 6426576528235891806
+clip lead_sigh 4 2 16.3636 2.2727 2186891037352155985 pitch=34.20000 phaser_rate=0.20920 ph_stages=6.00000
+clip heavy_gtr8 4 4 16.3636 0.9091 841830099574083630 pitch=-14
+clip bass_gtr 4 5 16.3636 0.9091 1732338871490584837 pitch=-14
+clip bass_low 9 6 16.3636 0.9091 289668552288897052 pitch=-2
+clip voice_ah 1 14 16.3636 3.4091 -568194104217554652 pitch=22.00000
+clip voice_ah_f2 1 14 16.3636 3.4091 -3323814876249195722 pitch=22.00000
+clip voice_ah_f3 1 14 16.3636 3.4091 9193315402926608440 pitch=22.00000
+clip vocals/107033__thebardofblasphemy__long-scream 6 16 16.3636 2.9545 7112373754622240391 level=0.49333 attack=0.30000 release=0.60000 pitch=-5.05725 pitch_swp=0.00000 cutoff=0.82667 cutoff_swp=-0.42667 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 start=0.00000 speed=0.64000 voices=3.00000 gather=1.00000 drift=0.20000 chord=1.00000 wander=7.00000 scatter=0.30000 gather_swp=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=-0.00400 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 file=vocals/107033__thebardofblasphemy__long-scream.wav keyed=2 crv=pitch/8.4375/0/-/0:1;0.50617:-0.01124;0.75926:0.52809
+clip dub_kick 9 17 16.3636 0.2600 1207
+clip dub_kick_click 2 17 16.3636 0.0140 1207
+clip new_brass_china 1 19 16.3636 3.0998 3668510075181536975 level=0.1297 cutoff=0.6439 fm_depth=7.1868 pitch=10.1065 release=0.06
+clip new_brass_china_body 1 19 16.3636 3.2000 3716638858530733347 level=0.0807 tilt=0.2874 pitch=13.8802 release=0.06
+clip new_brass_china_air 2 19 16.3636 1.4120 6356165552059713548 level=0.0973 cutoff=0.925 release=0.06
+clip new_brass_china_stick 2 19 16.3636 0.0300 3767661649307274298 level=0.1887 cutoff=0.7848 release=0.009
+clip dub_sub 9 21 16.3636 0.8955 1207 pitch=-14
+clip heavy_gtr8 4 4 16.3682 0.9091 3057739962227071233 pitch=-2
+clip heavy_gtr8 4 4 17.2727 0.9091 3752608332347027062 pitch=-15
+clip bass_gtr 4 5 17.2727 0.9091 4371565879690787977 pitch=-15
+clip bass_low 9 6 17.2727 0.9091 211632698704621874 pitch=-3
+clip dub_kick 9 17 17.2727 0.2600 1207
+clip dub_kick_click 2 17 17.2727 0.0140 1207
+clip dub_snare 9 18 17.2727 0.2400 4178019689927407870
+clip dub_snare_crack 2 18 17.2727 0.0900 6692371664839049236
+clip dub_snare_tail 2 18 17.2727 0.4200 8210678729787987883
+clip tr_clap 8 18 17.2727 0.0440 6584392385249632070 level=0.7337
+clip tr_clap_tail 2 18 17.2727 0.4500 1047278405500474020 level=0.7337 decay=0.1021 release=0.06
+clip new_brass_china 1 19 17.2727 3.1079 6164666849479599631 level=0.1336 cutoff=0.6449 fm_depth=7.2123 pitch=10.0722 release=0.06
+clip new_brass_china_body 1 19 17.2727 3.2000 8300791545326667216 level=0.0831 tilt=0.2925 pitch=13.8439 release=0.06
+clip new_brass_china_air 2 19 17.2727 1.4120 8376488604820041019 level=0.1002 cutoff=0.9258 release=0.06
+clip new_brass_china_stick 2 19 17.2727 0.0300 3429013459496026838 level=0.1945 cutoff=0.7868 release=0.009
+clip dub_sub 9 21 17.2727 0.8955 1207 pitch=-15
+clip heavy_gtr8 4 4 17.2773 0.9091 1692419612477400648 pitch=-3
+clip heavy_gtr8 4 4 18.1818 1.8182 626373942037193073 pitch=-15
+clip bass_gtr 4 5 18.1818 1.8182 2313326449155004300 pitch=-15
+clip bass_low 9 6 18.1818 1.8182 1924503144726472824 pitch=-3
+clip dub_kick 9 17 18.1818 0.2600 1207
+clip dub_kick_click 2 17 18.1818 0.0140 1207
+clip new_brass_china 1 19 18.1818 3.0990 1604736567394494510 level=0.1293 cutoff=0.6438 fm_depth=7.1845 pitch=10.0811 release=0.06
+clip new_brass_china_body 1 19 18.1818 3.2000 3288958029426855522 level=0.0805 tilt=0.2869 pitch=13.8825 release=0.06
+clip new_brass_china_air 2 19 18.1818 1.4120 6805589965909428959 level=0.097 cutoff=0.9249 release=0.06
+clip new_brass_china_stick 2 19 18.1818 0.0300 1314156619565678946 level=0.1882 cutoff=0.7846 release=0.009
+clip dub_sub 9 21 18.1818 1.8045 1207 pitch=-15
+clip heavy_gtr8 4 4 18.1864 1.8182 846422250207794346 pitch=-3
+clip dub_snare 9 18 19.0909 0.2400 3369126540748545780
+clip dub_snare_crack 2 18 19.0909 0.0900 2397754626587789093
+clip dub_snare_tail 2 18 19.0909 0.4200 1364461720588632692
+clip tr_clap 8 18 19.0909 0.0440 4479732392371293297 level=0.7158
+clip tr_clap_tail 2 18 19.0909 0.4500 3897098143843153490 level=0.7158 decay=0.1015 release=0.06
+clip heavy_sway_2 4 4 20.0000 0.9091 1462791147920758492 pitch=-14
+clip bass_sway_2 4 5 20.0000 0.9091 3305141737443064904 pitch=-14
+clip bass_low 9 6 20.0000 0.9091 3051288692571930033 pitch=-2
+clip dub_kick 9 17 20.0000 0.2600 1207
+clip dub_kick_click 2 17 20.0000 0.0140 1207
+clip new_brass_china 1 19 20.0000 3.1029 6511076732974042986 level=0.1312 cutoff=0.6443 fm_depth=7.1967 pitch=10.0744 release=0.06
+clip new_brass_china_body 1 19 20.0000 3.2000 5384522672239203458 level=0.0816 tilt=0.2893 pitch=13.8621 release=0.06
+clip new_brass_china_air 2 19 20.0000 1.4120 3921809737319911145 level=0.0984 cutoff=0.9253 release=0.06
+clip new_brass_china_stick 2 19 20.0000 0.0300 8528502557070688055 level=0.191 cutoff=0.7856 release=0.009
+clip dub_sub 9 21 20.0000 0.8955 1207 pitch=-14
+clip heavy_sway_2 4 4 20.0045 0.9091 1581650102090334636 pitch=-2
+clip heavy_gtr8 4 4 20.9091 0.9091 3768965445432394424 pitch=-15
+clip bass_gtr 4 5 20.9091 0.9091 1012695243634625682 pitch=-15
+clip bass_low 9 6 20.9091 0.9091 1995450046183932862 pitch=-3
+clip dub_kick 9 17 20.9091 0.2600 1207
+clip dub_kick_click 2 17 20.9091 0.0140 1207
+clip dub_snare 9 18 20.9091 0.2400 5946241653382938527
+clip dub_snare_crack 2 18 20.9091 0.0900 4127556600432827876
+clip dub_snare_tail 2 18 20.9091 0.4200 5203881715619013134
+clip tr_clap 8 18 20.9091 0.0440 7104613086153530282 level=0.7369
+clip tr_clap_tail 2 18 20.9091 0.4500 6449039623334421346 level=0.7369 decay=0.1022 release=0.06
+clip new_brass_china 1 19 20.9091 3.1024 8898189434633940988 level=0.1309 cutoff=0.6442 fm_depth=7.1951 pitch=10.1027 release=0.06
+clip new_brass_china_body 1 19 20.9091 3.2000 1615542575182686572 level=0.0815 tilt=0.289 pitch=13.8666 release=0.06
+clip new_brass_china_air 2 19 20.9091 1.4120 4801782288541307609 level=0.0982 cutoff=0.9252 release=0.06
+clip new_brass_china_stick 2 19 20.9091 0.0300 6773595522384597301 level=0.1906 cutoff=0.7855 release=0.009
+clip dub_sub 9 21 20.9091 0.8955 1207 pitch=-15
+clip heavy_gtr8 4 4 20.9136 0.9091 3012991066304456759 pitch=-3
+clip heavy_gtr8 4 4 21.8182 1.5909 2865229406018928480 pitch=-15
+clip bass_gtr 4 5 21.8182 1.5909 4377446367716058520 pitch=-15
+clip bass_low 9 6 21.8182 1.5909 2873792895998639936 pitch=-3
+clip dub_kick 9 17 21.8182 0.2600 1207
+clip dub_kick_click 2 17 21.8182 0.0140 1207
+clip new_brass_china 1 19 21.8182 3.1128 8967020443997715004 level=0.1359 cutoff=0.6455 fm_depth=7.2275 pitch=10.1068 release=0.06
+clip new_brass_china_body 1 19 21.8182 3.2000 7447439578655954838 level=0.0846 tilt=0.2955 pitch=13.8804 release=0.06
+clip new_brass_china_air 2 19 21.8182 1.4120 8470001983273417144 level=0.102 cutoff=0.9263 release=0.06
+clip new_brass_china_stick 2 19 21.8182 0.0300 5307996661358492942 level=0.1979 cutoff=0.7881 release=0.009
+clip dub_sub 9 21 21.8182 1.5773 1207 pitch=-15
+clip snarl 1 22 21.8182 1.5773 1207 pitch=-3
+clip snarl_mouth 1 22 21.8182 1.5773 1207 pitch=-3
+clip snarl_teeth 9 22 21.8182 1.5773 1207 pitch=-3
+clip heavy_gtr8 4 4 21.8227 1.5909 3543572771094794825 pitch=-3
+clip dub_snare 9 18 22.7273 0.2400 252135199555928182
+clip dub_snare_crack 2 18 22.7273 0.0900 5314226273279583264
+clip dub_snare_tail 2 18 22.7273 0.4200 7798201913375661011
+clip tr_clap 8 18 22.7273 0.0440 7456674493432203090 level=0.747
+clip tr_clap_tail 2 18 22.7273 0.4500 9217821715738306991 level=0.747 decay=0.1025 release=0.06
+clip dub_kick 9 17 23.4091 0.2600 1207
+clip dub_kick_click 2 17 23.4091 0.0140 1207
+clip heavy_gtr8 4 4 23.6364 0.3409 4369071882490912312 pitch=-14
+clip bass_gtr 4 5 23.6364 0.3409 232334564622608011 pitch=-14
+clip bass_low 9 6 23.6364 0.3409 515330031571851324 pitch=-2
+clip dub_kick 9 17 23.6364 0.2600 1207
+clip dub_kick_click 2 17 23.6364 0.0140 1207
+clip new_brass_china 1 19 23.6364 3.1110 1955748366261452641 level=0.1351 cutoff=0.6453 fm_depth=7.2218 pitch=10.0803 release=0.06
+clip new_brass_china_body 1 19 23.6364 3.2000 5241912636310479166 level=0.084 tilt=0.2944 pitch=13.8577 release=0.06
+clip new_brass_china_air 2 19 23.6364 1.4120 6072720613764799492 level=0.1013 cutoff=0.9261 release=0.06
+clip new_brass_china_stick 2 19 23.6364 0.0300 3741664649608496744 level=0.1966 cutoff=0.7876 release=0.009
+clip dub_sub 9 21 23.6364 0.3273 1207 pitch=-14
+clip heavy_gtr8 4 4 23.6409 0.3409 1872715164433581212 pitch=-2
+clip heavy_gtr8 4 4 23.9773 0.5455 2822763987674500166 pitch=-15
+clip bass_gtr 4 5 23.9773 0.5455 4226118309154446044 pitch=-15
+clip bass_low 9 6 23.9773 0.5455 1338512361864854729 pitch=-3
+clip dub_kick 9 17 23.9773 0.2600 1207
+clip dub_kick_click 2 17 23.9773 0.0140 1207
+clip new_brass_china 1 19 23.9773 3.0987 553625655249541532 level=0.1292 cutoff=0.6437 fm_depth=7.1835 pitch=10.1046 release=0.06
+clip new_brass_china_body 1 19 23.9773 3.2000 4602934755019123151 level=0.0804 tilt=0.2867 pitch=13.8543 release=0.06
+clip new_brass_china_air 2 19 23.9773 1.4120 8345398556294517127 level=0.0969 cutoff=0.9249 release=0.06
+clip new_brass_china_stick 2 19 23.9773 0.0300 6274301716832137341 level=0.188 cutoff=0.7845 release=0.009
+clip dub_sub 9 21 23.9773 0.5318 1207 pitch=-15
+clip heavy_gtr8 4 4 23.9818 0.5455 250648306361304755 pitch=-3
+clip dub_snare 9 18 24.5455 0.2400 1321688867927643139
+clip dub_snare_crack 2 18 24.5455 0.0900 7193875941067384336
+clip dub_snare_tail 2 18 24.5455 0.4200 1342529004878593724
+clip tr_clap 8 18 24.5455 0.0440 8661556028883899790 level=0.7272
+clip tr_clap_tail 2 18 24.5455 0.4500 5031475199761017637 level=0.7272 decay=0.1019 release=0.06
+clip dub_sub 9 21 24.5455 0.3273 1207 pitch=-14
+clip bark 1 22 24.5455 0.3273 1207 pitch=-2
+clip bark_mouth 1 22 24.5455 0.3273 1207 pitch=-2
+clip bark_teeth 9 22 24.5455 0.3273 1207 pitch=-2
+clip dub_sub 9 21 24.8864 0.5545 1207 pitch=-15
+clip snarl 1 22 24.8864 0.5545 1207 pitch=-3
+clip snarl_mouth 1 22 24.8864 0.5545 1207 pitch=-3
+clip snarl_teeth 9 22 24.8864 0.5545 1207 pitch=-3
+clip dub_kick 9 17 25.0000 0.2600 1207 level=0.8075
+clip dub_kick_click 2 17 25.0000 0.0140 1207 level=0.51
+clip heavy_gtr8 4 4 25.4545 0.3409 2876267724755035416 pitch=-15
+clip bass_gtr 4 5 25.4545 0.3409 2335555859620966445 pitch=-15
+clip bass_low 9 6 25.4545 0.3409 2078922517042898180 pitch=-3
+clip dub_kick 9 17 25.4545 0.2600 1207
+clip dub_kick_click 2 17 25.4545 0.0140 1207
+clip new_brass_china 1 19 25.4545 3.1074 6839303529241756599 level=0.1333 cutoff=0.6448 fm_depth=7.2106 pitch=10.1018 release=0.06
+clip new_brass_china_body 1 19 25.4545 3.2000 2763801088145955826 level=0.083 tilt=0.2921 pitch=13.8486 release=0.06
+clip new_brass_china_air 2 19 25.4545 1.4120 1754370635304471223 level=0.1 cutoff=0.9258 release=0.06
+clip new_brass_china_stick 2 19 25.4545 0.0300 2086958220232115084 level=0.1941 cutoff=0.7867 release=0.009
+clip dub_sub 9 21 25.4545 0.3273 1207 pitch=-15
+clip heavy_gtr8 4 4 25.4591 0.3409 805330334987455288 pitch=-3
+clip heavy_dive 4 4 25.7955 0.5455 1774670150927995523 pitch=-15
+clip bass_dive 4 5 25.7955 0.5455 3750890284203672481 pitch=-15
+clip low_dive 9 6 25.7955 0.5455 3362780764169513640 pitch=-3
+clip dub_kick 9 17 25.7955 0.2600 1207
+clip dub_kick_click 2 17 25.7955 0.0140 1207
+clip new_brass_china 1 19 25.7955 3.0994 4362935507287216765 level=0.1295 cutoff=0.6438 fm_depth=7.1857 pitch=10.0962 release=0.06
+clip new_brass_china_body 1 19 25.7955 3.2000 5859245132829249431 level=0.0806 tilt=0.2871 pitch=13.8577 release=0.06
+clip new_brass_china_air 2 19 25.7955 1.4120 7878043219268437379 level=0.0971 cutoff=0.9249 release=0.06
+clip new_brass_china_stick 2 19 25.7955 0.0300 8057123648192904521 level=0.1885 cutoff=0.7847 release=0.009
+clip dub_sub 9 21 25.7955 0.2727 1207 pitch=-15
+clip heavy_dive 4 4 25.8000 0.5455 3294695045846102904 pitch=-3
+clip dub_snare 9 18 26.3636 0.2400 2565607930563031933
+clip dub_snare_crack 2 18 26.3636 0.0900 383566378977904373
+clip dub_snare_tail 2 18 26.3636 0.4200 5202209714851556174
+clip tr_clap 8 18 26.3636 0.0440 7099512286163020226 level=0.7276
+clip tr_clap_tail 2 18 26.3636 0.4500 321440855771938975 level=0.7276 decay=0.1019 release=0.06
+clip dub_sub 9 21 26.3636 0.8955 1207 pitch=-15
+clip growl_3 1 22 26.3636 0.8955 1207 pitch=-3
+clip growl_3_mouth 1 22 26.3636 0.8955 1207 pitch=-3
+clip growl_3_teeth 9 22 26.3636 0.8955 1207 pitch=-3
+clip dub_kick 9 17 26.8182 0.2600 1207 level=0.8075
+clip dub_kick_click 2 17 26.8182 0.0140 1207 level=0.51
+clip heavy_gtr8 4 4 27.2727 0.3409 3179161027159516241 pitch=-12
+clip bass_gtr 4 5 27.2727 0.3409 4302234381015901387 pitch=-12
+clip bass_low 9 6 27.2727 0.3409 2365722771759872595 pitch=0
+clip dub_kick 9 17 27.2727 0.2600 1207
+clip dub_kick_click 2 17 27.2727 0.0140 1207
+clip new_brass_china 1 19 27.2727 3.1013 3530888577220310566 level=0.1304 cutoff=0.6441 fm_depth=7.1916 pitch=10.0855 release=0.06
+clip new_brass_china_body 1 19 27.2727 3.2000 2814075912126402253 level=0.0811 tilt=0.2883 pitch=13.8513 release=0.06
+clip new_brass_china_air 2 19 27.2727 1.4120 423092455710300107 level=0.0978 cutoff=0.9251 release=0.06
+clip new_brass_china_stick 2 19 27.2727 0.0300 9151106068093058863 level=0.1898 cutoff=0.7852 release=0.009
+clip dub_sub 9 21 27.2727 0.3273 1207 pitch=-12
+clip heavy_gtr8 4 4 27.2773 0.3409 404459031373568064 pitch=0
+clip heavy_gtr8 4 4 27.6136 0.5455 1835355721274925712 pitch=-14
+clip bass_gtr 4 5 27.6136 0.5455 2877526652822284620 pitch=-14
+clip bass_low 9 6 27.6136 0.5455 1802649283860941457 pitch=-2
+clip dub_kick 9 17 27.6136 0.2600 1207
+clip dub_kick_click 2 17 27.6136 0.0140 1207
+clip new_brass_china 1 19 27.6136 3.1010 9046628450005277269 level=0.1303 cutoff=0.644 fm_depth=7.1907 pitch=10.0923 release=0.06
+clip new_brass_china_body 1 19 27.6136 3.2000 3891036666424932441 level=0.0811 tilt=0.2881 pitch=13.8797 release=0.06
+clip new_brass_china_air 2 19 27.6136 1.4120 8641728611705415947 level=0.0977 cutoff=0.9251 release=0.06
+clip new_brass_china_stick 2 19 27.6136 0.0300 1428166206637008496 level=0.1896 cutoff=0.7851 release=0.009
+clip dub_sub 9 21 27.6136 0.5318 1207 pitch=-14
+clip heavy_gtr8 4 4 27.6182 0.5455 2290569594879875800 pitch=-2
+clip dub_snare 9 18 28.1818 0.2400 7801303305068820628
+clip dub_snare_crack 2 18 28.1818 0.0900 2292964079081144944
+clip dub_snare_tail 2 18 28.1818 0.4200 6146259091144426856
+clip tr_clap 8 18 28.1818 0.0440 1534676374930014921 level=0.7256
+clip tr_clap_tail 2 18 28.1818 0.4500 1609165211802135749 level=0.7256 decay=0.1018 release=0.06
+clip dub_sub 9 21 28.1818 0.3273 1207 pitch=-12
+clip bark 1 22 28.1818 0.3273 1207 pitch=0
+clip bark_mouth 1 22 28.1818 0.3273 1207 pitch=0
+clip bark_teeth 9 22 28.1818 0.3273 1207 pitch=0
+clip dub_sub 9 21 28.5227 0.5545 1207 pitch=-14
+clip snarl 1 22 28.5227 0.5545 1207 pitch=-2
+clip snarl_mouth 1 22 28.5227 0.5545 1207 pitch=-2
+clip snarl_teeth 9 22 28.5227 0.5545 1207 pitch=-2
+clip dub_kick 9 17 28.6364 0.2600 1207 level=0.8075
+clip dub_kick_click 2 17 28.6364 0.0140 1207 level=0.51
+clip heavy_gtr8 4 4 29.0909 0.2091 4404765410309332413 pitch=-15
+clip bass_gtr 4 5 29.0909 0.2091 905259104947634952 pitch=-15
+clip bass_low 9 6 29.0909 0.2091 1083602907953059775 pitch=-3
+clip dub_kick 9 17 29.0909 0.2600 1207
+clip dub_kick_click 2 17 29.0909 0.0140 1207
+clip new_brass_china 1 19 29.0909 3.0043 7421821980677750413 level=0.0864 cutoff=0.6319 fm_depth=6.8883 pitch=10.0687 release=0.06
+clip new_brass_china_body 1 19 29.0909 3.2000 7587091827391857513 level=0.0538 tilt=0.2277 pitch=13.8579 release=0.06
+clip new_brass_china_air 2 19 29.0909 1.4120 736053806541037457 level=0.0648 cutoff=0.915 release=0.06
+clip new_brass_china_stick 2 19 29.0909 0.0300 2492658540988861223 level=0.1258 cutoff=0.7609 release=0.009
+clip dub_sub 9 21 29.0909 0.1955 1207 pitch=-15
+clip heavy_gtr8 4 4 29.0955 0.2091 965455496277154966 pitch=-3
+clip heavy_gtr8 4 4 29.3182 0.2091 2469116431476583997 pitch=-14
+clip bass_gtr 4 5 29.3182 0.2091 363099099776698312 pitch=-14
+clip bass_low 9 6 29.3182 0.2091 320338065896723994 pitch=-2
+clip dub_kick 9 17 29.3182 0.2600 1207
+clip dub_kick_click 2 17 29.3182 0.0140 1207
+clip new_brass_china 1 19 29.3182 3.0034 4336405224738726748 level=0.0861 cutoff=0.6318 fm_depth=6.8855 pitch=10.0951 release=0.06
+clip new_brass_china_body 1 19 29.3182 3.2000 67534628121382303 level=0.0535 tilt=0.2271 pitch=13.8652 release=0.06
+clip new_brass_china_air 2 19 29.3182 1.4120 4462052440639501311 level=0.0645 cutoff=0.9149 release=0.06
+clip new_brass_china_stick 2 19 29.3182 0.0300 8005412563230843176 level=0.1253 cutoff=0.7607 release=0.009
+clip dub_sub 9 21 29.3182 0.1955 1207 pitch=-14
+clip heavy_gtr8 4 4 29.3227 0.2091 296483268040874458 pitch=-2
+clip heavy_gtr8 4 4 29.5455 0.2091 1372956074330285216 pitch=-12
+clip bass_gtr 4 5 29.5455 0.2091 212848749517027750 pitch=-12
+clip bass_low 9 6 29.5455 0.2091 3049671069924067418 pitch=0
+clip dub_kick 9 17 29.5455 0.2600 1207
+clip dub_kick_click 2 17 29.5455 0.0140 1207
+clip new_brass_china 1 19 29.5455 3.0122 8470132615589997705 level=0.0899 cutoff=0.6329 fm_depth=6.9132 pitch=10.0859 release=0.06
+clip new_brass_china_body 1 19 29.5455 3.2000 6360772584895566914 level=0.0559 tilt=0.2326 pitch=13.8492 release=0.06
+clip new_brass_china_air 2 19 29.5455 1.4120 8373058498600630147 level=0.0674 cutoff=0.9158 release=0.06
+clip new_brass_china_stick 2 19 29.5455 0.0300 8867573282796004656 level=0.1308 cutoff=0.7629 release=0.009
+clip dub_sub 9 21 29.5455 0.1955 1207 pitch=-12
+clip heavy_gtr8 4 4 29.5500 0.2091 990083203624172399 pitch=0
+clip heavy_gtr8 4 4 29.7727 0.2091 81862956048482540 pitch=-9
+clip bass_gtr 4 5 29.7727 0.2091 1114201000594317672 pitch=-9
+clip bass_low 9 6 29.7727 0.2091 3962852977720019511 pitch=3
+clip dub_kick 9 17 29.7727 0.2600 1207
+clip dub_kick_click 2 17 29.7727 0.0140 1207
+clip new_brass_china 1 19 29.7727 3.0156 191425005604733007 level=0.0913 cutoff=0.6334 fm_depth=6.9238 pitch=10.07 release=0.06
+clip new_brass_china_body 1 19 29.7727 3.2000 2232071462219878001 level=0.0568 tilt=0.2348 pitch=13.8617 release=0.06
+clip new_brass_china_air 2 19 29.7727 1.4120 1651168700140947979 level=0.0685 cutoff=0.9162 release=0.06
+clip new_brass_china_stick 2 19 29.7727 0.0300 570763731521479494 level=0.1329 cutoff=0.7638 release=0.009
+clip dub_sub 9 21 29.7727 0.1955 1207 pitch=-9
+clip heavy_gtr8 4 4 29.7773 0.2091 1828148856156481144 pitch=3
+clip dub_snare 9 18 30.0000 0.2400 6295194225462336310
+clip dub_snare_crack 2 18 30.0000 0.0900 5591900579658593989
+clip dub_snare_tail 2 18 30.0000 0.4200 8557640574960742007
+clip tr_clap 8 18 30.0000 0.0440 5011549409431359203 level=0.7602
+clip tr_clap_tail 2 18 30.0000 0.4500 3648754657079435483 level=0.7602 decay=0.1029 release=0.06
+clip dub_sub 9 21 30.0000 0.6682 1207 pitch=-9
+clip snarl 1 22 30.0000 0.6682 1207 pitch=3
+clip snarl_mouth 1 22 30.0000 0.6682 1207 pitch=3
+clip snarl_teeth 9 22 30.0000 0.6682 1207 pitch=3
+clip dub_kick 9 17 30.6818 0.2600 1207
+clip dub_kick_click 2 17 30.6818 0.0140 1207
+clip sg_lead 9 2 30.9091 1.8182 4105798345831654478 pitch=34
+clip sg_lead_pick 2 2 30.9091 0.0120 3420828057032319952 pitch=0
+clip heavy_gtr8 4 4 30.9091 1.7955 3235344030955541469 pitch=-14
+clip bass_gtr 4 5 30.9091 1.7955 500190982872413300 pitch=-14
+clip bass_low 9 6 30.9091 1.7955 2365165684392467535 pitch=-2
+clip dub_kick 9 17 30.9091 0.2600 1207
+clip dub_kick_click 2 17 30.9091 0.0140 1207
+clip neon_crash 1 19 30.9091 3.6000 8138071875847277453 level=0.3707 cutoff=0.756 fm_depth=4 pitch=17.9784 release=0.06
+clip neon_crash_air 2 19 30.9091 2.5040 4953509938523732482 level=0.5133 cutoff=0.8917 release=0.06
+clip neon_crash_stick 2 19 30.9091 0.0300 9027369993639015505 level=0.4278 cutoff=0.8745 release=0.009
+clip new_brass_china 1 19 30.9091 3.2000 2597561078261914270 level=0.1865 cutoff=0.6564 fm_depth=7.5 pitch=10.1025 release=0.06
+clip new_brass_china_body 1 19 30.9091 3.2000 1178869320102939775 level=0.116 tilt=0.35 pitch=13.8805 release=0.06
+clip new_brass_china_air 2 19 30.9091 1.4120 3355289496641087230 level=0.1399 cutoff=0.9354 release=0.06
+clip new_brass_china_stick 2 19 30.9091 0.0300 2419528950221980704 level=0.2714 cutoff=0.8099 release=0.009
+clip boom 9 20 30.9091 1.8182 1207
+clip dub_sub 9 21 30.9091 1.7818 1207 pitch=-14
+clip fall 2 24 30.9091 2.7273 2180685565159253592
+clip sg_lead 9 29 30.9091 1.8182 1424815958020581974 pitch=29
+clip sg_lead_pick 2 29 30.9091 0.0120 4010424424717102598 pitch=0
+clip heavy_gtr8 4 4 30.9136 1.7955 645150115093472554 pitch=-2
+clip new_brass_china 1 19 31.3636 2.9889 7449535365179095935 level=0.08 cutoff=0.63 fm_depth=6.8404 pitch=10.0956 release=0.06
+clip new_brass_china_body 1 19 31.3636 3.2000 5950661810278528762 level=0.0498 tilt=0.2181 pitch=13.8793 release=0.06
+clip new_brass_china_air 2 19 31.3636 1.4120 4288304851878713217 level=0.06 cutoff=0.9134 release=0.06
+clip new_brass_china_stick 2 19 31.3636 0.0300 1183369000209477561 level=0.1164 cutoff=0.7571 release=0.009
+clip dub_kick 9 17 31.5909 0.2600 1207 level=0.8075
+clip dub_kick_click 2 17 31.5909 0.0140 1207 level=0.51
+clip dub_snare 9 18 31.8182 0.2400 1796870294773240566
+clip dub_snare_crack 2 18 31.8182 0.0900 3642785181680851806
+clip dub_snare_tail 2 18 31.8182 0.4200 7530172280050174263
+clip tr_clap 8 18 31.8182 0.0440 643184054780391776 level=0.7428
+clip tr_clap_tail 2 18 31.8182 0.4500 6424423310421363083 level=0.7428 decay=0.1023 release=0.06
+clip new_brass_china 1 19 31.8182 2.9840 8889561354355970821 level=0.0779 cutoff=0.6294 fm_depth=6.8249 pitch=10.074 release=0.06
+clip new_brass_china_body 1 19 31.8182 3.2000 1150897939229017692 level=0.0485 tilt=0.215 pitch=13.8713 release=0.06
+clip new_brass_china_air 2 19 31.8182 1.4120 5865174879689053718 level=0.0585 cutoff=0.9129 release=0.06
+clip new_brass_china_stick 2 19 31.8182 0.0300 5505133845100246530 level=0.1134 cutoff=0.7559 release=0.009
+clip dub_kick 9 17 32.2727 0.2600 1207 level=0.8075
+clip dub_kick_click 2 17 32.2727 0.0140 1207 level=0.51
+clip new_brass_china 1 19 32.2727 2.9879 5257003485693939844 level=0.0796 cutoff=0.6299 fm_depth=6.8371 pitch=10.0757 release=0.06
+clip new_brass_china_body 1 19 32.2727 3.2000 3256027278889539778 level=0.0495 tilt=0.2174 pitch=13.8716 release=0.06
+clip new_brass_china_air 2 19 32.2727 1.4120 2657004005692365417 level=0.0597 cutoff=0.9133 release=0.06
+clip new_brass_china_stick 2 19 32.2727 0.0300 7912902225393935851 level=0.1158 cutoff=0.7568 release=0.009
+clip sg_lead 9 2 32.7273 1.8182 912677221922017845 pitch=33
+clip sg_lead_pick 2 2 32.7273 0.0120 563842387539297843 pitch=0
+clip heavy_gtr8 4 4 32.7273 1.7955 4522863134624208503 pitch=-15
+clip bass_gtr 4 5 32.7273 1.7955 720746696932999441 pitch=-15
+clip bass_low 9 6 32.7273 1.7955 3196869079069620891 pitch=-3
+clip dub_kick 9 17 32.7273 0.2600 1207
+clip dub_kick_click 2 17 32.7273 0.0140 1207
+clip new_brass_china 1 19 32.7273 3.2000 8496756969680269760 level=0.1854 cutoff=0.6564 fm_depth=7.5 pitch=10.0875 release=0.06
+clip new_brass_china_body 1 19 32.7273 3.2000 8014443544621593961 level=0.1153 tilt=0.35 pitch=13.8572 release=0.06
+clip new_brass_china_air 2 19 32.7273 1.4120 285401474192740917 level=0.139 cutoff=0.9354 release=0.06
+clip new_brass_china_stick 2 19 32.7273 0.0300 2220231761322185275 level=0.2698 cutoff=0.8099 release=0.009
+clip dub_sub 9 21 32.7273 1.7818 1207 pitch=-15
+clip sg_lead 9 29 32.7273 1.8182 3426244593898560558 pitch=28
+clip sg_lead_pick 2 29 32.7273 0.0120 2863773378306641678 pitch=0
+clip sg_lead 9 30 32.7273 1.8182 2725985854946606403 pitch=24
+clip sg_lead_pick 2 30 32.7273 0.0120 2539034079974976324 pitch=0
+clip heavy_gtr8 4 4 32.7318 1.7955 3620957293965248854 pitch=-3
+clip new_brass_china 1 19 33.1818 2.9774 6443516577502163028 level=0.0752 cutoff=0.6286 fm_depth=6.8043 pitch=10.0927 release=0.06
+clip new_brass_china_body 1 19 33.1818 3.2000 343462135806979953 level=0.0468 tilt=0.2109 pitch=13.8756 release=0.06
+clip new_brass_china_air 2 19 33.1818 1.4120 452946685068969740 level=0.0564 cutoff=0.9122 release=0.06
+clip new_brass_china_stick 2 19 33.1818 0.0300 6950364149140924366 level=0.1095 cutoff=0.7542 release=0.009
+clip dub_kick 9 17 33.4091 0.2600 1207 level=0.8075
+clip dub_kick_click 2 17 33.4091 0.0140 1207 level=0.51
+clip dub_snare 9 18 33.6364 0.2400 3908639719543731740
+clip dub_snare_crack 2 18 33.6364 0.0900 6495072880169480135
+clip dub_snare_tail 2 18 33.6364 0.4200 5795719205482471573
+clip tr_clap 8 18 33.6364 0.0440 7676805734438665684 level=0.7071
+clip tr_clap_tail 2 18 33.6364 0.4500 3965865789487919657 level=0.7071 decay=0.1012 release=0.06
+clip new_brass_china 1 19 33.6364 2.9914 5793400832331841737 level=0.081 cutoff=0.6303 fm_depth=6.8482 pitch=10.1025 release=0.06
+clip new_brass_china_body 1 19 33.6364 3.2000 8338537673122569890 level=0.0504 tilt=0.2196 pitch=13.8798 release=0.06
+clip new_brass_china_air 2 19 33.6364 1.4120 6544572311984990515 level=0.0608 cutoff=0.9137 release=0.06
+clip new_brass_china_stick 2 19 33.6364 0.0300 7752263979653352681 level=0.1179 cutoff=0.7577 release=0.009
+clip dub_kick 9 17 34.0909 0.2600 1207 level=0.8075
+clip dub_kick_click 2 17 34.0909 0.0140 1207 level=0.51
+clip new_brass_china 1 19 34.0909 2.9795 5471336637652806269 level=0.0761 cutoff=0.6289 fm_depth=6.811 pitch=10.0895 release=0.06
+clip new_brass_china_body 1 19 34.0909 3.2000 5128544757114783998 level=0.0474 tilt=0.2122 pitch=13.8827 release=0.06
+clip new_brass_china_air 2 19 34.0909 1.4120 2965924101499381499 level=0.0571 cutoff=0.9124 release=0.06
+clip new_brass_china_stick 2 19 34.0909 0.0300 8816707410976892750 level=0.1108 cutoff=0.7547 release=0.009
+clip sg_lead 9 2 34.5455 0.9091 3237879833618004826 pitch=31
+clip sg_lead_pick 2 2 34.5455 0.0120 1507620623614615558 pitch=0
+clip heavy_gtr8 4 4 34.5455 1.7955 621789583724787877 pitch=-12
+clip bass_gtr 4 5 34.5455 1.7955 2530167781579192370 pitch=-12
+clip bass_low 9 6 34.5455 1.7955 1784209595360485503 pitch=0
+clip dub_kick 9 17 34.5455 0.2600 1207
+clip dub_kick_click 2 17 34.5455 0.0140 1207
+clip new_brass_china 1 19 34.5455 3.1949 3873041485855439279 level=0.1773 cutoff=0.6558 fm_depth=7.4841 pitch=10.0998 release=0.06
+clip new_brass_china_body 1 19 34.5455 3.2000 8589988195347998042 level=0.1103 tilt=0.3468 pitch=13.8567 release=0.06
+clip new_brass_china_air 2 19 34.5455 1.4120 3672545563150512148 level=0.133 cutoff=0.9349 release=0.06
+clip new_brass_china_stick 2 19 34.5455 0.0300 4851399071441940522 level=0.2581 cutoff=0.8086 release=0.009
+clip dub_sub 9 21 34.5455 1.7818 1207 pitch=-12
+clip sg_lead 9 29 34.5455 0.9091 107950128721167799 pitch=28
+clip sg_lead_pick 2 29 34.5455 0.0120 3822172679004877347 pitch=0
+clip sg_lead 9 30 34.5455 0.9091 541438050411134647 pitch=24
+clip sg_lead_pick 2 30 34.5455 0.0120 2287221622367694647 pitch=0
+clip heavy_gtr8 4 4 34.5500 1.7955 3357828081307050280 pitch=0
+clip new_brass_china 1 19 35.0000 2.9840 7284309866708760406 level=0.0779 cutoff=0.6294 fm_depth=6.825 pitch=10.0914 release=0.06
+clip new_brass_china_body 1 19 35.0000 3.2000 2863391653307530167 level=0.0485 tilt=0.215 pitch=13.8532 release=0.06
+clip new_brass_china_air 2 19 35.0000 1.4120 1704343033725797762 level=0.0585 cutoff=0.9129 release=0.06
+clip new_brass_china_stick 2 19 35.0000 0.0300 1367600622172124500 level=0.1135 cutoff=0.7559 release=0.009
+clip dub_kick 9 17 35.2273 0.2600 1207 level=0.8075
+clip dub_kick_click 2 17 35.2273 0.0140 1207 level=0.51
+clip sg_lead 9 2 35.4545 0.9091 3294362392676975048 pitch=33
+clip sg_lead_pick 2 2 35.4545 0.0120 3524369159418442146 pitch=0
+clip dub_snare 9 18 35.4545 0.2400 6851484737267120110
+clip dub_snare_crack 2 18 35.4545 0.0900 7555732032784960997
+clip dub_snare_tail 2 18 35.4545 0.4200 2564154910783302810
+clip tr_clap 8 18 35.4545 0.0440 1519596290617793962 level=0.74
+clip tr_clap_tail 2 18 35.4545 0.4500 4456345013260667113 level=0.74 decay=0.1023 release=0.06
+clip new_brass_china 1 19 35.4545 2.9865 7835705955688419715 level=0.079 cutoff=0.6297 fm_depth=6.8328 pitch=10.0879 release=0.06
+clip new_brass_china_body 1 19 35.4545 3.2000 688716656466887969 level=0.0491 tilt=0.2166 pitch=13.868 release=0.06
+clip new_brass_china_air 2 19 35.4545 1.4120 7859398545239308820 level=0.0592 cutoff=0.9132 release=0.06
+clip new_brass_china_stick 2 19 35.4545 0.0300 7615572943416490696 level=0.115 cutoff=0.7565 release=0.009
+clip sg_lead 9 29 35.4545 0.9091 343014316525605981 pitch=28
+clip sg_lead_pick 2 29 35.4545 0.0120 2781657262835882908 pitch=0
+clip sg_lead 9 30 35.4545 0.9091 24995852018812424 pitch=24
+clip sg_lead_pick 2 30 35.4545 0.0120 1486324995562984815 pitch=0
+clip dub_kick 9 17 35.9091 0.2600 1207 level=0.8075
+clip dub_kick_click 2 17 35.9091 0.0140 1207 level=0.51
+clip new_brass_china 1 19 35.9091 2.9777 6099886481586443095 level=0.0753 cutoff=0.6286 fm_depth=6.8052 pitch=10.107 release=0.06
+clip new_brass_china_body 1 19 35.9091 3.2000 5907360227235832195 level=0.0469 tilt=0.211 pitch=13.8542 release=0.06
+clip new_brass_china_air 2 19 35.9091 1.4120 1343699214240451429 level=0.0565 cutoff=0.9122 release=0.06
+clip new_brass_china_stick 2 19 35.9091 0.0300 1214625513618354765 level=0.1097 cutoff=0.7543 release=0.009
+clip dub_snare 9 18 36.0227 0.2400 6664063764207889812 level=0.315
+clip dub_snare_crack 2 18 36.0227 0.0900 4213764532767331437 level=0.21
+clip dub_snare_tail 2 18 36.0227 0.4200 5865274298478293937 level=0.21
+clip dub_snare 9 18 36.1364 0.2400 9016861869308777412 level=0.45
+clip dub_snare_crack 2 18 36.1364 0.0900 3812922016401864139 level=0.3
+clip dub_snare_tail 2 18 36.1364 0.4200 6349561300686267666 level=0.3
+clip dub_snare 9 18 36.2500 0.2400 8866084154657123081 level=0.585
+clip dub_snare_crack 2 18 36.2500 0.0900 1497888025847314705 level=0.39
+clip dub_snare_tail 2 18 36.2500 0.4200 7638104012962796225 level=0.39
+clip sg_lead 9 2 36.3636 0.9091 3820923716794055391 pitch=34
+clip sg_lead_pick 2 2 36.3636 0.0120 395987504353075332 pitch=0
+clip heavy_wow_2 4 4 36.3636 0.9091 3906965014892225637 pitch=-14
+clip bass_wow_2 4 5 36.3636 0.9091 2123932132099647014 pitch=-14
+clip bass_low 9 6 36.3636 0.9091 4339717450181548435 pitch=-2
+clip dub_kick 9 17 36.3636 0.2600 1207
+clip dub_kick_click 2 17 36.3636 0.0140 1207
+clip new_brass_china 1 19 36.3636 3.1077 209279834219956987 level=0.1335 cutoff=0.6449 fm_depth=7.2115 pitch=10.0754 release=0.06
+clip new_brass_china_body 1 19 36.3636 3.2000 6704699242373222414 level=0.0831 tilt=0.2923 pitch=13.8775 release=0.06
+clip new_brass_china_air 2 19 36.3636 1.4120 7104997822773474473 level=0.1001 cutoff=0.9258 release=0.06
+clip new_brass_china_stick 2 19 36.3636 0.0300 3942304452652141592 level=0.1943 cutoff=0.7868 release=0.009
+clip dub_sub 9 21 36.3636 0.8955 1207 pitch=-14
+clip sg_lead 9 29 36.3636 0.9091 2472585644308788336 pitch=29
+clip sg_lead_pick 2 29 36.3636 0.0120 4260580776800265224 pitch=0
+clip sg_lead 9 30 36.3636 0.9091 76347721906269242 pitch=26
+clip sg_lead_pick 2 30 36.3636 0.0120 3419990589759759417 pitch=0
+clip heavy_wow_2 4 4 36.3682 0.9091 769780042601549054 pitch=-2
+clip sg_lead 9 2 37.2727 0.9091 3067349786936688757 pitch=33
+clip sg_lead_pick 2 2 37.2727 0.0120 1122514879695418026 pitch=0
+clip heavy_wow_3 4 4 37.2727 0.9091 599686155574811580 pitch=-15
+clip bass_wow_3 4 5 37.2727 0.9091 960290469606793249 pitch=-15
+clip bass_low 9 6 37.2727 0.9091 3139701407189597168 pitch=-3
+clip dub_kick 9 17 37.2727 0.2600 1207
+clip dub_kick_click 2 17 37.2727 0.0140 1207
+clip dub_snare 9 18 37.2727 0.2400 278547433686403218
+clip dub_snare_crack 2 18 37.2727 0.0900 7939089062433399261
+clip dub_snare_tail 2 18 37.2727 0.4200 7169475951863503888
+clip tr_clap 8 18 37.2727 0.0440 6192831348394448559 level=0.7287
+clip tr_clap_tail 2 18 37.2727 0.4500 1010829666698164260 level=0.7287 decay=0.1019 release=0.06
+clip new_brass_china 1 19 37.2727 3.1074 2055626300073305066 level=0.1334 cutoff=0.6448 fm_depth=7.2107 pitch=10.1056 release=0.06
+clip new_brass_china_body 1 19 37.2727 3.2000 4525591637002500257 level=0.083 tilt=0.2921 pitch=13.8749 release=0.06
+clip new_brass_china_air 2 19 37.2727 1.4120 659771563616756725 level=0.1 cutoff=0.9258 release=0.06
+clip new_brass_china_stick 2 19 37.2727 0.0300 7910769306275595385 level=0.1941 cutoff=0.7867 release=0.009
+clip dub_sub 9 21 37.2727 0.8955 1207 pitch=-15
+clip sg_lead 9 29 37.2727 0.9091 1614189455418862130 pitch=28
+clip sg_lead_pick 2 29 37.2727 0.0120 3934402642461222443 pitch=0
+clip sg_lead 9 30 37.2727 0.9091 4252112468856669715 pitch=24
+clip sg_lead_pick 2 30 37.2727 0.0120 3629556471967726042 pitch=0
+clip heavy_wow_3 4 4 37.2773 0.9091 1190129224766488917 pitch=-3
+clip heavy_wow_1 4 4 38.1818 1.8182 872004531282125369 pitch=-14
+clip bass_wow_1 4 5 38.1818 1.8182 3687995589148506480 pitch=-14
+clip bass_low 9 6 38.1818 1.8182 1479206296568162857 pitch=-2
+clip dub_kick 9 17 38.1818 0.2600 1207
+clip dub_kick_click 2 17 38.1818 0.0140 1207
+clip neon_crash 1 19 38.1818 3.5999 571887512521375777 level=0.3639 cutoff=0.756 fm_depth=3.9996 pitch=18.0004 release=0.06
+clip neon_crash_air 2 19 38.1818 2.5040 6726225001643341319 level=0.5038 cutoff=0.8917 release=0.06
+clip neon_crash_stick 2 19 38.1818 0.0300 7388966041750175949 level=0.4198 cutoff=0.8744 release=0.009
+clip new_brass_china 1 19 38.1818 3.2000 4060993013496476170 level=0.1839 cutoff=0.6564 fm_depth=7.5 pitch=10.0711 release=0.06
+clip new_brass_china_body 1 19 38.1818 3.2000 3781051876256331783 level=0.1144 tilt=0.35 pitch=13.8588 release=0.06
+clip new_brass_china_air 2 19 38.1818 1.4120 3061803338740552324 level=0.1379 cutoff=0.9354 release=0.06
+clip new_brass_china_stick 2 19 38.1818 0.0300 536935289369787665 level=0.2677 cutoff=0.8099 release=0.009
+clip boom 9 20 38.1818 1.8182 1207
+clip dub_sub 9 21 38.1818 1.8045 1207 pitch=-14
+clip fall 2 24 38.1818 2.7273 630149901572318537
+clip heavy_wow_1 4 4 38.1864 1.8182 867907328033188712 pitch=-2
+clip dub_snare 9 18 39.0909 0.2400 311726108469287207
+clip dub_snare_crack 2 18 39.0909 0.0900 5593877288204740664
+clip dub_snare_tail 2 18 39.0909 0.4200 4096947410208982063
+clip tr_clap 8 18 39.0909 0.0440 7289128259875863965 level=0.7097
+clip tr_clap_tail 2 18 39.0909 0.4500 5792013354895706478 level=0.7097 decay=0.1013 release=0.06
+clip heavy_gtr8 4 4 40.0000 1.8182 2099519776530127505 pitch=-15
+clip bass_gtr 4 5 40.0000 1.8182 2003446519434406785 pitch=-15
+clip bass_low 9 6 40.0000 1.8182 1670494535932774816 pitch=-3
+clip dub_kick 9 17 40.0000 0.2600 1207
+clip dub_kick_click 2 17 40.0000 0.0140 1207
+clip new_brass_china 1 19 40.0000 3.1068 833139714852742557 level=0.1331 cutoff=0.6448 fm_depth=7.2088 pitch=10.0749 release=0.06
+clip new_brass_china_body 1 19 40.0000 3.2000 426580101527587692 level=0.0828 tilt=0.2918 pitch=13.8487 release=0.06
+clip new_brass_china_air 2 19 40.0000 1.4120 2873588504993454070 level=0.0998 cutoff=0.9257 release=0.06
+clip new_brass_china_stick 2 19 40.0000 0.0300 7287042922624334240 level=0.1937 cutoff=0.7866 release=0.009
+clip dub_sub 9 21 40.0000 1.8045 1207 pitch=-15
+clip growl_3 1 22 40.0000 1.8045 1207 pitch=-3
+clip growl_3_mouth 1 22 40.0000 1.8045 1207 pitch=-3
+clip growl_3_teeth 9 22 40.0000 1.8045 1207 pitch=-3
+clip heavy_gtr8 4 4 40.0045 1.8182 645054898895840873 pitch=-3
+clip dub_snare 9 18 40.9091 0.2400 5222902597898904046
+clip dub_snare_crack 2 18 40.9091 0.0900 8237495817194201512
+clip dub_snare_tail 2 18 40.9091 0.4200 4485595958953065876
+clip tr_clap 8 18 40.9091 0.0440 7108827745180168230 level=0.7153
+clip tr_clap_tail 2 18 40.9091 0.4500 5441219585194347859 level=0.7153 decay=0.1015 release=0.06
+clip heavy_sway_3 4 4 41.8182 0.9091 2757466854430245129 pitch=-12
+clip bass_sway_3 4 5 41.8182 0.9091 1903953062670230593 pitch=-12
+clip bass_low 9 6 41.8182 0.9091 4406021389566358186 pitch=0
+clip dub_kick 9 17 41.8182 0.2600 1207
+clip dub_kick_click 2 17 41.8182 0.0140 1207
+clip new_brass_china 1 19 41.8182 3.2000 7296043613603716723 level=0.186 cutoff=0.6564 fm_depth=7.5 pitch=10.0727 release=0.06
+clip new_brass_china_body 1 19 41.8182 3.2000 9098372418897775547 level=0.1157 tilt=0.35 pitch=13.8545 release=0.06
+clip new_brass_china_air 2 19 41.8182 1.4120 4884857101172494363 level=0.1395 cutoff=0.9354 release=0.06
+clip new_brass_china_stick 2 19 41.8182 0.0300 5702631363323112574 level=0.2707 cutoff=0.8099 release=0.009
+clip dub_sub 9 21 41.8182 0.8955 1207 pitch=-12
+clip heavy_sway_3 4 4 41.8227 0.9091 2000985430516697969 pitch=0
+clip heavy_dive 4 4 42.7273 0.9091 2616398658833572499 pitch=-14
+clip bass_dive 4 5 42.7273 0.9091 692427042670631050 pitch=-14
+clip low_dive 9 6 42.7273 0.9091 3468677626941872262 pitch=-2
+clip dub_kick 9 17 42.7273 0.2600 1207
+clip dub_kick_click 2 17 42.7273 0.0140 1207
+clip dub_snare 9 18 42.7273 0.2400 8740060751126616471
+clip dub_snare_crack 2 18 42.7273 0.0900 3097366450763202747
+clip dub_snare_tail 2 18 42.7273 0.4200 2408231421753349990
+clip tr_clap 8 18 42.7273 0.0440 7331697603079388581 level=0.7414
+clip tr_clap_tail 2 18 42.7273 0.4500 7357863115684984791 level=0.7414 decay=0.1023 release=0.06
+clip new_brass_china 1 19 42.7273 3.1123 2057476727185814229 level=0.1357 cutoff=0.6455 fm_depth=7.226 pitch=10.0915 release=0.06
+clip new_brass_china_body 1 19 42.7273 3.2000 469305379838846346 level=0.0844 tilt=0.2952 pitch=13.8797 release=0.06
+clip new_brass_china_air 2 19 42.7273 1.4120 1574495517558006645 level=0.1018 cutoff=0.9263 release=0.06
+clip new_brass_china_stick 2 19 42.7273 0.0300 8314146401766323209 level=0.1976 cutoff=0.7879 release=0.009
+clip dub_sub 9 21 42.7273 0.4545 1207 pitch=-14
+clip heavy_dive 4 4 42.7318 0.9091 2318711362582513576 pitch=-2
+clip dub_snare 9 18 43.2955 0.2400 3642023215126230180 level=0.315
+clip dub_snare_crack 2 18 43.2955 0.0900 8923122234353473069 level=0.21
+clip dub_snare_tail 2 18 43.2955 0.4200 7578517443217908898 level=0.21
+clip dub_snare 9 18 43.4091 0.2400 6027878155585900436 level=0.45
+clip dub_snare_crack 2 18 43.4091 0.0900 602910326266568481 level=0.3
+clip dub_snare_tail 2 18 43.4091 0.4200 5563357544358049315 level=0.3
+clip dub_snare 9 18 43.5227 0.2400 830881844606021903 level=0.585
+clip dub_snare_crack 2 18 43.5227 0.0900 2984401950093968845 level=0.39
+clip dub_snare_tail 2 18 43.5227 0.4200 5571637129552641052 level=0.39
+clip heavy_gtr8 4 4 43.6364 0.1818 1401577350322592201 pitch=-15
+clip bass_gtr 4 5 43.6364 0.1818 66131917394817875 pitch=-15
+clip bass_low 9 6 43.6364 0.1818 1961436110112841753 pitch=-3
+clip dub_kick 9 17 43.6364 0.2600 1207
+clip dub_kick_click 2 17 43.6364 0.0140 1207
+clip new_brass_china 1 19 43.6364 3.1033 1615732716849099558 level=0.1314 cutoff=0.6443 fm_depth=7.1978 pitch=10.0781 release=0.06
+clip new_brass_china_body 1 19 43.6364 3.2000 8999597369773850295 level=0.0817 tilt=0.2896 pitch=13.8677 release=0.06
+clip new_brass_china_air 2 19 43.6364 1.4120 1966963753255967180 level=0.0985 cutoff=0.9253 release=0.06
+clip new_brass_china_stick 2 19 43.6364 0.0300 996225807359406369 level=0.1912 cutoff=0.7857 release=0.009
+clip dub_sub 9 21 43.6364 0.1682 1207 pitch=-15
+clip heavy_gtr8 4 4 43.6409 0.1818 2333722830494120800 pitch=-3
+clip heavy_gtr8 4 4 44.0909 1.3636 4592199718979954516 pitch=-15
+clip bass_gtr 4 5 44.0909 1.3636 1837490217780196875 pitch=-15
+clip heavy_gtr8 4 4 44.0955 1.3636 184988827055649774 pitch=-3
+clip heavy_dive 4 4 45.4545 3.1818 4001728158157187141 pitch=-15
+clip bass_dive 4 5 45.4545 3.1818 1417972162537925232 pitch=-15
+clip low_dive 9 6 45.4545 3.1818 3066865482385832396 pitch=-3
+clip vocals/107033__thebardofblasphemy__long-scream 6 16 45.4545 2.9545 7112373754622240391 level=0.49333 attack=0.30000 release=0.60000 pitch=-5.05725 pitch_swp=0.00000 cutoff=0.82667 cutoff_swp=-0.42667 resonance=0.00000 filter=0.00000 pan=0.00000 pan_swp=0.00000 echo=0.00000 drive=0.00000 start=0.00000 speed=0.64000 voices=3.00000 gather=1.00000 drift=0.20000 chord=1.00000 wander=7.00000 scatter=0.30000 gather_swp=1.00000 lfo_rate=4.00000 lfo>pitch=0.00000 lfo>cut=0.00000 lfo>amp=0.00000 lfo_shape=0.00000 env_curve=-0.00400 reverb=0.00000 flange=0.00000 flange_fb=0.50000 duck=0.00000 duck_from=0.00000 phaser=0.00000 phaser_rate=0.40000 ph_stages=4.00000 ph_pos=-1.00000 lfo_pos=-1.00000 flange_pos=-1.00000 decay=0.00000 sus_level=1.00000 env>cut=0.00000 env>fm=1.00000 mod_decay=0.00000 filter_2=0.00000 cutoff_2=0.20000 res_2=0.00000 cut_2_follow=0.00000 post_drive=0.00000 file=vocals/107033__thebardofblasphemy__long-scream.wav keyed=2 crv=pitch/8.4375/0/-/0:1;0.50617:-0.01124;0.75926:0.52809
+clip dub_kick 9 17 45.4545 0.2600 1207
+clip dub_kick_click 2 17 45.4545 0.0140 1207
+clip neon_crash 1 19 45.4545 3.5934 1118534348594609790 level=0.3578 cutoff=0.7553 fm_depth=3.9817 pitch=17.9771 release=0.06
+clip neon_crash_air 2 19 45.4545 2.5040 8667813703046707382 level=0.4954 cutoff=0.8911 release=0.06
+clip neon_crash_stick 2 19 45.4545 0.0300 2959767544742768662 level=0.4128 cutoff=0.873 release=0.009
+clip new_brass_china 1 19 45.4545 3.1926 106074806865975693 level=0.1761 cutoff=0.6555 fm_depth=7.4768 pitch=10.0723 release=0.06
+clip new_brass_china_body 1 19 45.4545 3.2000 3477350571506479099 level=0.1096 tilt=0.3454 pitch=13.8755 release=0.06
+clip new_brass_china_air 2 19 45.4545 1.4120 2208182342600812043 level=0.1321 cutoff=0.9346 release=0.06
+clip new_brass_china_stick 2 19 45.4545 0.0300 5138369544111692039 level=0.2563 cutoff=0.808 release=0.009
+clip boom 9 20 45.4545 1.8182 1207
+clip dub_sub 9 21 45.4545 1.5909 1207 pitch=-15
+clip fall 2 24 45.4545 2.7273 4181306385278614580
+clip heavy_dive 4 4 45.4591 3.1818 654033791324836214 pitch=-3

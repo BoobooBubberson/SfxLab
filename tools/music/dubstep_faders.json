@@ -1,0 +1,96 @@
+{
+ "undertow": {
+  "kick": 0.85,
+  "snare": 0.8,
+  "hats": 0.85,
+  "perc": 0.7,
+  "sub": 0.75,
+  "bass": 1.0,
+  "answer": 0.7,
+  "chords": 0.9,
+  "lead": 0.55,
+  "air": 0.38
+ },
+ "wobble": {
+  "kick": 0.9,
+  "snare": 0.9,
+  "hats": 1.0,
+  "perc": 0.6,
+  "sub": 0.68,
+  "bass": 0.9,
+  "answer": 0.85,
+  "chords": 1.0,
+  "lead": 0.38,
+  "air": 0.33
+ },
+ "teeth": {
+  "kick": 0.9,
+  "snare": 0.9,
+  "hats": 1.0,
+  "perc": 0.6,
+  "sub": 0.75,
+  "bass": 0.75,
+  "answer": 0.8,
+  "chords": 1.0,
+  "lead": 0.36,
+  "air": 0.33
+ },
+ "aurora": {
+  "kick": 0.9,
+  "snare": 0.9,
+  "hats": 1.0,
+  "perc": 0.6,
+  "sub": 0.66,
+  "bass": 1.0,
+  "answer": 0.65,
+  "chords": 1.0,
+  "lead": 0.85,
+  "air": 0.33
+ },
+ "ram": {
+  "kick": 0.82,
+  "snare": 0.95,
+  "hats": 0.9,
+  "perc": 0.6,
+  "sub": 0.75,
+  "bass": 0.72,
+  "answer": 0.9,
+  "chords": 0.5,
+  "lead": 0.56,
+  "air": 0.25,
+  "heavy": 1.15,
+  "wall": 1.0,
+  "shred": 0.6,
+  "twin": 0.36,
+  "nylon": 0.5,
+  "slide": 0.22,
+  "whammy": 0.85
+ },
+ "ix": {
+  "kick": 1.0,
+  "snare": 1.1,
+  "hats": 0.8,
+  "perc": 0.6,
+  "sub": 0.75,
+  "bass": 0.6,
+  "answer": 0.7,
+  "air": 0.25,
+  "heavy": 0.9,
+  "wall": 0.85,
+  "whammy": 0.6,
+  "twin": 0.5,
+  "sg_twin": 0.4,
+  "sg_twin_2": 0.33
+ },
+ "ix_handoff": {
+  "sub": 0.55,
+  "bass": 0.78,
+  "answer": 0.85,
+  "heavy": 1.25,
+  "wall": 0.95
+ },
+ "ix_brutal": {
+  "sub": 0.6,
+  "bass": 0.8
+ }
+}
