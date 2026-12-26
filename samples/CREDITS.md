@@ -56,7 +56,7 @@ wants to find the source.
 | `random/freesound_community-bonk-sound-effect-36055.mp3` | freesound_community on Pixabay | Pixabay Content License | `bonk-sound-effect-36055`; the coyote's parry (the mod's sounds/monsters/coyote_parry.ogg is made from it) |
 | `random/old-camera-flash.wav` | freesound_community on Pixabay | Pixabay Content License | `old-camera-flash`; projects/spike_driver.sfx plays it |
 | `vocals/107032__thebardofblasphemy__long-growl-low-to-high-pitch.wav` | long growl low to high pitch.wav by thebardofblasphemy -- https://freesound.org/s/107032/ -- icense: Attribution 3.0L |
-| `vocals/107033__thebardofblasphemy__long-scream.wav` | long scream.wav by thebardofblasphemy -- https://freesound.org/s/107033/ -- License: Attribution 3.0 |
+| `vocals/107033__thebardofblasphemy__long-scream.wav` | long scream.wav by thebardofblasphemy -- https://freesound.org/s/107033/ -- License: Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/); projects/struggle/ plays it, retuned and filtered |
 
 ## Adding a recording
 

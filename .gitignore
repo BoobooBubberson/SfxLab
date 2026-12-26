@@ -45,6 +45,10 @@ samples/*
 samples/blade/*
 !samples/blade/sword_swoosh_00001.ogg
 !samples/blade/sword-blade-slicing-flesh.wav
+# vocals/ is unchecked but for the scream in Bubby's Futile Struggle (projects/struggle/)
+!samples/vocals/
+samples/vocals/*
+!samples/vocals/107033__thebardofblasphemy__long-scream.wav
 # songs/ and random/ are mostly unchecked: only the cleared files the projects play are tracked
 !samples/songs/
 samples/songs/*
