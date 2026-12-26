@@ -22,7 +22,7 @@ public class LayerCheck {
         Path bankFile = SfxLab.INST_BANK;
         String keep = Files.exists(bankFile) ? Files.readString(bankFile) : null;
         Files.writeString(bankFile, Files.readString(Paths.get(a[0])));
-        try { run(a); } finally { if (keep != null) Files.writeString(bankFile, keep); else Files.deleteIfExists(bankFile); }
+        try { run(a); curvesStick(); } finally { if (keep != null) Files.writeString(bankFile, keep); else Files.deleteIfExists(bankFile); }
         System.out.println(fails == 0 ? "ALL PASS" : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -223,5 +223,68 @@ public class LayerCheck {
 
         // the drums are still drums
         check("drums still layer by name (snare_body under snare)", "snare".equals(SfxLab.drumHead("snare_body", List.of("snare", "snare_body"))));
+    }
+
+    static boolean plays(Clip c, Curve[] cv) { return SfxFormat.sameCurves(c.curves, cv); }
+    /** A clip's curves go wherever its params go: copies, new notes, the bank and back, swaps, templates. */
+    static void curvesStick() throws Exception {
+        Curve[] cv = {Curve.parse("cutoff/0.4/0/-/0:0;1:1"), Curve.parse("volume/-0.5/0.25/l/0:0;1:1")}, other = {Curve.parse("cutoff/-0.2/0/-/0:1;1:0")};
+        SfxLab lab = new SfxLab();
+        lab.clearWorkspace();
+        lab.setSize(1200, 918);
+        lab.bpm = 120;
+        Clip c = new Clip("swell", Sfx.TONE, 0, 0, 1, 3);
+        c.curves = cv;
+        synchronized (lab.lock) { lab.clips.add(c); }
+        lab.sel = c; lab.markEdit();
+        lab.repeatSel();
+        check("D on a clip: the duplicate has its curves", lab.sel != c && plays(lab.sel, cv));
+        lab.multi.clear(); lab.multi.addAll(lab.clips); lab.sel = c;
+        lab.repeatSel();
+        check("D on a group: so do the copies", lab.clips.size() == 4 && lab.clips.stream().allMatch(x -> plays(x, cv)));
+        lab.multi.clear(); lab.sel = c;
+        lab.copySel(false); lab.paste(10);
+        check("copied and pasted: with its curves", lab.sel != c && plays(lab.sel, cv));
+        lab.audition(c);
+        check("and heard with them", plays(lab.audClip, cv));
+
+        // an instrument: its template by the most common curves, its new notes, the bank and back
+        Clip bare = SfxLab.twin(c), b2 = SfxLab.twin(c); bare.curves = null; b2.curves = null;
+        check("a template takes the curves most of its clips share, whichever comes first", plays(SfxLab.templateOf(List.of(bare, c, SfxLab.twin(c)), "swell", c.type), cv)
+              && SfxLab.templateOf(List.of(c, bare, b2), "swell", c.type).curves == null);
+        lab.makeInstrument("swell", c.type, c);
+        lab.placeNote(3, 20);
+        check("a placed note has its instrument's curves, not a `crv=-` of its own", plays(lab.sel, cv) && !SfxLab.noteLine(lab.sel, lab.insts.get("swell")).contains("crv="));
+        lab.bankInstrument("swell");
+        Clip banked = SfxLab.loadBank().get("swell");
+        check("banked with them", banked != null && plays(banked, cv));
+        SfxLab lab2 = new SfxLab();
+        lab2.clearWorkspace();
+        lab2.setSize(1200, 918);
+        lab2.addFromBank(banked);
+        lab2.placeNote(0, 0);
+        Clip follows = lab2.sel;
+        lab2.placeNote(0, 4);
+        Clip own = lab2.sel;
+        check("a note placed from the bank in another project plays them", plays(follows, cv));
+        own.curves = other;
+        Clip redone = Sfx.copyClip(banked); redone.curves = new Curve[]{cv[1]};
+        lab2.addFromBank(redone);
+        check("the bank's copy replacing the project's: notes that followed follow, one with its own keeps them", plays(follows, redone.curves) && plays(own, other));
+        lab2.restoreDrum(List.of(follows));
+        check("back to the reference sound: its curves too", plays(lab2.insts.get("swell"), cv) && plays(follows, cv) && plays(own, other));
+
+        // swapped for an instrument with curves, and the type changed under them
+        Clip plain = new Clip("plain", Sfx.TONE, 0, 0, 1, 4);
+        lab2.insts.put("plain", plain); lab2.curInst = "plain"; lab2.placeNote(1, 8);
+        lab2.doSwap("plain", "swell", null);
+        List<Clip> sw = named(lab2, "swell").stream().filter(x -> x.track == 1).toList();
+        check("swapped to it: the new notes play its curves", sw.size() == 1 && plays(sw.get(0), cv));
+        Clip smp = new Clip("smp", Sfx.CHOIR, 2, 0, 1, 5);
+        smp.file = "none.wav"; smp.curves = cv;
+        synchronized (lab2.lock) { lab2.clips.add(smp); }
+        lab2.sel = smp; lab2.multi.clear();
+        lab2.toggleChoir();
+        check("C to another sampled type: curves kept", lab2.sel != smp && plays(lab2.sel, cv));
     }
 }

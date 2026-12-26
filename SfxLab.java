@@ -3852,7 +3852,10 @@ public class SfxLab extends JPanel {
         t.keyed = Collections.max(kv.entrySet(), Map.Entry.comparingByValue()).getKey();
         double[] ds = cs.stream().mapToDouble(c -> c.dur).sorted().toArray();
         t.dur = ds[ds.length / 2];   // the typical note length: what placing a note starts from
-        t.curves = cs.get(0).curves;
+        int most = 0;   // the curves most of them play, as for a param (ties: the first clip's)
+        HashMap<String, Integer> cvs = new HashMap<>();
+        for (Clip c : cs) cvs.merge(SfxFormat.curveTokens(c), 1, Integer::sum);
+        for (Clip c : cs) { int n = cvs.get(SfxFormat.curveTokens(c)); if (n > most) { most = n; t.curves = c.curves; } }
         return t;
     }
     /** How many param values the notes of `in` inherit, and how many they override (pitch left out). */
@@ -4033,7 +4036,7 @@ public class SfxLab extends JPanel {
             if (melodic) len = layerLen(li, len);
             Clip c = new Clip(li.name, li.type, track, t, len, uiRng.nextLong());
             System.arraycopy(li.p, 0, c.p, 0, li.p.length);
-            c.file = li.file; c.keyed = li.keyed;
+            c.file = li.file; c.keyed = li.keyed; c.curves = li.curves;
             Double lp = lastPitch.get(melodic ? h : nm);
             if (lp != null) { if (!melodic) c.p[P_PITCH] = lp; else if (!(c.type == NOISE && strikeInst(li))) followHead(c, li, insts.get(h), lp); }
             synchronized (lock) { clips.add(c); }
@@ -4156,15 +4159,17 @@ public class SfxLab extends JPanel {
     /** Instruments from the bank into the project (a drum: its head and layers); `cur` becomes the current one. */
     void addFromBank(List<Clip> bs, String cur) {
         List<String> ex = bs.stream().map(b -> b.name).filter(insts::containsKey).toList();
-        if (!ex.isEmpty() && JOptionPane.showConfirmDialog(this, (ex.size() == 1 ? "The project already has an instrument called " + ex.get(0)
+        if (!ex.isEmpty() && !GraphicsEnvironment.isHeadless() && JOptionPane.showConfirmDialog(this, (ex.size() == 1 ? "The project already has an instrument called " + ex.get(0)
                 : "The project already has " + ex.size() + " of these (" + String.join(", ", ex) + ")")
                 + ". Replace with the bank's? Notes keep their overrides.", "From the bank", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
         pushUndo("");
         for (Clip b : bs) {
             Clip old = insts.get(b.name), t = copyClip(b);
             if (old != null && old.type == t.type)   // notes following the old patch follow the new one
-                for (Clip c : notesOf(old))
+                for (Clip c : notesOf(old)) {
                     for (int i = 0; i < c.p.length; i++) if (i != P_PITCH && sameVal(c.p[i], old.p[i])) c.p[i] = t.p[i];
+                    if (SfxFormat.sameCurves(c.curves, old.curves)) c.curves = t.curves;
+                }
             insts.put(t.name, t);
         }
         curInst = cur;
@@ -4533,7 +4538,7 @@ public class SfxLab extends JPanel {
     static Clip twin(Clip c) {   // an exact copy: same seed, so a repeated bar sounds the same
         Clip n = new Clip(c.name, c.type, c.track, c.start, c.dur, c.seed);
         System.arraycopy(c.p, 0, n.p, 0, c.p.length);
-        n.file = c.file; n.keyed = c.keyed;
+        n.file = c.file; n.keyed = c.keyed; n.curves = c.curves;
         return n;
     }
     List<Clip> addCopies(List<Clip> src, double dt) {
@@ -6772,7 +6777,7 @@ public class SfxLab extends JPanel {
                 double len = drummy(to) && li.dur > 0 ? li.dur : layerLen(li, lead.dur);   // a strike layer (a pick) keeps its own length
                 Clip c = new Clip(li.name, li.type, lead.track, lead.start, len, uiRng.nextLong());
                 System.arraycopy(li.p, 0, c.p, 0, li.p.length);
-                c.file = li.file; c.keyed = li.keyed;
+                c.file = li.file; c.keyed = li.keyed; c.curves = li.curves;
                 c.p[P_LEVEL] = Math.max(0, Math.min(1, li.p[P_LEVEL] * vel));
                 PSpec ps = spec(c.type, P_PITCH);
                 if (drums) {
@@ -7117,13 +7122,16 @@ public class SfxLab extends JPanel {
         for (Clip c : hit) { Clip in = instOf(c); if (in != null) ins.add(in); }
         for (Clip in : ins) {
             Clip ref = drumRef(in);
-            for (Clip n : notesOf(in))
+            for (Clip n : notesOf(in)) {
+                if (SfxFormat.sameCurves(n.curves, in.curves)) n.curves = ref.curves;
                 for (int i = 0; i < n.p.length; i++) {
                     if (i == P_LEVEL) n.p[i] = in.p[i] > 1e-6 ? Math.min(1, n.p[i] * ref.p[i] / in.p[i]) : ref.p[i];
                     else if (i == P_PITCH) n.p[i] += ref.p[i] - in.p[i];
                     else if (sameVal(n.p[i], in.p[i])) n.p[i] = ref.p[i];
                 }
+            }
             System.arraycopy(ref.p, 0, in.p, 0, in.p.length);
+            in.curves = ref.curves;
             if (ref.dur > 0) in.dur = ref.dur;
         }
         markEdit();
@@ -12344,6 +12352,7 @@ public class SfxLab extends JPanel {
         int nt = o.type == SAMPLE ? CHOIR : o.type == CHOIR ? PARTIALS : SAMPLE;
         Clip c = new Clip(o.name, nt, o.track, o.start, o.dur, o.seed);
         c.file = o.file; c.vlink = o.vlink; c.keyed = o.keyed;
+        c.curves = o.curves;   // they go by param name: one the new type lacks does nothing there, and is back when the type is
         for (int i = 0; i < c.p.length; i++) {
             int oi = idxOf(o.type, key(nt, i));
             if (oi >= 0 && (i < NCOMMON || i >= c.p.length - N_TAIL)) c.p[i] = o.p[oi];
@@ -12395,7 +12404,7 @@ public class SfxLab extends JPanel {
         pushUndo("");
         Clip c = new Clip(sel.name, sel.type, sel.track, sel.end(), sel.dur, uiRng.nextLong());
         System.arraycopy(sel.p, 0, c.p, 0, sel.p.length);
-        c.file = sel.file; c.vlink = sel.vlink; c.keyed = sel.keyed;
+        c.file = sel.file; c.vlink = sel.vlink; c.keyed = sel.keyed; c.curves = sel.curves;
         synchronized (lock) { clips.add(c); }
         sel = c;
         markEdit();
