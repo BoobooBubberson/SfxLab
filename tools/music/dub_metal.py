@@ -26,7 +26,7 @@ import synth_guitar as sg
 import electro_noir as noir
 
 OUT = os.path.join(os.environ.get("DUB_OUT", os.path.join(HERE, "..", "..", "projects")), "dub_5_battering_ram.sfx")
-SRC = os.path.join(HERE, "..", "..", "projects", "wip_ix.sfx")
+SRC = os.path.join(HERE, "..", "..", "projects", "struggle", "wip_ix.sfx")
 EXTRA = ["heavy", "wall", "shred", "twin", "nylon", "slide", "whammy"]
 HEAVY, WALL, SHRED, TWIN, NYLON, SLIDE, WHAMMY = range(10, 17)
 E = -5                                                   # E2, the guitar's bottom string; the sub is the octave under it

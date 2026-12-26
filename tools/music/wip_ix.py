@@ -112,8 +112,8 @@ def build(src):
 
 
 if __name__ == "__main__":
-    p = os.path.join(ROOT, "projects", "wip_ix.sfx")
+    p = os.path.join(ROOT, "projects", "struggle", "wip_ix.sfx")
     if os.path.exists(p) and "--force" not in sys.argv: sys.exit(f"exists, left alone (--force to rewrite): {p}")
-    text = build(os.path.join(ROOT, "projects", "wip_viii_gallop.sfx"))
+    text = build(os.path.join(ROOT, "projects", "struggle", "wip_viii_gallop.sfx"))
     open(p, "w").write(text)
     print("wrote", p)

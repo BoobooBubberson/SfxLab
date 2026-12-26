@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Room in bars 103-130 of wip_viii (2026-12-23): python3 tools/music/make_room.py [--force]
 
-Reads projects/wip_viii.sfx (never written) and writes three versions of the song, changed in those bars only:
+Reads projects/struggle/wip_viii.sfx (never written) and writes three versions of the song, changed in those bars only:
 
   wip_viii_room      the same rhythms. Chords and bass lined up with the melody, the bass's bottom back an octave above
                      the kick's, guitar and nylon on tracks of their own with an EQ each, nylon and voices dipping under the guitar.
@@ -169,9 +169,9 @@ def build(src, groove):
 
 
 if __name__ == "__main__":
-    src = os.path.join(ROOT, "projects", "wip_viii.sfx")
+    src = os.path.join(ROOT, "projects", "struggle", "wip_viii.sfx")
     for name, groove in (("room", None), ("stalk", "stalk"), ("gallop", "gallop")):
-        p = os.path.join(ROOT, "projects", f"wip_viii_{name}.sfx")
+        p = os.path.join(ROOT, "projects", "struggle", f"wip_viii_{name}.sfx")
         if os.path.exists(p) and "--force" not in sys.argv:
             print("exists, left alone (--force to rewrite):", p); continue
         open(p, "w").write(build(src, groove))

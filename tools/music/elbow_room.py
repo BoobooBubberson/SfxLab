@@ -10,7 +10,7 @@ F# minor, 112 BPM, sixteenths swung. The rules the band is written to:
   one change  each section adds or removes one thing
   one fill    at most, every eight bars
 The lead phrases are Ferris's, from wip_vi (its bars are named beside them). The lead, nylon, kick, snare and sub are its
-instruments, read from projects/wip_vi.sfx as it is when this runs; the .sfx written here stands alone.
+instruments, read from projects/struggle/wip_vi.sfx as it is when this runs; the .sfx written here stands alone.
 """
 import os, sys
 from types import SimpleNamespace
@@ -22,7 +22,7 @@ import electro_noir as noir
 import synth_guitar as sg
 
 OUT = os.path.join(HERE, "..", "..", "projects", "elbow_room.sfx")
-SRC = os.path.join(HERE, "..", "..", "projects", "wip_vi.sfx")
+SRC = os.path.join(HERE, "..", "..", "projects", "struggle", "wip_vi.sfx")
 BPM, SWING = 112, 0.57           # 0.5 is straight, 0.667 a triplet shuffle
 NAMES = ["kick", "snare", "hats", "cymbals", "sub", "bass", "guitar", "lead", "harmony", "nylon", "haze", "slide"]
 KICK, SNARE, HATS, CYM, SUB, BASS, GTR, LEAD, HARM, NYLON, HAZE, SLIDE = range(12)

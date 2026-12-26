@@ -2,7 +2,7 @@
 """A metal voice made from the long scream: vowels to play, a choir, and words (2026-12-24).
 
     python3 tools/music/metal_voice.py [--force]              # samples/vocals/metal/*.wav and projects/metal_voice.sfx
-                                                              # and projects/ix_finale_voices.sfx: ix_finale with the voices in it
+                                                              # and projects/struggle/ix_finale_voices.sfx: ix_finale with the voices in it
     python3 tools/music/metal_voice.py --as speech.wav out.wav [--pitch -3]     # the scream says what a recording says
 
 Why shifting the scream does not sing: it has hardly any pitch (a steady note explains ~30% of it) but a very steady throat
@@ -213,8 +213,8 @@ def audition(gain):
 
 
 def finale(gain):
-    """projects/ix_finale.sfx, read only, with a choir on track 23 and the words on 31 over its rework (from bar 18; D E A F#m)"""
-    src = open(os.path.join(ROOT, "projects", "ix_finale.sfx")).read().rstrip("\n")
+    """projects/struggle/ix_finale.sfx, read only, with a choir on track 23 and the words on 31 over its rework (from bar 18; D E A F#m)"""
+    src = open(os.path.join(ROOT, "projects", "struggle", "ix_finale.sfx")).read().rstrip("\n")
     s = Song("ix_finale_voices", bpm=132, seed=34, tracks=[(1, 0)] * 32); add_voices(s, gain); B = 17 * 4
     word = lambda w, beat: s.clip(f"say_{w}", "sample", 31, B + beat, WORDS[w][1] * 132 / 60, file=f"vocals/metal/{w}.wav", level=0.6, attack=0.003, release=0.03, keyed=0)
     for bar in (0, 1, 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 14):
@@ -245,6 +245,6 @@ if __name__ == "__main__":
     if os.path.exists(f) and "--force" not in a: sys.exit("projects/metal_voice.sfx exists: --force to write over it")
     with open(f, "w") as o:
         audition(GAIN).write(o); o.write(AMP)
-    f = os.path.join(ROOT, "projects", "ix_finale_voices.sfx")
-    if os.path.exists(f) and "--force" not in a: sys.exit("projects/ix_finale_voices.sfx exists: --force to write over it")
+    f = os.path.join(ROOT, "projects", "struggle", "ix_finale_voices.sfx")
+    if os.path.exists(f) and "--force" not in a: sys.exit("projects/struggle/ix_finale_voices.sfx exists: --force to write over it")
     open(f, "w").write(finale(GAIN))

@@ -11,7 +11,7 @@ flat harmonic buzz (a tones clip's harmonic bank) through one band-pass per form
 two filters sit on the same band (one alone is too broad to stand out from the buzz). The solo voices' highest formant,
 around 2.8 kHz, is the singer's ring that lets an opera voice carry over a band. Vibrato is the LFO on pitch.
 
-First used as the soprano and choir of projects/wip_song.sfx (tools/music/wip_song.py); voice_ah and choir_ah are those
+First used as the soprano and choir of projects/struggle/wip_song.sfx (tools/music/wip_song.py); voice_ah and choir_ah are those
 two. Formant frequencies are textbook averages; a high soprano note sits above an "ee"/"oo" first formant, so those two
 vowels read best in the lower half of the range (as with real singers, who open the vowel up there).
 """

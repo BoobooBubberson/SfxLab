@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Two stretches of wip_ix, each as it is and then reworked (2026-12-24). wip_ix itself is only read.
 
-    python3 tools/music/ix_studies.py [handoff|finale|brutal|x] [--force]    # projects/ix_handoff.sfx, ix_finale.sfx, ix_brutal.sfx, wip_x.sfx
+    python3 tools/music/ix_studies.py [handoff|finale|brutal|x] [--force]    # projects/struggle/ix_handoff.sfx, ix_finale.sfx, ix_brutal.sfx, wip_x.sfx
 
   ix_handoff  bars 142-157: the F# / G riff handed between guitar and growl, a stop, the melody back in harmony
   ix_finale   bars 193-208: D E A F#m with the snare on 3, the melody in two and then three voices, a chopped wall
@@ -24,7 +24,7 @@ import dub_metal as dm
 from sfxsong import curve
 from layer_kit import LayerKit, KITS
 
-ROOT = os.path.join(HERE, "..", "..", "projects")
+ROOT = os.path.join(HERE, "..", "..", "projects", "struggle")
 SRC = os.path.join(ROOT, "wip_ix.sfx")
 BPM = 132
 SPB, BAR = 60 / BPM, 240 / BPM

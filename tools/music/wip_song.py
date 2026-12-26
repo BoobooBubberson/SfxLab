@@ -1,8 +1,8 @@
-"""Bubby's prog song (2026-12-18): projects/wip.sfx (movement I) with movements II and III appended after its outro.
+"""Bubby's prog song (2026-12-18): projects/struggle/wip.sfx (movement I) with movements II and III appended after its outro.
 
-    python3 tools/music/wip_song.py > projects/wip_song.sfx
+    python3 tools/music/wip_song.py > projects/struggle/wip_song.sfx
 
-Reads projects/wip.sfx as it is (every line kept), so editing wip and re-running carries the edits over; hand edits to
+Reads projects/struggle/wip.sfx as it is (every line kept), so editing wip and re-running carries the edits over; hand edits to
 wip_song.sfx are lost on a re-run. Every voice is an instrument and its notes override only pitch (and chord), so the
 lab's instrument edits reach every note; drum hits keep their velocities.
   --aria vowel|arc    the soprano: vowel (default), an "ah" built from a buzz and three fixed formant band-passes
@@ -40,7 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sfxsong import Song, curve
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(ROOT, "projects", "wip.sfx")
+SRC = os.path.join(ROOT, "projects", "struggle", "wip.sfx")
 BANK = os.path.join(ROOT, "instrument-bank.sfx")
 BPM = 132
 
